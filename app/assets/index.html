@@ -29,8 +29,8 @@ main{padding:12px}
 .gtitle .t{flex:1;font-weight:700;font-size:16px;word-break:break-all}
 .phrase{display:flex;flex-direction:column;margin-bottom:8px;user-select:none}
 .prow{display:flex;gap:8px;align-items:stretch}
-.pmeta{display:flex;align-items:flex-start;gap:8px;margin-top:6px;width:100%}
-.pnote{flex:1;min-width:0;font-size:13.5px;line-height:1.55;color:#8aa0a4;white-space:pre-wrap;word-break:break-all}
+.pmeta{display:flex;align-items:stretch;gap:8px;margin-top:6px;width:100%}
+.pnote{flex:1;min-width:0;font-size:13.5px;line-height:1.55;color:#8aa0a4;white-space:pre-wrap;word-break:break-all;align-self:center}
 .noteTags{display:block;white-space:nowrap;overflow:hidden}
 .noteTag{display:inline-block;margin:3px 6px 0 0;font-size:11px;font-weight:400;opacity:.85}
 .pphoto{flex:0 1 auto;max-width:58%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -206,7 +206,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；说明和照片展开时在同一行显示（与标题左对齐，标题/内容一行、说明/照片一行，共 2 行），照片只用数字标记张数。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
@@ -463,12 +463,12 @@ function renderGroups(){
           return;
         }
         h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow">'
-          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
+          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
           +'<div class="ptext" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+esc(p.text)+"</span></span></div>"
           +'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button></div>'
           +((p.note&&noteOpen[p.id]===true)||(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
-            +(p.note&&noteOpen[p.id]===true?'<div class="pnote">'+esc(p.note)+"</div>":"")
             +(phrasePhotos(p).length&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
+            +(p.note&&noteOpen[p.id]===true?'<div class="pnote">'+esc(p.note)+"</div>":"")
             +"</div>":"")
           +"</div>";
       });
@@ -531,7 +531,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel){
   openSheet("<h2>"+(insertAt==null?"新增快捷短语":insertLabel)+" · "+esc(g.name)+"</h2>"
     +(count?'<div class="hint">本次已添加 '+count+' 条，可继续添加下一条</div>':"")
     +'<label class="lab">标题（左） / 需要复制的内容（右）</label>'+phraseRowHTML("","")
-    +'<div id="apNoteWrap" style="display:none"><label class="lab">说明（可选，显示在内容下面小字，不参与复制）</label><textarea id="apNote" maxlength="5000" placeholder="这条短语的说明，如用途、注意事项"></textarea></div>'
+    +'<div id="apNoteWrap" style="display:none"><label class="lab">说明（可选，可多行换行，显示在照片右侧小字，不参与复制）</label><textarea id="apNote" rows="4" maxlength="5000" placeholder="这条短语的说明，如用途、注意事项（可多行，点回车换行）"></textarea></div>'
     +'<div id="apPhotoWrap" style="display:none"><label class="lab">照片（可多张，不参与复制，双击标题展开/收起）</label><div class="photoPrev" id="apPhotoPrev"></div></div>'
     +'<div class="triRow"><button class="addPhraseBtn addDivBtn qBtn" id="apDivider">＋ 分割线</button><button class="addPhraseBtn addDivBtn qBtn" id="apNoteBtn">＋ 说明</button><button class="addPhraseBtn addDivBtn hBtn" id="apPhotoBtn">＋ 添加照片</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="apDone">完成</button><button class="btn pri" id="apSave">保存并继续添加</button></div>');
@@ -615,8 +615,8 @@ function dividerSheet(gid,pid,after,insertAt,titleLabel){
 function noteSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   openSheet("<h2>"+(p.note?"编辑说明":"添加说明")+"</h2>"
-    +'<label class="lab">说明（显示在内容下面小字，不参与复制；单击标题可展开/收起）</label>'
-    +'<textarea id="ntText" maxlength="5000" placeholder="如用途、注意事项">'+esc(p.note||"")+"</textarea>"
+    +'<label class="lab">说明（可多行换行，显示在照片右侧小字，不参与复制；单击标题可展开/收起）</label>'
+    +'<textarea id="ntText" rows="4" maxlength="5000" placeholder="如用途、注意事项（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
     +'<div class="btnRow">'+(p.note?'<button class="btn sec" id="ntClear">清空说明</button>':'<button class="btn sec" id="ntCancel">取消</button>')
     +'<button class="btn pri" id="ntSave">保存说明</button></div>');
   function doSaveNote(){p.note=$("ntText").value.trim();noteOpen[pid]=true;save();closeSheet();render();showToast(p.note?"说明已保存":"说明已清空",true)}
@@ -629,7 +629,7 @@ function noteSheet(gid,pid){
 function editPhraseSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   openSheet("<h2>编辑短语</h2><label class=\"lab\">标题（左） / 内容（右）</label>"+phraseRowHTML(p.title,p.text)
-    +'<label class="lab">说明（可选，显示在内容下面小字，不参与复制）</label><textarea id="epNote" maxlength="5000" placeholder="这条短语的说明">'+esc(p.note||"")+"</textarea>"
+    +'<label class="lab">说明（可选，可多行换行，显示在照片右侧小字，不参与复制）</label><textarea id="epNote" rows="4" maxlength="5000" placeholder="这条短语的说明（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
     +'<label class="lab">照片（可选，可多张，不参与复制，双击标题展开/收起）</label><div id="epPhotoWrap"></div>'
     +'<button class="addPhraseBtn addDivBtn" id="epPhotoBtn" style="margin-top:8px"></button>'
     +'<div class="btnRow"><button class="btn sec" id="epCancel">取消</button><button class="btn pri" id="epSave">保存</button></div>');
