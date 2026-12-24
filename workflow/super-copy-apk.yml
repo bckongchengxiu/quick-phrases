@@ -1,4 +1,4 @@
-name: 超级复制 APK
+name: 快捷短语 APK
 
 on:
   push:
@@ -69,10 +69,10 @@ jobs:
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           APK="super-copy-${VERSION}.apk"
-          NOTES="超级复制 ${VERSION} 测试版（debug 签名）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，卸载会清除。仓库配置签名 Secrets 后，GitHub 构建版与作者本地构建版为同一签名，可互相覆盖安装保数据；未配置时为临时签名。"
+          NOTES="快捷短语 ${VERSION} 测试版（debug 签名）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，卸载会清除。仓库配置签名 Secrets 后，GitHub 构建版与作者本地构建版为同一签名，可互相覆盖安装保数据；未配置时为临时签名。"
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" "$APK" --clobber
           else
             gh release create "v${VERSION}" "$APK" \
-              --title "超级复制 ${VERSION}" --notes "$NOTES"
+              --title "快捷短语 ${VERSION}" --notes "$NOTES"
           fi

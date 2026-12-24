@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         public boolean copy(String text) {
             try {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(ClipData.newPlainText("超级复制", text == null ? "" : text));
+                cm.setPrimaryClip(ClipData.newPlainText("快捷短语", text == null ? "" : text));
                 return true;
             } catch (Exception e) {
                 return false;

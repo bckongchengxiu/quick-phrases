@@ -1,15 +1,19 @@
-# 超级复制（Super Copy）1.0.7
+# 快捷短语（Quick Phrases）1.0.0
+
+原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始。
+包名（com.supercopy.app）与签名不变，且 versionCode 为 9（大于旧版 1.0.7 的 8），
+所以可直接覆盖安装旧版、数据不丢。Release 资产文件名暂保留 super-copy 前缀。
 
 可以快速复制你自己编辑的文本短语的 Android 工具 App。
 
-「超级复制」是主名称 → 快捷短语两级结构：主名称下挂多条带标题的快捷短语，
+「快捷短语」是主名称 → 快捷短语两级结构：主名称下挂多条带标题的快捷短语，
 点短语只复制内容（标题只是标签、不复制），适合存地址、账号、常用回复、车辆信息等
 需要反复粘贴的文本。
 
 ## 下载安装
 
 到本仓库 [Releases](https://github.com/bckongchengxiu/super-copy/releases) 下载最新版
-`super-copy-1.0.7.apk`，在手机上打开安装。安装时需允许「未知来源」。
+`super-copy-1.0.0.apk`，在手机上打开安装。安装时需允许「未知来源」。
 当前为测试版（debug 签名）。
 
 注意签名：仓库配置签名 Secrets 后，GitHub Actions 构建版与作者本地构建版为
@@ -54,7 +58,7 @@
 ```bash
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
-bash build.sh super-copy-1.0.7.apk
+bash build.sh super-copy-1.0.0.apk
 ```
 
 无 Gradle：单 Activity WebView + 内嵌 HTML/CSS/JS（`app/assets/index.html`），

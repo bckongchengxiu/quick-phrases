@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>超级复制</title>
+<title>快捷短语</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6f7;color:#1c2b2e;padding-bottom:150px}
@@ -102,7 +102,7 @@ body.drag-lock{overscroll-behavior:none}
 <body>
 <header>
   <div class="hrow">
-    <h1 id="pageTitle">超级复制 · 主名称</h1>
+    <h1 id="pageTitle">快捷短语 · 主名称</h1>
     <button class="hbtn" id="helpBtn">说明</button>
     <button class="dots" id="dotsBtn" aria-label="菜单">⋮</button>
   </div>
@@ -254,7 +254,7 @@ window.__onBack=function(){
   var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
   if(hasExpanded){expanded={};render();return true}
   if(query){query="";$("search").value="";render();return true}
-  openSheet("<h2>退出</h2><p>确定要退出超级复制吗？</p>"
+  openSheet("<h2>退出</h2><p>确定要退出快捷短语吗？</p>"
     +'<div class="btnRow"><button class="btn sec" id="exitNo">取消</button>'
     +'<button class="btn pri" id="exitYes">退出</button></div>');
   $("exitNo").onclick=closeSheet;
@@ -726,7 +726,7 @@ function dotsMenu(){
   }
 }
 /* ---------- render & events ---------- */
-var TITLES={groups:"超级复制 · 主名称",history:"超级复制 · 历史",combine:"超级复制 · 拼接"};
+var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",combine:"快捷短语 · 拼接"};
 var PLACE={groups:"搜索主名称",history:"搜索历史记录",combine:"搜索可拼接条目"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
