@@ -1,4 +1,4 @@
-# 快捷短语（Quick Phrases）1.0.16
+# 快捷短语（Quick Phrases）1.0.17
 
 **快捷短语 Quick Phrases** 是一款 Android 快速复制工具：把常用语、地址、
 账号、回复模板等文本按「主名称 → 快捷短语」整理好，点一下就复制到剪贴板，
@@ -11,13 +11,15 @@ tap a phrase to copy it to the clipboard, and paste anywhere. It also
 includes a symbol library (tap to copy symbols) and quick links for
 company information lookup. All data stays on your device.
 
-原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.16。
-包名（com.supercopy.app）与签名不变，且 versionCode 为 25，
+原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.17。
+包名（com.supercopy.app）与签名不变，且 versionCode 为 26，
 所以可直接覆盖安装旧版、数据不丢。Release 资产文件名暂保留 super-copy 前缀。
 
 「快捷短语」是主名称 → 快捷短语两级结构：主名称下挂多条带标题的快捷短语，
 点短语只复制内容（标题只是标签、不复制），适合存地址、账号、常用回复、车辆信息等
 需要反复粘贴的文本。
+
+1.0.17 主名称 ⋮ 去掉「复制一份」（有模版了；短语的复制一份保留）；历史页底部「＋添加」左边加「清除」（点一下直接清历史、不弹确认窗），清除左边加「撤销」可恢复刚清除的历史；企业页最近查询后面加「一键清空」。
 
 1.0.16 主名称 ⋮「存为模版」改为「套用此模版」：复制整条结构生成新主名称，只保留左边短语标题和分割线，主名称/内容/说明/照片全部清空自己填写，空内容显示「待填写」；模版新建/编辑/删除/套用保留。
 
@@ -41,7 +43,7 @@ company information lookup. All data stays on your device.
 ## 下载安装
 
 到本仓库 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 下载最新版
-`super-copy-1.0.16.apk`，在手机上打开安装。安装时需允许「未知来源」。
+`super-copy-1.0.17.apk`，在手机上打开安装。安装时需允许「未知来源」。
 当前为测试版（debug 签名）。
 
 注意签名：仓库配置签名 Secrets 后，GitHub Actions 构建版与作者本地构建版为
@@ -98,7 +100,7 @@ company information lookup. All data stays on your device.
 ```bash
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
-bash build.sh super-copy-1.0.16.apk
+bash build.sh super-copy-1.0.17.apk
 ```
 
 无 Gradle：单 Activity WebView + 内嵌 HTML/CSS/JS（`app/assets/index.html`），
