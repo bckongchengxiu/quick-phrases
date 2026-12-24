@@ -15,6 +15,10 @@ import android.content.Intent;
 import android.content.ClipboardManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.view.View;
+import android.view.Window;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
@@ -284,6 +288,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 状态栏/导航栏与顶栏渐变衔接：浅色顶栏渐变起点，深色同步深色渐变起点，白色图标
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        Window win = getWindow();
+        win.setStatusBarColor(Color.parseColor(night ? "#0D5A68" : "#0A6B7C"));
+        win.setNavigationBarColor(Color.parseColor(night ? "#0D181B" : "#EDF4F4"));
+        win.getDecorView().setSystemUiVisibility(0);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
