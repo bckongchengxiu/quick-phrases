@@ -181,13 +181,13 @@ body.drag-lock{overscroll-behavior:none}
 <body>
 <header>
   <div class="hrow">
-    <h1 id="pageTitle">快捷短语 · 主名称</h1>
+    <h1 id="pageTitle">快捷短语 · 标题</h1>
     <button class="hbtn" id="helpBtn">说明</button>
     <button class="dots" id="dotsBtn" aria-label="菜单">⋮</button>
   </div>
   <div id="help"></div>
   <div class="searchbar">
-    <input id="search" type="text" placeholder="搜索主名称">
+    <input id="search" type="text" placeholder="搜索标题">
     <button id="searchClear">清除</button>
   </div>
 </header>
@@ -195,7 +195,7 @@ body.drag-lock{overscroll-behavior:none}
 <button id="toTop" aria-label="回到最顶">↑</button>
 <div id="fabRow"><button class="histFab" id="histUndo" style="display:none">撤销</button><button class="histFab danger" id="histClear" style="display:none">清除</button><button id="fab">＋添加</button></div>
 <nav>
-  <button data-tab="groups" class="on">主名称</button>
+  <button data-tab="groups" class="on">标题</button>
   <button data-tab="history">历史</button>
   <button data-tab="company">企业</button>
   <button data-tab="symbols">符号</button>
@@ -228,24 +228,25 @@ body.drag-lock{overscroll-behavior:none}
 var KEY="supercopy_v1";
 var APP_VERSION="1.0.19"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "展开的二级菜单左边增加「＋ 标题」入口：新建主名称展开后（还没有短语时也可以）点它直接添加标题和内容，保存后可连续添加下一条",
-  "二级菜单里的主名称行也可以长按拖动：展开状态下长按主名称（点此复制那一行）拖动换主名称位置，松手保存，单击仍复制主名称"
+  "界面里「主名称」全部改称「标题」（底部导航、添加、菜单、表单、提示、说明），短语左格称「短语标题」以免混淆；功能和数据不变",
+  "展开的二级菜单左边增加「＋ 短语标题」入口：新建标题展开后（还没有短语时也可以）点它直接添加短语标题和内容，保存后可连续添加下一条",
+  "二级菜单里的标题行也可以长按拖动：展开状态下长按标题（点此复制那一行）拖动换标题位置，松手保存，单击仍复制标题"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["1.0.19","二级菜单左边可加标题（＋标题入口，无短语时也有）；展开状态下长按二级菜单主名称行也可拖动换位置"],
-  ["1.0.18","整体设置增加历史更新版本信息；主名称设置可勾选模糊搜索（跳字/拼音容错）；搜索结果带定位图标，点击居中滑到该条"],
-  ["1.0.17","主名称去掉复制一份；历史底部撤销/清除/添加，清除不弹确认；企业最近查询一键清空+恢复，退出后不可恢复；可勾选删历史同时清空剪贴板"],
-  ["1.0.16","存为模版改套用此模版：只留左边标题和分割线，主名称/内容/说明/照片清空自填"],
+  ["1.0.19","主名称改称标题（短语左格称短语标题）；二级菜单左边可加短语标题（＋短语标题入口，无短语时也有）；展开状态下长按二级菜单标题行也可拖动换位置"],
+  ["1.0.18","整体设置增加历史更新版本信息；标题设置可勾选模糊搜索（跳字/拼音容错）；搜索结果带定位图标，点击居中滑到该条"],
+  ["1.0.17","标题去掉复制一份；历史底部撤销/清除/添加，清除不弹确认；企业最近查询一键清空+恢复，退出后不可恢复；可勾选删历史同时清空剪贴板"],
+  ["1.0.16","存为模版改套用此模版：只留左边短语标题和分割线，标题/内容/说明/照片清空自填"],
   ["1.0.15","删除 iOS 版本；增加模版新建/套用；一键粘贴开关多条累积一次粘出；更新后首次打开弹最近更新确认框"],
-  ["1.0.14","主名称自定义分类：顶部筛选、新增/改名/删除/排序、移动到分类，备份包含分类"],
+  ["1.0.14","标题自定义分类：顶部筛选、新增/改名/删除/排序、移动到分类，备份包含分类"],
   ["1.0.13","全局美化（渐变配色、圆角卡片、悬浮导航、深色模式）并更换新图标"],
   ["1.0.12","编辑框长按支持全选/复制/粘贴/剪切"],
   ["1.0.11","照片与说明互换位置（照片左、说明右），说明可多行编辑"],
-  ["1.0.10","标题格两行（照片/说明同行、只标数字），标题显示字数多一点，长文本停顿2秒走动显示"],
+  ["1.0.10","短语标题格两行（照片/说明同行、只标数字），短语标题显示字数多一点，长文本停顿2秒走动显示"],
   ["1.0.9","分割线 ⋮ 可复制一条分割线，菜单可向上/向下插入分割线；说明字号加大一号"],
-  ["1.0.8","同一条短语分区域长按：标题拖动换位、内容弹菜单、图片拖动换位"],
-  ["1.0.7","⋮ 菜单增加向上/向下插入主名称、短语"],
+  ["1.0.8","同一条短语分区域长按：短语标题拖动换位、内容弹菜单、图片拖动换位"],
+  ["1.0.7","⋮ 菜单增加向上/向下插入标题、短语"],
   ["1.0.6","照片长按拖动换位，大图长按保存/编辑；底部导航企业与符号互换"],
   ["1.0.5","增加企业页：18 个平台免费查企业信息（跳网页）"],
   ["1.0.4","符号扩充到 28 类、去重 8959 个，箭头 591 个"],
@@ -269,7 +270,7 @@ function phrasePhotos(p){
   return p.photos;
 }
 (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-/* 分类：旧数据/旧备份没有 categories 时补空数组；主名称 catId 指向已删分类时清掉（变未分类） */
+/* 分类：旧数据/旧备份没有 categories 时补空数组；标题 catId 指向已删分类时清掉（变未分类） */
 function normalizeCategories(){
   if(!Array.isArray(S.categories))S.categories=[];
   var seen={};
@@ -286,7 +287,7 @@ function normalizeTemplates(){
 normalizeTemplates();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, symCat="全部", symExpanded={};
-var catFilter="all"; /* 主名称分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
+var catFilter="all"; /* 标题分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
 function resetGroupCollapse(gid){
@@ -294,7 +295,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的主名称后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新主名称（可改名选分类），主名称 ⋮「套用此模版」可复制整条结构（只留左边标题，主名称/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单左边点「＋ 标题」可直接添加标题和内容（新建主名称还没有短语时也有）；展开状态下长按二级菜单里的主名称行也可拖动换主名称位置。",
+ groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单左边点「＋ 短语标题」可直接添加短语标题和内容（新建标题还没有短语时也有）；展开状态下长按二级菜单里的标题行也可拖动换标题位置。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用，标题后面「一键清空」可清空最近查询，清空后点「恢复」可找回（退出 App 后不可恢复）。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
@@ -315,9 +316,9 @@ function writeClipboard(text){
   if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).then(function(){},function(){})}
   try{if(window.Android&&Android.vibrate)Android.vibrate(30)}catch(e){}
 }
-/* 一键粘贴开关打开时：短语/主名称/历史复制逐条累积，剪贴板里是多条换行拼接，
+/* 一键粘贴开关打开时：短语/标题/历史复制逐条累积，剪贴板里是多条换行拼接，
    在别处粘贴一次同时粘出多条；符号复制不累积（单符号直接覆盖）。
-   清空方式：主名称页累积条点「清空」，或关闭开关自动清空。 */
+   清空方式：标题页累积条点「清空」，或关闭开关自动清空。 */
 function doCopy(text,after,opts){
   if(S.settings.onePaste&&!(opts&&opts.noAccum)){
     pasteAccum.push(text);
@@ -416,8 +417,8 @@ $("photoViewer").addEventListener("click",function(e){
   if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return}
   closePhotoViewer();
 });
-/* 返回键/手势返回优先级：大图 → 弹窗/表单 → 非主名称页回主名称页 →
-   有展开的主名称则全部收起 → 清除搜索 → 弹出确认退出框（点退出才真退出） */
+/* 返回键/手势返回优先级：大图 → 弹窗/表单 → 非标题页回标题页 →
+   有展开的标题则全部收起 → 清除搜索 → 弹出确认退出框（点退出才真退出） */
 window.__onBack=function(){
   if($("photoEditor").classList.contains("open")){closePhotoEditor();return true}
   if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return true}
@@ -507,7 +508,7 @@ window.__onExportDone=function(ok){
   showToast(ok?"备份已保存":"已取消导出",true);
 };
 function importBackup(){
-  confirmSheet("导入备份会覆盖当前全部数据（主名称、短语、照片、历史、设置），确定继续吗？",function(){
+  confirmSheet("导入备份会覆盖当前全部数据（标题、短语、照片、历史、设置），确定继续吗？",function(){
     if(window.Android&&Android.importBackup){Android.importBackup();return}
     var inp=document.createElement("input");
     inp.type="file";inp.accept=".json,application/json,text/plain";inp.style.display="none";
@@ -550,7 +551,7 @@ function sortedGroups(){
   var arr=S.groups.slice();
   var mode=S.settings.groupSort;
   /* 插入/拖动/上移下移后按手动顺序原样显示，收藏/置顶不把插入位置顶走；
-     之后改排序方式、切换置顶优先或收藏/置顶主名称时恢复收藏/置顶优先 */
+     之后改排序方式、切换置顶优先或收藏/置顶标题时恢复收藏/置顶优先 */
   if(mode==="manual"&&S.settings.exactOrder)return arr;
   if(mode==="name")arr.sort(function(a,b){return a.name.localeCompare(b.name,"zh")});
   else if(mode==="created")arr.sort(function(a,b){return a.created-b.created});
@@ -590,9 +591,9 @@ function renderGroups(){
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   if(!list.length){
-    var emptyMsg=query?"没有搜到这个主名称（已跨全部分类搜索）"
-      :(catFilter==="all"?"还没有主名称<br>点右下角「＋添加」新建一个"
-      :"这个分类下还没有主名称<br>添加时选这个分类，或在主名称 ⋮ 里移动到分类");
+    var emptyMsg=query?"没有搜到这个标题（已跨全部分类搜索）"
+      :(catFilter==="all"?"还没有标题<br>点右下角「＋添加」新建一个"
+      :"这个分类下还没有标题<br>添加时选这个分类，或在标题 ⋮ 里移动到分类");
     return h+'<div class="empty">'+emptyMsg+"</div>";
   }
   list.forEach(function(g){
@@ -601,7 +602,7 @@ function renderGroups(){
     if(expanded[g.id]){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
       h+='<div class="gtitle" data-act="copyGroup" data-gid="'+g.id+'"><div class="t">'+esc(g.name)+'</div><span class="count">点此复制 · 长按拖动</span></div>';
-      h+='<div class="addTitleRow"><button class="addTitleBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 标题</button><div class="addTitleHint">点左边加标题，右边填要复制的内容，可连续添加</div></div>';
+      h+='<div class="addTitleRow"><button class="addTitleBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 短语标题</button><div class="addTitleHint">点左边加短语标题，右边填要复制的内容，可连续添加</div></div>';
       (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
         if(p.type==="divider"){
           var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
@@ -614,7 +615,7 @@ function renderGroups(){
           return;
         }
         h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow">'
-          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
+          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无短语标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
           +'<div class="ptext" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span></div>"
           +'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button></div>'
           +((p.note&&noteOpen[p.id]===true)||(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
@@ -632,21 +633,21 @@ function renderGroups(){
   return h;
 }
 function phraseRowHTML(title,text){
-  return '<div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(title||"")+'">'
+  return '<div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="短语标题" value="'+esc(title||"")+'">'
     +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容">'+esc(text||"")+"</textarea></div>";
 }
-/* insertAt 为空=普通添加（追加、同名合并）；为数字=在该位置插入新主名称（同名也不合并） */
+/* insertAt 为空=普通添加（追加、同名合并）；为数字=在该位置插入新标题（同名也不合并） */
 function addGroupSheet(insertAt,insertLabel){
-  openSheet("<h2>"+(insertAt==null?"添加主名称":insertLabel)+"</h2>"
-    +'<label class="lab">主名称（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
+  openSheet("<h2>"+(insertAt==null?"添加标题":insertLabel)+"</h2>"
+    +'<label class="lab">标题（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
     +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",(catFilter!=="all"&&catFilter!=="none")?catFilter:"")
-    +'<label class="lab">关联的快捷短语（标题在左、内容在右，复制时不复制标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
+    +'<label class="lab">关联的快捷短语（短语标题在左、内容在右，复制时不复制短语标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
     +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>');
   $("gAddRow").onclick=function(){$("gRows").insertAdjacentHTML("beforeend",phraseRowHTML("",""))};
   $("gCancel").onclick=closeSheet;
   function doSaveGroup(){
-    var name=$("gName").value.trim();if(!name){showToast("请先填主名称",true);return false}
+    var name=$("gName").value.trim();if(!name){showToast("请先填标题",true);return false}
     var rows=$("sheet").querySelectorAll(".phraseRow"),phrases=[];
     rows.forEach(function(r){var t=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;if(c.trim())phrases.push({id:uid(),title:t,text:c,pin:false})});
     var catId=$("gCat")?$("gCat").value:"";
@@ -662,7 +663,7 @@ function addGroupSheet(insertAt,insertLabel){
     var ex=S.groups.filter(function(g){return g.name===name})[0];
     if(ex){ex.phrases=ex.phrases.concat(phrases);if(catId)ex.catId=catId;expanded[ex.id]=true}
     else{var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};if(catId)g.catId=catId;S.groups.push(g);expanded[g.id]=true}
-    save();closeSheet();render();showToast(ex?"已合并到同名主名称":"已添加",true);
+    save();closeSheet();render();showToast(ex?"已合并到同名标题":"已添加",true);
     return true;
   }
   $("gSave").onclick=doSaveGroup;
@@ -684,9 +685,9 @@ function addPhraseSheet(gid,count,insertAt,insertLabel){
   }
   openSheet("<h2>"+(insertAt==null?"新增快捷短语":insertLabel)+" · "+esc(g.name)+"</h2>"
     +(count?'<div class="hint">本次已添加 '+count+' 条，可继续添加下一条</div>':"")
-    +'<label class="lab">标题（左） / 需要复制的内容（右）</label>'+phraseRowHTML("","")
+    +'<label class="lab">短语标题（左） / 需要复制的内容（右）</label>'+phraseRowHTML("","")
     +'<div id="apNoteWrap" style="display:none"><label class="lab">说明（可选，可多行换行，显示在照片右侧小字，不参与复制）</label><textarea id="apNote" rows="4" maxlength="5000" placeholder="这条短语的说明，如用途、注意事项（可多行，点回车换行）"></textarea></div>'
-    +'<div id="apPhotoWrap" style="display:none"><label class="lab">照片（可多张，不参与复制，双击标题展开/收起）</label><div class="photoPrev" id="apPhotoPrev"></div></div>'
+    +'<div id="apPhotoWrap" style="display:none"><label class="lab">照片（可多张，不参与复制，双击短语标题展开/收起）</label><div class="photoPrev" id="apPhotoPrev"></div></div>'
     +'<div class="triRow"><button class="addPhraseBtn addDivBtn qBtn" id="apDivider">＋ 分割线</button><button class="addPhraseBtn addDivBtn qBtn" id="apNoteBtn">＋ 说明</button><button class="addPhraseBtn addDivBtn hBtn" id="apPhotoBtn">＋ 添加照片</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="apDone">完成</button><button class="btn pri" id="apSave">保存并继续添加</button></div>');
   var row=$("sheet").querySelector(".phraseRow");
@@ -736,7 +737,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel){
     var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
     var added=count,divAt=insertAt,nextAt=insertAt;
     if(c.trim()){putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});added=count+1;if(insertAt!=null){divAt=insertAt+1;nextAt=insertAt+2}}
-    else if(t||noteVal()||photosData.length){showToast("内容不能为空，填上内容或清空标题/说明/照片再加分割线",true);return}
+    else if(t||noteVal()||photosData.length){showToast("内容不能为空，填上内容或清空短语标题/说明/照片再加分割线",true);return}
     else if(insertAt!=null)nextAt=insertAt+1;
     save();render();
     dividerSheet(gid,null,function(){addPhraseSheet(gid,added,nextAt,insertLabel)},divAt);
@@ -769,7 +770,7 @@ function dividerSheet(gid,pid,after,insertAt,titleLabel){
 function noteSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   openSheet("<h2>"+(p.note?"编辑说明":"添加说明")+"</h2>"
-    +'<label class="lab">说明（可多行换行，显示在照片右侧小字，不参与复制；单击标题可展开/收起）</label>'
+    +'<label class="lab">说明（可多行换行，显示在照片右侧小字，不参与复制；单击短语标题可展开/收起）</label>'
     +'<textarea id="ntText" rows="4" maxlength="5000" placeholder="如用途、注意事项（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
     +'<div class="btnRow">'+(p.note?'<button class="btn sec" id="ntClear">清空说明</button>':'<button class="btn sec" id="ntCancel">取消</button>')
     +'<button class="btn pri" id="ntSave">保存说明</button></div>');
@@ -782,9 +783,9 @@ function noteSheet(gid,pid){
 }
 function editPhraseSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
-  openSheet("<h2>编辑短语</h2><label class=\"lab\">标题（左） / 内容（右）</label>"+phraseRowHTML(p.title,p.text)
+  openSheet("<h2>编辑短语</h2><label class=\"lab\">短语标题（左） / 内容（右）</label>"+phraseRowHTML(p.title,p.text)
     +'<label class="lab">说明（可选，可多行换行，显示在照片右侧小字，不参与复制）</label><textarea id="epNote" rows="4" maxlength="5000" placeholder="这条短语的说明（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
-    +'<label class="lab">照片（可选，可多张，不参与复制，双击标题展开/收起）</label><div id="epPhotoWrap"></div>'
+    +'<label class="lab">照片（可选，可多张，不参与复制，双击短语标题展开/收起）</label><div id="epPhotoWrap"></div>'
     +'<button class="addPhraseBtn addDivBtn" id="epPhotoBtn" style="margin-top:8px"></button>'
     +'<div class="btnRow"><button class="btn sec" id="epCancel">取消</button><button class="btn pri" id="epSave">保存</button></div>');
   var epPhotos=phrasePhotos(p).slice();
@@ -809,11 +810,11 @@ function editPhraseSheet(gid,pid){
 }
 function renameGroupSheet(gid){
   var g=findGroup(gid);
-  openSheet('<h2>重命名主名称</h2><label class="lab">主名称</label><input type="text" id="rn" maxlength="100" value="'+esc(g.name)+'">'
+  openSheet('<h2>重命名标题</h2><label class="lab">标题</label><input type="text" id="rn" maxlength="100" value="'+esc(g.name)+'">'
     +'<label class="lab">分类</label>'+categorySelectHTML("rnCat",g.catId||"")
     +'<div class="btnRow"><button class="btn sec" id="rnCancel">取消</button><button class="btn pri" id="rnSave">保存</button></div>');
   $("rnCancel").onclick=closeSheet;
-  function doRename(){var v=$("rn").value.trim();if(!v){showToast("主名称不能为空",true);return false}g.name=v;var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();render();return true}
+  function doRename(){var v=$("rn").value.trim();if(!v){showToast("标题不能为空",true);return false}g.name=v;var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();render();return true}
   $("rnSave").onclick=doRename;
   sheetDismiss=function dismissRename(){if(!doRename())sheetDismiss=dismissRename};
 }
@@ -824,7 +825,7 @@ function insertGroupAt(gid,dir){
   S.groups=sortedGroups();
   var idx=S.groups.findIndex(function(g){return g.id===gid});
   if(idx<0)return;
-  addGroupSheet(dir<0?idx:idx+1,dir<0?"向上插入主名称":"向下插入主名称");
+  addGroupSheet(dir<0?idx:idx+1,dir<0?"向上插入标题":"向下插入标题");
 }
 function insertPhraseAt(gid,pid,dir){
   var g=findGroup(gid);if(!g)return;
@@ -840,7 +841,7 @@ function insertDividerAt(gid,pid,dir){
   if(idx<0)return;
   dividerSheet(gid,null,null,dir<0?idx:idx+1,dir<0?"向上插入分割线":"向下插入分割线");
 }
-/* ---------- 主名称分类：自定义新增/改名/删除/排序；删除分类不删主名称 ---------- */
+/* ---------- 标题分类：自定义新增/改名/删除/排序；删除分类不删标题 ---------- */
 function categorySheet(cid,afterCreate){
   var c=cid?findCategory(cid):null;
   openSheet("<h2>"+(c?"改分类名":"新增分类")+"</h2>"
@@ -862,7 +863,7 @@ function categorySheet(cid,afterCreate){
 }
 function categoryManageSheet(){
   var h="<h2>管理分类</h2>";
-  if(!S.categories.length)h+='<div class="hint">还没有分类。点下面「＋ 新增分类」自己建，如工作、生活、车辆。建好后添加主名称时可选分类，也可在主名称 ⋮ 里移动到分类。</div>';
+  if(!S.categories.length)h+='<div class="hint">还没有分类。点下面「＋ 新增分类」自己建，如工作、生活、车辆。建好后添加标题时可选分类，也可在标题 ⋮ 里移动到分类。</div>';
   S.categories.forEach(function(c,i){
     h+='<div class="catRow"><div class="nm">'+esc(c.name)+' <span class="count">'+catCount(c.id)+' 个</span></div>'
       +'<button data-catup="'+c.id+'"'+(i===0?' disabled style="opacity:.35"':"")+'>上移</button>'
@@ -871,7 +872,7 @@ function categoryManageSheet(){
       +'<button class="danger" data-catdel="'+c.id+'">删除</button></div>';
   });
   h+='<button class="addPhraseBtn" id="catAdd">＋ 新增分类</button>'
-    +'<div class="hint">删除分类不会删除主名称，里面的主名称会变成未分类。</div>'
+    +'<div class="hint">删除分类不会删除标题，里面的标题会变成未分类。</div>'
     +'<div class="btnRow"><button class="btn pri" id="catDone">完成</button></div>';
   openSheet(h);
   $("catAdd").onclick=function(){categorySheet(null)};
@@ -883,11 +884,11 @@ function categoryManageSheet(){
   bindAttr("data-catrename",function(id){categorySheet(id)});
   bindAttr("data-catdel",function(id){
     var c=findCategory(id);if(!c)return;
-    confirmSheet("删除分类「"+c.name+"」？里面的 "+catCount(id)+" 个主名称不会被删除，会变成未分类。",function(){
+    confirmSheet("删除分类「"+c.name+"」？里面的 "+catCount(id)+" 个标题不会被删除，会变成未分类。",function(){
       S.groups.forEach(function(g){if(g.catId===id)delete g.catId});
       S.categories=S.categories.filter(function(x){return x.id!==id});
       if(catFilter===id)catFilter="all";
-      save();render();showToast("分类已删除，主名称已变未分类",true);
+      save();render();showToast("分类已删除，标题已变未分类",true);
       categoryManageSheet();
     });
   });
@@ -902,12 +903,12 @@ function moveGroupCategorySheet(gid){
   menuSheet("移动到分类 · "+g.name,items);
 }
 
-/* ---------- 模版：新建/编辑/删除/套用此模版/套用生成主名称 ---------- */
+/* ---------- 模版：新建/编辑/删除/套用此模版/套用生成标题 ---------- */
 function findTemplate(id){return (S.templates||[]).filter(function(t){return t.id===id})[0]}
 function templatePhraseCount(t){return t.phrases.filter(function(p){return p.type!=="divider"}).length}
 function templateManageSheet(){
   var h="<h2>模版</h2>";
-  if(!S.templates.length)h+='<div class="hint">还没有模版。点下面「＋ 新建模版」自己建（模版名+多条短语），或在主名称 ⋮ 里「套用此模版」复制结构。套用模版可一键生成一个带全部短语的新主名称。</div>';
+  if(!S.templates.length)h+='<div class="hint">还没有模版。点下面「＋ 新建模版」自己建（模版名+多条短语），或在标题 ⋮ 里「套用此模版」复制结构。套用模版可一键生成一个带全部短语的新标题。</div>';
   S.templates.forEach(function(t){
     h+='<div class="catRow"><div class="nm">'+esc(t.name)+' <span class="count">'+templatePhraseCount(t)+' 条</span></div>'
       +'<button data-tplapply="'+t.id+'">套用</button>'
@@ -925,7 +926,7 @@ function templateManageSheet(){
   bindAttr("data-tpledit",function(id){templateEditSheet(id)});
   bindAttr("data-tpldel",function(id){
     var t=findTemplate(id);if(!t)return;
-    confirmSheet("删除模版「"+t.name+"」？已套用生成的主名称不受影响。",function(){
+    confirmSheet("删除模版「"+t.name+"」？已套用生成的标题不受影响。",function(){
       S.templates=S.templates.filter(function(x){return x.id!==id});
       save();render();showToast("模版已删除",true);templateManageSheet();
     });
@@ -934,7 +935,7 @@ function templateManageSheet(){
 function tplRowHTML(p){
   if(p&&p.type==="divider")
     return '<div class="rowLR phraseRow tplDivRow"><input type="text" class="tIn" maxlength="30" placeholder="分割线中间文字（可空）" value="'+esc(p.label||"")+'"><div class="hint">分割线</div></div>';
-  return '<div class="tplRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(p?p.title||"":"")+'">'
+  return '<div class="tplRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="短语标题" value="'+esc(p?p.title||"":"")+'">'
     +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容">'+esc(p?p.text||"":"")+'</textarea></div>'
     +'<input type="text" class="nIn" maxlength="5000" placeholder="说明（可选，不参与复制）" value="'+esc(p?p.note||"":"")+'" style="margin-top:6px"></div>';
 }
@@ -943,7 +944,7 @@ function templateEditSheet(tid){
   var rows=t&&t.phrases.length?t.phrases.map(tplRowHTML).join(""):tplRowHTML(null);
   openSheet("<h2>"+(t?"编辑模版":"新建模版")+"</h2>"
     +'<label class="lab">模版名称</label><input type="text" id="tplName" maxlength="100" placeholder="如：收货信息 / 车辆资料" value="'+esc(t?t.name:"")+'">'
-    +'<label class="lab">模版短语（标题在左、内容在右，可带说明）</label><div id="tplRows">'+rows+"</div>"
+    +'<label class="lab">模版短语（短语标题在左、内容在右，可带说明）</label><div id="tplRows">'+rows+"</div>"
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplAddDiv">＋ 分割线</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模版</button></div>');
   $("tplAddRow").onclick=function(){$("tplRows").insertAdjacentHTML("beforeend",tplRowHTML(null))};
@@ -970,13 +971,13 @@ function applyThisTemplateSheet(gid){
   var g=findGroup(gid);if(!g)return;
   var cnt=g.phrases.filter(function(p){return p.type!=="divider"}).length;
   openSheet("<h2>套用此模版</h2>"
-    +'<label class="lab">新主名称（自己填写）</label><input type="text" id="tplGName" maxlength="100" placeholder="填写新主名称" value="">'
+    +'<label class="lab">新标题（自己填写）</label><input type="text" id="tplGName" maxlength="100" placeholder="填写新标题" value="">'
     +'<label class="lab">分类（可不选）</label>'+categorySelectHTML("tplCat",g.catId||"")
-    +'<div class="hint">复制「'+esc(g.name)+'」的整条结构生成新主名称：只保留左边 '+cnt+' 条短语标题和分割线，主名称、每条内容、说明、照片全部清空，内容自己填写。同名已存在时自动加序号。</div>'
+    +'<div class="hint">复制「'+esc(g.name)+'」的整条结构生成新标题：只保留左边 '+cnt+' 条短语标题和分割线，标题、每条内容、说明、照片全部清空，内容自己填写。同名已存在时自动加序号。</div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">套用生成</button></div>');
   $("tplCancel").onclick=closeSheet;
   $("tplApply").onclick=function(){
-    var name=$("tplGName").value.trim();if(!name){showToast("请先填写新主名称",true);return}
+    var name=$("tplGName").value.trim();if(!name){showToast("请先填写新标题",true);return}
     var base=name,n=2;
     while(S.groups.some(function(x){return x.name===name}))name=base+(n++);
     var phrases=g.phrases.map(function(p){
@@ -998,13 +999,13 @@ function applyThisTemplateSheet(gid){
 function applyTemplateSheet(tid){
   var t=findTemplate(tid);if(!t)return;
   openSheet("<h2>套用模版 · "+esc(t.name)+"</h2>"
-    +'<label class="lab">生成的主名称（可改）</label><input type="text" id="tplGName" maxlength="100" value="'+esc(t.name.replace(/模版$/,"")||t.name)+'">'
+    +'<label class="lab">生成的标题（可改）</label><input type="text" id="tplGName" maxlength="100" value="'+esc(t.name.replace(/模版$/,"")||t.name)+'">'
     +'<label class="lab">分类（可不选）</label>'+categorySelectHTML("tplCat",(catFilter!=="all"&&catFilter!=="none")?catFilter:"")
-    +'<div class="hint">将生成一个新主名称，带模版里的 '+templatePhraseCount(t)+' 条短语。同名已存在时自动加序号，不合并、不覆盖。</div>'
+    +'<div class="hint">将生成一个新标题，带模版里的 '+templatePhraseCount(t)+' 条短语。同名已存在时自动加序号，不合并、不覆盖。</div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">套用生成</button></div>');
   $("tplCancel").onclick=function(){templateManageSheet()};
   $("tplApply").onclick=function(){
-    var name=$("tplGName").value.trim();if(!name){showToast("主名称不能为空",true);return}
+    var name=$("tplGName").value.trim();if(!name){showToast("标题不能为空",true);return}
     var base=name,n=2;
     while(S.groups.some(function(g){return g.name===name}))name=base+(n++);
     var phrases=t.phrases.map(function(p){
@@ -1025,17 +1026,17 @@ function applyTemplateSheet(tid){
 function groupMenu(gid){
   var g=findGroup(gid),idx=S.groups.indexOf(g);
   menuSheet(g.name,[
-    {label:"复制主名称",fn:function(){doCopy(g.name)}},
+    {label:"复制标题",fn:function(){doCopy(g.name)}},
     {label:"重命名",fn:function(){renameGroupSheet(gid)}},
     {label:"移动到分类"+(g.catId&&findCategory(g.catId)?"（当前："+findCategory(g.catId).name+"）":"（当前：未分类）"),fn:function(){moveGroupCategorySheet(gid)}},
     {label:"套用此模版",fn:function(){applyThisTemplateSheet(gid)}},
-    {label:"向上插入主名称",fn:function(){insertGroupAt(gid,-1)}},
-    {label:"向下插入主名称",fn:function(){insertGroupAt(gid,1)}},
+    {label:"向上插入标题",fn:function(){insertGroupAt(gid,-1)}},
+    {label:"向下插入标题",fn:function(){insertGroupAt(gid,1)}},
     {label:"上移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,-1)){save();render()}}},
     {label:"下移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,1)){save();render()}}},
-    {label:g.fav?"取消收藏":"⭐ 收藏主名称",fn:function(){g.fav=!g.fav;S.settings.exactOrder=false;save();render()}},
+    {label:g.fav?"取消收藏":"⭐ 收藏标题",fn:function(){g.fav=!g.fav;S.settings.exactOrder=false;save();render()}},
     {label:g.pin?"取消置顶":"置顶",fn:function(){g.pin=!g.pin;S.settings.exactOrder=false;save();render()}},
-    {label:"删除主名称",danger:true,fn:function(){confirmSheet("删除「"+g.name+"」及其全部短语？",function(){S.groups.splice(idx,1);save();render()})}}
+    {label:"删除标题",danger:true,fn:function(){confirmSheet("删除「"+g.name+"」及其全部短语？",function(){S.groups.splice(idx,1);save();render()})}}
   ]);
 }
 function phraseMenu(gid,pid,fromContent){
@@ -1057,7 +1058,7 @@ function phraseMenu(gid,pid,fromContent){
   /* 内容区长按菜单：只有复制/编辑/收藏/说明/照片/复制一份/删除，
      不要移动（上移/下移）、插入、置顶——那些只在 ⋮ 菜单里。 */
   var items=[
-    {label:"复制内容（不含标题）",fn:function(){doCopy(p.text)}},
+    {label:"复制内容（不含短语标题）",fn:function(){doCopy(p.text)}},
     {label:"编辑短语",fn:function(){editPhraseSheet(gid,pid)}},
     {label:p.fav?"取消收藏":"⭐ 收藏短语",fn:function(){p.fav=!p.fav;delete g.exactOrder;save();render();showToast(p.fav?"已收藏，排在最前":"已取消收藏",true)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
@@ -1706,7 +1707,7 @@ function dotsMenu(){
     if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",fn:function(){clearPasteAccum();render()}});
     items.push({label:"展开全部",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});render()}});
     items.push({label:"收起全部",fn:function(){expanded={};render()}});
-    menuSheet("主名称 · 排序等",items);
+    menuSheet("标题 · 排序等",items);
   }else if(tab==="history"){
     menuSheet("历史记录",[
       {label:"按时间排序",checked:S.settings.historySort==="time",fn:function(){S.settings.historySort="time";save();render()}},
@@ -1742,7 +1743,7 @@ function dotsMenu(){
     menuSheet("整体设置",items);
   }
 }
-/* ---------- 长标题/长内容走动显示 ----------
+/* ---------- 长短语标题/长内容走动显示 ----------
    单行溢出才走动：开头停顿 2 秒 -> 横向走动到末尾 -> 停顿 2 秒 -> 回到开头循环。
    只变换内层文字，不影响点击复制、分区长按与拖动排序；离屏/切后台暂停。 */
 var marqueeObserver=null,marqueeAnimations=[],marqueeSetupToken=0,marqueeResizeTimer=null;
@@ -1796,8 +1797,8 @@ document.addEventListener("visibilitychange",function(){
   });
 });
 /* ---------- render & events ---------- */
-var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号",company:"快捷短语 · 查企业"};
-var PLACE={groups:"搜索主名称（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",company:"输入企业名 / 信用代码 / 法人名"};
+var TITLES={groups:"快捷短语 · 标题",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号",company:"快捷短语 · 查企业"};
+var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",company:"输入企业名 / 信用代码 / 法人名"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
@@ -1884,8 +1885,8 @@ $("main").addEventListener("click",function(e){
     doCopy(p.text,function(){autoScrollAfter(row,isLast,card)});
   }
   else if(act==="ptitle"){
-    /* 单击标题展开/收起说明；双击标题展开/收起照片（没照片双击无动作）。
-       延迟约300ms判定单击，避免双击时先切换说明造成闪烁。标题不复制。 */
+    /* 单击短语标题展开/收起说明；双击短语标题展开/收起照片（没照片双击无动作）。
+       延迟约300ms判定单击，避免双击时先切换说明造成闪烁。短语标题不复制。 */
     var now=Date.now();
     if(lastTitleTap.pid===pid&&now-lastTitleTap.ts<350){
       clearTimeout(lastTitleTap.timer);
@@ -1921,15 +1922,15 @@ $("main").addEventListener("click",function(e){
    Before activation we do NOT preventDefault, so normal scrolling works and
    the browser's touchcancel simply cancels the pending long-press. */
 /* 同一条短语分区域长按（单击行为不变）：
-   标题区（及行内空白）长按 = 拖动整条短语换位置；
+   短语标题区（及行内空白）长按 = 拖动整条短语换位置；
    内容区 / 说明区长按 = 弹出菜单（复制/编辑/收藏/删除等，无移动/插入/置顶），不触发复制；
    照片区长按 = 拖动换图片位置（bindInlinePhotoDrag 单独绑定，这里放行）；
-   分割线整行长按拖动；主名称行长按拖动。 */
+   分割线整行长按拖动；标题行长按拖动。 */
 function phraseLongPressZone(el,target){
   if(!el.classList.contains("phrase")||el.classList.contains("dividerRow"))return "drag";
   if(target.closest(".pphoto"))return "photo";
   if(target.closest(".ptext")||target.closest(".pnote"))return "menu";
-  return "drag"; /* 标题区与行内空白 */
+  return "drag"; /* 短语标题区与行内空白 */
 }
 function bindDrag(){
   document.querySelectorAll(".groupCard > .ghead, .gtitle, .phrase").forEach(function(el){
