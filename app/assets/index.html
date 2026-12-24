@@ -244,13 +244,14 @@ input[type=text],select{min-height:48px}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.24"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.25"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "第三页「企业」改为「便签」：可储存长文本，支持新建/编辑/删除、搜索、置顶/收藏、长按复制全文，显示字数；企业查询与最近查询已去掉",
-  "便签数据保存在本地并包含在备份里；旧备份可正常导入（企业最近查询字段自动忽略）"
+  "标题页右上角 ⋮ 增加「搜索二级标题内容」勾选：打开后搜索同时匹配标题名、短语标题和短语内容，命中的标题可点 📍 定位；关闭只搜标题名",
+  "该设置会保存并包含在备份里"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.25","标题设置可勾选搜索二级标题内容：打开后搜索同时匹配标题名、短语标题与短语内容，命中标题带定位图标；关闭只搜标题名，设置进备份"],
   ["1.0.24","第三页企业改便签页：储存长文本，新建/编辑/删除、列表预览、搜索、置顶/收藏、长按复制全文/删除、字数显示，备份包含便签；去掉企业查询与最近查询，旧备份兼容"],
   ["1.0.23","四个页面顶栏去掉「快捷短语 ·」前缀，只显示页名（标题/历史/企业/符号），顶栏更简洁"],
   ["1.0.22","标题页添加按钮移到顶部「说明」左边，去掉右下角悬浮添加（历史页底部添加保留）；点添加时有展开项会自动收起全部展开项再打开添加表单；全局按钮尺寸均衡（小按钮40px/常规44~48px/主按钮52px），各页高度内边距间距统一；App 图标换二次元风格吉祥物（青绿双马尾抱复制卡片）；状态栏改与顶栏渐变衔接（深色同步）"],
@@ -278,7 +279,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -330,7 +331,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
+ groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
  notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。长按便签或点 ⋮ 可复制全文、置顶、收藏或删除；置顶和收藏的排在前面。顶部搜索可按标题或正文搜。便签保存在本地并包含在备份里。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
@@ -521,6 +522,14 @@ function nameMatches(name,q){
   if(full.indexOf(ql)>=0||initials.indexOf(ql)>=0)return true;
   return fuzzy&&(isSubseq(ql,full)||isSubseq(ql,initials));
 }
+function groupMatches(g,q){
+  if(nameMatches(g.name,q))return true;
+  if(!(S.settings&&S.settings.searchPhrases))return false;
+  return (g.phrases||[]).some(function(p){
+    if(p.type==="divider")return !!(p.label&&nameMatches(p.label,q));
+    return nameMatches(p.title||"",q)||nameMatches(p.content||"",q);
+  });
+}
 /* ---------- 导出备份 / 导入恢复 ---------- */
 function exportBackup(){
   var payload={app:"quick-phrases",backupVersion:1,exportedAt:new Date().toISOString(),data:S};
@@ -616,7 +625,7 @@ function categorySelectHTML(id,selected){
 function renderGroups(){
   /* 搜索跨全部分类；无搜索词时按当前分类筛选 */
   var list=sortedGroups().filter(function(g){
-    if(query)return nameMatches(g.name,query);
+    if(query)return groupMatches(g,query);
     if(catFilter==="all")return true;
     if(catFilter==="none")return !g.catId;
     return g.catId===catFilter;
@@ -1793,6 +1802,7 @@ function dotsMenu(){
     var sorts=[["manual","手动排序（长按拖动）"],["recent","按最近使用"],["name","按名称"],["created","按添加时间"]];
     var items=sorts.map(function(s){return{label:s[1],checked:S.settings.groupSort===s[0],fn:function(){S.settings.groupSort=s[0];S.settings.exactOrder=false;save();render()}}});
     items.push({label:"置顶优先",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();dotsMenu()}});
+    items.push({label:"搜索二级标题内容（短语标题/内容）",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();render();dotsMenu()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();render();dotsMenu()}});
     items.push({label:"管理分类（新增/改名/删除/排序）",fn:function(){categoryManageSheet()}});
     items.push({label:"模版（新建/套用/管理）",fn:function(){templateManageSheet()}});
