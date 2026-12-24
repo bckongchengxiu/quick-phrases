@@ -217,7 +217,7 @@ body.drag-lock{overscroll-behavior:none}
 "use strict";
 var KEY="supercopy_v1";
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],history:[],settings:{sep:"\n",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -239,6 +239,13 @@ function normalizeCategories(){
   (S.groups||[]).forEach(function(g){if(g.catId&&!seen[g.catId])delete g.catId});
 }
 normalizeCategories();
+/* 模版：旧数据/旧备份没有 templates 时补空数组 */
+function normalizeTemplates(){
+  if(!Array.isArray(S.templates))S.templates=[];
+  S.templates=S.templates.filter(function(t){return t&&t.id&&t.name});
+  S.templates.forEach(function(t){if(!Array.isArray(t.phrases))t.phrases=[]});
+}
+normalizeTemplates();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, symCat="全部", symExpanded={};
 var catFilter="all"; /* 主名称分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
@@ -249,7 +256,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新主名称（可改名选分类），主名称 ⋮ 可「存为模版」。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
@@ -261,14 +268,34 @@ function showToast(msg,force){
   var t=$("toast");t.textContent=msg;t.style.display="block";
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},1000);
 }
-function doCopy(text,after){
+var pasteAccum=[]; /* 一键粘贴累积（仅本次会话，关闭开关/点清空即清） */
+function writeClipboard(text){
   var ok=false;
   try{if(window.Android&&Android.copy)ok=Android.copy(text)}catch(e){}
   if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).then(function(){},function(){})}
   try{if(window.Android&&Android.vibrate)Android.vibrate(30)}catch(e){}
+}
+/* 一键粘贴开关打开时：短语/主名称/历史复制逐条累积，剪贴板里是多条换行拼接，
+   在别处粘贴一次同时粘出多条；符号复制不累积（单符号直接覆盖）。
+   清空方式：主名称页累积条点「清空」，或关闭开关自动清空。 */
+function doCopy(text,after,opts){
+  if(S.settings.onePaste&&!(opts&&opts.noAccum)){
+    pasteAccum.push(text);
+    writeClipboard(pasteAccum.join("\n"));
+    showToast("✓ 已累积 "+pasteAccum.length+" 条，粘贴一次全出来",true);
+    addHistory(text);
+    if(tab==="groups")render();
+    if(after)after();
+    return;
+  }
+  writeClipboard(text);
   showToast("✓ 已复制");
   addHistory(text);
   if(after)after();
+}
+function clearPasteAccum(silent){
+  pasteAccum=[];
+  if(!silent)showToast("一键粘贴累积已清空",true);
 }
 function addHistory(text){
   if(S.settings.pauseHistory||!text)return;
@@ -461,7 +488,7 @@ window.__onImportBackup=function(json){
     for(var k in dflt)if(data.settings[k]==null)data.settings[k]=dflt[k];
     S=data;
     (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-    normalizeCategories(); /* 旧备份无分类字段也能导入；新备份恢复分类与归属 */
+    normalizeCategories();normalizeTemplates();clearPasteAccum(true); /* 旧备份无分类/模版字段也能导入；新备份恢复分类、模版与归属 */
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){showToast("导入失败：本地空间不足",true);return}
     tab="groups";closeSheet();render();
@@ -512,6 +539,8 @@ function renderGroups(){
     return g.catId===catFilter;
   });
   var h=catBarHTML();
+  if(S.settings.onePaste&&pasteAccum.length)
+    h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   if(!list.length){
     var emptyMsg=query?"没有搜到这个主名称（已跨全部分类搜索）"
       :(catFilter==="all"?"还没有主名称<br>点右下角「＋添加」新建一个"
@@ -823,12 +852,123 @@ function moveGroupCategorySheet(gid){
   items.push({label:"＋ 新增分类并移入",fn:function(){categorySheet(null,function(nc){g.catId=nc.id})}});
   menuSheet("移动到分类 · "+g.name,items);
 }
+
+/* ---------- 模版：新建/编辑/删除/存为模版/套用生成主名称 ---------- */
+function findTemplate(id){return (S.templates||[]).filter(function(t){return t.id===id})[0]}
+function templatePhraseCount(t){return t.phrases.filter(function(p){return p.type!=="divider"}).length}
+function templateManageSheet(){
+  var h="<h2>模版</h2>";
+  if(!S.templates.length)h+='<div class="hint">还没有模版。点下面「＋ 新建模版」自己建（模版名+多条短语），或在主名称 ⋮ 里「存为模版」。套用模版可一键生成一个带全部短语的新主名称。</div>';
+  S.templates.forEach(function(t){
+    h+='<div class="catRow"><div class="nm">'+esc(t.name)+' <span class="count">'+templatePhraseCount(t)+' 条</span></div>'
+      +'<button data-tplapply="'+t.id+'">套用</button>'
+      +'<button data-tpledit="'+t.id+'">编辑</button>'
+      +'<button class="danger" data-tpldel="'+t.id+'">删除</button></div>';
+  });
+  h+='<button class="addPhraseBtn" id="tplAdd">＋ 新建模版</button>'
+    +'<div class="btnRow"><button class="btn pri" id="tplDone">完成</button></div>';
+  openSheet(h);
+  $("tplAdd").onclick=function(){templateEditSheet(null)};
+  $("tplDone").onclick=function(){closeSheet();render()};
+  sheetDismiss=function(){closeSheet();render()};
+  function bindAttr(attr,fn){$("sheet").querySelectorAll("["+attr+"]").forEach(function(b){b.onclick=function(){fn(b.getAttribute(attr))}})}
+  bindAttr("data-tplapply",function(id){applyTemplateSheet(id)});
+  bindAttr("data-tpledit",function(id){templateEditSheet(id)});
+  bindAttr("data-tpldel",function(id){
+    var t=findTemplate(id);if(!t)return;
+    confirmSheet("删除模版「"+t.name+"」？已套用生成的主名称不受影响。",function(){
+      S.templates=S.templates.filter(function(x){return x.id!==id});
+      save();render();showToast("模版已删除",true);templateManageSheet();
+    });
+  });
+}
+function tplRowHTML(p){
+  if(p&&p.type==="divider")
+    return '<div class="rowLR phraseRow tplDivRow"><input type="text" class="tIn" maxlength="30" placeholder="分割线中间文字（可空）" value="'+esc(p.label||"")+'"><div class="hint">分割线</div></div>';
+  return '<div class="tplRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(p?p.title||"":"")+'">'
+    +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容">'+esc(p?p.text||"":"")+'</textarea></div>'
+    +'<input type="text" class="nIn" maxlength="5000" placeholder="说明（可选，不参与复制）" value="'+esc(p?p.note||"":"")+'" style="margin-top:6px"></div>';
+}
+function templateEditSheet(tid){
+  var t=tid?findTemplate(tid):null;
+  var rows=t&&t.phrases.length?t.phrases.map(tplRowHTML).join(""):tplRowHTML(null);
+  openSheet("<h2>"+(t?"编辑模版":"新建模版")+"</h2>"
+    +'<label class="lab">模版名称</label><input type="text" id="tplName" maxlength="100" placeholder="如：收货信息 / 车辆资料" value="'+esc(t?t.name:"")+'">'
+    +'<label class="lab">模版短语（标题在左、内容在右，可带说明）</label><div id="tplRows">'+rows+"</div>"
+    +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplAddDiv">＋ 分割线</button></div>'
+    +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模版</button></div>');
+  $("tplAddRow").onclick=function(){$("tplRows").insertAdjacentHTML("beforeend",tplRowHTML(null))};
+  $("tplAddDiv").onclick=function(){$("tplRows").insertAdjacentHTML("beforeend",tplRowHTML({type:"divider",label:""}))};
+  $("tplCancel").onclick=function(){templateManageSheet()};
+  function doSaveTpl(){
+    var name=$("tplName").value.trim();if(!name){showToast("请先填模版名称",true);return false}
+    var phrases=[];
+    $("sheet").querySelectorAll("#tplRows > div").forEach(function(r){
+      if(r.classList.contains("tplDivRow")){phrases.push({type:"divider",label:r.querySelector(".tIn").value.trim()});return}
+      var ti=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;
+      if(c.trim())phrases.push({title:ti,text:c,note:r.querySelector(".nIn").value.trim()});
+    });
+    if(t){t.name=name;t.phrases=phrases}
+    else S.templates.push({id:uid(),name:name,phrases:phrases});
+    save();render();showToast(t?"模版已保存":"模版已新建",true);templateManageSheet();
+    return true;
+  }
+  $("tplSave").onclick=doSaveTpl;
+  sheetDismiss=function(){templateManageSheet()};
+  setTimeout(function(){$("tplName").focus()},50);
+}
+function saveAsTemplateSheet(gid){
+  var g=findGroup(gid);if(!g)return;
+  openSheet("<h2>存为模版</h2>"
+    +'<label class="lab">模版名称</label><input type="text" id="tplName" maxlength="100" value="'+esc(g.name+"模版")+'">'
+    +'<div class="hint">把「'+esc(g.name)+'」的 '+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条短语（标题/内容/说明/分割线）存成模版，不含照片。之后套用可一键生成同样的主名称。</div>'
+    +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模版</button></div>');
+  $("tplCancel").onclick=closeSheet;
+  $("tplSave").onclick=function(){
+    var name=$("tplName").value.trim();if(!name){showToast("请先填模版名称",true);return}
+    var phrases=g.phrases.map(function(p){
+      return p.type==="divider"?{type:"divider",label:p.label||""}:{title:p.title||"",text:p.text,note:p.note||""};
+    });
+    S.templates.push({id:uid(),name:name,phrases:phrases});
+    save();closeSheet();render();showToast("已存为模版「"+name+"」",true);
+  };
+  sheetDismiss=closeSheet;
+  setTimeout(function(){$("tplName").focus()},50);
+}
+function applyTemplateSheet(tid){
+  var t=findTemplate(tid);if(!t)return;
+  openSheet("<h2>套用模版 · "+esc(t.name)+"</h2>"
+    +'<label class="lab">生成的主名称（可改）</label><input type="text" id="tplGName" maxlength="100" value="'+esc(t.name.replace(/模版$/,"")||t.name)+'">'
+    +'<label class="lab">分类（可不选）</label>'+categorySelectHTML("tplCat",(catFilter!=="all"&&catFilter!=="none")?catFilter:"")
+    +'<div class="hint">将生成一个新主名称，带模版里的 '+templatePhraseCount(t)+' 条短语。同名已存在时自动加序号，不合并、不覆盖。</div>'
+    +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">套用生成</button></div>');
+  $("tplCancel").onclick=function(){templateManageSheet()};
+  $("tplApply").onclick=function(){
+    var name=$("tplGName").value.trim();if(!name){showToast("主名称不能为空",true);return}
+    var base=name,n=2;
+    while(S.groups.some(function(g){return g.name===name}))name=base+(n++);
+    var phrases=t.phrases.map(function(p){
+      return p.type==="divider"?{id:uid(),type:"divider",label:p.label||""}
+        :{id:uid(),title:p.title||"",text:p.text,pin:false,note:p.note||"",photos:[]};
+    });
+    var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
+    var catId=$("tplCat")?$("tplCat").value:"";
+    if(catId)g.catId=catId;
+    S.groups.push(g);expanded[g.id]=true;
+    catFilter=catId||"all";query="";$("search").value="";
+    save();closeSheet();tab="groups";render();
+    showToast("已按模版生成「"+name+"」",true);
+  };
+  sheetDismiss=function(){templateManageSheet()};
+  setTimeout(function(){$("tplGName").focus()},50);
+}
 function groupMenu(gid){
   var g=findGroup(gid),idx=S.groups.indexOf(g);
   menuSheet(g.name,[
     {label:"复制主名称",fn:function(){doCopy(g.name)}},
     {label:"重命名",fn:function(){renameGroupSheet(gid)}},
     {label:"移动到分类"+(g.catId&&findCategory(g.catId)?"（当前："+findCategory(g.catId).name+"）":"（当前：未分类）"),fn:function(){moveGroupCategorySheet(gid)}},
+    {label:"存为模版",fn:function(){saveAsTemplateSheet(gid)}},
     {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(g));c.id=uid();c.name=g.name+"副本";c.created=Date.now();c.phrases.forEach(function(p){p.id=uid()});S.groups.splice(idx+1,0,c);save();render()}},
     {label:"向上插入主名称",fn:function(){insertGroupAt(gid,-1)}},
     {label:"向下插入主名称",fn:function(){insertGroupAt(gid,1)}},
@@ -1486,6 +1626,9 @@ function dotsMenu(){
     var items=sorts.map(function(s){return{label:s[1],checked:S.settings.groupSort===s[0],fn:function(){S.settings.groupSort=s[0];S.settings.exactOrder=false;save();render()}}});
     items.push({label:"置顶优先",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();dotsMenu()}});
     items.push({label:"管理分类（新增/改名/删除/排序）",fn:function(){categoryManageSheet()}});
+    items.push({label:"模版（新建/套用/管理）",fn:function(){templateManageSheet()}});
+    items.push({label:"一键粘贴（多条累积，粘一次全出来）",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();render();dotsMenu()}});
+    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",fn:function(){clearPasteAccum();render()}});
     items.push({label:"展开全部",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});render()}});
     items.push({label:"收起全部",fn:function(){expanded={};render()}});
     menuSheet("主名称 · 排序等",items);
@@ -1508,6 +1651,8 @@ function dotsMenu(){
     items.push({label:"自动滚动",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();dotsMenu()}});
     items.push({label:"复制最后一条后回顶部",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();dotsMenu()}});
     items.push({label:"「已复制」提示",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();dotsMenu()}});
+    items.push({label:"一键粘贴（复制多条累积，粘一次全出来）",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();dotsMenu()}});
+    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",fn:function(){clearPasteAccum()}});
     /* 分割线样式：改后所有分割线立即按新样式显示 */
     var divLines=[["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]];
     divLines.forEach(function(s){items.push({label:"分割线线型："+s[1],checked:S.settings.divLine===s[0],keepOpen:true,fn:function(){S.settings.divLine=s[0];save();render();dotsMenu()}})});
@@ -1624,7 +1769,8 @@ $("main").addEventListener("click",function(e){
   if(photoDragSuppressClick){photoDragSuppressClick=false;return}
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.dataset.act,gid=el.dataset.gid,pid=el.dataset.pid;
-  if(act==="catFilter"){catFilter=el.dataset.cat;window.scrollTo(0,0);render()}
+  if(act==="pasteClear"){clearPasteAccum();render()}
+  else if(act==="catFilter"){catFilter=el.dataset.cat;window.scrollTo(0,0);render()}
   else if(act==="catManage"){categoryManageSheet()}
   else if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
@@ -1666,7 +1812,7 @@ $("main").addEventListener("click",function(e){
   }
   else if(act==="addPhrase"){addPhraseSheet(gid,0)}
   else if(act==="addDivider"){dividerSheet(gid,null)}
-  else if(act==="copySymbol"){doCopy(el.dataset.sym)} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
+  else if(act==="copySymbol"){doCopy(el.dataset.sym,null,{noAccum:true})} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
   else if(act==="hmenu"){e.stopPropagation();historyMenu(el.dataset.id)}
 });
 /* ---------- long-press drag reorder (with resistance) ----------
