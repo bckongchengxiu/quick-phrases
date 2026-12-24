@@ -38,6 +38,17 @@ main{padding:14px 12px}
 .ghead{display:flex;align-items:center;gap:8px;padding:15px 14px;cursor:pointer;user-select:none}
 .ghead:active{background:var(--card2)}
 .gname{flex:1;font-size:17px;font-weight:650;word-break:break-all}
+.catBar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catBar::-webkit-scrollbar{display:none}
+.catChip{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 14px;font-size:14px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
+.catChip .n{opacity:.75;font-size:12px;margin-left:4px}
+.catChip.manage{color:var(--pri);border-style:dashed;font-weight:600}
+.catTag{flex:none;color:var(--pri);font-size:12px;background:var(--soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.catRow{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.catRow .nm{flex:1;font-size:16px;font-weight:600;word-break:break-all}
+.catRow button{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.catRow button.danger{color:var(--danger)}
 .count{color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--soft2);border-radius:999px;padding:2px 9px}
 .pin{color:var(--gold);font-size:13px}
 .menuBtn{background:none;border:0;font-size:20px;color:var(--sub);padding:4px 8px;line-height:1;border-radius:50%}
@@ -206,7 +217,7 @@ body.drag-lock{overscroll-behavior:none}
 "use strict";
 var KEY="supercopy_v1";
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],history:[],settings:{sep:"\n",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],history:[],settings:{sep:"\n",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -220,8 +231,17 @@ function phrasePhotos(p){
   return p.photos;
 }
 (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
+/* 分类：旧数据/旧备份没有 categories 时补空数组；主名称 catId 指向已删分类时清掉（变未分类） */
+function normalizeCategories(){
+  if(!Array.isArray(S.categories))S.categories=[];
+  var seen={};
+  S.categories=S.categories.filter(function(c){if(!c||!c.id||!c.name||seen[c.id])return false;seen[c.id]=1;return true});
+  (S.groups||[]).forEach(function(g){if(g.catId&&!seen[g.catId])delete g.catId});
+}
+normalizeCategories();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, symCat="全部", symExpanded={};
+var catFilter="all"; /* 主名称分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
 function resetGroupCollapse(gid){
@@ -229,7 +249,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
@@ -441,7 +461,8 @@ window.__onImportBackup=function(json){
     for(var k in dflt)if(data.settings[k]==null)data.settings[k]=dflt[k];
     S=data;
     (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-    expanded={};query="";$("search").value="";
+    normalizeCategories(); /* 旧备份无分类字段也能导入；新备份恢复分类与归属 */
+    expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){showToast("导入失败：本地空间不足",true);return}
     tab="groups";closeSheet();render();
     showToast("备份已导入恢复",true);
@@ -464,13 +485,42 @@ function sortedGroups(){
   return arr;
 }
 function findGroup(id){return S.groups.filter(function(g){return g.id===id})[0]}
+function findCategory(id){return (S.categories||[]).filter(function(c){return c.id===id})[0]}
+function catCount(id){return S.groups.filter(function(g){return id==="none"?!g.catId:g.catId===id}).length}
+function catBarHTML(){
+  if(catFilter!=="all"&&catFilter!=="none"&&!findCategory(catFilter))catFilter="all";
+  var h='<div class="catBar">';
+  h+='<button class="catChip'+(catFilter==="all"?" on":"")+'" data-act="catFilter" data-cat="all">全部<span class="n">'+S.groups.length+"</span></button>";
+  S.categories.forEach(function(c){
+    h+='<button class="catChip'+(catFilter===c.id?" on":"")+'" data-act="catFilter" data-cat="'+c.id+'">'+esc(c.name)+'<span class="n">'+catCount(c.id)+"</span></button>";
+  });
+  h+='<button class="catChip'+(catFilter==="none"?" on":"")+'" data-act="catFilter" data-cat="none">未分类<span class="n">'+catCount("none")+"</span></button>";
+  h+='<button class="catChip manage" data-act="catManage">＋ 分类</button></div>';
+  return h;
+}
+function categorySelectHTML(id,selected){
+  var h='<select id="'+id+'"><option value="">未分类</option>';
+  S.categories.forEach(function(c){h+='<option value="'+c.id+'"'+(selected===c.id?" selected":"")+">"+esc(c.name)+"</option>"});
+  return h+"</select>";
+}
 function renderGroups(){
-  var list=sortedGroups().filter(function(g){return nameMatches(g.name,query)});
-  if(!list.length)return '<div class="empty">'+(query?"没有搜到这个主名称":"还没有主名称<br>点右下角「＋添加」新建一个")+"</div>";
-  var h="";
+  /* 搜索跨全部分类；无搜索词时按当前分类筛选 */
+  var list=sortedGroups().filter(function(g){
+    if(query)return nameMatches(g.name,query);
+    if(catFilter==="all")return true;
+    if(catFilter==="none")return !g.catId;
+    return g.catId===catFilter;
+  });
+  var h=catBarHTML();
+  if(!list.length){
+    var emptyMsg=query?"没有搜到这个主名称（已跨全部分类搜索）"
+      :(catFilter==="all"?"还没有主名称<br>点右下角「＋添加」新建一个"
+      :"这个分类下还没有主名称<br>添加时选这个分类，或在主名称 ⋮ 里移动到分类");
+    return h+'<div class="empty">'+emptyMsg+"</div>";
+  }
   list.forEach(function(g){
     h+='<div class="card groupCard" data-gid="'+g.id+'">';
-    h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'+(g.fav?'<span class="fav">⭐</span>':"")+(g.pin?'<span class="pin">📌</span>':"")+'<div class="gname">'+esc(g.name)+'</div><span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span><span>'+(expanded[g.id]?"▾":"▸")+'</span><button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div>';
+    h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'+(g.fav?'<span class="fav">⭐</span>':"")+(g.pin?'<span class="pin">📌</span>':"")+'<div class="gname">'+esc(g.name)+'</div>'+(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")+'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span><span>'+(expanded[g.id]?"▾":"▸")+'</span><button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div>';
     if(expanded[g.id]){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
       h+='<div class="gtitle" data-act="copyGroup" data-gid="'+g.id+'"><div class="t">'+esc(g.name)+'</div><span class="count">点此复制主名称</span></div>';
@@ -511,6 +561,7 @@ function phraseRowHTML(title,text){
 function addGroupSheet(insertAt,insertLabel){
   openSheet("<h2>"+(insertAt==null?"添加主名称":insertLabel)+"</h2>"
     +'<label class="lab">主名称（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
+    +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",(catFilter!=="all"&&catFilter!=="none")?catFilter:"")
     +'<label class="lab">关联的快捷短语（标题在左、内容在右，复制时不复制标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
     +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>');
@@ -520,8 +571,10 @@ function addGroupSheet(insertAt,insertLabel){
     var name=$("gName").value.trim();if(!name){showToast("请先填主名称",true);return false}
     var rows=$("sheet").querySelectorAll(".phraseRow"),phrases=[];
     rows.forEach(function(r){var t=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;if(c.trim())phrases.push({id:uid(),title:t,text:c,pin:false})});
+    var catId=$("gCat")?$("gCat").value:"";
     if(insertAt!=null){
       var ng={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
+      if(catId)ng.catId=catId;
       S.groups.splice(Math.max(0,Math.min(insertAt,S.groups.length)),0,ng);
       S.settings.groupSort="manual";S.settings.exactOrder=true;
       expanded[ng.id]=true;query="";$("search").value="";
@@ -529,8 +582,8 @@ function addGroupSheet(insertAt,insertLabel){
       return true;
     }
     var ex=S.groups.filter(function(g){return g.name===name})[0];
-    if(ex){ex.phrases=ex.phrases.concat(phrases);expanded[ex.id]=true}
-    else{var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};S.groups.push(g);expanded[g.id]=true}
+    if(ex){ex.phrases=ex.phrases.concat(phrases);if(catId)ex.catId=catId;expanded[ex.id]=true}
+    else{var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};if(catId)g.catId=catId;S.groups.push(g);expanded[g.id]=true}
     save();closeSheet();render();showToast(ex?"已合并到同名主名称":"已添加",true);
     return true;
   }
@@ -678,10 +731,11 @@ function editPhraseSheet(gid,pid){
 }
 function renameGroupSheet(gid){
   var g=findGroup(gid);
-  openSheet('<h2>重命名主名称</h2><input type="text" id="rn" maxlength="100" value="'+esc(g.name)+'">'
+  openSheet('<h2>重命名主名称</h2><label class="lab">主名称</label><input type="text" id="rn" maxlength="100" value="'+esc(g.name)+'">'
+    +'<label class="lab">分类</label>'+categorySelectHTML("rnCat",g.catId||"")
     +'<div class="btnRow"><button class="btn sec" id="rnCancel">取消</button><button class="btn pri" id="rnSave">保存</button></div>');
   $("rnCancel").onclick=closeSheet;
-  function doRename(){var v=$("rn").value.trim();if(!v){showToast("主名称不能为空",true);return false}g.name=v;save();closeSheet();render();return true}
+  function doRename(){var v=$("rn").value.trim();if(!v){showToast("主名称不能为空",true);return false}g.name=v;var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();render();return true}
   $("rnSave").onclick=doRename;
   sheetDismiss=function dismissRename(){if(!doRename())sheetDismiss=dismissRename};
 }
@@ -708,11 +762,73 @@ function insertDividerAt(gid,pid,dir){
   if(idx<0)return;
   dividerSheet(gid,null,null,dir<0?idx:idx+1,dir<0?"向上插入分割线":"向下插入分割线");
 }
+/* ---------- 主名称分类：自定义新增/改名/删除/排序；删除分类不删主名称 ---------- */
+function categorySheet(cid,afterCreate){
+  var c=cid?findCategory(cid):null;
+  openSheet("<h2>"+(c?"改分类名":"新增分类")+"</h2>"
+    +'<label class="lab">分类名称</label><input type="text" id="catName" maxlength="30" placeholder="如：工作 / 生活 / 车辆" value="'+esc(c?c.name:"")+'">'
+    +'<div class="btnRow"><button class="btn sec" id="catCancel">取消</button><button class="btn pri" id="catSave">保存</button></div>');
+  $("catCancel").onclick=function(){categoryManageSheet()};
+  function doSaveCat(){
+    var v=$("catName").value.trim();if(!v){showToast("分类名称不能为空",true);return false}
+    var dup=S.categories.filter(function(x){return x.name===v&&(!c||x.id!==c.id)})[0];
+    if(dup){showToast("已有同名分类",true);return false}
+    if(c)c.name=v;else{var nc={id:uid(),name:v};S.categories.push(nc);catFilter=nc.id;if(afterCreate)afterCreate(nc)}
+    save();render();showToast(c?"分类已改名":"分类已添加",true);
+    if(afterCreate&&!c)closeSheet();else categoryManageSheet();
+    return true;
+  }
+  $("catSave").onclick=doSaveCat;
+  sheetDismiss=function(){categoryManageSheet()};
+  setTimeout(function(){$("catName").focus()},50);
+}
+function categoryManageSheet(){
+  var h="<h2>管理分类</h2>";
+  if(!S.categories.length)h+='<div class="hint">还没有分类。点下面「＋ 新增分类」自己建，如工作、生活、车辆。建好后添加主名称时可选分类，也可在主名称 ⋮ 里移动到分类。</div>';
+  S.categories.forEach(function(c,i){
+    h+='<div class="catRow"><div class="nm">'+esc(c.name)+' <span class="count">'+catCount(c.id)+' 个</span></div>'
+      +'<button data-catup="'+c.id+'"'+(i===0?' disabled style="opacity:.35"':"")+'>上移</button>'
+      +'<button data-catdown="'+c.id+'"'+(i===S.categories.length-1?' disabled style="opacity:.35"':"")+'>下移</button>'
+      +'<button data-catrename="'+c.id+'">改名</button>'
+      +'<button class="danger" data-catdel="'+c.id+'">删除</button></div>';
+  });
+  h+='<button class="addPhraseBtn" id="catAdd">＋ 新增分类</button>'
+    +'<div class="hint">删除分类不会删除主名称，里面的主名称会变成未分类。</div>'
+    +'<div class="btnRow"><button class="btn pri" id="catDone">完成</button></div>';
+  openSheet(h);
+  $("catAdd").onclick=function(){categorySheet(null)};
+  $("catDone").onclick=function(){closeSheet();render()};
+  sheetDismiss=function(){closeSheet();render()};
+  function bindAttr(attr,fn){$("sheet").querySelectorAll("["+attr+"]").forEach(function(b){b.onclick=function(){fn(b.getAttribute(attr))}})}
+  bindAttr("data-catup",function(id){var i=S.categories.findIndex(function(c){return c.id===id});if(moveIn(S.categories,i,-1)){save();render();categoryManageSheet()}});
+  bindAttr("data-catdown",function(id){var i=S.categories.findIndex(function(c){return c.id===id});if(moveIn(S.categories,i,1)){save();render();categoryManageSheet()}});
+  bindAttr("data-catrename",function(id){categorySheet(id)});
+  bindAttr("data-catdel",function(id){
+    var c=findCategory(id);if(!c)return;
+    confirmSheet("删除分类「"+c.name+"」？里面的 "+catCount(id)+" 个主名称不会被删除，会变成未分类。",function(){
+      S.groups.forEach(function(g){if(g.catId===id)delete g.catId});
+      S.categories=S.categories.filter(function(x){return x.id!==id});
+      if(catFilter===id)catFilter="all";
+      save();render();showToast("分类已删除，主名称已变未分类",true);
+      categoryManageSheet();
+    });
+  });
+}
+function moveGroupCategorySheet(gid){
+  var g=findGroup(gid);if(!g)return;
+  var items=[{label:"未分类",checked:!g.catId,fn:function(){delete g.catId;save();render();showToast("已移到未分类",true)}}];
+  S.categories.forEach(function(c){
+    items.push({label:c.name,checked:g.catId===c.id,fn:function(){g.catId=c.id;save();render();showToast("已移到分类「"+c.name+"」",true)}});
+  });
+  items.push({label:"＋ 新增分类并移入",fn:function(){categorySheet(null,function(nc){g.catId=nc.id})}});
+  menuSheet("移动到分类 · "+g.name,items);
+}
 function groupMenu(gid){
   var g=findGroup(gid),idx=S.groups.indexOf(g);
   menuSheet(g.name,[
     {label:"复制主名称",fn:function(){doCopy(g.name)}},
     {label:"重命名",fn:function(){renameGroupSheet(gid)}},
+    {label:"移动到分类"+(g.catId&&findCategory(g.catId)?"（当前："+findCategory(g.catId).name+"）":"（当前：未分类）"),fn:function(){moveGroupCategorySheet(gid)}},
     {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(g));c.id=uid();c.name=g.name+"副本";c.created=Date.now();c.phrases.forEach(function(p){p.id=uid()});S.groups.splice(idx+1,0,c);save();render()}},
     {label:"向上插入主名称",fn:function(){insertGroupAt(gid,-1)}},
     {label:"向下插入主名称",fn:function(){insertGroupAt(gid,1)}},
@@ -1369,6 +1485,7 @@ function dotsMenu(){
     var sorts=[["manual","手动排序（长按拖动）"],["recent","按最近使用"],["name","按名称"],["created","按添加时间"]];
     var items=sorts.map(function(s){return{label:s[1],checked:S.settings.groupSort===s[0],fn:function(){S.settings.groupSort=s[0];S.settings.exactOrder=false;save();render()}}});
     items.push({label:"置顶优先",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();dotsMenu()}});
+    items.push({label:"管理分类（新增/改名/删除/排序）",fn:function(){categoryManageSheet()}});
     items.push({label:"展开全部",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});render()}});
     items.push({label:"收起全部",fn:function(){expanded={};render()}});
     menuSheet("主名称 · 排序等",items);
@@ -1507,7 +1624,9 @@ $("main").addEventListener("click",function(e){
   if(photoDragSuppressClick){photoDragSuppressClick=false;return}
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.dataset.act,gid=el.dataset.gid,pid=el.dataset.pid;
-  if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
+  if(act==="catFilter"){catFilter=el.dataset.cat;window.scrollTo(0,0);render()}
+  else if(act==="catManage"){categoryManageSheet()}
+  else if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
   else if(act==="pmenu"){e.stopPropagation();phraseMenu(gid,pid)}
   else if(act==="openEnt"){openEnt(parseInt(el.dataset.idx,10))}
