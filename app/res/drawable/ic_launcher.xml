@@ -6,20 +6,50 @@
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient android:startX="0" android:startY="0" android:endX="108" android:endY="108" android:type="linear">
-                <item android:offset="0" android:color="#08697C"/>
-                <item android:offset="0.55" android:color="#0B8A92"/>
-                <item android:offset="1" android:color="#12B29B"/>
+                <item android:offset="0" android:color="#FF9EC6"/>
+                <item android:offset="0.55" android:color="#B388F5"/>
+                <item android:offset="1" android:color="#25C9B8"/>
             </gradient>
         </aapt:attr>
     </path>
-    <path android:fillColor="#14FFFFFF" android:pathData="M-30,0a36,36 0 1,0 72,0a36,36 0 1,0 -72,0z"/>
-    <path android:fillColor="#14FFFFFF" android:pathData="M72,108a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z"/>
-    <path android:fillColor="#263FE0CB" android:pathData="M84,1a17,17 0 1,0 34,0a17,17 0 1,0 -34,0z"/>
-    <path android:fillColor="#A8E6E2" android:pathData="M51,20h26a11,11 0 0 1 11,11v32a11,11 0 0 1 -11,11h-26a11,11 0 0 1 -11,-11v-32a11,11 0 0 1 11,-11z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M34,32h28a12,12 0 0 1 12,12v34a12,12 0 0 1 -12,12h-28a12,12 0 0 1 -12,-12v-34a12,12 0 0 1 12,-12z"/>
-    <path android:fillColor="#0B7A86" android:pathData="M36.25,47h27.5a3.25,3.25 0 0 1 3.25,3.25v0.0a3.25,3.25 0 0 1 -3.25,3.25h-27.5a3.25,3.25 0 0 1 -3.25,-3.25v-0.0a3.25,3.25 0 0 1 3.25,-3.25z"/>
-    <path android:fillColor="#0B7A86" android:pathData="M36.25,60h27.5a3.25,3.25 0 0 1 3.25,3.25v0.0a3.25,3.25 0 0 1 -3.25,3.25h-27.5a3.25,3.25 0 0 1 -3.25,-3.25v-0.0a3.25,3.25 0 0 1 3.25,-3.25z"/>
-    <path android:fillColor="#25C9B8" android:pathData="M36.25,73h15.5a3.25,3.25 0 0 1 3.25,3.25v0.0a3.25,3.25 0 0 1 -3.25,3.25h-15.5a3.25,3.25 0 0 1 -3.25,-3.25v-0.0a3.25,3.25 0 0 1 3.25,-3.25z"/>
-    <path android:fillColor="#F5A623" android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:pathData="M61,82a15,15 0 1,0 30,0a15,15 0 1,0 -30,0z"/>
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M69.5,82.5L74.2,87.2L83,76.5"/>
+    <path android:fillColor="#2EFFFFFF" android:pathData="M-22,10a30,30 0 1,0 60,0a30,30 0 1,0 -60,0z"/>
+    <path android:fillColor="#24FFFFFF" android:pathData="M68,100a34,34 0 1,0 68,0a34,34 0 1,0 -68,0z"/>
+    <path android:fillColor="#CCFFFFFF" android:pathData="M18,25L19.4,28.6L23,30L19.4,31.4L18,35L16.6,31.4L13,30L16.6,28.6z"/>
+    <path android:fillColor="#CCFFFFFF" android:pathData="M92,20L93.12,22.88L96,24L93.12,25.12L92,28L90.88,25.12L88,24L90.88,22.88z"/>
+    <path android:fillColor="#99FFFFFF" android:pathData="M88,82.6L88.952,85.048L91.4,86L88.952,86.952L88,89.4L87.048,86.952L84.6,86L87.048,85.048z"/>
+
+    <!-- 头发（双马尾+刘海） -->
+    <path android:fillColor="#1597A5" android:pathData="M17,62a10,20 0 1,0 20,0a10,20 0 1,0 -20,0z"/>
+    <path android:fillColor="#1597A5" android:pathData="M71,62a10,20 0 1,0 20,0a10,20 0 1,0 -20,0z"/>
+    <path android:fillColor="#1FB6C4" android:pathData="M23,50a31,30 0 1,0 62,0a31,30 0 1,0 -62,0z"/>
+    <!-- 脸 -->
+    <path android:fillColor="#FFE7D6" android:pathData="M32,60a22,20 0 1,0 44,0a22,20 0 1,0 -44,0z"/>
+    <!-- 刘海 -->
+    <path android:fillColor="#1FB6C4" android:pathData="M32,56C30,40 40,30 54,30C68,30 78,40 76,56C72,48 68,50 66,56C63,48 58,48 54,55C50,48 45,48 42,56C40,50 36,48 32,56z"/>
+    <!-- 呆毛 -->
+    <path android:strokeColor="#1597A5" android:strokeWidth="3.4" android:strokeLineCap="round" android:pathData="M54,24C54,17 60,15 64,18"/>
+    <!-- 星星发夹 -->
+    <path android:fillColor="#FFD166" android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:pathData="M72,36L73.68,40.32L78,42L73.68,43.68L72,48L70.32,43.68L66,42L70.32,40.32z"/>
+    <!-- 眼睛 -->
+    <path android:fillColor="#263238" android:pathData="M41.4,61a3.6,5.2 0 1,0 7.2,0a3.6,5.2 0 1,0 -7.2,0z"/>
+    <path android:fillColor="#263238" android:pathData="M59.4,61a3.6,5.2 0 1,0 7.2,0a3.6,5.2 0 1,0 -7.2,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M44.900000000000006,59a1.3,1.8 0 1,0 2.6,0a1.3,1.8 0 1,0 -2.6,0z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M62.900000000000006,59a1.3,1.8 0 1,0 2.6,0a1.3,1.8 0 1,0 -2.6,0z"/>
+    <!-- 腮红与嘴 -->
+    <path android:fillColor="#FFA8C5" android:pathData="M33.4,68a4.6,2.6 0 1,0 9.2,0a4.6,2.6 0 1,0 -9.2,0z"/>
+    <path android:fillColor="#FFA8C5" android:pathData="M65.4,68a4.6,2.6 0 1,0 9.2,0a4.6,2.6 0 1,0 -9.2,0z"/>
+    <path android:strokeColor="#D96C7B" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M50,69C52,72 56,72 58,69"/>
+    <!-- 衣服 -->
+    <path android:fillColor="#FF8FB8" android:pathData="M36,92C38,82 45,78 54,78C63,78 70,82 72,92L72,96L36,96z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47,79L54,86L61,79L58,77L54,80L50,77z"/>
+    <!-- 复制卡片（双层叠卡） -->
+    <group android:rotation="10" android:pivotX="76" android:pivotY="80">
+        <path android:fillColor="#A8E6E2" android:pathData="M73,64h14a5,5 0 0 1 5,5v20a5,5 0 0 1 -5,5h-14a5,5 0 0 1 -5,-5v-20a5,5 0 0 1 5,-5z"/>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#E3EEF2" android:strokeWidth="1" android:pathData="M67,70h14a5,5 0 0 1 5,5v20a5,5 0 0 1 -5,5h-14a5,5 0 0 1 -5,-5v-20a5,5 0 0 1 5,-5z"/>
+        <path android:fillColor="#0B7A86" android:pathData="M67.7,76h12.6a1.7,1.7 0 0 1 1.7,1.7v0.0a1.7,1.7 0 0 1 -1.7,1.7h-12.6a1.7,1.7 0 0 1 -1.7,-1.7v-0.0a1.7,1.7 0 0 1 1.7,-1.7z"/>
+        <path android:fillColor="#25C9B8" android:pathData="M67.7,83h12.6a1.7,1.7 0 0 1 1.7,1.7v0.0a1.7,1.7 0 0 1 -1.7,1.7h-12.6a1.7,1.7 0 0 1 -1.7,-1.7v-0.0a1.7,1.7 0 0 1 1.7,-1.7z"/>
+        <path android:fillColor="#FFB3CD" android:pathData="M67.7,90h6.6a1.7,1.7 0 0 1 1.7,1.7v0.0a1.7,1.7 0 0 1 -1.7,1.7h-6.6a1.7,1.7 0 0 1 -1.7,-1.7v-0.0a1.7,1.7 0 0 1 1.7,-1.7z"/>
+    </group>
+    <!-- 小手 -->
+    <path android:fillColor="#FFE7D6" android:pathData="M58,88a5,4.4 0 1,0 10,0a5,4.4 0 1,0 -10,0z"/>
 </vector>
