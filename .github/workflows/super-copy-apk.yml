@@ -32,7 +32,23 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "构建版本: $VERSION"
 
+      - name: 准备签名 keystore（与本地版同签名）
+        env:
+          SUPER_COPY_KEYSTORE_BASE64: ${{ secrets.SUPER_COPY_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$SUPER_COPY_KEYSTORE_BASE64" ]; then
+            echo "$SUPER_COPY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/super-copy.keystore"
+            echo "DEBUG_KEYSTORE=$RUNNER_TEMP/super-copy.keystore" >> "$GITHUB_ENV"
+            echo "已使用 Secret 中的签名 keystore（与本地版同签名，可互相覆盖安装保数据）"
+          else
+            echo "未配置 SUPER_COPY_KEYSTORE_BASE64 Secret，将生成临时 debug keystore 签名"
+          fi
+
       - name: 构建 APK（测试版，debug 签名）
+        env:
+          SUPER_COPY_KEYSTORE_PASSWORD: ${{ secrets.SUPER_COPY_KEYSTORE_PASSWORD }}
+          SUPER_COPY_KEY_ALIAS: ${{ secrets.SUPER_COPY_KEY_ALIAS }}
+          SUPER_COPY_KEY_PASSWORD: ${{ secrets.SUPER_COPY_KEY_PASSWORD }}
         run: bash build.sh "super-copy-${{ steps.ver.outputs.version }}.apk"
 
       - name: 上传构建 artifact
@@ -47,7 +63,7 @@ jobs:
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           APK="super-copy-${VERSION}.apk"
-          NOTES="超级复制 ${VERSION} 测试版（debug 签名）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，卸载会清除。注意：GitHub 构建版与作者本地构建版签名不同，互装需先卸载旧版（数据会清）；同一来源的后续版本可覆盖安装保数据。"
+          NOTES="超级复制 ${VERSION} 测试版（debug 签名）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，卸载会清除。仓库配置签名 Secrets 后，GitHub 构建版与作者本地构建版为同一签名，可互相覆盖安装保数据；未配置时为临时签名。"
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" "$APK" --clobber
           else
