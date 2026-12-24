@@ -174,7 +174,7 @@ body.drag-lock{overscroll-behavior:none}
 "use strict";
 var KEY="supercopy_v1";
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],history:[],settings:{sep:"\n",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],history:[],settings:{sep:"\n",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -197,7 +197,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 可向上/向下插入单条主名称或短语，也可修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
@@ -420,6 +420,9 @@ window.__onImportBackup=function(json){
 function sortedGroups(){
   var arr=S.groups.slice();
   var mode=S.settings.groupSort;
+  /* 插入/拖动/上移下移后按手动顺序原样显示，收藏/置顶不把插入位置顶走；
+     之后改排序方式、切换置顶优先或收藏/置顶主名称时恢复收藏/置顶优先 */
+  if(mode==="manual"&&S.settings.exactOrder)return arr;
   if(mode==="name")arr.sort(function(a,b){return a.name.localeCompare(b.name,"zh")});
   else if(mode==="created")arr.sort(function(a,b){return a.created-b.created});
   else if(mode==="recent")arr.sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0)});
@@ -438,7 +441,7 @@ function renderGroups(){
     if(expanded[g.id]){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
       h+='<div class="gtitle" data-act="copyGroup" data-gid="'+g.id+'"><div class="t">'+esc(g.name)+'</div><span class="count">点此复制主名称</span></div>';
-      g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)}).forEach(function(p){
+      (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
         if(p.type==="divider"){
           var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
           var lineStyle="border-top:"+dw+"px "+S.settings.divLine+" "+S.settings.divColor;
@@ -469,8 +472,9 @@ function phraseRowHTML(title,text){
   return '<div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(title||"")+'">'
     +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容">'+esc(text||"")+"</textarea></div>";
 }
-function addGroupSheet(){
-  openSheet("<h2>添加主名称</h2>"
+/* insertAt 为空=普通添加（追加、同名合并）；为数字=在该位置插入新主名称（同名也不合并） */
+function addGroupSheet(insertAt,insertLabel){
+  openSheet("<h2>"+(insertAt==null?"添加主名称":insertLabel)+"</h2>"
     +'<label class="lab">主名称（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
     +'<label class="lab">关联的快捷短语（标题在左、内容在右，复制时不复制标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
@@ -481,6 +485,14 @@ function addGroupSheet(){
     var name=$("gName").value.trim();if(!name){showToast("请先填主名称",true);return false}
     var rows=$("sheet").querySelectorAll(".phraseRow"),phrases=[];
     rows.forEach(function(r){var t=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;if(c.trim())phrases.push({id:uid(),title:t,text:c,pin:false})});
+    if(insertAt!=null){
+      var ng={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
+      S.groups.splice(Math.max(0,Math.min(insertAt,S.groups.length)),0,ng);
+      S.settings.groupSort="manual";S.settings.exactOrder=true;
+      expanded[ng.id]=true;query="";$("search").value="";
+      save();closeSheet();render();showToast("已插入（已切换手动排序）",true);
+      return true;
+    }
     var ex=S.groups.filter(function(g){return g.name===name})[0];
     if(ex){ex.phrases=ex.phrases.concat(phrases);expanded[ex.id]=true}
     else{var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};S.groups.push(g);expanded[g.id]=true}
@@ -496,10 +508,15 @@ function addGroupSheet(){
   };
   setTimeout(function(){$("gName").focus()},50);
 }
-function addPhraseSheet(gid,count){
+/* insertAt 为空=追加到末尾；为数字=插入到该位置（连续添加时逐条往后排），插入位置优先于收藏置顶 */
+function addPhraseSheet(gid,count,insertAt,insertLabel){
   count=count||0;
   var g=findGroup(gid);if(!g)return;
-  openSheet("<h2>新增快捷短语 · "+esc(g.name)+"</h2>"
+  function putPhrase(ph){
+    if(insertAt==null)g.phrases.push(ph);
+    else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,ph);g.exactOrder=true}
+  }
+  openSheet("<h2>"+(insertAt==null?"新增快捷短语":insertLabel)+" · "+esc(g.name)+"</h2>"
     +(count?'<div class="hint">本次已添加 '+count+' 条，可继续添加下一条</div>':"")
     +'<label class="lab">标题（左） / 需要复制的内容（右）</label>'+phraseRowHTML("","")
     +'<div id="apNoteWrap" style="display:none"><label class="lab">说明（可选，显示在内容下面小字，不参与复制）</label><textarea id="apNote" maxlength="5000" placeholder="这条短语的说明，如用途、注意事项"></textarea></div>'
@@ -535,32 +552,33 @@ function addPhraseSheet(gid,count){
       if(t||noteVal()||photosData.length){showToast("内容不能为空，填上内容再点完成",true);sheetDismiss=finishAddPhrase;return}
       closeSheet();render();return;
     }
-    g.phrases.push({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});save();
+    putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});save();
     closeSheet();render();
-    showToast("已添加",true);
+    showToast(insertAt==null?"已添加":"已插入",true);
   }
   $("apDone").onclick=finishAddPhrase;
   sheetDismiss=finishAddPhrase;
   $("apSave").onclick=function(){
     var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
     if(!c.trim()){showToast("内容不能为空",true);return}
-    g.phrases.push({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});save();render();
-    addPhraseSheet(gid,count+1);
+    putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});save();render();
+    addPhraseSheet(gid,count+1,insertAt==null?null:insertAt+1,insertLabel);
     showToast("已添加，可继续添加下一条",true);
   };
   $("apDivider").onclick=function(){
     /* 表单里已填的短语先保存，再加分割线，之后回到新增表单继续添加 */
     var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
-    var added=count;
-    if(c.trim()){g.phrases.push({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});added=count+1}
+    var added=count,divAt=insertAt,nextAt=insertAt;
+    if(c.trim()){putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});added=count+1;if(insertAt!=null){divAt=insertAt+1;nextAt=insertAt+2}}
     else if(t||noteVal()||photosData.length){showToast("内容不能为空，填上内容或清空标题/说明/照片再加分割线",true);return}
+    else if(insertAt!=null)nextAt=insertAt+1;
     save();render();
-    dividerSheet(gid,null,function(){addPhraseSheet(gid,added)});
+    dividerSheet(gid,null,function(){addPhraseSheet(gid,added,nextAt,insertLabel)},divAt);
   };
   setTimeout(function(){row.querySelector(".tIn").focus()},50);
 }
 /* 分割线：不是短语，点击不复制；可带可选中间文字标签。pid 为空=新增，否则编辑标签。after 为保存/取消后的回调 */
-function dividerSheet(gid,pid,after){
+function dividerSheet(gid,pid,after,insertAt){
   var g=findGroup(gid);if(!g)return;
   var p=pid?g.phrases.filter(function(x){return x.id===pid})[0]:null;
   openSheet("<h2>"+(p?"编辑分割线":"添加分割线")+" · "+esc(g.name)+"</h2>"
@@ -574,7 +592,8 @@ function dividerSheet(gid,pid,after){
   $("dvSave").onclick=function(){
     var label=$("dvLabel").value.trim();
     if(p)p.label=label;
-    else g.phrases.push({id:uid(),type:"divider",label:label});
+    else if(insertAt==null)g.phrases.push({id:uid(),type:"divider",label:label});
+    else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,{id:uid(),type:"divider",label:label});g.exactOrder=true}
     save();render();showToast(p?"已保存":"已添加分割线",true);
     done();
   };
@@ -632,16 +651,33 @@ function renameGroupSheet(gid){
   sheetDismiss=function dismissRename(){if(!doRename())sheetDismiss=dismissRename};
 }
 function moveIn(arr,idx,dir){var j=idx+dir;if(j<0||j>=arr.length)return false;var t=arr[idx];arr[idx]=arr[j];arr[j]=t;return true}
+/* 插入前先把当前显示顺序落到数组里，保证插入位置与用户看到的位置一致
+   （收藏/置顶排序时数组顺序与显示顺序可能不同） */
+function insertGroupAt(gid,dir){
+  S.groups=sortedGroups();
+  var idx=S.groups.findIndex(function(g){return g.id===gid});
+  if(idx<0)return;
+  addGroupSheet(dir<0?idx:idx+1,dir<0?"向上插入主名称":"向下插入主名称");
+}
+function insertPhraseAt(gid,pid,dir){
+  var g=findGroup(gid);if(!g)return;
+  if(!g.exactOrder)g.phrases=g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)});
+  var idx=g.phrases.findIndex(function(p){return p.id===pid});
+  if(idx<0)return;
+  addPhraseSheet(gid,0,dir<0?idx:idx+1,dir<0?"向上插入短语":"向下插入短语");
+}
 function groupMenu(gid){
   var g=findGroup(gid),idx=S.groups.indexOf(g);
   menuSheet(g.name,[
     {label:"复制主名称",fn:function(){doCopy(g.name)}},
     {label:"重命名",fn:function(){renameGroupSheet(gid)}},
     {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(g));c.id=uid();c.name=g.name+"副本";c.created=Date.now();c.phrases.forEach(function(p){p.id=uid()});S.groups.splice(idx+1,0,c);save();render()}},
-    {label:"上移一位",fn:function(){S.settings.groupSort="manual";if(moveIn(S.groups,idx,-1)){save();render()}}},
-    {label:"下移一位",fn:function(){S.settings.groupSort="manual";if(moveIn(S.groups,idx,1)){save();render()}}},
-    {label:g.fav?"取消收藏":"⭐ 收藏主名称",fn:function(){g.fav=!g.fav;save();render()}},
-    {label:g.pin?"取消置顶":"置顶",fn:function(){g.pin=!g.pin;save();render()}},
+    {label:"向上插入主名称",fn:function(){insertGroupAt(gid,-1)}},
+    {label:"向下插入主名称",fn:function(){insertGroupAt(gid,1)}},
+    {label:"上移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,-1)){save();render()}}},
+    {label:"下移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,1)){save();render()}}},
+    {label:g.fav?"取消收藏":"⭐ 收藏主名称",fn:function(){g.fav=!g.fav;S.settings.exactOrder=false;save();render()}},
+    {label:g.pin?"取消置顶":"置顶",fn:function(){g.pin=!g.pin;S.settings.exactOrder=false;save();render()}},
     {label:"删除主名称",danger:true,fn:function(){confirmSheet("删除「"+g.name+"」及其全部短语？",function(){S.groups.splice(idx,1);save();render()})}}
   ]);
 }
@@ -650,23 +686,27 @@ function phraseMenu(gid,pid){
   if(p.type==="divider"){
     menuSheet(p.label?("分割线 · "+p.label):"分割线",[
       {label:"编辑中间文字",fn:function(){dividerSheet(gid,pid)}},
-      {label:"上移一位",fn:function(){if(moveIn(g.phrases,idx,-1)){save();render()}}},
-      {label:"下移一位",fn:function(){if(moveIn(g.phrases,idx,1)){save();render()}}},
+      {label:"向上插入短语",fn:function(){insertPhraseAt(gid,pid,-1)}},
+      {label:"向下插入短语",fn:function(){insertPhraseAt(gid,pid,1)}},
+      {label:"上移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,-1)){save();render()}}},
+      {label:"下移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,1)){save();render()}}},
       {label:"删除分割线",danger:true,fn:function(){confirmSheet("删除这条分割线？",function(){g.phrases.splice(idx,1);save();render()})}}
     ]);
     return;
   }
   menuSheet(p.title||"快捷短语",[
     {label:"复制内容（不含标题）",fn:function(){doCopy(p.text)}},
-    {label:p.fav?"取消收藏":"⭐ 收藏短语",fn:function(){p.fav=!p.fav;save();render();showToast(p.fav?"已收藏，排在最前":"已取消收藏",true)}},
+    {label:p.fav?"取消收藏":"⭐ 收藏短语",fn:function(){p.fav=!p.fav;delete g.exactOrder;save();render();showToast(p.fav?"已收藏，排在最前":"已取消收藏",true)}},
     {label:"编辑短语",fn:function(){editPhraseSheet(gid,pid)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
     {label:phrasePhotos(p).length?("添加照片（已有"+phrasePhotos(p).length+"张）"):"添加照片",fn:function(){pickPhotos(function(list){if(!list.length)return;var old=phrasePhotos(p).slice();p.photos=old.concat(list);photoOpen[pid]=true;if(!save()){p.photos=old;render();return}render();showToast("照片已保存，共"+p.photos.length+"张",true)})}},
     ...(phrasePhotos(p).length?[{label:"管理照片（长按换位 / 删除）",fn:function(){photoManageSheet(gid,pid)}}]:[]),
     {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(p));c.id=uid();g.phrases.splice(idx+1,0,c);save();render()}},
-    {label:"上移一位",fn:function(){if(moveIn(g.phrases,idx,-1)){save();render()}}},
-    {label:"下移一位",fn:function(){if(moveIn(g.phrases,idx,1)){save();render()}}},
-    {label:p.pin?"取消置顶":"置顶",fn:function(){p.pin=!p.pin;if(!g.phrases.some(function(x){return x.type==="divider"}))g.phrases.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});save();render()}},
+    {label:"向上插入短语",fn:function(){insertPhraseAt(gid,pid,-1)}},
+    {label:"向下插入短语",fn:function(){insertPhraseAt(gid,pid,1)}},
+    {label:"上移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,-1)){save();render()}}},
+    {label:"下移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,1)){save();render()}}},
+    {label:p.pin?"取消置顶":"置顶",fn:function(){p.pin=!p.pin;delete g.exactOrder;if(!g.phrases.some(function(x){return x.type==="divider"}))g.phrases.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});save();render()}},
     {label:"删除短语",danger:true,fn:function(){confirmSheet("删除这条短语？",function(){g.phrases.splice(idx,1);save();render()})}}
   ]);
 }
@@ -1259,8 +1299,8 @@ function openEnt(idx){
 function dotsMenu(){
   if(tab==="groups"){
     var sorts=[["manual","手动排序（长按拖动）"],["recent","按最近使用"],["name","按名称"],["created","按添加时间"]];
-    var items=sorts.map(function(s){return{label:s[1],checked:S.settings.groupSort===s[0],fn:function(){S.settings.groupSort=s[0];save();render()}}});
-    items.push({label:"置顶优先",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;save();render();dotsMenu()}});
+    var items=sorts.map(function(s){return{label:s[1],checked:S.settings.groupSort===s[0],fn:function(){S.settings.groupSort=s[0];S.settings.exactOrder=false;save();render()}}});
+    items.push({label:"置顶优先",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();dotsMenu()}});
     items.push({label:"展开全部",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});render()}});
     items.push({label:"收起全部",fn:function(){expanded={};render()}});
     menuSheet("主名称 · 排序等",items);
@@ -1521,11 +1561,12 @@ function persistOrder(container,item){
     var gid=item.dataset.gid,g=findGroup(gid);if(!g)return;
     var ids=Array.prototype.map.call(container.querySelectorAll(".phrase"),function(n){return n.dataset.pid});
     g.phrases.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id)});
+    g.exactOrder=true;
   }else{
     var gids=Array.prototype.map.call(document.querySelectorAll(".groupCard"),function(n){return n.dataset.gid});
     if(gids.length===S.groups.length){
       S.groups.sort(function(a,b){return gids.indexOf(a.id)-gids.indexOf(b.id)});
-      S.settings.groupSort="manual";
+      S.settings.groupSort="manual";S.settings.exactOrder=true;
     }
   }
   save();showToast("顺序已保存",true);
