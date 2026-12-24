@@ -1,7 +1,15 @@
 package com.supercopy.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentValues;
+import android.content.pm.PackageManager;
+import android.media.MediaScannerConnection;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ClipboardManager;
@@ -18,6 +26,8 @@ import android.webkit.WebView;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -27,6 +37,9 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int EXPORT_REQUEST = 1002;
     private static final int IMPORT_REQUEST = 1003;
+    private static final int SAVE_IMAGE_PERMISSION_REQUEST = 1004;
+    private String pendingSaveDataUrl;
+    private String pendingSaveFilename;
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingExport;
@@ -64,6 +77,35 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     try { startActivity(intent); } catch (Exception ignored) {}
                 });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /**
+         * 保存图片到相册：dataUrl 为 base64 图片（JPEG）。
+         * Android 10+ 写 MediaStore（Pictures/快捷短语），无需权限；
+         * Android 9 及以下需 WRITE_EXTERNAL_STORAGE 运行时权限，授权后重试。
+         * 结果经 window.__onSaveImage(ok) 回调 JS 提示。
+         */
+        @JavascriptInterface
+        public boolean saveImage(String dataUrl, String filename) {
+            try {
+                if (dataUrl == null || dataUrl.isEmpty()) return false;
+                String name = (filename == null || filename.isEmpty())
+                        ? "快捷短语.jpg" : filename;
+                if (Build.VERSION.SDK_INT < 29
+                        && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    pendingSaveDataUrl = dataUrl;
+                    pendingSaveFilename = name;
+                    runOnUiThread(() -> requestPermissions(
+                            new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                            SAVE_IMAGE_PERMISSION_REQUEST));
+                    return true;
+                }
+                new Thread(() -> notifySaveImage(writeImageToGallery(dataUrl, name))).start();
                 return true;
             } catch (Exception e) {
                 return false;
@@ -130,6 +172,79 @@ public class MainActivity extends Activity {
             }
         }
 
+    }
+
+    private void notifySaveImage(boolean ok) {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onSaveImage && window.__onSaveImage(" + ok + ")", null);
+            }
+        });
+    }
+
+    /** 把 base64 图片写入相册，成功返回 true。 */
+    private boolean writeImageToGallery(String dataUrl, String filename) {
+        try {
+            String b64 = dataUrl;
+            int comma = b64.indexOf(',');
+            if (b64.startsWith("data:") && comma >= 0) b64 = b64.substring(comma + 1);
+            byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+            if (bytes.length == 0) return false;
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + "/快捷短语");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri uri = getContentResolver().insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) return false;
+                    out.write(bytes);
+                    out.flush();
+                }
+                values.clear();
+                values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                getContentResolver().update(uri, values, null, null);
+                return true;
+            } else {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(
+                        Environment.DIRECTORY_PICTURES), "快捷短语");
+                if (!dir.exists() && !dir.mkdirs()) return false;
+                File file = new File(dir, filename);
+                try (FileOutputStream out = new FileOutputStream(file)) {
+                    out.write(bytes);
+                    out.flush();
+                }
+                MediaScannerConnection.scanFile(this,
+                        new String[]{file.getAbsolutePath()},
+                        new String[]{"image/jpeg"}, null);
+                return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != SAVE_IMAGE_PERMISSION_REQUEST) return;
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        String dataUrl = pendingSaveDataUrl;
+        String filename = pendingSaveFilename;
+        pendingSaveDataUrl = null;
+        pendingSaveFilename = null;
+        if (granted && dataUrl != null) {
+            new Thread(() -> notifySaveImage(writeImageToGallery(dataUrl, filename))).start();
+        } else {
+            notifySaveImage(false);
+        }
     }
 
     private void notifyExport(boolean ok) {

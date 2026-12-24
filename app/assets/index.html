@@ -33,13 +33,29 @@ main{padding:12px}
 .noteTag{display:block;margin-top:3px;font-size:11px;font-weight:400;opacity:.85}
 .pphoto{margin:6px 44px 2px 96px}
 .photoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.photoGrid .thumb{position:relative}
+.photoGrid .thumb{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.photoGrid .thumb.draggingPhoto{z-index:15;box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:.95;touch-action:none;will-change:transform}
+.photoGrid .thumb.draggingPhoto img{outline:2px solid #0e7c86}
 .photoGrid img{display:block;width:100%;height:84px;object-fit:cover;border-radius:8px;cursor:pointer}
 .photoGrid .thumbDel{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(20,40,44,.75);color:#fff;font-size:15px;line-height:1;padding:0}
 .photoPrev{margin-top:8px}
 #photoViewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:70;display:none;align-items:center;justify-content:center}
 #photoViewer.open{display:flex}
-#photoViewer img{max-width:100%;max-height:100%;object-fit:contain}
+#photoViewer img{max-width:100%;max-height:100%;object-fit:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#photoViewerHint{position:fixed;left:0;right:0;bottom:26px;text-align:center;color:rgba(255,255,255,.75);font-size:13px;pointer-events:none}
+#photoViewerMenu{position:fixed;left:16px;right:16px;bottom:64px;background:#fff;border-radius:16px;overflow:hidden;display:none;z-index:72;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+#photoViewerMenu.open{display:block}
+#photoViewerMenu button{display:block;width:100%;background:none;border:0;border-bottom:1px solid #f0f4f5;padding:16px;font-size:16px;color:#1c2b2e;text-align:center}
+#photoViewerMenu button:last-child{border-bottom:0;color:#5b7378}
+#photoEditor{position:fixed;inset:0;background:#111;z-index:80;display:none;flex-direction:column}
+#photoEditor.open{display:flex}
+#peStage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#peCanvas{max-width:100%;max-height:100%;display:block}
+#peCropBox{position:absolute;border:2px solid #2fd4c4;background:rgba(47,212,196,.15);display:none;pointer-events:none}
+#peBar{background:#1c2b2e;padding:10px 8px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#peBar button{border:0;border-radius:999px;padding:10px 16px;font-size:15px;background:rgba(255,255,255,.14);color:#fff}
+#peBar button.pri{background:#0e7c86;font-weight:700}
+#peTip{color:rgba(255,255,255,.75);font-size:13px;text-align:center;padding:8px 12px 0}
 .triRow{display:flex;gap:8px}
 .triRow .addPhraseBtn{width:auto;padding:12px 4px}
 .triRow .qBtn{flex:1}
@@ -128,11 +144,30 @@ body.drag-lock{overscroll-behavior:none}
 <nav>
   <button data-tab="groups" class="on">主名称</button>
   <button data-tab="history">历史</button>
-  <button data-tab="symbols">符号</button>
   <button data-tab="company">企业</button>
+  <button data-tab="symbols">符号</button>
 </nav>
 <div id="toast">✓ 已复制</div>
-<div id="photoViewer"><img id="photoViewerImg" alt="照片大图"></div>
+<div id="photoViewer"><img id="photoViewerImg" alt="照片大图" draggable="false"><div id="photoViewerHint">长按图片可保存 / 编辑 · 点空白关闭</div>
+<div id="photoViewerMenu">
+<button id="pvSave">保存图片到相册</button>
+<button id="pvEdit">编辑图片</button>
+<button id="pvCancel">取消</button>
+</div></div>
+<div id="photoEditor">
+<div id="peTip">旋转 / 翻转 / 裁剪后点「保存」写回这张照片</div>
+<div id="peStage"><canvas id="peCanvas"></canvas><div id="peCropBox"></div></div>
+<div id="peBar">
+<button id="peRotL">↺ 左转</button>
+<button id="peRotR">↻ 右转</button>
+<button id="peFlip">⇋ 水平翻转</button>
+<button id="peCrop">✂ 裁剪</button>
+<button id="peCropApply" style="display:none">应用裁剪</button>
+<button id="peCropCancel" style="display:none">取消裁剪</button>
+<button id="peCancel">取消</button>
+<button id="peSave" class="pri">保存</button>
+</div>
+</div>
 <div class="sheetWrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -162,7 +197,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
@@ -256,11 +291,17 @@ function closeSheet(){$("sheetWrap").classList.remove("open");sheetOpen=false;sh
 /* 点空白处/返回键关闭表单时，先让表单自己处理（如已填内容先保存），避免填了却丢失 */
 function dismissSheet(){if(sheetDismiss){var f=sheetDismiss;sheetDismiss=null;f()}else closeSheet()}
 $("sheetWrap").addEventListener("click",function(e){if(e.target===this)dismissSheet()});
-$("photoViewer").addEventListener("click",function(){this.classList.remove("open")});
+$("photoViewer").addEventListener("click",function(e){
+  if(photoMenuJustShown){photoMenuJustShown=false;return}
+  if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return}
+  closePhotoViewer();
+});
 /* 返回键/手势返回优先级：大图 → 弹窗/表单 → 非主名称页回主名称页 →
    有展开的主名称则全部收起 → 清除搜索 → 弹出确认退出框（点退出才真退出） */
 window.__onBack=function(){
-  if($("photoViewer").classList.contains("open")){$("photoViewer").classList.remove("open");return true}
+  if($("photoEditor").classList.contains("open")){closePhotoEditor();return true}
+  if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return true}
+  if($("photoViewer").classList.contains("open")){closePhotoViewer();return true}
   if(sheetOpen){dismissSheet();return true}
   if(tab!=="groups"){tab="groups";window.scrollTo(0,0);render();return true}
   var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
@@ -621,7 +662,7 @@ function phraseMenu(gid,pid){
     {label:"编辑短语",fn:function(){editPhraseSheet(gid,pid)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
     {label:phrasePhotos(p).length?("添加照片（已有"+phrasePhotos(p).length+"张）"):"添加照片",fn:function(){pickPhotos(function(list){if(!list.length)return;var old=phrasePhotos(p).slice();p.photos=old.concat(list);photoOpen[pid]=true;if(!save()){p.photos=old;render();return}render();showToast("照片已保存，共"+p.photos.length+"张",true)})}},
-    ...(phrasePhotos(p).length?[{label:"管理照片（逐张删除）",fn:function(){photoManageSheet(gid,pid)}}]:[]),
+    ...(phrasePhotos(p).length?[{label:"管理照片（长按换位 / 删除）",fn:function(){photoManageSheet(gid,pid)}}]:[]),
     {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(p));c.id=uid();g.phrases.splice(idx+1,0,c);save();render()}},
     {label:"上移一位",fn:function(){if(moveIn(g.phrases,idx,-1)){save();render()}}},
     {label:"下移一位",fn:function(){if(moveIn(g.phrases,idx,1)){save();render()}}},
@@ -634,9 +675,18 @@ function photoManageSheet(gid,pid){
   if(!p)return;
   var photos=phrasePhotos(p);
   openSheet("<h2>管理照片 · 共"+photos.length+"张</h2>"
-    +'<div class="hint">点照片右上角 ✕ 删除这一张；点照片看大图。</div>'
+    +'<div class="hint">长按照片拖动可更换位置，松手保存新顺序；点照片看大图（大图长按可保存/编辑）；点右上角 ✕ 删除这一张。</div>'
     +'<div class="photoPrev" id="pmWrap">'+photoGridHTML(photos,"data-pmdel")+"</div>"
     +'<div class="btnRow"><button class="btn sec" id="pmClose">完成</button><button class="btn pri" id="pmAdd">＋ 继续添加照片</button></div>');
+  var grid=$("pmWrap").querySelector(".photoGrid");
+  Array.prototype.forEach.call(grid.children,function(thumb,i){thumb.dataset.pidx=i});
+  bindPhotoDrag(grid,function(order){
+    var old=photos.slice();
+    p.photos=order.map(function(i){return old[i]});
+    if(!save()){p.photos=old;render();photoManageSheet(gid,pid);return}
+    render();photoManageSheet(gid,pid);
+    showToast("照片顺序已保存",true);
+  });
   $("pmWrap").querySelectorAll("[data-pmdel]").forEach(function(b){
     b.onclick=function(){
       var old=photos.slice();
@@ -648,7 +698,11 @@ function photoManageSheet(gid,pid){
     };
   });
   $("pmWrap").querySelectorAll("img").forEach(function(img){
-    img.onclick=function(){showPhotoViewer(img.src)};
+    img.onclick=function(){
+      if(photoDragSuppressClick)return;
+      var idx=+img.parentElement.dataset.pidx;
+      showPhotoViewer(phrasePhotos(p)[idx],gid,pid,idx);
+    };
   });
   $("pmClose").onclick=closeSheet;
   $("pmAdd").onclick=function(){
@@ -661,10 +715,369 @@ function photoManageSheet(gid,pid){
     });
   };
 }
-function showPhotoViewer(src){
+/* 管理照片网格长按拖动换位：与短语拖动同一手感（长按 550ms、移动超 10px 取消、
+   跟随手指、邻居让位、只在松手保存、系统取消则恢复原顺序）。
+   网格为 3 列，用槽位几何算目标位置，DOM 实时重排。 */
+var photoDragSuppressClick=false;
+function bindPhotoDrag(grid,onDrop){
+  if(!grid||grid.children.length<2)return;
+  Array.prototype.forEach.call(grid.children,function(thumb){
+    thumb.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+    thumb.addEventListener("touchstart",function(ev){
+      if(ev.touches.length!==1)return;
+      if(ev.target.closest("button"))return;
+      startPhotoDrag(grid,thumb,ev.touches[0].clientX,ev.touches[0].clientY,"touch",onDrop);
+    },{passive:true});
+    thumb.addEventListener("mousedown",function(ev){
+      if(ev.button!==0||ev.target.closest("button"))return;
+      startPhotoDrag(grid,thumb,ev.clientX,ev.clientY,"mouse",onDrop);
+    });
+  });
+}
+function startPhotoDrag(grid,item,startX,startY,kind,onDrop){
+  var dragging=false,finished=false,timer=null,edgeTimer=null;
+  var lastX=startX,lastY=startY,baseX=0,baseY=0,origOrder=null;
+  var cellW=0,cellH=0,gap=6,cols=3,grabDX=0,grabDY=0;
+  var sheetEl=$("sheet");
+  function applyTransform(){
+    item.style.transform="translate("+(lastX-startX-baseX)+"px,"+(lastY-startY-baseY)+"px) scale(1.05)";
+  }
+  function slotPos(idx){
+    return {x:(idx%cols)*(cellW+gap),y:Math.floor(idx/cols)*(cellH+gap)};
+  }
+  function moveTo(clientX,clientY){
+    lastX=clientX;lastY=clientY;
+    applyTransform();
+    var gr=grid.getBoundingClientRect();
+    var cx=clientX+grabDX-gr.left,cy=clientY+grabDY-gr.top;
+    var col=Math.max(0,Math.min(cols-1,Math.floor(cx/(cellW+gap))));
+    var row=Math.max(0,Math.floor(cy/(cellH+gap)));
+    var target=Math.min(row*cols+col,grid.children.length-1);
+    var cur=Array.prototype.indexOf.call(grid.children,item);
+    if(target===cur)return;
+    var before=slotPos(cur),after=slotPos(target);
+    if(target<cur)grid.insertBefore(item,grid.children[target]);
+    else grid.insertBefore(item,grid.children[target].nextSibling);
+    baseX+=after.x-before.x;baseY+=after.y-before.y;
+    applyTransform();
+  }
+  function cleanup(){
+    clearTimeout(timer);
+    if(edgeTimer)clearInterval(edgeTimer);
+    document.removeEventListener("touchmove",onTouchMove);
+    document.removeEventListener("touchend",onTouchEnd);
+    document.removeEventListener("touchcancel",onTouchCancel);
+    document.removeEventListener("mousemove",onMouseMove);
+    document.removeEventListener("mouseup",onMouseUp);
+    document.body.classList.remove("drag-lock");
+  }
+  function beginDrag(){
+    if(finished)return;
+    dragging=true;
+    origOrder=Array.prototype.slice.call(grid.children);
+    var r=item.getBoundingClientRect();
+    cellW=r.width;cellH=r.height;
+    grabDX=r.left+r.width/2-startX;grabDY=r.top+r.height/2-startY;
+    item.classList.add("draggingPhoto");
+    document.body.classList.add("drag-lock");
+    try{if(window.Android&&Android.vibrate)Android.vibrate(40)}catch(e){}
+    /* 拖到弹窗上下边缘时自动滚动弹窗，base 同步补偿保持视觉连续 */
+    edgeTimer=setInterval(function(){
+      if(!dragging||!sheetEl)return;
+      var sr=sheetEl.getBoundingClientRect(),d=0;
+      if(lastY<sr.top+70)d=-8;
+      else if(lastY>sr.bottom-70)d=8;
+      if(d){
+        var before=sheetEl.scrollTop;
+        sheetEl.scrollTop+=d;
+        var real=sheetEl.scrollTop-before;
+        if(real){baseY-=real;moveTo(lastX,lastY)}
+      }
+    },16);
+  }
+  function endDrag(saveIt){
+    if(finished)return;
+    finished=true;
+    var wasDragging=dragging;
+    dragging=false;
+    cleanup();
+    if(wasDragging){
+      item.classList.remove("draggingPhoto");
+      item.style.transform="";
+      photoDragSuppressClick=true;
+      setTimeout(function(){photoDragSuppressClick=false},400);
+      if(saveIt){
+        var order=Array.prototype.map.call(grid.children,function(n){return +n.dataset.pidx});
+        var changed=order.some(function(v,i){return v!==i});
+        if(changed)onDrop(order);
+        try{if(window.Android&&Android.vibrate)Android.vibrate(20)}catch(e){}
+      }else if(origOrder){
+        origOrder.forEach(function(n){grid.appendChild(n)});
+      }
+    }
+  }
+  function pendingMove(clientX,clientY){
+    if(Math.abs(clientY-startY)>10||Math.abs(clientX-startX)>10){
+      finished=true;cleanup();
+      return true;
+    }
+    return false;
+  }
+  function onTouchMove(ev){
+    if(finished||ev.touches.length!==1)return;
+    var t=ev.touches[0];
+    if(!dragging){pendingMove(t.clientX,t.clientY);return}
+    ev.preventDefault();
+    moveTo(t.clientX,t.clientY);
+  }
+  function onTouchEnd(){endDrag(true)}
+  function onTouchCancel(){endDrag(false)}
+  function onMouseMove(ev){
+    if(finished)return;
+    if(!dragging){pendingMove(ev.clientX,ev.clientY);return}
+    ev.preventDefault();
+    moveTo(ev.clientX,ev.clientY);
+  }
+  function onMouseUp(){endDrag(true)}
+  timer=setTimeout(beginDrag,550);
+  if(kind==="touch"){
+    document.addEventListener("touchmove",onTouchMove,{passive:false});
+    document.addEventListener("touchend",onTouchEnd);
+    document.addEventListener("touchcancel",onTouchCancel);
+  }else{
+    document.addEventListener("mousemove",onMouseMove);
+    document.addEventListener("mouseup",onMouseUp);
+  }
+}
+/* ---------- 照片大图：长按保存 / 编辑 ---------- */
+var viewerCtx=null; /* {gid,pid,idx}，编辑写回对应照片 */
+var photoMenuJustShown=false;
+function showPhotoViewer(src,gid,pid,idx){
+  viewerCtx=(gid&&pid!=null&&idx!=null)?{gid:gid,pid:pid,idx:idx}:null;
   $("photoViewerImg").src=src;
+  closePhotoMenu();
   $("photoViewer").classList.add("open");
 }
+function closePhotoViewer(){
+  closePhotoMenu();
+  $("photoViewer").classList.remove("open");
+  viewerCtx=null;
+}
+function closePhotoMenu(){$("photoViewerMenu").classList.remove("open")}
+function viewerPhotoSrc(){
+  if(viewerCtx){
+    var g=findGroup(viewerCtx.gid);
+    var p=g?g.phrases.filter(function(x){return x.id===viewerCtx.pid})[0]:null;
+    if(p&&phrasePhotos(p)[viewerCtx.idx])return phrasePhotos(p)[viewerCtx.idx];
+  }
+  return $("photoViewerImg").src;
+}
+(function bindViewerLongPress(){
+  var img=$("photoViewerImg"),timer=null,sx=0,sy=0,longPressed=false;
+  function start(x,y){
+    sx=x;sy=y;longPressed=false;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      longPressed=true;photoMenuJustShown=true;
+      try{if(window.Android&&Android.vibrate)Android.vibrate(40)}catch(e){}
+      $("photoViewerMenu").classList.add("open");
+      setTimeout(function(){photoMenuJustShown=false},500);
+    },550);
+  }
+  function move(x,y){
+    if(Math.abs(x-sx)>10||Math.abs(y-sy)>10)clearTimeout(timer);
+  }
+  img.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+  img.addEventListener("touchstart",function(ev){
+    if(ev.touches.length===1)start(ev.touches[0].clientX,ev.touches[0].clientY);
+  },{passive:true});
+  img.addEventListener("touchmove",function(ev){
+    if(ev.touches.length===1)move(ev.touches[0].clientX,ev.touches[0].clientY);
+  },{passive:true});
+  img.addEventListener("touchend",function(){clearTimeout(timer)});
+  img.addEventListener("touchcancel",function(){clearTimeout(timer)});
+  img.addEventListener("mousedown",function(ev){if(ev.button===0)start(ev.clientX,ev.clientY)});
+  img.addEventListener("mousemove",function(ev){move(ev.clientX,ev.clientY)});
+  img.addEventListener("mouseup",function(){clearTimeout(timer)});
+  $("pvCancel").addEventListener("click",function(ev){ev.stopPropagation();closePhotoMenu()});
+  $("pvSave").addEventListener("click",function(ev){
+    ev.stopPropagation();closePhotoMenu();
+    savePhotoToGallery(viewerPhotoSrc());
+  });
+  $("pvEdit").addEventListener("click",function(ev){
+    ev.stopPropagation();closePhotoMenu();
+    openPhotoEditor(viewerPhotoSrc());
+  });
+})();
+function savePhotoToGallery(src){
+  var d=new Date(),p=function(n){return (n<10?"0":"")+n};
+  var name="快捷短语-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"
+    +p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+".jpg";
+  try{
+    if(window.Android&&Android.saveImage){
+      if(Android.saveImage(src,name))return; /* 结果经 __onSaveImage 回调提示 */
+    }
+  }catch(e){}
+  /* 非 App 环境兜底：浏览器下载 */
+  var a=document.createElement("a");
+  a.href=src;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  showToast("已保存图片",true);
+}
+window.__onSaveImage=function(ok){
+  showToast(ok?"已保存到相册（Pictures/快捷短语）":"保存失败，请检查存储权限后重试",true);
+};
+/* ---------- 照片编辑：旋转 / 水平翻转 / 拖选裁剪 ---------- */
+var peWork=null; /* 工作画布（编辑中的位图） */
+var peCropMode=false,peCropRect=null; /* 裁剪选区（画布坐标） */
+function peDraw(){
+  var cv=$("peCanvas");
+  cv.width=peWork.width;cv.height=peWork.height;
+  cv.getContext("2d").drawImage(peWork,0,0);
+  peHideCropBox();
+}
+function peReplace(nw,nh,drawFn){
+  var cv=document.createElement("canvas");
+  cv.width=nw;cv.height=nh;
+  drawFn(cv.getContext("2d"));
+  peWork=cv;peDraw();
+}
+function openPhotoEditor(src){
+  var img=new Image();
+  img.onload=function(){
+    peWork=document.createElement("canvas");
+    peWork.width=img.naturalWidth||img.width;
+    peWork.height=img.naturalHeight||img.height;
+    peWork.getContext("2d").drawImage(img,0,0);
+    peSetCropMode(false);
+    $("photoEditor").classList.add("open");
+    peDraw();
+  };
+  img.onerror=function(){showToast("照片读取失败，无法编辑",true)};
+  img.src=src;
+}
+function closePhotoEditor(){
+  $("photoEditor").classList.remove("open");
+  peWork=null;peSetCropMode(false);
+}
+function peSetCropMode(on){
+  peCropMode=on;peCropRect=null;
+  $("peCropApply").style.display=on?"":"none";
+  $("peCropCancel").style.display=on?"":"none";
+  $("peCrop").style.display=on?"none":"";
+  $("peTip").textContent=on?"在图片上拖动框选要保留的区域，再点「应用裁剪」"
+    :"旋转 / 翻转 / 裁剪后点「保存」写回这张照片";
+  if(!on)peHideCropBox();
+}
+function peHideCropBox(){$("peCropBox").style.display="none"}
+function peShowCropBox(){
+  if(!peCropRect){peHideCropBox();return}
+  var cv=$("peCanvas"),stage=$("peStage"),box=$("peCropBox");
+  var cr=cv.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  var kx=cr.width/cv.width,ky=cr.height/cv.height;
+  box.style.display="block";
+  box.style.left=(cr.left-sr.left+peCropRect.x*kx)+"px";
+  box.style.top=(cr.top-sr.top+peCropRect.y*ky)+"px";
+  box.style.width=(peCropRect.w*kx)+"px";
+  box.style.height=(peCropRect.h*ky)+"px";
+}
+(function bindPhotoEditor(){
+  $("peRotL").onclick=function(){
+    if(!peWork)return;
+    var w=peWork.width,h=peWork.height,src=peWork;
+    peReplace(h,w,function(ctx){ctx.translate(0,w);ctx.rotate(-Math.PI/2);ctx.drawImage(src,0,0)});
+  };
+  $("peRotR").onclick=function(){
+    if(!peWork)return;
+    var w=peWork.width,h=peWork.height,src=peWork;
+    peReplace(h,w,function(ctx){ctx.translate(h,0);ctx.rotate(Math.PI/2);ctx.drawImage(src,0,0)});
+  };
+  $("peFlip").onclick=function(){
+    if(!peWork)return;
+    var w=peWork.width,h=peWork.height,src=peWork;
+    peReplace(w,h,function(ctx){ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(src,0,0)});
+  };
+  $("peCrop").onclick=function(){if(peWork)peSetCropMode(true)};
+  $("peCropCancel").onclick=function(){peSetCropMode(false)};
+  $("peCropApply").onclick=function(){
+    if(!peWork||!peCropRect||peCropRect.w<8||peCropRect.h<8){
+      showToast("先在图片上拖出裁剪区域",true);return;
+    }
+    var r=peCropRect,src=peWork;
+    peSetCropMode(false);
+    peReplace(Math.round(r.w),Math.round(r.h),function(ctx){
+      ctx.drawImage(src,r.x,r.y,r.w,r.h,0,0,Math.round(r.w),Math.round(r.h));
+    });
+  };
+  $("peCancel").onclick=closePhotoEditor;
+  $("peSave").onclick=function(){
+    if(!peWork)return;
+    /* 与现有照片同一压缩规格：最长边 1024、JPEG 0.8，超限降质/缩小 */
+    var scale=Math.min(1,1024/Math.max(peWork.width,peWork.height)),out="";
+    for(var attempt=0;attempt<4;attempt++){
+      var w=Math.max(1,Math.round(peWork.width*scale));
+      var h=Math.max(1,Math.round(peWork.height*scale));
+      var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      cv.getContext("2d").drawImage(peWork,0,0,w,h);
+      out=cv.toDataURL("image/jpeg",attempt===0?0.8:attempt===1?0.65:0.5);
+      if(out.length<=900000)break;
+      scale*=0.75;
+    }
+    if(!viewerCtx){closePhotoEditor();showToast("无法定位原照片，未保存",true);return}
+    var g=findGroup(viewerCtx.gid);
+    var p=g?g.phrases.filter(function(x){return x.id===viewerCtx.pid})[0]:null;
+    if(!p||!phrasePhotos(p)[viewerCtx.idx]){
+      closePhotoEditor();showToast("原照片已不存在，未保存",true);return;
+    }
+    var old=phrasePhotos(p).slice();
+    p.photos[viewerCtx.idx]=out;
+    if(!save()){p.photos=old;render();return} /* 空间不足：保留编辑器与原照片 */
+    $("photoViewerImg").src=out;
+    render();
+    closePhotoEditor();
+    showToast("照片已保存",true);
+  };
+  /* 裁剪拖选：在舞台上拖动，选区换算到画布坐标并夹在图内 */
+  var stage=$("peStage"),dragging=false,startPt=null;
+  function toCanvasPt(clientX,clientY){
+    var cv=$("peCanvas"),cr=cv.getBoundingClientRect();
+    return {
+      x:Math.max(0,Math.min(cv.width,(clientX-cr.left)*cv.width/cr.width)),
+      y:Math.max(0,Math.min(cv.height,(clientY-cr.top)*cv.height/cr.height))
+    };
+  }
+  function dragStart(x,y){
+    if(!peCropMode||!peWork)return;
+    dragging=true;startPt=toCanvasPt(x,y);peCropRect=null;peHideCropBox();
+  }
+  function dragMove(x,y){
+    if(!dragging||!startPt)return;
+    var pt=toCanvasPt(x,y);
+    peCropRect={
+      x:Math.min(startPt.x,pt.x),y:Math.min(startPt.y,pt.y),
+      w:Math.abs(pt.x-startPt.x),h:Math.abs(pt.y-startPt.y)
+    };
+    peShowCropBox();
+  }
+  function dragEnd(){dragging=false;startPt=null}
+  stage.addEventListener("touchstart",function(ev){
+    if(peCropMode&&ev.touches.length===1){
+      ev.preventDefault();
+      dragStart(ev.touches[0].clientX,ev.touches[0].clientY);
+    }
+  },{passive:false});
+  stage.addEventListener("touchmove",function(ev){
+    if(dragging&&ev.touches.length===1){
+      ev.preventDefault();
+      dragMove(ev.touches[0].clientX,ev.touches[0].clientY);
+    }
+  },{passive:false});
+  stage.addEventListener("touchend",dragEnd);
+  stage.addEventListener("touchcancel",dragEnd);
+  stage.addEventListener("mousedown",function(ev){if(ev.button===0)dragStart(ev.clientX,ev.clientY)});
+  stage.addEventListener("mousemove",function(ev){dragMove(ev.clientX,ev.clientY)});
+  stage.addEventListener("mouseup",dragEnd);
+})();
 function autoScrollAfter(el,isLast,groupEl){
   if(!S.settings.autoScroll)return;
   var doc=document.documentElement;
@@ -950,8 +1363,8 @@ $("main").addEventListener("click",function(e){
   }
   else if(act==="viewPhoto"){
     var gv=findGroup(gid),pv=gv?gv.phrases.filter(function(x){return x.id===pid})[0]:null;
-    var src=pv?phrasePhotos(pv)[+el.dataset.idx]:null;
-    if(src)showPhotoViewer(src);
+    if(pv)showPhotoViewer(phrasePhotos(pv)[+el.dataset.idx],gid,pid,+el.dataset.idx);
+    return;
   }
   else if(act==="addPhrase"){addPhraseSheet(gid,0)}
   else if(act==="addDivider"){dividerSheet(gid,null)}
