@@ -283,11 +283,12 @@ var UPDATE_NOTES=[
   "符号页分类改两个下拉菜单：左边符号菜单选符号分类，右边表情菜单选静态表情分类，页面更清爽",
   "去掉手机上显示不出来的符号（罕见/易变方框的），只留常用能显示的符号",
   "新增各输入法静态表情（颜文字）：开心/难过/生气/爱心/害羞/惊讶/无奈/动物/食物/动作日常，点表情即复制，也可搜索",
-  "符号页改名「嫑酱」（顶栏页名和底部导航）"
+  "符号页改名「嫑酱」（顶栏页名和底部导航）",
+  "下拉菜单单项选择：选一个分类只显示该分类，当前选中打勾，符号/表情菜单都一样"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索；符号页改名「嫑酱」（顶栏和底部导航）"],
+  ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索；符号页改名「嫑酱」（顶栏和底部导航）；下拉菜单单项选择，选一类只显示该类、当前选中打勾"],
   ["1.0.26","便签增强：正文支持手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（Base64/URL/Unicode/UTF-8/GBK/大小写，选中或全文，结果可替换或复制）；图片与语法进备份，旧备份兼容"],
   ["1.0.25","标题设置可勾选搜索二级标题内容：打开后搜索同时匹配标题名、短语标题与短语内容，命中标题带定位图标；关闭只搜标题名，设置进备份"],
   ["1.0.24","第三页企业改便签页：储存长文本，新建/编辑/删除、列表预览、搜索、置顶/收藏、长按复制全文/删除、字数显示，备份包含便签；去掉企业查询与最近查询，旧备份兼容"],
@@ -366,7 +367,7 @@ function normalizeNotes(){
 }
 normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-var tab="groups", query="", expanded={}, symCat="全部", emoCat="全部表情", symKind="symbol", symExpanded={};
+var tab="groups", query="", expanded={}, symCat="中文标点", emoCat="开心", symKind="symbol", symExpanded={};
 var catFilter="all"; /* 标题分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
@@ -1687,18 +1688,16 @@ return out;
 }
 function symMenusHtml(){
 var h='<div class="symMenus"><div class="symMenu"><label>符号菜单</label><select id="symCatSel" aria-label="选择符号分类">';
-h+='<option value="全部"'+(symKind==="symbol"&&symCat==="全部"?" selected":"")+'>全部符号</option>';
-SYMBOL_CATS.forEach(function(c){h+='<option value="'+esc(c[0])+'"'+(symKind==="symbol"&&symCat===c[0]?" selected":"")+'>'+esc(c[0])+"（"+symList(c[1]).length+"）</option>"});
+SYMBOL_CATS.forEach(function(c){var on=symKind==="symbol"&&symCat===c[0];h+='<option value="'+esc(c[0])+'"'+(on?" selected":"")+'>'+(on?"✓ ":"")+esc(c[0])+"（"+symList(c[1]).length+"）</option>"});
 h+='</select></div><div class="symMenu"><label>表情菜单</label><select id="emoCatSel" aria-label="选择表情分类">';
-h+='<option value="全部表情"'+(symKind==="emoji"&&emoCat==="全部表情"?" selected":"")+'>全部表情</option>';
-EMOJI_CATS.forEach(function(c){h+='<option value="'+esc(c[0])+'"'+(symKind==="emoji"&&emoCat===c[0]?" selected":"")+'>'+esc(c[0])+"（"+c[1].length+"）</option>"});
+EMOJI_CATS.forEach(function(c){var on=symKind==="emoji"&&emoCat===c[0];h+='<option value="'+esc(c[0])+'"'+(on?" selected":"")+'>'+(on?"✓ ":"")+esc(c[0])+"（"+c[1].length+"）</option>"});
 h+="</select></div></div>";
 return h;
 }
 function renderSymbols(){
 var h=symMenusHtml(),shown=0;
 if(!query&&symKind==="emoji"){
-var ecats=EMOJI_CATS.filter(function(c){return emoCat==="全部表情"||c[0]===emoCat});
+var ecats=EMOJI_CATS.filter(function(c){return c[0]===emoCat});
 ecats.forEach(function(c){
 shown+=c[1].length;
 h+='<div class="secTitle">'+esc(c[0])+'（'+c[1].length+'）</div><div class="emoGrid">';
@@ -1708,13 +1707,13 @@ h+="</div>";
 if(!shown)h+='<div class="empty">没有表情</div>';
 return h;
 }
-var cats=SYMBOL_CATS.filter(function(c){return query||symCat==="全部"||c[0]===symCat});
+var cats=SYMBOL_CATS.filter(function(c){return query||c[0]===symCat});
 cats.forEach(function(c){
 var list=symList(c[1]);
 if(query&&c[0].indexOf(query)<0)list=list.filter(function(ch){return ch===query||query.indexOf(ch)>=0});
 if(!list.length)return;
 shown+=list.length;
-var cap=query?600:(symCat==="全部"?144:600);
+var cap=600;
 var showList=symExpanded[c[0]]?list:list.slice(0,cap);
 h+='<div class="secTitle">'+esc(c[0])+'（'+list.length+'）</div><div class="symGrid">';
 showList.forEach(function(ch){
