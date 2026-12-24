@@ -98,8 +98,6 @@ body.drag-lock{overscroll-behavior:none}
 .seg button{border:1px solid #cfdee0;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px}
 .seg button.on{background:#0e7c86;color:#fff;border-color:#0e7c86}
 .secTitle{font-size:15px;font-weight:700;margin:18px 0 6px;color:#33555b}
-.varRow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
-.varRow button{border:1px solid #cfdee0;background:#e6f4f5;color:#0e7c86;border-radius:999px;padding:6px 12px;font-size:13px}
 .fav{color:#e8a13a}
 </style>
 </head>
@@ -146,20 +144,7 @@ function phrasePhotos(p){
   return p.photos;
 }
 (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));syncWidget();return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-/* 桌面小部件数据：收藏短语优先，没有收藏用最近复制；经 JS 桥写 SharedPreferences */
-function syncWidget(){
-  try{
-    var items=[];
-    (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){
-      if(p.type!=="divider"&&p.fav&&items.length<4)items.push({title:(p.title||g.name||"短语"),text:p.text||""});
-    })});
-    if(!items.length){
-      (S.history||[]).slice(0,4).forEach(function(h){items.push({title:String(h.text||"").slice(0,20),text:h.text||""})});
-    }
-    if(window.Android&&Android.syncWidget)Android.syncWidget(JSON.stringify(items));
-  }catch(e){}
-}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, symCat="全部";
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
@@ -168,7 +153,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前并显示在桌面小部件（需在桌面添加小部件）。内容里写 {姓名}、{日期} 这类变量，复制时先填空再复制。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  symbols:"符号按分类排列，点上方分类切换，也可搜索符号或分类名；点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -322,72 +307,6 @@ function nameMatches(name,q){
   }
   return full.indexOf(ql)>=0||initials.indexOf(ql)>=0;
 }
-/* ---------- 变量填空复制：{变量名} 复制前先填空 ---------- */
-function phraseVars(text){
-  var vars=[],seen={},m,re=/\{([^{}]{1,30})\}/g;
-  while((m=re.exec(String(text||"")))!==null){
-    var v=m[1].trim();
-    if(v&&!seen[v]){seen[v]=1;vars.push(v)}
-  }
-  return vars;
-}
-function varDefault(v){
-  var d=new Date(),p=function(n){return (n<10?"0":"")+n};
-  var date=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
-  var time=p(d.getHours())+":"+p(d.getMinutes());
-  if(v==="日期"||v==="今天"||v==="date")return date;
-  if(v==="时间"||v==="time")return time;
-  if(v==="日期时间"||v==="datetime")return date+" "+time;
-  return "";
-}
-function copyWithVars(text,after){
-  var vars=phraseVars(text);
-  if(!vars.length){doCopy(text,after);return}
-  var h="<h2>填空后复制</h2>";
-  vars.forEach(function(v,i){
-    h+='<label class="lab">'+esc(v)+'</label><input type="text" class="varIn" data-var="'+esc(v)+'" value="'+esc(varDefault(v))+'" placeholder="填写'+esc(v)+'">';
-  });
-  h+='<div class="hint">填好点「复制」，变量会被替换成你填的内容再复制。</div>'
-    +'<div class="btnRow"><button class="btn sec" id="varCancel">取消</button><button class="btn pri" id="varCopy">复制</button></div>';
-  openSheet(h);
-  $("varCancel").onclick=closeSheet;
-  sheetDismiss=closeSheet;
-  $("varCopy").onclick=function(){
-    var vals={};
-    $("sheet").querySelectorAll(".varIn").forEach(function(inp){vals[inp.dataset.var]=inp.value});
-    var out=String(text).replace(/\{([^{}]{1,30})\}/g,function(all,v){
-      v=v.trim();return vals[v]!=null?vals[v]:all;
-    });
-    closeSheet();
-    doCopy(out,after);
-  };
-  var first=$("sheet").querySelector(".varIn");
-  if(first)setTimeout(function(){first.focus();first.select()},50);
-}
-/* 添加/编辑表单里一键插入变量占位符 */
-var VAR_BUTTONS=["姓名","日期","时间","金额","电话","地址"];
-function varBtnsHTML(){
-  return '<div class="varRow"><span class="hint" style="margin:0;align-self:center">插入变量：</span>'
-    +VAR_BUTTONS.map(function(v){return '<button type="button" data-insert-var="'+v+'">{'+v+"}</button>"}).join("")+"</div>";
-}
-var lastContentInput=null;
-document.addEventListener("focusin",function(e){
-  if(e.target&&e.target.classList&&e.target.classList.contains("cIn"))lastContentInput=e.target;
-});
-function bindVarButtons(){
-  $("sheet").querySelectorAll("[data-insert-var]").forEach(function(b){
-    b.onclick=function(){
-      var ta=(lastContentInput&&document.body.contains(lastContentInput))?lastContentInput:$("sheet").querySelector(".cIn");
-      if(!ta)return;
-      var ins="{"+b.dataset.insertVar+"}";
-      var st=ta.selectionStart==null?ta.value.length:ta.selectionStart;
-      var en=ta.selectionEnd==null?st:ta.selectionEnd;
-      ta.value=ta.value.slice(0,st)+ins+ta.value.slice(en);
-      ta.focus();
-      try{ta.setSelectionRange(st+ins.length,st+ins.length)}catch(e){}
-    };
-  });
-}
 /* ---------- 导出备份 / 导入恢复 ---------- */
 function exportBackup(){
   var payload={app:"quick-phrases",backupVersion:1,exportedAt:new Date().toISOString(),data:S};
@@ -446,43 +365,6 @@ window.__onImportBackup=function(json){
     showToast("导入失败：不是有效的快捷短语备份文件",true);
   }
 };
-/* ---------- 分享接收：别的 App 分享文字进来，弹出添加短语表单 ---------- */
-window.__onSharedText=function(text){
-  text=String(text||"");
-  if(!text.trim())return;
-  tab="groups";render();
-  var groupOpts=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+"</option>"}).join("");
-  openSheet("<h2>添加分享的短语</h2>"
-    +(S.groups.length
-      ? '<label class="lab">存到哪个主名称</label><select id="shGroup">'+groupOpts+'<option value="__new__">＋ 新建主名称…</option></select>'
-        +'<div id="shNewWrap" style="display:none"><label class="lab">新主名称</label><input type="text" id="shNewName" maxlength="100" placeholder="如：收货地址"></div>'
-      : '<label class="lab">主名称</label><input type="text" id="shNewName" maxlength="100" placeholder="如：收货地址">')
-    +'<label class="lab">标题（左，可不填） / 内容（右）</label>'+phraseRowHTML("",text)
-    +varBtnsHTML()
-    +'<div class="btnRow"><button class="btn sec" id="shCancel">取消</button><button class="btn pri" id="shSave">保存</button></div>');
-  bindVarButtons();
-  var sel=$("shGroup");
-  if(sel)sel.onchange=function(){$("shNewWrap").style.display=sel.value==="__new__"?"block":"none"};
-  $("shCancel").onclick=closeSheet;
-  sheetDismiss=closeSheet;
-  $("shSave").onclick=function(){
-    var row=$("sheet").querySelector(".phraseRow");
-    var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
-    if(!c.trim()){showToast("内容不能为空",true);return}
-    var g=null;
-    if(sel&&sel.value!=="__new__")g=findGroup(sel.value);
-    if(!g){
-      var name=($("shNewName")?$("shNewName").value:"").trim();
-      if(!name){showToast("请先填主名称",true);return}
-      g=S.groups.filter(function(x){return x.name===name})[0];
-      if(!g){g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:[]};S.groups.push(g)}
-    }
-    g.phrases.push({id:uid(),title:t,text:c,pin:false,note:"",photos:[]});
-    expanded[g.id]=true;
-    save();closeSheet();render();
-    showToast("已保存到「"+g.name+"」",true);
-  };
-};
 /* ---------- groups ---------- */
 function sortedGroups(){
   var arr=S.groups.slice();
@@ -540,9 +422,8 @@ function addGroupSheet(){
   openSheet("<h2>添加主名称</h2>"
     +'<label class="lab">主名称（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
     +'<label class="lab">关联的快捷短语（标题在左、内容在右，复制时不复制标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
-    +varBtnsHTML()+'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
+    +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
     +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>');
-  bindVarButtons();
   $("gAddRow").onclick=function(){$("gRows").insertAdjacentHTML("beforeend",phraseRowHTML("",""))};
   $("gCancel").onclick=closeSheet;
   function doSaveGroup(){
@@ -572,10 +453,9 @@ function addPhraseSheet(gid,count){
     +'<label class="lab">标题（左） / 需要复制的内容（右）</label>'+phraseRowHTML("","")
     +'<div id="apNoteWrap" style="display:none"><label class="lab">说明（可选，显示在内容下面小字，不参与复制）</label><textarea id="apNote" maxlength="5000" placeholder="这条短语的说明，如用途、注意事项"></textarea></div>'
     +'<div id="apPhotoWrap" style="display:none"><label class="lab">照片（可多张，不参与复制，双击标题展开/收起）</label><div class="photoPrev" id="apPhotoPrev"></div></div>'
-    +varBtnsHTML()+'<div class="triRow"><button class="addPhraseBtn addDivBtn qBtn" id="apDivider">＋ 分割线</button><button class="addPhraseBtn addDivBtn qBtn" id="apNoteBtn">＋ 说明</button><button class="addPhraseBtn addDivBtn hBtn" id="apPhotoBtn">＋ 添加照片</button></div>'
+    +'<div class="triRow"><button class="addPhraseBtn addDivBtn qBtn" id="apDivider">＋ 分割线</button><button class="addPhraseBtn addDivBtn qBtn" id="apNoteBtn">＋ 说明</button><button class="addPhraseBtn addDivBtn hBtn" id="apPhotoBtn">＋ 添加照片</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="apDone">完成</button><button class="btn pri" id="apSave">保存并继续添加</button></div>');
   var row=$("sheet").querySelector(".phraseRow");
-  bindVarButtons();
   var photosData=[];
   function noteVal(){var n=$("apNote");return n?n.value.trim():""}
   function apPhotoRender(){
@@ -667,11 +547,10 @@ function noteSheet(gid,pid){
 function editPhraseSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   openSheet("<h2>编辑短语</h2><label class=\"lab\">标题（左） / 内容（右）</label>"+phraseRowHTML(p.title,p.text)
-    +varBtnsHTML()+'<label class="lab">说明（可选，显示在内容下面小字，不参与复制）</label><textarea id="epNote" maxlength="5000" placeholder="这条短语的说明">'+esc(p.note||"")+"</textarea>"
+    +'<label class="lab">说明（可选，显示在内容下面小字，不参与复制）</label><textarea id="epNote" maxlength="5000" placeholder="这条短语的说明">'+esc(p.note||"")+"</textarea>"
     +'<label class="lab">照片（可选，可多张，不参与复制，双击标题展开/收起）</label><div id="epPhotoWrap"></div>'
     +'<button class="addPhraseBtn addDivBtn" id="epPhotoBtn" style="margin-top:8px"></button>'
     +'<div class="btnRow"><button class="btn sec" id="epCancel">取消</button><button class="btn pri" id="epSave">保存</button></div>');
-  bindVarButtons();
   var epPhotos=phrasePhotos(p).slice();
   function epPhotoRender(){
     $("epPhotoWrap").innerHTML=epPhotos.length?'<div class="photoPrev">'+photoGridHTML(epPhotos,"data-epdel")+"</div>":"";
@@ -727,8 +606,8 @@ function phraseMenu(gid,pid){
     return;
   }
   menuSheet(p.title||"快捷短语",[
-    {label:"复制内容（不含标题）",fn:function(){copyWithVars(p.text)}},
-    {label:p.fav?"取消收藏":"⭐ 收藏短语",fn:function(){p.fav=!p.fav;save();render();showToast(p.fav?"已收藏，排在最前并显示在小部件":"已取消收藏",true)}},
+    {label:"复制内容（不含标题）",fn:function(){doCopy(p.text)}},
+    {label:p.fav?"取消收藏":"⭐ 收藏短语",fn:function(){p.fav=!p.fav;save();render();showToast(p.fav?"已收藏，排在最前":"已取消收藏",true)}},
     {label:"编辑短语",fn:function(){editPhraseSheet(gid,pid)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
     {label:phrasePhotos(p).length?("添加照片（已有"+phrasePhotos(p).length+"张）"):"添加照片",fn:function(){pickPhotos(function(list){if(!list.length)return;var old=phrasePhotos(p).slice();p.photos=old.concat(list);photoOpen[pid]=true;if(!save()){p.photos=old;render();return}render();showToast("照片已保存，共"+p.photos.length+"张",true)})}},
@@ -958,7 +837,7 @@ $("main").addEventListener("click",function(e){
     var copyable=gg.phrases.filter(function(x){return x.type!=="divider"});
     var isLast=copyable[copyable.length-1]===p; /* 分割线不算可复制条目 */
     var card=el.closest(".groupCard");
-    copyWithVars(p.text,function(){autoScrollAfter(row,isLast,card)});
+    doCopy(p.text,function(){autoScrollAfter(row,isLast,card)});
   }
   else if(act==="ptitle"){
     /* 单击标题展开/收起说明；双击标题展开/收起照片（没照片双击无动作）。
@@ -1149,7 +1028,6 @@ function persistOrder(container,item){
   save();showToast("顺序已保存",true);
 }
 render();
-syncWidget();
 </script>
 </body>
 </html>

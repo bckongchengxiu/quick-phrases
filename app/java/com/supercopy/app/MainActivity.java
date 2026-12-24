@@ -1,12 +1,9 @@
 package com.supercopy.app;
 
 import android.app.Activity;
-import android.appwidget.AppWidgetManager;
 import android.content.ClipData;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.ClipboardManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -17,8 +14,6 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -35,8 +30,6 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingExport;
-    private String pendingSharedText;
-    private boolean pageLoaded = false;
 
     public class Bridge {
         @JavascriptInterface
@@ -122,25 +115,6 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** 把常用/收藏短语同步给桌面小部件（SharedPreferences），并刷新小部件。 */
-        @JavascriptInterface
-        public void syncWidget(String json) {
-            try {
-                SharedPreferences sp = getSharedPreferences(
-                        QuickCopyWidgetProvider.PREFS, Context.MODE_PRIVATE);
-                sp.edit().putString(QuickCopyWidgetProvider.KEY_ITEMS,
-                        json == null ? "[]" : json).apply();
-                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
-                int[] ids = mgr.getAppWidgetIds(new ComponentName(
-                        MainActivity.this, QuickCopyWidgetProvider.class));
-                if (ids.length > 0) {
-                    Intent update = new Intent(MainActivity.this, QuickCopyWidgetProvider.class);
-                    update.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-                    update.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-                    sendBroadcast(update);
-                }
-            } catch (Exception ignored) {}
-        }
     }
 
     private void notifyExport(boolean ok) {
@@ -158,31 +132,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void handleShareIntent(Intent intent) {
-        if (intent == null) return;
-        String action = intent.getAction();
-        if (Intent.ACTION_SEND.equals(action)) {
-            String text = intent.getStringExtra(Intent.EXTRA_TEXT);
-            if (text == null) {
-                CharSequence cs = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-                text = cs == null ? null : cs.toString();
-            }
-            if (text != null && !text.trim().isEmpty()) {
-                pendingSharedText = text;
-                deliverSharedText();
-            }
-        }
-    }
-
-    private void deliverSharedText() {
-        if (!pageLoaded || pendingSharedText == null || web == null) return;
-        String text = pendingSharedText;
-        pendingSharedText = null;
-        web.evaluateJavascript(
-                "window.__onSharedText && window.__onSharedText(" + JSONObject.quote(text) + ")",
-                null);
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -194,13 +143,6 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                pageLoaded = true;
-                deliverSharedText();
-            }
-        });
         // Let <input type="file" accept="image/*"> open the system photo picker.
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -238,16 +180,9 @@ public class MainActivity extends Activity {
         web.setLongClickable(false);
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
-        handleShareIntent(getIntent());
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        handleShareIntent(intent);
-    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
