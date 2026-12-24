@@ -221,7 +221,7 @@ var UPDATE_NOTES=[
   "新增模版功能：主名称页 ⋮「模版」可新建/编辑/删除模版，套用一键生成新主名称；主名称 ⋮ 可「存为模版」",
   "新增「一键粘贴」开关：打开后连续复制多条会累积拼接，粘贴一次同时粘出多条（符号不累积，可清空）",
   "删除 iOS 版信息，以后只维护 Android 版",
-  "以后每次更新后首次打开会弹出本说明，确认后同一版本不再重复弹"
+  "以后换新版本后首次打开会弹出更新说明；勾选「本版不再提示」本版不再弹，换版仍会提示"
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
 var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
@@ -1660,6 +1660,7 @@ function dotsMenu(){
     items.push({label:"「已复制」提示",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();dotsMenu()}});
     items.push({label:"一键粘贴（复制多条累积，粘一次全出来）",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();dotsMenu()}});
     if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",fn:function(){clearPasteAccum()}});
+    items.push({label:"查看最近更新（"+APP_VERSION+"）",fn:function(){showUpdateNotesSheet()}});
     /* 分割线样式：改后所有分割线立即按新样式显示 */
     var divLines=[["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]];
     divLines.forEach(function(s){items.push({label:"分割线线型："+s[1],checked:S.settings.divLine===s[0],keepOpen:true,fn:function(){S.settings.divLine=s[0];save();render();dotsMenu()}})});
@@ -2071,18 +2072,28 @@ function persistOrder(container,item){
 })();
 
 render();
-/* 最近更新确认框：升级后首次打开弹本版更新内容，点确认（或点空白/返回关闭）后
-   记录已读版本号，同一版本不再重复弹。全新安装（无任何数据）不弹、直接记已读。 */
-(function showUpdateNotes(){
+/* 最近更新确认框：换新版本后首次打开弹本版更新内容。
+   勾选「本版不再提示」再确认 -> 记录已读版本号，本版后续打开不再弹；
+   不勾选确认 -> 本版下次打开还会弹。换新版本后无论之前勾没勾，首次打开仍弹。
+   全新安装（无任何数据）不弹、直接记已读。设置里可手动查看最近更新。 */
+function showUpdateNotesSheet(){
+  openSheet("<h2>最近更新 · "+APP_VERSION+"</h2>"
+    +UPDATE_NOTES.map(function(n){return '<p style="margin:8px 0">· '+esc(n)+"</p>"}).join("")
+    +'<label style="display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:15px"><input type="checkbox" id="updNoMore" style="width:20px;height:20px">本版不再提示（换新版本后首次打开仍会提示）</label>'
+    +'<div class="btnRow"><button class="btn pri" id="updOk">确认</button></div>');
+  function done(){
+    var cb=$("updNoMore");
+    if(cb&&cb.checked){S.settings.seenUpdateVersion=APP_VERSION;save()}
+    closeSheet();
+  }
+  $("updOk").onclick=done;
+  sheetDismiss=done;
+}
+(function maybeShowUpdateNotes(){
   if(S.settings.seenUpdateVersion===APP_VERSION)return;
   var hasData=(S.groups&&S.groups.length)||(S.history&&S.history.length)||(S.templates&&S.templates.length)||(S.categories&&S.categories.length);
   if(!hasData){S.settings.seenUpdateVersion=APP_VERSION;save();return}
-  openSheet("<h2>最近更新 · "+APP_VERSION+"</h2>"
-    +UPDATE_NOTES.map(function(n){return '<p style="margin:8px 0">· '+esc(n)+"</p>"}).join("")
-    +'<div class="btnRow"><button class="btn pri" id="updOk">确认</button></div>');
-  function done(){S.settings.seenUpdateVersion=APP_VERSION;save();closeSheet()}
-  $("updOk").onclick=done;
-  sheetDismiss=done;
+  showUpdateNotesSheet();
 })();
 </script>
 </body>
