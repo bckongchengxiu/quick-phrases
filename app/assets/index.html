@@ -163,14 +163,13 @@ body.drag-lock{overscroll-behavior:none}
 .seg button.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:650}
 .secTitle{font-size:15px;font-weight:700;margin:18px 0 6px;color:var(--sub)}
 .fav{color:var(--gold)}
-.entCard{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 14px;margin-bottom:10px;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
-.entCard:active{background:var(--soft);border-color:var(--pri2)}
-.entName{font-size:16px;font-weight:700;color:var(--ink)}
-.entDesc{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
-.entTag{flex:none;font-size:12px;color:var(--pri);background:var(--soft);border-radius:999px;padding:4px 10px;font-weight:650}
-.entTag.home{color:#8a6d1a;background:#fdf3d7}
-@media (prefers-color-scheme:dark){.entTag.home{color:#f0cd7e;background:#3d3418}}
-.entGo{flex:none;color:var(--line2);font-size:20px}
+.noteCard{cursor:pointer}
+.noteCard:active{background:var(--card2)}
+.noteHead{display:flex;align-items:flex-start;gap:8px;padding:15px 14px 6px}
+.noteTitle{flex:1;min-width:0;font-size:17px;font-weight:700;word-break:break-all;line-height:1.4}
+.notePreview{padding:2px 14px 4px;font-size:14.5px;line-height:1.65;color:var(--sub);white-space:pre-wrap;word-break:break-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.noteMeta{padding:6px 14px 14px;color:var(--muted);font-size:12.5px}
+#noteBody{min-height:46vh;line-height:1.7;font-size:16px}
 /* 全局按钮尺寸均衡：小按钮 40px / 常规 44~48px / 主按钮 52px，内边距与间距统一，易点按 */
 button{min-height:40px}
 .hbtn{min-height:40px;padding:8px 15px;font-size:14.5px}
@@ -191,7 +190,7 @@ nav button{min-height:46px;padding:11px 0;font-size:15px}
 .symMore{min-height:44px;padding:12px}
 #peBar button{min-height:44px;padding:11px 17px}
 #photoViewerMenu button{min-height:54px}
-.entCard{min-height:62px}
+.noteCard{min-height:62px}
 input[type=text],select{min-height:48px}
 .photoGrid .thumbDel{min-height:0;width:28px;height:28px}
 </style>
@@ -216,7 +215,7 @@ input[type=text],select{min-height:48px}
 <nav>
   <button data-tab="groups" class="on">标题</button>
   <button data-tab="history">历史</button>
-  <button data-tab="company">企业</button>
+  <button data-tab="notes">便签</button>
   <button data-tab="symbols">符号</button>
 </nav>
 <div id="toast">✓ 已复制</div>
@@ -245,12 +244,14 @@ input[type=text],select{min-height:48px}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.23"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.24"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "四个页面顶栏去掉「快捷短语 ·」前缀，只显示页名（标题/历史/企业/符号）"
+  "第三页「企业」改为「便签」：可储存长文本，支持新建/编辑/删除、搜索、置顶/收藏、长按复制全文，显示字数；企业查询与最近查询已去掉",
+  "便签数据保存在本地并包含在备份里；旧备份可正常导入（企业最近查询字段自动忽略）"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.24","第三页企业改便签页：储存长文本，新建/编辑/删除、列表预览、搜索、置顶/收藏、长按复制全文/删除、字数显示，备份包含便签；去掉企业查询与最近查询，旧备份兼容"],
   ["1.0.23","四个页面顶栏去掉「快捷短语 ·」前缀，只显示页名（标题/历史/企业/符号），顶栏更简洁"],
   ["1.0.22","标题页添加按钮移到顶部「说明」左边，去掉右下角悬浮添加（历史页底部添加保留）；点添加时有展开项会自动收起全部展开项再打开添加表单；全局按钮尺寸均衡（小按钮40px/常规44~48px/主按钮52px），各页高度内边距间距统一；App 图标换二次元风格吉祥物（青绿双马尾抱复制卡片）；状态栏改与顶栏渐变衔接（深色同步）"],
   ["1.0.21","回退修正：去掉二级菜单顶部＋短语标题添加行，展开区恢复 1.0.18 样子；修复上下滑屏没反应（拖动样式误伤全部标题/短语行），长按拖动照常；保留主名称改称标题、展开不生成同名标题行"],
@@ -277,7 +278,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -306,6 +307,19 @@ function normalizeTemplates(){
   S.templates.forEach(function(t){if(!Array.isArray(t.phrases))t.phrases=[]});
 }
 normalizeTemplates();
+/* 便签：旧数据/旧备份没有 notes 时补空数组；企业最近查询字段直接忽略删除 */
+function normalizeNotes(){
+  if(!Array.isArray(S.notes))S.notes=[];
+  S.notes=S.notes.filter(function(n){return n&&n.id});
+  S.notes.forEach(function(n){
+    n.title=String(n.title||"");n.body=String(n.body||"");
+    n.pin=!!n.pin;n.fav=!!n.fav;
+    if(!n.created)n.created=n.updated||Date.now();
+    if(!n.updated)n.updated=n.created;
+  });
+  if(S.companyRecent)delete S.companyRecent;
+}
+normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, symCat="全部", symExpanded={};
 var catFilter="all"; /* 标题分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
@@ -318,7 +332,7 @@ function resetGroupCollapse(gid){
 var HELP={
  groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
- company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用，标题后面「一键清空」可清空最近查询，清空后点「恢复」可找回（退出 App 后不可恢复）。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
+ notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。长按便签或点 ⋮ 可复制全文、置顶、收藏或删除；置顶和收藏的排在前面。顶部搜索可按标题或正文搜。便签保存在本地并包含在备份里。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -329,7 +343,6 @@ function showToast(msg,force){
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},1000);
 }
 var histUndoSnapshot=null; /* 历史清除撤销快照：只存内存会话，退出 App 后不可撤销 */
-var companyRecentSnapshot=null; /* 企业最近查询清空恢复快照：只存内存会话，退出 App 后不可恢复 */
 var pasteAccum=[]; /* 一键粘贴累积（仅本次会话，关闭开关/点清空即清） */
 function writeClipboard(text){
   var ok=false;
@@ -529,7 +542,7 @@ window.__onExportDone=function(ok){
   showToast(ok?"备份已保存":"已取消导出",true);
 };
 function importBackup(){
-  confirmSheet("导入备份会覆盖当前全部数据（标题、短语、照片、历史、设置），确定继续吗？",function(){
+  confirmSheet("导入备份会覆盖当前全部数据（标题、短语、照片、便签、历史、设置），确定继续吗？",function(){
     if(window.Android&&Android.importBackup){Android.importBackup();return}
     var inp=document.createElement("input");
     inp.type="file";inp.accept=".json,application/json,text/plain";inp.style.display="none";
@@ -558,7 +571,7 @@ window.__onImportBackup=function(json){
     for(var k in dflt)if(data.settings[k]==null)data.settings[k]=dflt[k];
     S=data;
     (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-    normalizeCategories();normalizeTemplates();clearPasteAccum(true); /* 旧备份无分类/模版字段也能导入；新备份恢复分类、模版与归属 */
+    normalizeCategories();normalizeTemplates();normalizeNotes();clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略；新备份恢复分类、模版、便签与归属 */
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){showToast("导入失败：本地空间不足",true);return}
     tab="groups";closeSheet();render();
@@ -1643,71 +1656,132 @@ b.onclick=function(){symExpanded[b.dataset.symmore]=true;render()};
 });
 }
 
-/* ---------- 企业查询（免费版：跳各平台网页） ---------- */
-/* [分组, 名称, 一句话用途, 首页, 搜索URL模板({kw}占位)或null] */
-var ENT_PLATFORMS=[
-["常用商业平台","企查查","工商/股东/司法风险/知识产权，信息全","https://www.qcc.com/","https://www.qcc.com/web/search?key={kw}"],
-["常用商业平台","天眼查","查公司/查老板/查关系，股权图谱强","https://www.tianyancha.com/","https://www.tianyancha.com/search?key={kw}"],
-["常用商业平台","爱企查","百度旗下（前身百度企业信用），基础信息免费多","https://aiqicha.baidu.com/","https://aiqicha.baidu.com/s?q={kw}&t=0"],
-["常用商业平台","启信宝","工商/司法诉讼/股权结构，司法加工细","https://www.qixin.com/","https://www.qixin.com/search?key={kw}"],
-["常用商业平台","亿企查","工商/股东/风险，免费额度大","https://www.yiqicha.com/",null],
-["常用商业平台","快查","同花顺旗下，工商/经营风险/司法风险","https://www.kuaicha365.com/",null],
-["常用商业平台","风鸟","查企业/老板/风险/文书，免费功能多","https://www.riskbird.com/",null],
-["常用商业平台","水滴信用","360旗下，企业信用档案/司法/招投标","https://www.shuidi.cn/",null],
-["常用商业平台","企查猫","工商信用/股东法人/联系方式，免费查","https://www.qichamao.com/",null],
-["常用商业平台","企知道","企业工商/知识产权查询","https://www.qizhidao.com/",null],
-["常用商业平台","小蓝本","企业信息/关系查询","https://www.xiaolanben.com/",null],
-["常用商业平台","企信通","微信生态企业信用查询","https://www.qixintong.cn/",null],
-["常用商业平台","钉钉企典","钉钉内免费查（网页版已下线，打开钉钉搜「企典」）","https://www.dingtalk.com/",null],
-["官方平台","国家企业信用信息公示系统","市场监管总局官方公示，最权威（需验证码）","https://www.gsxt.gov.cn/",null],
-["官方平台","信用中国","发改委主导，红黑名单/行政许可处罚/联合惩戒","https://www.creditchina.gov.cn/",null],
-["官方平台","统一社会信用代码查询","全国组织机构代码中心，验信用代码真伪","https://www.cods.org.cn/",null],
-["司法平台","中国执行信息公开网","最高法官方，失信被执行人/限高/被执行人","https://zxgk.court.gov.cn/",null],
-["司法平台","中国裁判文书网","最高法官方，查企业涉诉判决裁定文书","https://wenshu.court.gov.cn/",null]
-];
-function renderCompany(){
-  var recent=Array.isArray(S.companyRecent)?S.companyRecent:[];
-  var h='<div class="hint" style="margin:2px 2px 10px">在顶部输入企业名 / 统一社会信用代码 / 法人名，再点平台打开查询。没输入时点平台打开其首页。</div>';
-  if(recent.length||companyRecentSnapshot){
-    h+='<div class="secTitle" style="display:flex;justify-content:space-between;align-items:center">最近查询（点一下复用）<span style="display:flex;gap:8px">'
-      +(recent.length?'<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="clearRecent">一键清空</button>':"")
-      +(companyRecentSnapshot?'<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="restoreRecent">恢复</button>':"")
-      +'</span></div>';
-    if(recent.length){
-      h+='<div class="symChips">';
-      recent.forEach(function(kw){h+='<button data-entkw="'+esc(kw)+'">'+esc(kw)+'</button>'});
-      h+='</div>';
-    }
+/* ---------- 便签（储存长文本） ---------- */
+function findNote(id){return (S.notes||[]).filter(function(n){return n.id===id})[0]}
+function noteTitle(n){
+  if(n.title&&n.title.trim())return n.title.trim();
+  var first=String(n.body||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)[0];
+  return first?first.slice(0,40):"无标题便签";
+}
+function sortedNotes(){
+  var q=query.toLowerCase();
+  var list=(S.notes||[]).filter(function(n){
+    return !q||noteTitle(n).toLowerCase().indexOf(q)>=0||String(n.body||"").toLowerCase().indexOf(q)>=0;
+  });
+  list.sort(function(a,b){
+    return ((b.pin?1:0)-(a.pin?1:0))||((b.fav?1:0)-(a.fav?1:0))||((b.updated||0)-(a.updated||0));
+  });
+  return list;
+}
+function renderNotes(){
+  var list=sortedNotes();
+  if(!list.length){
+    return '<div class="empty">'+(query?"没有搜到便签<br>换个关键词或清空搜索试试":"还没有便签<br>点顶部「＋添加」新建一条，储存长文本")+'</div>';
   }
-  var lastGroup="";
-  ENT_PLATFORMS.forEach(function(pl,i){
-    if(pl[0]!==lastGroup){lastGroup=pl[0];h+='<div class="secTitle">'+esc(lastGroup)+'</div>'}
-    h+='<button class="entCard" data-act="openEnt" data-idx="'+i+'"><div style="flex:1"><div class="entName">'+esc(pl[1])+'</div><div class="entDesc">'+esc(pl[2])+'</div></div>'
-      +(pl[4]?'<span class="entTag">直达搜索</span>':'<span class="entTag home">打开首页</span>')
-      +'<span class="entGo">›</span></button>';
+  var h="";
+  list.forEach(function(n){
+    var body=String(n.body||"");
+    h+='<div class="card noteCard" data-act="openNote" data-id="'+n.id+'">'
+      +'<div class="noteHead">'+(n.pin?'<span class="pin">📌</span>':"")+(n.fav?'<span class="fav">⭐</span>':"")
+      +'<div class="noteTitle">'+esc(noteTitle(n))+'</div>'
+      +'<button class="menuBtn" data-act="nmenu" data-id="'+n.id+'" aria-label="便签菜单">⋮</button></div>'
+      +(body?'<div class="notePreview">'+esc(body)+'</div>':"")
+      +'<div class="noteMeta">'+body.length+' 字 · '+fmtTime(n.updated||n.created)+'</div></div>';
   });
   return h;
 }
-function openEnt(idx){
-  var pl=ENT_PLATFORMS[idx];if(!pl)return;
-  var kw=(query||"").trim();
-  var url=pl[3];
-  if(kw&&pl[4])url=pl[4].replace("{kw}",encodeURIComponent(kw));
-  if(kw){
-    if(!Array.isArray(S.companyRecent))S.companyRecent=[];
-    S.companyRecent=[kw].concat(S.companyRecent.filter(function(x){return x!==kw})).slice(0,12);
-    save();
-  }
-  var ok=false;
-  try{if(window.Android&&Android.openUrl)ok=Android.openUrl(url)}catch(e){}
-  if(!ok)window.open(url,"_blank");
-  if(kw&&!pl[4])showToast("已打开"+pl[1]+"，请在站内搜索「"+kw+"」",true);
-  render();
+function copyNote(n){if(n)doCopy(n.body?n.body:noteTitle(n))}
+function noteMenu(id){
+  var n=findNote(id);if(!n)return;
+  menuSheet(noteTitle(n),[
+    {label:"打开查看 / 编辑",fn:function(){memoSheet(id)}},
+    {label:"复制全文",fn:function(){copyNote(n)}},
+    {label:n.pin?"取消置顶":"置顶",fn:function(){n.pin=!n.pin;save();render()}},
+    {label:n.fav?"取消收藏":"收藏",fn:function(){n.fav=!n.fav;save();render()}},
+    {label:"删除便签",danger:true,fn:function(){confirmSheet("删除这条便签？",function(){S.notes=S.notes.filter(function(x){return x.id!==id});save();render();showToast("便签已删除",true)})}}
+  ]);
 }
-function clearCompanyRecent(){
-  if(!S.companyRecent||!S.companyRecent.length)return;
-  companyRecentSnapshot=S.companyRecent.slice();
-  S.companyRecent=[];save();render();showToast("最近查询已清空，点恢复可找回",true);
+function memoSheet(id){
+  var n=id?findNote(id):null;
+  var deleted=false,saved=false;
+  openSheet('<h2>'+(n?"便签":"新建便签")+'</h2>'
+    +'<label class="lab">标题（可空，自动取正文第一行）</label>'
+    +'<input type="text" id="noteTitle" maxlength="100" placeholder="便签标题" value="'+esc(n?n.title||"":"")+'">'
+    +'<label class="lab">正文（长文本）</label>'
+    +'<textarea id="noteBody" maxlength="100000" placeholder="在这里储存长文本，可粘贴整段内容">'+esc(n?n.body||"":"")+'</textarea>'
+    +'<div class="hint" id="noteCount"></div>'
+    +'<div class="btnRow"><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
+    +(n?'<div class="btnRow"><button class="btn danger" id="noteDel">删除便签</button></div>':""));
+  function updCount(){$("noteCount").textContent=$("noteBody").value.length+" 字"+(n?" · 更新于 "+fmtTime(n.updated||n.created):"")}
+  updCount();
+  $("noteBody").addEventListener("input",updCount);
+  function persist(){
+    if(deleted||saved)return true;
+    var title=$("noteTitle").value.trim(),body=$("noteBody").value;
+    if(!title&&!body.trim())return true;
+    if(n){
+      if(n.title===title&&n.body===body){saved=true;return true}
+      n.title=title;n.body=body;n.updated=Date.now();
+    }else{
+      n={id:uid(),title:title,body:body,pin:false,fav:false,created:Date.now(),updated:Date.now()};
+      S.notes.unshift(n);
+    }
+    if(!save())return false;
+    saved=true;return true;
+  }
+  $("noteSave").onclick=function(){if(persist()){closeSheet();render();showToast("便签已保存",true)}};
+  $("noteCopy").onclick=function(){
+    var body=$("noteBody").value;
+    doCopy(body?body:($("noteTitle").value.trim()||""));
+  };
+  if(n)$("noteDel").onclick=function(){
+    confirmSheet("删除这条便签？",function(){
+      deleted=true;S.notes=S.notes.filter(function(x){return x.id!==id});
+      save();render();showToast("便签已删除",true);
+    });
+  };
+  /* 点空白/返回关闭时，已填内容先保存，避免长文本丢失 */
+  sheetDismiss=function(){if(persist()){closeSheet();render()}else closeSheet()};
+  setTimeout(function(){var el=n?$("noteBody"):$("noteTitle");if(el)el.focus()},60);
+}
+/* 长按便签弹菜单（复制全文/置顶/收藏/删除）；移动超 10px 取消，正常滚动 */
+function bindNoteLongPress(){
+  document.querySelectorAll(".noteCard").forEach(function(el){
+    el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+    function start(x,y,kind){
+      var fired=false,finished=false;
+      var timer=setTimeout(function(){
+        if(finished)return;fired=true;
+        suppressClick=true;setTimeout(function(){suppressClick=false},600);
+        menuGuardUntil=Date.now()+500;
+        noteMenu(el.dataset.id);
+      },550);
+      function move(cx,cy){if(!fired&&(Math.abs(cx-x)>10||Math.abs(cy-y)>10)){finished=true;clearTimeout(timer);cleanup()}}
+      function cleanup(){
+        document.removeEventListener("touchmove",tm);document.removeEventListener("touchend",end);
+        document.removeEventListener("touchcancel",end);document.removeEventListener("mousemove",mm);
+        document.removeEventListener("mouseup",end);
+      }
+      function tm(ev){if(ev.touches.length===1)move(ev.touches[0].clientX,ev.touches[0].clientY)}
+      function mm(ev){move(ev.clientX,ev.clientY)}
+      function end(){finished=true;clearTimeout(timer);cleanup();
+        if(fired){suppressClick=true;setTimeout(function(){suppressClick=false},400);menuGuardUntil=Date.now()+500}}
+      if(kind==="touch"){
+        document.addEventListener("touchmove",tm,{passive:true});
+        document.addEventListener("touchend",end);document.addEventListener("touchcancel",end);
+      }else{
+        document.addEventListener("mousemove",mm);document.addEventListener("mouseup",end);
+      }
+    }
+    el.addEventListener("touchstart",function(ev){
+      if(ev.touches.length!==1||ev.target.closest(".menuBtn"))return;
+      start(ev.touches[0].clientX,ev.touches[0].clientY,"touch");
+    },{passive:true});
+    el.addEventListener("mousedown",function(ev){
+      if(ev.button!==0||ev.target.closest(".menuBtn"))return;
+      start(ev.clientX,ev.clientY,"mouse");
+    });
+  });
 }
 function maybeClearClipboard(){
   if(!S.settings.clearClipOnHistClear)return;
@@ -1736,9 +1810,10 @@ function dotsMenu(){
       {label:"删除历史记录时同时清空剪贴板",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();dotsMenu()}},
       {label:"清空历史（保留置顶）",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();render()})}}
     ]);
-  }else if(tab==="company"){
-    menuSheet("企业查询",[
-      {label:"清空最近查询",danger:true,fn:function(){clearCompanyRecent()}}
+  }else if(tab==="notes"){
+    menuSheet("便签",[
+      {label:"新建便签",fn:function(){memoSheet(null)}},
+      {label:"便签共 "+(S.notes?S.notes.length:0)+" 条（置顶/收藏排前面）",fn:function(){}}
     ]);
   }else{
     var items=[];
@@ -1816,21 +1891,21 @@ document.addEventListener("visibilitychange",function(){
   });
 });
 /* ---------- render & events ---------- */
-var TITLES={groups:"标题",history:"历史",symbols:"符号",company:"企业"};
-var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",company:"输入企业名 / 信用代码 / 法人名"};
+var TITLES={groups:"标题",history:"历史",symbols:"符号",notes:"便签"};
+var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",notes:"搜索便签标题或正文"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
   $("search").placeholder=PLACE[tab];
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
-  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="company"?renderCompany():renderSymbols();
+  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():renderSymbols();
   if(tab==="symbols")bindSymbols(); $("fab").style.display=tab==="history"?"":"none";
-  $("topAddBtn").style.display=tab==="groups"?"":"none";
+  $("topAddBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
   $("histClear").style.display=tab==="history"?"":"none";
   $("histUndo").style.display=tab==="history"?"":"none";
   $("histClear").disabled=!S.history.length;
   $("histUndo").disabled=!histUndoSnapshot;
-  if(tab==="company")document.querySelectorAll("[data-entkw]").forEach(function(b){b.onclick=function(){query=b.dataset.entkw;$("search").value=query;render()}});
+  if(tab==="notes")bindNoteLongPress();
   bindDrag();
   bindInlinePhotoDrag();
   scheduleMarquees();
@@ -1861,6 +1936,7 @@ $("fab").onclick=function(){
   if(tab==="history")addHistorySheet();
 };
 $("topAddBtn").onclick=function(){
+  if(tab==="notes"){memoSheet(null);return}
   expanded={};render();addGroupSheet();
 };
 $("histClear").onclick=function(){
@@ -1886,15 +1962,14 @@ $("main").addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.dataset.act,gid=el.dataset.gid,pid=el.dataset.pid;
   if(act==="pasteClear"){clearPasteAccum();render()}
-  else if(act==="clearRecent"){clearCompanyRecent()}
-  else if(act==="restoreRecent"){if(companyRecentSnapshot){var cur=Array.isArray(S.companyRecent)?S.companyRecent:[];S.companyRecent=companyRecentSnapshot.concat(cur.filter(function(x){return companyRecentSnapshot.indexOf(x)<0})).slice(0,12);companyRecentSnapshot=null;save();render();showToast("最近查询已恢复",true)}}
   else if(act==="catFilter"){catFilter=el.dataset.cat;window.scrollTo(0,0);render()}
   else if(act==="catManage"){categoryManageSheet()}
   else if(act==="locate"){e.stopPropagation();query="";$("search").value="";catFilter="all";expanded[gid]=true;resetGroupCollapse(gid);render();requestAnimationFrame(function(){var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');if(!card)return;card.scrollIntoView({block:"center",behavior:"smooth"});card.classList.add("locateHi");setTimeout(function(){card.classList.remove("locateHi")},1800)})}
   else if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
   else if(act==="pmenu"){e.stopPropagation();phraseMenu(gid,pid)}
-  else if(act==="openEnt"){openEnt(parseInt(el.dataset.idx,10))}
+  else if(act==="openNote"){memoSheet(el.dataset.id)}
+  else if(act==="nmenu"){e.stopPropagation();noteMenu(el.dataset.id)}
   else if(act==="copyPhrase"){
     var gg=findGroup(gid),p=gg.phrases.filter(function(x){return x.id===pid})[0];
     gg.lastUsed=Date.now();save();
