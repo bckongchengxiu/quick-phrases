@@ -2,3 +2,14 @@
 *.keystore
 *.jks
 *.apk
+# iOS 构建产物与证书绝不入库
+*.ipa
+*.p12
+*.cer
+*.mobileprovision
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+build-sim/
+Payload/

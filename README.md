@@ -107,3 +107,21 @@ Actions 构建会使用与作者本地版相同的签名 keystore，两个来源
 - `SUPER_COPY_KEY_PASSWORD`：密钥密码
 
 未配置时 workflow 会生成临时 debug keystore 签名。keystore 本体不要提交到仓库。
+
+## iOS 版
+
+`ios/` 目录是 Swift + WKWebView 原生壳，复用同一份
+`app/assets/index.html`（工程直接引用，不复制），功能与 Android 版一致：
+主名称/短语、符号、企业页、照片、备份导入导出（备份格式三端兼容，
+可从 Android 导出 JSON 在 iOS 导入迁移）。Bundle ID 同为
+`com.supercopy.app`，版本与 Android 对齐。细节与差异见 `ios/README.md`。
+
+构建：Mac 上 Xcode 打开 `ios/QuickPhrases.xcodeproj`，或启用 Actions
+模板 `workflow/quick-phrases-ios.yml`（复制到
+`.github/workflows/quick-phrases-ios.yml` 提交），macOS runner 产出
+未签名 IPA artifact。
+
+注意：**未签名 IPA 不能直接装 iPhone**。安装需 Xcode 用自己的 Apple ID
+签名直装（免费，7 天过期）、AltStore/SideStore 自签，或 Apple 开发者
+账号（99 美元/年）走 TestFlight/App Store。数据与 Android/空间版不互通，
+用导出备份迁移。
