@@ -216,8 +216,15 @@ body.drag-lock{overscroll-behavior:none}
 <script>
 "use strict";
 var KEY="supercopy_v1";
+var APP_VERSION="1.0.15"; /* 每版同步改这里与 UPDATE_NOTES */
+var UPDATE_NOTES=[
+  "新增模版功能：主名称页 ⋮「模版」可新建/编辑/删除模版，套用一键生成新主名称；主名称 ⋮ 可「存为模版」",
+  "新增「一键粘贴」开关：打开后连续复制多条会累积拼接，粘贴一次同时粘出多条（符号不累积，可清空）",
+  "删除 iOS 版信息，以后只维护 Android 版",
+  "以后每次更新后首次打开会弹出本说明，确认后同一版本不再重复弹"
+];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -2064,6 +2071,19 @@ function persistOrder(container,item){
 })();
 
 render();
+/* 最近更新确认框：升级后首次打开弹本版更新内容，点确认（或点空白/返回关闭）后
+   记录已读版本号，同一版本不再重复弹。全新安装（无任何数据）不弹、直接记已读。 */
+(function showUpdateNotes(){
+  if(S.settings.seenUpdateVersion===APP_VERSION)return;
+  var hasData=(S.groups&&S.groups.length)||(S.history&&S.history.length)||(S.templates&&S.templates.length)||(S.categories&&S.categories.length);
+  if(!hasData){S.settings.seenUpdateVersion=APP_VERSION;save();return}
+  openSheet("<h2>最近更新 · "+APP_VERSION+"</h2>"
+    +UPDATE_NOTES.map(function(n){return '<p style="margin:8px 0">· '+esc(n)+"</p>"}).join("")
+    +'<div class="btnRow"><button class="btn pri" id="updOk">确认</button></div>');
+  function done(){S.settings.seenUpdateVersion=APP_VERSION;save();closeSheet()}
+  $("updOk").onclick=done;
+  sheetDismiss=done;
+})();
 </script>
 </body>
 </html>
