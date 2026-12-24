@@ -199,7 +199,7 @@ input[type=text],select{min-height:48px}
 <body>
 <header>
   <div class="hrow">
-    <h1 id="pageTitle">快捷短语 · 标题</h1>
+    <h1 id="pageTitle">标题</h1>
     <button class="hbtn addBtn" id="topAddBtn">＋添加</button>
     <button class="hbtn" id="helpBtn">说明</button>
     <button class="dots" id="dotsBtn" aria-label="菜单">⋮</button>
@@ -245,16 +245,13 @@ input[type=text],select{min-height:48px}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.22"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.23"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "标题页添加按钮移到顶部「说明」左边，右下角悬浮添加去掉（历史页底部添加保留）",
-  "点顶部「＋添加」时若有标题展开，会自动收起全部展开项再打开添加表单",
-  "全局按钮大小分配均衡：各页按钮高度/内边距/间距统一协调，易点按",
-  "App 图标换成二次元风格：青绿双马尾吉祥物抱着复制卡片，粉紫渐变底",
-  "顶部状态栏灰条改成与顶栏渐变衔接的颜色，深色模式同步"
+  "四个页面顶栏去掉「快捷短语 ·」前缀，只显示页名（标题/历史/企业/符号）"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.23","四个页面顶栏去掉「快捷短语 ·」前缀，只显示页名（标题/历史/企业/符号），顶栏更简洁"],
   ["1.0.22","标题页添加按钮移到顶部「说明」左边，去掉右下角悬浮添加（历史页底部添加保留）；点添加时有展开项会自动收起全部展开项再打开添加表单；全局按钮尺寸均衡（小按钮40px/常规44~48px/主按钮52px），各页高度内边距间距统一；App 图标换二次元风格吉祥物（青绿双马尾抱复制卡片）；状态栏改与顶栏渐变衔接（深色同步）"],
   ["1.0.21","回退修正：去掉二级菜单顶部＋短语标题添加行，展开区恢复 1.0.18 样子；修复上下滑屏没反应（拖动样式误伤全部标题/短语行），长按拖动照常；保留主名称改称标题、展开不生成同名标题行"],
   ["1.0.20","修正：二级菜单不要重复的标题行，展开直接显示短语列表/添加入口；外层标题行与左边＋短语标题入口保留"],
@@ -1819,7 +1816,7 @@ document.addEventListener("visibilitychange",function(){
   });
 });
 /* ---------- render & events ---------- */
-var TITLES={groups:"快捷短语 · 标题",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号",company:"快捷短语 · 查企业"};
+var TITLES={groups:"标题",history:"历史",symbols:"符号",company:"企业"};
 var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",company:"输入企业名 / 信用代码 / 法人名"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
