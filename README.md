@@ -1,4 +1,4 @@
-# 快捷短语（Quick Phrases）1.0.15
+# 快捷短语（Quick Phrases）1.0.16
 
 **快捷短语 Quick Phrases** 是一款 Android 快速复制工具：把常用语、地址、
 账号、回复模板等文本按「主名称 → 快捷短语」整理好，点一下就复制到剪贴板，
@@ -11,13 +11,15 @@ tap a phrase to copy it to the clipboard, and paste anywhere. It also
 includes a symbol library (tap to copy symbols) and quick links for
 company information lookup. All data stays on your device.
 
-原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.15。
-包名（com.supercopy.app）与签名不变，且 versionCode 为 24，
+原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.16。
+包名（com.supercopy.app）与签名不变，且 versionCode 为 25，
 所以可直接覆盖安装旧版、数据不丢。Release 资产文件名暂保留 super-copy 前缀。
 
 「快捷短语」是主名称 → 快捷短语两级结构：主名称下挂多条带标题的快捷短语，
 点短语只复制内容（标题只是标签、不复制），适合存地址、账号、常用回复、车辆信息等
 需要反复粘贴的文本。
+
+1.0.16 主名称 ⋮「存为模版」改为「套用此模版」：复制整条结构生成新主名称，只保留左边短语标题和分割线，主名称/内容/说明/照片全部清空自己填写，空内容显示「待填写」；模版新建/编辑/删除/套用保留。
 
 1.0.15 新增模版功能：主名称页 ⋮「模版」可新建/编辑/删除模版（模版名+多条短语标题/内容/说明/分割线）、套用模版一键生成带全部短语的新主名称（可改名、选分类，同名自动加序号），主名称 ⋮ 可「存为模版」（不含照片）；新增「一键粘贴」设置开关（主名称页 ⋮ 或符号页整体设置）：打开后连续复制的短语/主名称/历史逐条累积、换行拼接进剪贴板，粘贴一次同时粘出多条（符号复制不累积），顶部累积条显示条数可清空，关闭开关自动清空。备份包含模版，旧备份可正常导入。安装新版本后首次打开弹出「最近更新」确认框列出本版内容，勾选「本版不再提示」确认后本版不再弹、不勾选下次打开还会弹，换新版本后首次打开仍弹（全新安装不弹）；符号页整体设置可手动查看最近更新；以后每版同步更新该文案。
 
@@ -39,7 +41,7 @@ company information lookup. All data stays on your device.
 ## 下载安装
 
 到本仓库 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 下载最新版
-`super-copy-1.0.15.apk`，在手机上打开安装。安装时需允许「未知来源」。
+`super-copy-1.0.16.apk`，在手机上打开安装。安装时需允许「未知来源」。
 当前为测试版（debug 签名）。
 
 注意签名：仓库配置签名 Secrets 后，GitHub Actions 构建版与作者本地构建版为
@@ -73,7 +75,7 @@ company information lookup. All data stays on your device.
   短语、说明、照片、分割线、历史、设置，系统文件保存选位置）；导入恢复选
   备份文件，先确认覆盖警告再恢复。换手机/卸载前先导出备份。
 
-- 模版：主名称页 ⋮「模版」新建/编辑/删除/套用模版，套用一键生成新主名称；主名称 ⋮ 可存为模版。备份包含模版。
+- 模版：主名称页 ⋮「模版」新建/编辑/删除/套用模版，套用一键生成新主名称；主名称 ⋮「套用此模版」复制结构只留标题。备份包含模版。
 - 一键粘贴：设置开关打开后复制多条累积拼接，粘贴一次同时粘出多条；符号不累积，可清空累积。
 - 拼音搜索：主名称搜索支持拼音全拼与首字母（如 zs 找张三、shdz 找收货地址），
   原文字搜索不受影响。
@@ -96,7 +98,7 @@ company information lookup. All data stays on your device.
 ```bash
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
-bash build.sh super-copy-1.0.15.apk
+bash build.sh super-copy-1.0.16.apk
 ```
 
 无 Gradle：单 Activity WebView + 内嵌 HTML/CSS/JS（`app/assets/index.html`），
