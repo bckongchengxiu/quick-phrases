@@ -55,6 +55,21 @@ public class MainActivity extends Activity {
             return "";
         }
 
+        /** 企业查询：用系统浏览器打开平台网页。 */
+        @JavascriptInterface
+        public boolean openUrl(String url) {
+            try {
+                if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return false;
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                runOnUiThread(() -> {
+                    try { startActivity(intent); } catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public void exitApp() {
             runOnUiThread(() -> finish());

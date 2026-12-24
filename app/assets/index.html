@@ -100,6 +100,13 @@ body.drag-lock{overscroll-behavior:none}
 .seg button.on{background:#0e7c86;color:#fff;border-color:#0e7c86}
 .secTitle{font-size:15px;font-weight:700;margin:18px 0 6px;color:#33555b}
 .fav{color:#e8a13a}
+.entCard{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid #e3edee;border-radius:14px;padding:14px;margin-bottom:10px;text-align:left;cursor:pointer}
+.entCard:active{background:#e6f4f5;border-color:#0e7c86}
+.entName{font-size:16px;font-weight:700;color:#1c2b2e}
+.entDesc{font-size:13px;color:#8aa0a4;margin-top:3px;line-height:1.5}
+.entTag{flex:none;font-size:12px;color:#0e7c86;background:#e6f4f5;border-radius:999px;padding:4px 10px;font-weight:600}
+.entTag.home{color:#8a6d1a;background:#fdf3d7}
+.entGo{flex:none;color:#b9d4d7;font-size:20px}
 </style>
 </head>
 <body>
@@ -122,6 +129,7 @@ body.drag-lock{overscroll-behavior:none}
   <button data-tab="groups" class="on">主名称</button>
   <button data-tab="history">历史</button>
   <button data-tab="symbols">符号</button>
+  <button data-tab="company">企业</button>
 </nav>
 <div id="toast">✓ 已复制</div>
 <div id="photoViewer"><img id="photoViewerImg" alt="照片大图"></div>
@@ -156,6 +164,7 @@ function resetGroupCollapse(gid){
 var HELP={
  groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
+ company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -777,6 +786,62 @@ document.querySelectorAll("[data-symmore]").forEach(function(b){
 b.onclick=function(){symExpanded[b.dataset.symmore]=true;render()};
 });
 }
+
+/* ---------- 企业查询（免费版：跳各平台网页） ---------- */
+/* [分组, 名称, 一句话用途, 首页, 搜索URL模板({kw}占位)或null] */
+var ENT_PLATFORMS=[
+["常用商业平台","企查查","工商/股东/司法风险/知识产权，信息全","https://www.qcc.com/","https://www.qcc.com/web/search?key={kw}"],
+["常用商业平台","天眼查","查公司/查老板/查关系，股权图谱强","https://www.tianyancha.com/","https://www.tianyancha.com/search?key={kw}"],
+["常用商业平台","爱企查","百度旗下（前身百度企业信用），基础信息免费多","https://aiqicha.baidu.com/","https://aiqicha.baidu.com/s?q={kw}&t=0"],
+["常用商业平台","启信宝","工商/司法诉讼/股权结构，司法加工细","https://www.qixin.com/","https://www.qixin.com/search?key={kw}"],
+["常用商业平台","亿企查","工商/股东/风险，免费额度大","https://www.yiqicha.com/",null],
+["常用商业平台","快查","同花顺旗下，工商/经营风险/司法风险","https://www.kuaicha365.com/",null],
+["常用商业平台","风鸟","查企业/老板/风险/文书，免费功能多","https://www.riskbird.com/",null],
+["常用商业平台","水滴信用","360旗下，企业信用档案/司法/招投标","https://www.shuidi.cn/",null],
+["常用商业平台","企查猫","工商信用/股东法人/联系方式，免费查","https://www.qichamao.com/",null],
+["常用商业平台","企知道","企业工商/知识产权查询","https://www.qizhidao.com/",null],
+["常用商业平台","小蓝本","企业信息/关系查询","https://www.xiaolanben.com/",null],
+["常用商业平台","企信通","微信生态企业信用查询","https://www.qixintong.cn/",null],
+["常用商业平台","钉钉企典","钉钉内免费查（网页版已下线，打开钉钉搜「企典」）","https://www.dingtalk.com/",null],
+["官方平台","国家企业信用信息公示系统","市场监管总局官方公示，最权威（需验证码）","https://www.gsxt.gov.cn/",null],
+["官方平台","信用中国","发改委主导，红黑名单/行政许可处罚/联合惩戒","https://www.creditchina.gov.cn/",null],
+["官方平台","统一社会信用代码查询","全国组织机构代码中心，验信用代码真伪","https://www.cods.org.cn/",null],
+["司法平台","中国执行信息公开网","最高法官方，失信被执行人/限高/被执行人","https://zxgk.court.gov.cn/",null],
+["司法平台","中国裁判文书网","最高法官方，查企业涉诉判决裁定文书","https://wenshu.court.gov.cn/",null]
+];
+function renderCompany(){
+  var recent=Array.isArray(S.companyRecent)?S.companyRecent:[];
+  var h='<div class="hint" style="margin:2px 2px 10px">在顶部输入企业名 / 统一社会信用代码 / 法人名，再点平台打开查询。没输入时点平台打开其首页。</div>';
+  if(recent.length){
+    h+='<div class="secTitle">最近查询（点一下复用）</div><div class="symChips">';
+    recent.forEach(function(kw){h+='<button data-entkw="'+esc(kw)+'">'+esc(kw)+'</button>'});
+    h+='</div>';
+  }
+  var lastGroup="";
+  ENT_PLATFORMS.forEach(function(pl,i){
+    if(pl[0]!==lastGroup){lastGroup=pl[0];h+='<div class="secTitle">'+esc(lastGroup)+'</div>'}
+    h+='<button class="entCard" data-act="openEnt" data-idx="'+i+'"><div style="flex:1"><div class="entName">'+esc(pl[1])+'</div><div class="entDesc">'+esc(pl[2])+'</div></div>'
+      +(pl[4]?'<span class="entTag">直达搜索</span>':'<span class="entTag home">打开首页</span>')
+      +'<span class="entGo">›</span></button>';
+  });
+  return h;
+}
+function openEnt(idx){
+  var pl=ENT_PLATFORMS[idx];if(!pl)return;
+  var kw=(query||"").trim();
+  var url=pl[3];
+  if(kw&&pl[4])url=pl[4].replace("{kw}",encodeURIComponent(kw));
+  if(kw){
+    if(!Array.isArray(S.companyRecent))S.companyRecent=[];
+    S.companyRecent=[kw].concat(S.companyRecent.filter(function(x){return x!==kw})).slice(0,12);
+    save();
+  }
+  var ok=false;
+  try{if(window.Android&&Android.openUrl)ok=Android.openUrl(url)}catch(e){}
+  if(!ok)window.open(url,"_blank");
+  if(kw&&!pl[4])showToast("已打开"+pl[1]+"，请在站内搜索「"+kw+"」",true);
+  render();
+}
 /* ---------- top-right menus per page ---------- */
 function dotsMenu(){
   if(tab==="groups"){
@@ -793,6 +858,10 @@ function dotsMenu(){
       {label:"只看置顶",checked:S.settings.onlyPin,keepOpen:true,fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();render();dotsMenu()}},
       {label:"暂停记录历史",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();dotsMenu()}},
       {label:"清空历史（保留置顶）",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){S.history=S.history.filter(function(h){return h.pin});save();render()})}}
+    ]);
+  }else if(tab==="company"){
+    menuSheet("企业查询",[
+      {label:"清空最近查询",danger:true,fn:function(){S.companyRecent=[];save();render()}}
     ]);
   }else{
     var items=[];
@@ -812,15 +881,16 @@ function dotsMenu(){
   }
 }
 /* ---------- render & events ---------- */
-var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号"};
-var PLACE={groups:"搜索主名称（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名"};
+var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号",company:"快捷短语 · 查企业"};
+var PLACE={groups:"搜索主名称（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",company:"输入企业名 / 信用代码 / 法人名"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
   $("search").placeholder=PLACE[tab];
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
-  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():renderSymbols();
-  if(tab==="symbols")bindSymbols(); $("fab").style.display=tab==="symbols"?"none":"";
+  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="company"?renderCompany():renderSymbols();
+  if(tab==="symbols")bindSymbols(); $("fab").style.display=(tab==="symbols"||tab==="company")?"none":"";
+  if(tab==="company")document.querySelectorAll("[data-entkw]").forEach(function(b){b.onclick=function(){query=b.dataset.entkw;$("search").value=query;render()}});
   bindDrag();
 }
 document.querySelectorAll("nav button").forEach(function(b){
@@ -848,6 +918,7 @@ $("main").addEventListener("click",function(e){
   if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
   else if(act==="pmenu"){e.stopPropagation();phraseMenu(gid,pid)}
+  else if(act==="openEnt"){openEnt(parseInt(el.dataset.idx,10))}
   else if(act==="copyGroup"){var g=findGroup(gid);g.lastUsed=Date.now();save();doCopy(g.name)}
   else if(act==="copyPhrase"){
     var gg=findGroup(gid),p=gg.phrases.filter(function(x){return x.id===pid})[0];
