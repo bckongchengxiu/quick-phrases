@@ -224,10 +224,11 @@ var APP_VERSION="1.0.17"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
   "主名称 ⋮ 去掉「复制一份」（有模版了；短语的复制一份保留）",
   "历史页底部「＋添加」左边加「清除」，点一下直接清历史不弹确认窗；清除左边加「撤销」，可恢复刚清除的历史（历史条目 ⋮ 删除单条不可撤销）",
-  "企业页最近查询后面加「一键清空」，点一下清空最近查询记录"
+  "企业页最近查询后面加「一键清空」，点一下清空最近查询记录，清空后可点「恢复」找回（退出 App 后不可恢复；历史撤销同理）",
+  "设置新增勾选「删除历史记录时同时清空剪贴板」（历史页 ⋮ 和符号页整体设置里），勾上后清除历史同时清空系统剪贴板"
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -267,8 +268,8 @@ function resetGroupCollapse(gid){
 }
 var HELP={
  groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新主名称（可改名选分类），主名称 ⋮「套用此模版」可复制整条结构（只留左边标题，主名称/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。",
- history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
- company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用，标题后面「一键清空」可清空最近查询。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
+ history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
+ company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用，标题后面「一键清空」可清空最近查询，清空后点「恢复」可找回（退出 App 后不可恢复）。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -278,7 +279,8 @@ function showToast(msg,force){
   var t=$("toast");t.textContent=msg;t.style.display="block";
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},1000);
 }
-var histUndoSnapshot=null; /* 历史清除撤销快照（本次会话） */
+var histUndoSnapshot=null; /* 历史清除撤销快照：只存内存会话，退出 App 后不可撤销 */
+var companyRecentSnapshot=null; /* 企业最近查询清空恢复快照：只存内存会话，退出 App 后不可恢复 */
 var pasteAccum=[]; /* 一键粘贴累积（仅本次会话，关闭开关/点清空即清） */
 function writeClipboard(text){
   var ok=false;
@@ -1500,7 +1502,7 @@ function historyMenu(id){
   menuSheet("历史记录",[
     {label:"复制",fn:function(){doCopy(it.text)}},
     {label:it.pin?"取消置顶":"置顶",fn:function(){it.pin=!it.pin;save();render()}},
-    {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？",function(){S.history.splice(idx,1);save();render()})}}
+    {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？",function(){S.history.splice(idx,1);maybeClearClipboard();save();render()})}}
   ]);
 }
 function addHistorySheet(){
@@ -1610,10 +1612,16 @@ var ENT_PLATFORMS=[
 function renderCompany(){
   var recent=Array.isArray(S.companyRecent)?S.companyRecent:[];
   var h='<div class="hint" style="margin:2px 2px 10px">在顶部输入企业名 / 统一社会信用代码 / 法人名，再点平台打开查询。没输入时点平台打开其首页。</div>';
-  if(recent.length){
-    h+='<div class="secTitle" style="display:flex;justify-content:space-between;align-items:center">最近查询（点一下复用）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="clearRecent">一键清空</button></div><div class="symChips">';
-    recent.forEach(function(kw){h+='<button data-entkw="'+esc(kw)+'">'+esc(kw)+'</button>'});
-    h+='</div>';
+  if(recent.length||companyRecentSnapshot){
+    h+='<div class="secTitle" style="display:flex;justify-content:space-between;align-items:center">最近查询（点一下复用）<span style="display:flex;gap:8px">'
+      +(recent.length?'<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="clearRecent">一键清空</button>':"")
+      +(companyRecentSnapshot?'<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="restoreRecent">恢复</button>':"")
+      +'</span></div>';
+    if(recent.length){
+      h+='<div class="symChips">';
+      recent.forEach(function(kw){h+='<button data-entkw="'+esc(kw)+'">'+esc(kw)+'</button>'});
+      h+='</div>';
+    }
   }
   var lastGroup="";
   ENT_PLATFORMS.forEach(function(pl,i){
@@ -1640,6 +1648,15 @@ function openEnt(idx){
   if(kw&&!pl[4])showToast("已打开"+pl[1]+"，请在站内搜索「"+kw+"」",true);
   render();
 }
+function clearCompanyRecent(){
+  if(!S.companyRecent||!S.companyRecent.length)return;
+  companyRecentSnapshot=S.companyRecent.slice();
+  S.companyRecent=[];save();render();showToast("最近查询已清空，点恢复可找回",true);
+}
+function maybeClearClipboard(){
+  if(!S.settings.clearClipOnHistClear)return;
+  pasteAccum=[];writeClipboard("");
+}
 /* ---------- top-right menus per page ---------- */
 function dotsMenu(){
   if(tab==="groups"){
@@ -1659,11 +1676,12 @@ function dotsMenu(){
       {label:"按字数排序",checked:S.settings.historySort==="len",fn:function(){S.settings.historySort="len";save();render()}},
       {label:"只看置顶",checked:S.settings.onlyPin,keepOpen:true,fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();render();dotsMenu()}},
       {label:"暂停记录历史",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();dotsMenu()}},
-      {label:"清空历史（保留置顶）",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){S.history=S.history.filter(function(h){return h.pin});save();render()})}}
+      {label:"删除历史记录时同时清空剪贴板",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();dotsMenu()}},
+      {label:"清空历史（保留置顶）",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();render()})}}
     ]);
   }else if(tab==="company"){
     menuSheet("企业查询",[
-      {label:"清空最近查询",danger:true,fn:function(){S.companyRecent=[];save();render()}}
+      {label:"清空最近查询",danger:true,fn:function(){clearCompanyRecent()}}
     ]);
   }else{
     var items=[];
@@ -1674,6 +1692,7 @@ function dotsMenu(){
     items.push({label:"「已复制」提示",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();dotsMenu()}});
     items.push({label:"一键粘贴（复制多条累积，粘一次全出来）",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();dotsMenu()}});
     if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",fn:function(){clearPasteAccum()}});
+    items.push({label:"删除历史记录时同时清空剪贴板",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();dotsMenu()}});
     items.push({label:"查看最近更新（"+APP_VERSION+"）",fn:function(){showUpdateNotesSheet()}});
     /* 分割线样式：改后所有分割线立即按新样式显示 */
     var divLines=[["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]];
@@ -1787,7 +1806,7 @@ $("fab").onclick=function(){
 $("histClear").onclick=function(){
   if(!S.history.length)return;
   histUndoSnapshot=JSON.parse(JSON.stringify(S.history));
-  S.history=[];save();render();showToast("历史已清除，点撤销可恢复",true);
+  S.history=[];maybeClearClipboard();save();render();showToast("历史已清除，点撤销可恢复",true);
 };
 $("histUndo").onclick=function(){
   if(!histUndoSnapshot)return;
@@ -1807,7 +1826,8 @@ $("main").addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.dataset.act,gid=el.dataset.gid,pid=el.dataset.pid;
   if(act==="pasteClear"){clearPasteAccum();render()}
-  else if(act==="clearRecent"){S.companyRecent=[];save();render();showToast("最近查询已清空",true)}
+  else if(act==="clearRecent"){clearCompanyRecent()}
+  else if(act==="restoreRecent"){if(companyRecentSnapshot){var cur=Array.isArray(S.companyRecent)?S.companyRecent:[];S.companyRecent=companyRecentSnapshot.concat(cur.filter(function(x){return companyRecentSnapshot.indexOf(x)<0})).slice(0,12);companyRecentSnapshot=null;save();render();showToast("最近查询已恢复",true)}}
   else if(act==="catFilter"){catFilter=el.dataset.cat;window.scrollTo(0,0);render()}
   else if(act==="catManage"){categoryManageSheet()}
   else if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
