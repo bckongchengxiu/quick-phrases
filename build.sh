@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# 超级复制 1.0.6 构建脚本：无 Gradle，直接用 Android build-tools 打包。
+# 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
+# 含 platforms/android-34 与 build-tools）。1.0.6 为测试版，使用 debug 签名。
+set -euo pipefail
+cd "$(dirname "$0")"
+[ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
+OUT="${1:-super-copy-1.0.6.apk}"
+: "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
+[ -n "$BT" ] && [ -f "$PLATFORM" ] || { echo "缺少 Android SDK build-tools 或 platforms/android-34（ANDROID_HOME=$ANDROID_HOME）"; exit 1; }
+WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+
+# 编译资源并链接
+"$BT/aapt2" compile --dir app/res -o "$WORK/res.zip"
+"$BT/aapt2" link -o "$WORK/unsigned.apk" -I "$PLATFORM" \
+  --manifest app/AndroidManifest.xml -A app/assets "$WORK/res.zip"
+
+# 编译 Java -> dex
+mkdir -p "$WORK/classes"
+javac -encoding UTF-8 -source 17 -target 17 -cp "$PLATFORM" -d "$WORK/classes" \
+  app/java/com/supercopy/app/MainActivity.java
+"$BT/d8" --lib "$PLATFORM" --min-api 24 --output "$WORK" "$WORK"/classes/com/supercopy/app/*.class
+
+# 把 classes.dex 塞进 APK，对齐并签名
+(cd "$WORK" && zip -q unsigned.apk classes.dex)
+"$BT/zipalign" -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
+# 固定用同一把 debug keystore，保证后续版本能覆盖安装、数据不丢。
+# 优先复用已有 keystore（环境变量 > 工作区私有位置 ../debug.keystore > ~/.android），不存在才生成。
+# keystore 是私钥，绝不提交到 GitHub（.gitignore 已排除）。
+if [ -n "${DEBUG_KEYSTORE:-}" ]; then KEYSTORE="$DEBUG_KEYSTORE"
+elif [ -f ../debug.keystore ]; then KEYSTORE="../debug.keystore"
+else KEYSTORE="$HOME/.android/debug.keystore"; fi
+mkdir -p "$(dirname "$KEYSTORE")"
+if [ ! -f "$KEYSTORE" ]; then
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
+    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+fi
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
+  --out "$OUT" "$WORK/aligned.apk"
+"$BT/apksigner" verify "$OUT"
+echo "APK 已生成: $OUT"
