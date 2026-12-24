@@ -104,6 +104,10 @@ main{padding:14px 12px}
 .phrase .menuBtn{align-self:center}
 .addPhraseBtn{width:100%;border:1.5px dashed var(--pri2);color:var(--pri);background:var(--card);border-radius:12px;padding:12px;font-size:15px;font-weight:600}
 .addPhraseBtn:active{background:var(--soft)}
+.addTitleRow{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.addTitleRow .addTitleBtn{width:104px;flex:none;border:1.5px dashed var(--pri2);color:var(--pri);background:var(--card);border-radius:12px;padding:12px 4px;font-size:15px;font-weight:700}
+.addTitleRow .addTitleBtn:active{background:var(--soft)}
+.addTitleRow .addTitleHint{flex:1;display:flex;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
 .addRow{display:flex;gap:8px}
 .addRow .addPhraseBtn{flex:1}
 .addRow .addDivBtn{flex:none;width:auto;border-style:solid;border-color:var(--line2);color:var(--sub)}
@@ -147,7 +151,7 @@ textarea{min-height:64px;resize:vertical}
 .mi .chk{margin-left:auto;color:var(--pri);font-weight:700}
 .mi.danger{color:var(--danger)}
 .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
-.ghead,.phrase{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ghead,.phrase,.gtitle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dragging{position:relative;z-index:15;box-shadow:0 14px 30px rgba(11,60,70,.3);opacity:.97;touch-action:none;will-change:transform;border-radius:14px}
 body.drag-lock{overscroll-behavior:none}
 .histText{flex:1;word-break:break-all;white-space:pre-wrap;font-size:15px;cursor:pointer}
@@ -222,14 +226,14 @@ body.drag-lock{overscroll-behavior:none}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.18"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.19"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "整体设置（符号页 ⋮）增加「历史更新版本信息」，可滚动查看历代版本更新记录",
-  "主名称页 ⋮ 增加「模糊搜索」勾选：打开后搜索可跳字匹配（如打「张三」能找到「张小三」、拼音也可跳字），关闭恢复精确包含匹配；搜索时不含相同文字的主名称直接过滤不显示",
-  "搜到的主名称后面有定位图标 📍，点击退出搜索并居中滑到该条主名称（高亮提示）"
+  "展开的二级菜单左边增加「＋ 标题」入口：新建主名称展开后（还没有短语时也可以）点它直接添加标题和内容，保存后可连续添加下一条",
+  "二级菜单里的主名称行也可以长按拖动：展开状态下长按主名称（点此复制那一行）拖动换主名称位置，松手保存，单击仍复制主名称"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.19","二级菜单左边可加标题（＋标题入口，无短语时也有）；展开状态下长按二级菜单主名称行也可拖动换位置"],
   ["1.0.18","整体设置增加历史更新版本信息；主名称设置可勾选模糊搜索（跳字/拼音容错）；搜索结果带定位图标，点击居中滑到该条"],
   ["1.0.17","主名称去掉复制一份；历史底部撤销/清除/添加，清除不弹确认；企业最近查询一键清空+恢复，退出后不可恢复；可勾选删历史同时清空剪贴板"],
   ["1.0.16","存为模版改套用此模版：只留左边标题和分割线，主名称/内容/说明/照片清空自填"],
@@ -290,7 +294,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的主名称后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新主名称（可改名选分类），主名称 ⋮「套用此模版」可复制整条结构（只留左边标题，主名称/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与标题左对齐，标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。主名称可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加主名称时可选分类，主名称 ⋮ 里可「移动到分类」；删除分类不删主名称（变未分类）。搜索按主名称搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的主名称后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新主名称（可改名选分类），主名称 ⋮「套用此模版」可复制整条结构（只留左边标题，主名称/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单左边点「＋ 标题」可直接添加标题和内容（新建主名称还没有短语时也有）；展开状态下长按二级菜单里的主名称行也可拖动换主名称位置。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用，标题后面「一键清空」可清空最近查询，清空后点「恢复」可找回（退出 App 后不可恢复）。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
@@ -596,7 +600,8 @@ function renderGroups(){
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'+(g.fav?'<span class="fav">⭐</span>':"")+(g.pin?'<span class="pin">📌</span>':"")+'<div class="gname">'+esc(g.name)+'</div>'+(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")+(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")+'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span><span>'+(expanded[g.id]?"▾":"▸")+'</span><button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div>';
     if(expanded[g.id]){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
-      h+='<div class="gtitle" data-act="copyGroup" data-gid="'+g.id+'"><div class="t">'+esc(g.name)+'</div><span class="count">点此复制主名称</span></div>';
+      h+='<div class="gtitle" data-act="copyGroup" data-gid="'+g.id+'"><div class="t">'+esc(g.name)+'</div><span class="count">点此复制 · 长按拖动</span></div>';
+      h+='<div class="addTitleRow"><button class="addTitleBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 标题</button><div class="addTitleHint">点左边加标题，右边填要复制的内容，可连续添加</div></div>';
       (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
         if(p.type==="divider"){
           var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
@@ -1927,7 +1932,7 @@ function phraseLongPressZone(el,target){
   return "drag"; /* 标题区与行内空白 */
 }
 function bindDrag(){
-  document.querySelectorAll(".groupCard > .ghead, .phrase").forEach(function(el){
+  document.querySelectorAll(".groupCard > .ghead, .gtitle, .phrase").forEach(function(el){
     el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
     el.addEventListener("touchstart",function(ev){
       if(ev.touches.length!==1)return;
@@ -1990,7 +1995,7 @@ function startContentMenuSession(el,startX,startY,kind){
   }
 }
 function startDragSession(el,startX,startY,kind){
-  var item=el.classList.contains("phrase")?el:el.parentElement;
+  var item=el.classList.contains("phrase")?el:el.closest(".groupCard");
   var container=item.parentElement;
   var dragging=false,finished=false,timer=null,edgeTimer=null;
   var lastY=startY,base=0; /* base = layout shift accumulated by swaps */
