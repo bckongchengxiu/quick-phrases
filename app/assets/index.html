@@ -29,9 +29,16 @@ main{padding:12px}
 .gtitle .t{flex:1;font-weight:700;font-size:16px;word-break:break-all}
 .phrase{display:flex;flex-direction:column;margin-bottom:8px;user-select:none}
 .prow{display:flex;gap:8px;align-items:stretch}
-.pnote{margin:4px 44px 0 96px;font-size:13.5px;line-height:1.55;color:#8aa0a4;white-space:pre-wrap;word-break:break-all}
-.noteTag{display:block;margin-top:3px;font-size:11px;font-weight:400;opacity:.85}
-.pphoto{margin:6px 44px 2px 96px}
+.pmeta{display:flex;align-items:flex-start;gap:8px;margin-top:6px;width:100%}
+.pnote{flex:1;min-width:0;font-size:13.5px;line-height:1.55;color:#8aa0a4;white-space:pre-wrap;word-break:break-all}
+.noteTags{display:block;white-space:nowrap;overflow:hidden}
+.noteTag{display:inline-block;margin:3px 6px 0 0;font-size:11px;font-weight:400;opacity:.85}
+.pphoto{flex:0 1 auto;max-width:58%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pphoto::-webkit-scrollbar{display:none}
+.pmeta.onlyPhoto .pphoto{max-width:100%}
+.pphoto .photoGrid{display:flex;gap:6px;width:max-content;max-width:none}
+.pphoto .photoGrid .thumb{flex:none;width:48px;height:48px}
+.pphoto .photoGrid img{width:48px;height:48px;border-radius:7px}
 .photoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .photoGrid .thumb{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .photoGrid .thumb.draggingPhoto{z-index:15;box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:.95;touch-action:none;will-change:transform}
@@ -60,9 +67,11 @@ main{padding:12px}
 .triRow .addPhraseBtn{width:auto;padding:12px 4px}
 .triRow .qBtn{flex:1}
 .triRow .hBtn{flex:2}
-.ptitle{width:88px;flex:none;background:#0e7c86;color:#fff;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;word-break:break-all;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.ptitle{width:104px;flex:none;min-width:0;overflow:hidden;background:#0e7c86;color:#fff;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
 .ptitle.empty{background:#d7e5e7;color:#7d969b;font-weight:400}
-.ptext{flex:1;background:#f7fafa;border:1px solid #e3edee;border-radius:10px;padding:10px;font-size:15px;word-break:break-all;white-space:pre-wrap;cursor:pointer;display:flex;align-items:center}
+.ptext{flex:1;min-width:0;overflow:hidden;background:#f7fafa;border:1px solid #e3edee;border-radius:10px;padding:10px;font-size:15px;white-space:nowrap;cursor:pointer;display:flex;align-items:center}
+.marquee{display:block;width:100%;max-width:100%;overflow:hidden;white-space:nowrap}
+.marqueeInner{display:inline-block;min-width:100%;white-space:nowrap;will-change:transform}
 .phrase .menuBtn{align-self:center}
 .addPhraseBtn{width:100%;border:1.5px dashed #0e7c86;color:#0e7c86;background:#fff;border-radius:10px;padding:12px;font-size:15px;font-weight:600}
 .addRow{display:flex;gap:8px}
@@ -197,7 +206,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开主名称后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按主名称或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条主名称、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；说明和照片展开时在同一行显示（与标题左对齐，标题/内容一行、说明/照片一行，共 2 行），照片只用数字标记张数。搜索按主名称搜，支持拼音全拼和首字母（如打 zs 找张三）。短语 ⋮ 里可收藏，收藏的排在最前。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式等）。"};
@@ -454,11 +463,13 @@ function renderGroups(){
           return;
         }
         h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow">'
-          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span>'+(p.fav?"⭐ ":"")+esc(p.title||"无标题")+(p.pin?" 📌":"")+"</span>"+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+(phrasePhotos(p).length?'<span class="noteTag">照片'+phrasePhotos(p).length+"张 "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</div>"
-          +'<div class="ptext" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'">'+esc(p.text)+"</div>"
+          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
+          +'<div class="ptext" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+esc(p.text)+"</span></span></div>"
           +'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button></div>'
-          +(p.note&&noteOpen[p.id]===true?'<div class="pnote">'+esc(p.note)+"</div>":"")
-          +(phrasePhotos(p).length&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
+          +((p.note&&noteOpen[p.id]===true)||(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
+            +(p.note&&noteOpen[p.id]===true?'<div class="pnote">'+esc(p.note)+"</div>":"")
+            +(phrasePhotos(p).length&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
+            +"</div>":"")
           +"</div>";
       });
       h+='<div class="addRow"><button class="addPhraseBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 新增快捷短语</button>'
@@ -797,7 +808,7 @@ function bindPhotoDrag(grid,onDrop){
 function startPhotoDrag(grid,item,startX,startY,kind,onDrop){
   var dragging=false,finished=false,timer=null,edgeTimer=null;
   var lastX=startX,lastY=startY,baseX=0,baseY=0,origOrder=null;
-  var cellW=0,cellH=0,gap=6,cols=3,grabDX=0,grabDY=0;
+  var cellW=0,cellH=0,gap=6,cols=grid.closest(".pphoto")?Math.max(1,grid.children.length):3,grabDX=0,grabDY=0;
   var sheetEl=$("sheet");
   function applyTransform(){
     item.style.transform="translate("+(lastX-startX-baseX)+"px,"+(lastY-startY-baseY)+"px) scale(1.05)";
@@ -1367,6 +1378,59 @@ function dotsMenu(){
     menuSheet("整体设置",items);
   }
 }
+/* ---------- 长标题/长内容走动显示 ----------
+   单行溢出才走动：开头停顿 2 秒 -> 横向走动到末尾 -> 停顿 2 秒 -> 回到开头循环。
+   只变换内层文字，不影响点击复制、分区长按与拖动排序；离屏/切后台暂停。 */
+var marqueeObserver=null,marqueeAnimations=[],marqueeSetupToken=0,marqueeResizeTimer=null;
+function stopMarquees(){
+  if(marqueeObserver){marqueeObserver.disconnect();marqueeObserver=null}
+  marqueeAnimations.forEach(function(a){try{a.cancel()}catch(e){}});
+  marqueeAnimations=[];
+}
+function setupMarquees(){
+  stopMarquees();
+  document.querySelectorAll(".phrase .marquee").forEach(function(box){
+    var inner=box.querySelector(".marqueeInner");if(!inner||!inner.animate)return;
+    var dist=Math.ceil(inner.getBoundingClientRect().width-box.clientWidth);
+    if(dist<=1)return;
+    var travel=Math.max(1200,Math.min(20000,dist/45*1000));
+    var total=4000+travel;
+    var anim=inner.animate([
+      {transform:"translateX(0)",offset:0},
+      {transform:"translateX(0)",offset:2000/total},
+      {transform:"translateX(-"+dist+"px)",offset:(2000+travel)/total},
+      {transform:"translateX(-"+dist+"px)",offset:1}
+    ],{duration:total,iterations:Infinity,easing:"linear"});
+    anim.pause();
+    box._marqueeAnim=anim;
+    marqueeAnimations.push(anim);
+    if(!window.IntersectionObserver){if(!document.hidden)anim.play();return}
+    if(!marqueeObserver){
+      marqueeObserver=new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          var a=en.target._marqueeAnim;if(!a)return;
+          en.target._marqueeVisible=en.isIntersecting;
+          if(en.isIntersecting&&!document.hidden)a.play();else a.pause();
+        });
+      },{threshold:0.01});
+    }
+    marqueeObserver.observe(box);
+  });
+}
+function scheduleMarquees(){
+  var token=++marqueeSetupToken;
+  requestAnimationFrame(function(){if(token===marqueeSetupToken)setupMarquees()});
+}
+window.addEventListener("resize",function(){
+  clearTimeout(marqueeResizeTimer);
+  marqueeResizeTimer=setTimeout(scheduleMarquees,200);
+});
+document.addEventListener("visibilitychange",function(){
+  document.querySelectorAll(".phrase .marquee").forEach(function(box){
+    var a=box._marqueeAnim;if(!a)return;
+    if(document.hidden||box._marqueeVisible===false)a.pause();else a.play();
+  });
+});
 /* ---------- render & events ---------- */
 var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号",company:"快捷短语 · 查企业"};
 var PLACE={groups:"搜索主名称（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",company:"输入企业名 / 信用代码 / 法人名"};
@@ -1380,6 +1444,7 @@ function render(){
   if(tab==="company")document.querySelectorAll("[data-entkw]").forEach(function(b){b.onclick=function(){query=b.dataset.entkw;$("search").value=query;render()}});
   bindDrag();
   bindInlinePhotoDrag();
+  scheduleMarquees();
 }
 /* 展开的照片网格长按拖动换位（复用管理照片的 bindPhotoDrag，松手保存顺序） */
 function bindInlinePhotoDrag(){
