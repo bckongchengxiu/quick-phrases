@@ -47,6 +47,10 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingExport;
+    /** 文件选择/导出导入/权限弹窗/指纹弹窗期间为 true，切后台不触发重新锁定。 */
+    private boolean suppressRelock;
+    private boolean biometricShowing;
+    private android.os.CancellationSignal biometricCancel;
 
     public class Bridge {
         @JavascriptInterface
@@ -104,6 +108,7 @@ public class MainActivity extends Activity {
                                 != PackageManager.PERMISSION_GRANTED) {
                     pendingSaveDataUrl = dataUrl;
                     pendingSaveFilename = name;
+                    suppressRelock = true;
                     runOnUiThread(() -> requestPermissions(
                             new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
                             SAVE_IMAGE_PERMISSION_REQUEST));
@@ -160,6 +165,7 @@ public class MainActivity extends Activity {
                 intent.setType("application/json");
                 intent.putExtra(Intent.EXTRA_TITLE,
                         filename == null || filename.isEmpty() ? "快捷短语备份.json" : filename);
+                suppressRelock = true;
                 runOnUiThread(() -> {
                     try {
                         startActivityForResult(intent, EXPORT_REQUEST);
@@ -182,6 +188,7 @@ public class MainActivity extends Activity {
                 intent.setType("*/*");
                 intent.putExtra(Intent.EXTRA_MIME_TYPES,
                         new String[]{"application/json", "text/plain", "*/*"});
+                suppressRelock = true;
                 runOnUiThread(() -> {
                     try {
                         startActivityForResult(intent, IMPORT_REQUEST);
@@ -195,6 +202,167 @@ public class MainActivity extends Activity {
             }
         }
 
+
+        /**
+         * 安全锁屏指纹状态：ok=可用，not_enrolled=未录入指纹/人脸，
+         * no_hardware=无生物识别硬件，unavailable=暂时不可用，
+         * unsupported=系统版本太低（需 Android 9+）。
+         */
+        @JavascriptInterface
+        public String biometricStatus() {
+            try {
+                if (Build.VERSION.SDK_INT < 28) return "unsupported";
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.hardware.biometrics.BiometricManager bm =
+                            (android.hardware.biometrics.BiometricManager)
+                                    getSystemService(Context.BIOMETRIC_SERVICE);
+                    if (bm == null) return "no_hardware";
+                    int r = bm.canAuthenticate();
+                    if (r == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS)
+                        return "ok";
+                    if (r == android.hardware.biometrics.BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED)
+                        return "not_enrolled";
+                    if (r == android.hardware.biometrics.BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE)
+                        return "no_hardware";
+                    return "unavailable";
+                }
+                // Android 9：无 BiometricManager，按硬件特性判断，未录入时弹窗会报错回退数字密码
+                return getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+                        ? "ok" : "no_hardware";
+            } catch (Exception e) {
+                return "unavailable";
+            }
+        }
+
+        /**
+         * 安全锁屏指纹解锁：系统 BiometricPrompt 弹窗（指纹/人脸），
+         * 成功/失败经 window.__onBiometric(ok, code, msg) 回调 JS，
+         * 单次不匹配经 window.__onBiometricFailed() 回调（弹窗不关，可重试）。
+         * 点「使用数字密码」或取消也会回调，JS 切回数字键盘。
+         */
+        @JavascriptInterface
+        public boolean authenticateBiometric() {
+            if (Build.VERSION.SDK_INT < 28) return false;
+            runOnUiThread(() -> {
+                try {
+                    if (biometricShowing) return;
+                    biometricShowing = true;
+                    suppressRelock = true; // 系统弹窗期间不触发切后台重新锁定
+                    android.hardware.biometrics.BiometricPrompt prompt =
+                            new android.hardware.biometrics.BiometricPrompt.Builder(MainActivity.this)
+                                    .setTitle("快捷短语已锁定")
+                                    .setSubtitle("用指纹解锁，或点下方使用数字密码")
+                                    .setNegativeButton("使用数字密码", getMainExecutor(),
+                                            (dialog, which) -> notifyBiometric(false, 13, "negative"))
+                                    .build();
+                    biometricCancel = new android.os.CancellationSignal();
+                    prompt.authenticate(biometricCancel, getMainExecutor(),
+                            new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                                @Override
+                                public void onAuthenticationSucceeded(
+                                        android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
+                                    notifyBiometric(true, 0, "");
+                                }
+                                @Override
+                                public void onAuthenticationError(int errorCode, CharSequence errString) {
+                                    notifyBiometric(false, errorCode,
+                                            errString == null ? "" : errString.toString());
+                                }
+                                @Override
+                                public void onAuthenticationFailed() {
+                                    runOnUiThread(() -> {
+                                        if (web != null) web.evaluateJavascript(
+                                                "window.__onBiometricFailed && window.__onBiometricFailed()",
+                                                null);
+                                    });
+                                }
+                            });
+                } catch (Exception e) {
+                    notifyBiometric(false, -1, String.valueOf(e.getMessage()));
+                }
+            });
+            return true;
+        }
+
+        /**
+         * 备份加密导出：AES-GCM + PBKDF2-HMAC-SHA256（210000 次迭代，随机盐/IV），
+         * 返回信封 JSON 字符串（与 JS WebCrypto 兜底同格式，可互相解密）；失败返回 null。
+         * 密码只在本机参与加解密，不保存、不外传；忘了密码无法恢复。
+         */
+        @JavascriptInterface
+        public String encryptBackup(String plain, String password) {
+            try {
+                if (plain == null || password == null || password.isEmpty()) return null;
+                java.security.SecureRandom rnd = new java.security.SecureRandom();
+                byte[] salt = new byte[16]; rnd.nextBytes(salt);
+                byte[] iv = new byte[12]; rnd.nextBytes(iv);
+                javax.crypto.SecretKey key = deriveBackupKey(password, salt, 210000);
+                javax.crypto.Cipher cipher =
+                        javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, key,
+                        new javax.crypto.spec.GCMParameterSpec(128, iv));
+                byte[] cipherBytes = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
+                JSONObject env = new JSONObject();
+                env.put("app", "quick-phrases");
+                env.put("encrypted", true);
+                env.put("backupVersion", 1);
+                env.put("kdf", "PBKDF2-SHA256");
+                env.put("iterations", 210000);
+                env.put("salt", Base64.encodeToString(salt, Base64.NO_WRAP));
+                env.put("iv", Base64.encodeToString(iv, Base64.NO_WRAP));
+                env.put("cipher", Base64.encodeToString(cipherBytes, Base64.NO_WRAP));
+                return env.toString();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        /** 导入加密备份解密：密码不对或文件损坏返回 null，JS 提示重试。 */
+        @JavascriptInterface
+        public String decryptBackup(String envelopeJson, String password) {
+            try {
+                if (envelopeJson == null || password == null || password.isEmpty()) return null;
+                JSONObject env = new JSONObject(envelopeJson);
+                int iterations = env.optInt("iterations", 210000);
+                if (iterations < 10000 || iterations > 1000000) return null;
+                byte[] salt = Base64.decode(env.getString("salt"), Base64.DEFAULT);
+                byte[] iv = Base64.decode(env.getString("iv"), Base64.DEFAULT);
+                byte[] cipherBytes = Base64.decode(env.getString("cipher"), Base64.DEFAULT);
+                javax.crypto.SecretKey key = deriveBackupKey(password, salt, iterations);
+                javax.crypto.Cipher cipher =
+                        javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(javax.crypto.Cipher.DECRYPT_MODE, key,
+                        new javax.crypto.spec.GCMParameterSpec(128, iv));
+                return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        private javax.crypto.SecretKey deriveBackupKey(String password, byte[] salt, int iterations)
+                throws Exception {
+            javax.crypto.SecretKeyFactory factory =
+                    javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            java.security.spec.KeySpec spec = new javax.crypto.spec.PBEKeySpec(
+                    password.toCharArray(), salt, iterations, 256);
+            return new javax.crypto.spec.SecretKeySpec(
+                    factory.generateSecret(spec).getEncoded(), "AES");
+        }
+    }
+
+    private void notifyBiometric(boolean ok, int code, String msg) {
+        biometricShowing = false;
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onBiometric && window.__onBiometric(" + ok + "," + code
+                                + "," + JSONObject.quote(msg == null ? "" : msg) + ")",
+                        null);
+            }
+            // 弹窗关闭后稍等再解除抑制，避免弹窗引起的 pause/resume 误触发锁屏
+            if (web != null) web.postDelayed(() -> suppressRelock = false, 800);
+            else suppressRelock = false;
+        });
     }
 
     private void notifySaveImage(boolean ok) {
@@ -324,6 +492,7 @@ public class MainActivity extends Activity {
                 if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
                     intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 }
+                suppressRelock = true;
                 try {
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                 } catch (Exception e) {
@@ -394,6 +563,28 @@ public class MainActivity extends Activity {
         }
         filePathCallback.onReceiveValue(results);
         filePathCallback = null;
+    }
+
+    /** 切后台/回前台通知 JS：安全锁屏按设置决定是否重新锁定（抑制期间不锁）。 */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) {
+            web.evaluateJavascript(
+                    "window.__onAppPause && window.__onAppPause(" + (suppressRelock ? 1 : 0) + ")",
+                    null);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.evaluateJavascript(
+                    "window.__onAppResume && window.__onAppResume(" + (suppressRelock ? 1 : 0) + ")",
+                    null);
+            if (suppressRelock) web.postDelayed(() -> suppressRelock = false, 800);
+        }
     }
 
     @Override

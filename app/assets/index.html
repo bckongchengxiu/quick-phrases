@@ -227,6 +227,30 @@ nav button{min-height:46px;padding:11px 0;font-size:15px}
 .noteCard{min-height:62px}
 input[type=text],select{min-height:48px}
 .photoGrid .thumbDel{min-height:0;width:28px;height:28px}
+
+/* 安全锁屏 */
+#lockScreen{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:var(--pri-grad);color:#fff;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#lockScreen.open{display:flex}
+#lockBox{width:100%;max-width:340px;text-align:center}
+#lockBox.shake{animation:lockShake .4s}
+@keyframes lockShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.lockIcon{font-size:52px;line-height:1.2}
+#lockTitle{font-size:22px;margin:8px 0 4px}
+#lockSub{margin:0 0 18px;color:rgba(255,255,255,.85);font-size:15px}
+#lockDots{display:flex;gap:14px;justify-content:center;min-height:18px;margin-bottom:8px}
+.lockDot{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.75)}
+.lockDot.on{background:#fff}
+#lockMsg{min-height:22px;font-size:14.5px;color:#ffe1a8;margin-bottom:10px}
+#lockPad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
+.lockKey{width:76px;height:76px;min-height:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;font-size:28px;font-weight:600}
+.lockKey:active{background:rgba(255,255,255,.38)}
+.lockActions{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.lockActions button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:11px 22px;font-size:15.5px;font-weight:650;min-height:48px}
+.lockActions button:disabled{opacity:.45}
+#lockBioBtn{background:#fff;color:var(--pri);border-color:#fff}
+#lockHint{margin-top:18px;font-size:13px;color:rgba(255,255,255,.75);line-height:1.6}
+input[type=password]{width:100%;-webkit-user-select:text;user-select:text;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;font-family:inherit;min-height:48px}
+input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37,201,184,.22)}
 </style>
 </head>
 <body>
@@ -274,19 +298,35 @@ input[type=text],select{min-height:48px}
 </div>
 </div>
 <div class="sheetWrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+<div id="lockScreen"><div id="lockBox">
+<div class="lockIcon">🔒</div>
+<h2 id="lockTitle">快捷短语已锁定</h2>
+<p id="lockSub">输入数字密码解锁</p>
+<div id="lockDots"></div>
+<div id="lockMsg"></div>
+<div id="lockPad"></div>
+<div class="lockActions">
+<button type="button" id="lockBioBtn" style="display:none">指纹解锁</button>
+<button type="button" id="lockCancelBtn" style="display:none">取消</button>
+<button type="button" id="lockConfirmBtn" style="display:none">完成</button>
+</div>
+<p id="lockHint"></p>
+</div></div>
+<script>try{var __lk=JSON.parse(localStorage.getItem("supercopy_lock_v1")||"null");if(__lk&&__lk.enabled&&__lk.hash)document.getElementById("lockScreen").classList.add("open")}catch(e){}</script>
 
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.28"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.29"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "嫑酱表情菜单大扩充：新增日式汉字（🉐㊗️🈵等）、国旗、车标/汽车品牌、动物、笑脸、手势、人物、爱心、食物饮料、植物自然、天气天空、交通工具、物品工具、运动活动、音乐、节日庆祝、服装配饰、标志符号、数字方块等分类，点表情即复制，也可搜索",
-  "原颜文字分类保留，改名为「颜文字·开心」等，和新表情分类区分",
-  "车标说明：Unicode 没有官方车标字形，车标分类用「🚗品牌名」组合，点按复制品牌名",
-  "下拉菜单单项选择不变：选一个分类只显示该分类，当前选中打勾"
+  "新增安全锁屏：嫑酱页右上角 ⋮ 整体设置里点「安全锁屏」开启，设置 4 到 6 位数字密码（二次确认，只存哈希不存明文），打开 App 先解锁，也可指纹解锁（需手机有指纹并已在系统录入）；切后台回来可设立即或 1 分钟后重新锁定；修改/关闭需验证原密码",
+  "⚠ 忘记锁屏密码无法找回，只能清除应用数据（数据会丢失），开启前建议先导出备份并牢记密码；连续输错 5 次要等 30 秒",
+  "备份可加密导出：整体设置导出时可选普通导出或加密导出（设密码，AES-GCM 加密）；导入加密备份时输入密码解密，密码不对会提示；⚠ 加密密码忘了备份无法恢复，导出时请牢记。普通导出和旧备份照常兼容，锁屏密码不进备份",
+  "便签长按可拖动排序，松手保存顺序：置顶组在最前、收藏组其次，组内按拖动的手动顺序（不跨组拖，搜索时不拖动）；便签 ⋮ 菜单含打开、复制全文、置顶、收藏、上移/下移、删除"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.29","新增安全锁屏（嫑酱页 ⋮ 整体设置「安全锁屏」）：4-6 位数字密码二次确认、加盐哈希保存不存明文，打开 App 数字键盘/指纹解锁（系统 BiometricPrompt，失败可切数字），切后台回来立即或 1 分钟后重新锁定可选，修改/关闭/指纹开关需验证原密码，连续输错 5 次等 30 秒；忘记密码无找回只能清除应用数据，开启时明确提示。备份加密导出：导出可选加密（设密码，AES-GCM+PBKDF2），导入加密备份输密码解密、密码错提示，普通导出保留、旧备份兼容，加密密码忘了无法恢复、导出时提示；锁屏密码不进备份。便签长按拖动排序松手保存：置顶组最前、收藏组其次、组内手动顺序优先（不跨组、搜索时不拖），便签 ⋮ 菜单含打开/复制全文/置顶/收藏/上移/下移/删除"],
   ["1.0.28","嫑酱表情菜单扩充：新增日式汉字、国旗、车标/汽车品牌（🚗品牌名，Unicode 无官方车标字形）、动物、笑脸、手势、人物、爱心、食物饮料、植物自然、天气天空、交通工具、物品工具、运动活动、音乐、节日庆祝、服装配饰、标志符号、数字方块等 emoji 分类（连同原颜文字 10 类共 29 类 2226 个），点复制、可搜索，下拉单选打勾不变；原颜文字改名「颜文字·」前缀"],
   ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索；符号页改名「嫑酱」（顶栏和底部导航）；下拉菜单单项选择，选一类只显示该类、当前选中打勾"],
   ["1.0.26","便签增强：正文支持手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（Base64/URL/Unicode/UTF-8/GBK/大小写，选中或全文，结果可替换或复制）；图片与语法进备份，旧备份兼容"],
@@ -354,6 +394,7 @@ function normalizeNotes(){
   S.notes.forEach(function(n){
     n.title=String(n.title||"");n.body=String(n.body||"");
     n.pin=!!n.pin;n.fav=!!n.fav;
+    if(typeof n.order!=="number"||!isFinite(n.order))delete n.order; /* 手动排序序号（同置顶/收藏组内） */
     if(["text","markdown","code"].indexOf(n.syntax)<0)n.syntax="text";
     if(!Array.isArray(n.images))n.images=[];
     n.images=n.images.map(function(im){
@@ -378,8 +419,8 @@ function resetGroupCollapse(gid){
 var HELP={
  groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
- notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签或点 ⋮ 可复制全文、置顶、收藏或删除；置顶和收藏的排在前面。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
- symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/车标/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
+ notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
+ symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/车标/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（安全锁屏、导出/导入备份（可加密导出）、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。安全锁屏在整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 var toastTimer=null;
@@ -500,6 +541,14 @@ $("photoViewer").addEventListener("click",function(e){
 /* 返回键/手势返回优先级：大图 → 弹窗/表单 → 非标题页回标题页 →
    有展开的标题则全部收起 → 清除搜索 → 弹出确认退出框（点退出才真退出） */
 window.__onBack=function(){
+  if(typeof lockLocked!=="undefined"&&lockLocked&&!lockCoverOnly){
+    /* 锁屏状态按返回直接退出，不绕过锁屏 */
+    try{if(window.Android&&Android.exitApp)Android.exitApp()}catch(e){}
+    return true;
+  }
+  if($("lockScreen").classList.contains("open")&&typeof lockMode!=="undefined"&&lockMode!=="unlock"){
+    hideLockPad();lockSettingsSheet();return true;
+  }
   if($("photoEditor").classList.contains("open")){closePhotoEditor();return true}
   if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return true}
   if($("photoViewer").classList.contains("open")){closePhotoViewer();return true}
@@ -576,11 +625,12 @@ function groupMatches(g,q){
   });
 }
 /* ---------- 导出备份 / 导入恢复 ---------- */
-function exportBackup(){
-  var payload={app:"quick-phrases",backupVersion:1,exportedAt:new Date().toISOString(),data:S};
+function backupPayloadJson(){
+  return JSON.stringify({app:"quick-phrases",backupVersion:1,exportedAt:new Date().toISOString(),data:S});
+}
+function doExportFile(json,namePrefix){
   var d=new Date(),p=function(n){return (n<10?"0":"")+n};
-  var name="快捷短语备份-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json";
-  var json=JSON.stringify(payload);
+  var name=namePrefix+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json";
   if(window.Android&&Android.exportBackup){
     if(Android.exportBackup(json,name))return;
   }
@@ -591,6 +641,97 @@ function exportBackup(){
     a.download=name;a.click();
     showToast("备份已导出",true);
   }catch(e){showToast("导出失败",true)}
+}
+/* 备份加密：AES-GCM + PBKDF2-HMAC-SHA256（210000 次，随机盐/IV）。
+   App 内走原生加密；非 App 环境走 WebCrypto，同信封格式可互相解密。
+   密码不保存；忘了密码加密备份无法恢复。锁屏密码不进备份。 */
+function bytesToB64(bytes){
+  var s="";for(var i=0;i<bytes.length;i+=8192)
+    s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return btoa(s);
+}
+function b64ToBytes(b64){
+  var s=atob(b64),a=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+  return a;
+}
+function encryptBackupText(plain,password,cb){
+  try{
+    if(window.Android&&Android.encryptBackup){cb(Android.encryptBackup(plain,password)||null);return}
+  }catch(e){}
+  if(!(window.crypto&&crypto.subtle)){cb(null);return}
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"])
+    .then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:"PBKDF2",salt:salt,iterations:210000,hash:"SHA-256"},
+        base,{name:"AES-GCM",length:256},false,["encrypt"]);
+    })
+    .then(function(key){
+      return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plain));
+    })
+    .then(function(buf){
+      cb(JSON.stringify({app:"quick-phrases",encrypted:true,backupVersion:1,
+        kdf:"PBKDF2-SHA256",iterations:210000,
+        salt:bytesToB64(salt),iv:bytesToB64(iv),cipher:bytesToB64(new Uint8Array(buf))}));
+    })
+    .catch(function(){cb(null)});
+}
+function decryptBackupText(env,password,cb){
+  try{
+    if(window.Android&&Android.decryptBackup){
+      cb(Android.decryptBackup(JSON.stringify(env),password)||null);return;
+    }
+  }catch(e){}
+  if(!(window.crypto&&crypto.subtle)){cb(null);return}
+  var iterations=env.iterations||210000;
+  if(iterations<10000||iterations>1000000){cb(null);return}
+  crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"])
+    .then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:"PBKDF2",salt:b64ToBytes(env.salt),iterations:iterations,hash:"SHA-256"},
+        base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    })
+    .then(function(key){
+      return crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(env.iv)},key,b64ToBytes(env.cipher));
+    })
+    .then(function(buf){cb(new TextDecoder().decode(buf))})
+    .catch(function(){cb(null)});
+}
+function exportBackup(){
+  openSheet("<h2>导出备份</h2>"
+    +"<p>普通导出是明文 JSON；加密导出要设密码，文件用 AES-GCM 加密，导入时输密码解密。</p>"
+    +'<div class="btnRow" style="flex-direction:column">'
+    +'<button class="btn sec" id="expPlain">普通导出</button>'
+    +'<button class="btn pri" id="expEnc">🔐 加密导出（设密码）</button>'
+    +'<button class="btn sec" id="expCancel">取消</button></div>');
+  sheetDismiss=closeSheet;
+  $("expCancel").onclick=closeSheet;
+  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(),"快捷短语备份")};
+  $("expEnc").onclick=function(){encryptedExportSheet()};
+}
+function encryptedExportSheet(){
+  openSheet("<h2>加密导出备份</h2>"
+    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。</p>"
+    +"<p style=\"color:var(--danger);font-weight:650\">⚠ 密码忘了无法恢复，这份加密备份就打不开了，请牢记密码。</p>"
+    +'<label class="lab">加密密码</label><input type="password" id="encPw1" autocomplete="new-password" placeholder="至少 6 位">'
+    +'<label class="lab">再次输入密码</label><input type="password" id="encPw2" autocomplete="new-password" placeholder="再输一遍确认">'
+    +'<div class="hint" id="encErr" style="color:var(--danger)"></div>'
+    +'<div class="btnRow"><button class="btn sec" id="encNo">取消</button>'
+    +'<button class="btn pri" id="encYes">加密导出</button></div>');
+  sheetDismiss=closeSheet;
+  $("encNo").onclick=closeSheet;
+  $("encYes").onclick=function(){
+    var p1=$("encPw1").value,p2=$("encPw2").value;
+    if(p1.length<6){$("encErr").textContent="密码至少 6 位";return}
+    if(p1!==p2){$("encErr").textContent="两次输入的密码不一致";return}
+    closeSheet();showToast("正在加密备份…",true);
+    encryptBackupText(backupPayloadJson(),p1,function(env){
+      if(!env){showToast("加密失败，请重试",true);return}
+      doExportFile(env,"快捷短语加密备份");
+    });
+  };
 }
 window.__onExportDone=function(ok){
   showToast(ok?"备份已保存":"已取消导出",true);
@@ -618,7 +759,46 @@ window.__onImportBackup=function(json){
   if(!json){showToast("已取消导入",true);return}
   try{
     var parsed=JSON.parse(json);
+    if(parsed&&parsed.encrypted&&parsed.cipher){promptDecryptImport(parsed);return}
     var data=parsed&&parsed.data?parsed.data:parsed;
+    applyImportedData(data);
+  }catch(e){
+    showToast("导入失败：不是有效的快捷短语备份文件",true);
+  }
+};
+function promptDecryptImport(env){
+  openSheet("<h2>导入加密备份</h2>"
+    +"<p>这份备份已加密，输入导出时设置的密码解密后导入（会覆盖当前全部数据）。</p>"
+    +'<label class="lab">加密密码</label><input type="password" id="impPw" autocomplete="current-password" placeholder="输入加密密码">'
+    +'<div class="hint" id="impErr" style="color:var(--danger)"></div>'
+    +'<div class="btnRow"><button class="btn sec" id="impNo">取消</button>'
+    +'<button class="btn pri" id="impYes">解密导入</button></div>');
+  sheetDismiss=closeSheet;
+  $("impNo").onclick=closeSheet;
+  function go(){
+    var pw=$("impPw").value;
+    if(!pw){$("impErr").textContent="请输入密码";return}
+    $("impErr").textContent="正在解密…";
+    decryptBackupText(env,pw,function(plain){
+      if(!plain){
+        $("impErr").textContent="密码不对或文件已损坏，请重新输入";
+        $("impPw").value="";$("impPw").focus();return;
+      }
+      try{
+        var parsed=JSON.parse(plain);
+        var data=parsed&&parsed.data?parsed.data:parsed;
+        closeSheet();applyImportedData(data);
+      }catch(e){
+        $("impErr").textContent="解密成功但备份内容无效，无法导入";
+      }
+    });
+  }
+  $("impYes").onclick=go;
+  $("impPw").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+  setTimeout(function(){var el=$("impPw");if(el)el.focus()},80);
+}
+function applyImportedData(data){
+  try{
     if(!data||!Array.isArray(data.groups)||!Array.isArray(data.history))throw new Error("bad backup");
     if(!data.settings)data.settings=defaultState().settings;
     var dflt=defaultState().settings;
@@ -1755,13 +1935,20 @@ function noteTitle(n){
   var first=String(n.body||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)[0];
   return first?first.slice(0,40):"无标题便签";
 }
+function noteOrderKey(n){
+  return (typeof n.order==="number"&&isFinite(n.order))?n.order:-((n.updated||n.created)||0);
+}
+function noteGroupKey(n){return (n.pin?"p1":"p0")+(n.fav?"f1":"f0")}
 function sortedNotes(){
   var q=query.toLowerCase();
   var list=(S.notes||[]).filter(function(n){
     return !q||noteTitle(n).toLowerCase().indexOf(q)>=0||String(n.body||"").toLowerCase().indexOf(q)>=0;
   });
+  /* 排序协调：置顶组最前、收藏组其次，组内按长按拖动的手动顺序；
+     没拖过的便签按更新时间倒序（新/刚改的在组内靠前），与旧行为一致 */
   list.sort(function(a,b){
-    return ((b.pin?1:0)-(a.pin?1:0))||((b.fav?1:0)-(a.fav?1:0))||((b.updated||0)-(a.updated||0));
+    return ((b.pin?1:0)-(a.pin?1:0))||((b.fav?1:0)-(a.fav?1:0))
+      ||(noteOrderKey(a)-noteOrderKey(b));
   });
   return list;
 }
@@ -1773,7 +1960,7 @@ function renderNotes(){
   var h="";
   list.forEach(function(n){
     var body=String(n.body||"");
-    h+='<div class="card noteCard" data-act="openNote" data-id="'+n.id+'">'
+    h+='<div class="card noteCard" data-act="openNote" data-id="'+n.id+'" data-ngroup="'+noteGroupKey(n)+'">'
       +'<div class="noteHead">'+(n.pin?'<span class="pin">📌</span>':"")+(n.fav?'<span class="fav">⭐</span>':"")
       +'<div class="noteTitle">'+esc(noteTitle(n))+'</div>'
       +'<button class="menuBtn" data-act="nmenu" data-id="'+n.id+'" aria-label="便签菜单">⋮</button></div>'
@@ -1786,13 +1973,25 @@ function renderNotes(){
   return h;
 }
 function copyNote(n){if(n)doCopy(n.body?n.body:noteTitle(n))}
+/* 便签同组内上移/下移一位（与长按拖动同一套手动顺序，松手/点按即保存） */
+function moveNote(id,dir){
+  var n=findNote(id);if(!n)return;
+  var group=sortedNotes().filter(function(x){return noteGroupKey(x)===noteGroupKey(n)});
+  var idx=group.indexOf(n),j=idx+dir;
+  if(idx<0||j<0||j>=group.length){showToast(dir<0?"已经是组内第一条":"已经是组内最后一条",true);return}
+  var t=group[idx];group[idx]=group[j];group[j]=t;
+  group.forEach(function(x,i){x.order=i});
+  save();render();showToast("顺序已保存",true);
+}
 function noteMenu(id){
   var n=findNote(id);if(!n)return;
   menuSheet(noteTitle(n),[
     {label:"打开查看 / 编辑",fn:function(){memoSheet(id)}},
     {label:"复制全文",fn:function(){copyNote(n)}},
-    {label:n.pin?"取消置顶":"置顶",fn:function(){n.pin=!n.pin;save();render()}},
-    {label:n.fav?"取消收藏":"收藏",fn:function(){n.fav=!n.fav;save();render()}},
+    {label:n.pin?"📌 取消置顶":"📌 置顶",fn:function(){n.pin=!n.pin;n.order=-Date.now();save();render()}},
+    {label:n.fav?"⭐ 取消收藏":"⭐ 收藏",fn:function(){n.fav=!n.fav;n.order=-Date.now();save();render()}},
+    {label:"上移一位（组内）",fn:function(){moveNote(id,-1)}},
+    {label:"下移一位（组内）",fn:function(){moveNote(id,1)}},
     {label:"删除便签",danger:true,fn:function(){confirmSheet("删除这条便签？",function(){S.notes=S.notes.filter(function(x){return x.id!==id});save();render();showToast("便签已删除",true)})}}
   ]);
 }
@@ -2065,7 +2264,7 @@ function memoSheet(id){
     if(n){
       n.title=title;n.body=body;n.syntax=syntax;n.images=images;n.updated=Date.now();
     }else{
-      n={id:uid(),title:title,body:body,syntax:syntax,images:images,pin:false,fav:false,created:Date.now(),updated:Date.now()};
+      n={id:uid(),title:title,body:body,syntax:syntax,images:images,pin:false,fav:false,order:-Date.now(),created:Date.now(),updated:Date.now()};
       S.notes.unshift(n);
     }
     if(!save())return false;
@@ -2085,45 +2284,6 @@ function memoSheet(id){
   /* 点空白/返回关闭时，已填内容先保存，避免长文本丢失 */
   sheetDismiss=function(){if(persist()){closeSheet();render()}else closeSheet()};
   setTimeout(function(){var el=n?$("noteBody"):$("noteTitle");if(el&&!previewing)el.focus()},60);
-}
-/* 长按便签弹菜单（复制全文/置顶/收藏/删除）；移动超 10px 取消，正常滚动 */
-function bindNoteLongPress(){
-  document.querySelectorAll(".noteCard").forEach(function(el){
-    el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
-    function start(x,y,kind){
-      var fired=false,finished=false;
-      var timer=setTimeout(function(){
-        if(finished)return;fired=true;
-        suppressClick=true;setTimeout(function(){suppressClick=false},600);
-        menuGuardUntil=Date.now()+500;
-        noteMenu(el.dataset.id);
-      },550);
-      function move(cx,cy){if(!fired&&(Math.abs(cx-x)>10||Math.abs(cy-y)>10)){finished=true;clearTimeout(timer);cleanup()}}
-      function cleanup(){
-        document.removeEventListener("touchmove",tm);document.removeEventListener("touchend",end);
-        document.removeEventListener("touchcancel",end);document.removeEventListener("mousemove",mm);
-        document.removeEventListener("mouseup",end);
-      }
-      function tm(ev){if(ev.touches.length===1)move(ev.touches[0].clientX,ev.touches[0].clientY)}
-      function mm(ev){move(ev.clientX,ev.clientY)}
-      function end(){finished=true;clearTimeout(timer);cleanup();
-        if(fired){suppressClick=true;setTimeout(function(){suppressClick=false},400);menuGuardUntil=Date.now()+500}}
-      if(kind==="touch"){
-        document.addEventListener("touchmove",tm,{passive:true});
-        document.addEventListener("touchend",end);document.addEventListener("touchcancel",end);
-      }else{
-        document.addEventListener("mousemove",mm);document.addEventListener("mouseup",end);
-      }
-    }
-    el.addEventListener("touchstart",function(ev){
-      if(ev.touches.length!==1||ev.target.closest(".menuBtn"))return;
-      start(ev.touches[0].clientX,ev.touches[0].clientY,"touch");
-    },{passive:true});
-    el.addEventListener("mousedown",function(ev){
-      if(ev.button!==0||ev.target.closest(".menuBtn"))return;
-      start(ev.clientX,ev.clientY,"mouse");
-    });
-  });
 }
 function maybeClearClipboard(){
   if(!S.settings.clearClipOnHistClear)return;
@@ -2162,6 +2322,7 @@ function dotsMenu(){
     var items=[];
     items.push({label:"导出备份（保存到文件）",fn:function(){exportBackup()}});
     items.push({label:"导入恢复（覆盖现有数据）",fn:function(){importBackup()}});
+    items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",fn:function(){lockSettingsSheet()}});
     items.push({label:"自动滚动",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();dotsMenu()}});
     items.push({label:"复制最后一条后回顶部",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();dotsMenu()}});
     items.push({label:"「已复制」提示",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();dotsMenu()}});
@@ -2248,8 +2409,7 @@ function render(){
   $("histUndo").style.display=tab==="history"?"":"none";
   $("histClear").disabled=!S.history.length;
   $("histUndo").disabled=!histUndoSnapshot;
-  if(tab==="notes")bindNoteLongPress();
-  bindDrag();
+  bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
   bindInlinePhotoDrag();
   scheduleMarquees();
 }
@@ -2371,11 +2531,12 @@ function phraseLongPressZone(el,target){
   return "drag"; /* 短语标题区与行内空白 */
 }
 function bindDrag(){
-  document.querySelectorAll(".groupCard > .ghead, .phrase").forEach(function(el){
+  document.querySelectorAll(".groupCard > .ghead, .phrase, .noteCard").forEach(function(el){
     el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
     el.addEventListener("touchstart",function(ev){
       if(ev.touches.length!==1)return;
       if(ev.target.closest(".menuBtn")||ev.target.closest("button"))return;
+      if(el.classList.contains("noteCard")){if(!query)startDragSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return}
       var zone=phraseLongPressZone(el,ev.target);
       if(zone==="photo")return;
       if(zone==="menu"){startContentMenuSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return}
@@ -2384,6 +2545,7 @@ function bindDrag(){
     el.addEventListener("mousedown",function(ev){
       if(ev.button!==0)return;
       if(ev.target.closest(".menuBtn")||ev.target.closest("button"))return;
+      if(el.classList.contains("noteCard")){if(!query)startDragSession(el,ev.clientX,ev.clientY,"mouse");return}
       var zone=phraseLongPressZone(el,ev.target);
       if(zone==="photo")return;
       if(zone==="menu"){startContentMenuSession(el,ev.clientX,ev.clientY,"mouse");return}
@@ -2434,14 +2596,14 @@ function startContentMenuSession(el,startX,startY,kind){
   }
 }
 function startDragSession(el,startX,startY,kind){
-  var item=el.classList.contains("phrase")?el:el.closest(".groupCard");
+  var item=(el.classList.contains("phrase")||el.classList.contains("noteCard"))?el:el.closest(".groupCard");
   var container=item.parentElement;
   var dragging=false,finished=false,timer=null,edgeTimer=null;
   var lastY=startY,base=0; /* base = layout shift accumulated by swaps */
   var origOrder=null;
   function siblings(){
     return Array.prototype.filter.call(container.children,function(c){
-      return c.classList&&(c.classList.contains("phrase")||c.classList.contains("groupCard"));
+      return c.classList&&(c.classList.contains("phrase")||c.classList.contains("groupCard")||c.classList.contains("noteCard"));
     });
   }
   function slotH(node){
@@ -2460,6 +2622,11 @@ function startDragSession(el,startX,startY,kind){
       var sibs=siblings(),idx=sibs.indexOf(item);
       var rect=item.getBoundingClientRect(),center=rect.top+rect.height/2;
       var prev=idx>0?sibs[idx-1]:null,next=idx<sibs.length-1?sibs[idx+1]:null;
+      /* 便签只能在同一置顶/收藏组内换位，不跨组拖 */
+      if(item.classList.contains("noteCard")){
+        if(prev&&prev.dataset.ngroup!==item.dataset.ngroup)prev=null;
+        if(next&&next.dataset.ngroup!==item.dataset.ngroup)next=null;
+      }
       if(prev){
         var pr=prev.getBoundingClientRect();
         if(center<pr.top+pr.height/2){
@@ -2556,7 +2723,14 @@ function startDragSession(el,startX,startY,kind){
   }
 }
 function persistOrder(container,item){
-  if(item.classList.contains("phrase")){
+  if(item.classList.contains("noteCard")){
+    /* 松手保存：同组便签按当前显示顺序编号，组内手动顺序优先于更新时间 */
+    var cards=Array.prototype.filter.call(container.querySelectorAll(".noteCard"),function(c){
+      return c.dataset.ngroup===item.dataset.ngroup;
+    });
+    cards.forEach(function(c,i){var n=findNote(c.dataset.id);if(n)n.order=i});
+    save();showToast("顺序已保存",true);
+  }else if(item.classList.contains("phrase")){
     var gid=item.dataset.gid,g=findGroup(gid);if(!g)return;
     var ids=Array.prototype.map.call(container.querySelectorAll(".phrase"),function(n){return n.dataset.pid});
     g.phrases.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id)});
@@ -2599,6 +2773,329 @@ function persistOrder(container,item){
   },true);
 })();
 
+/* ---------- 安全锁屏（数字密码 / 指纹解锁） ----------
+   设置入口：嫑酱页 ⋮ 整体设置「安全锁屏」。
+   密码只存加盐迭代 SHA-256 哈希（独立 localStorage 键，不进备份、不存明文）；
+   修改/关闭/指纹开关需先验证原密码；忘记密码无找回，只能清除应用数据。
+   打开 App 先锁屏；切后台回来按设置立即或 1 分钟后重新锁定
+   （文件选择/导出导入/指纹弹窗等 App 内系统弹窗期间不误锁）。 */
+var LOCK_KEY="supercopy_lock_v1";
+var lockCfg=(function(){
+  var d={enabled:false,salt:"",hash:"",pinLen:0,biometric:true,relock:"immediate",failCount:0,lockedUntil:0};
+  try{var c=JSON.parse(localStorage.getItem(LOCK_KEY)||"null");if(c)for(var k in d)if(c[k]!=null)d[k]=c[k]}catch(e){}
+  if(!d.hash)d.enabled=false;
+  return d;
+})();
+function saveLockCfg(){try{localStorage.setItem(LOCK_KEY,JSON.stringify(lockCfg))}catch(e){}}
+var lockLocked=!!(lockCfg.enabled&&lockCfg.hash);
+var lockMode="unlock"; /* unlock / verify / setup1 / setup2 */
+var lockEntry="",lockFirstPin="",lockCallback=null,lockHiddenAt=0,lockCoverOnly=false,lockBioPrompting=false,lockCooldownTimer=null;
+/* SHA-256（仅 ASCII 输入：盐为十六进制、密码为数字），迭代 10000 次拉长破解时间 */
+function sha256Hex(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var maxWord=Math.pow(2,32),i,j,result="";
+  var words=[],asciiBitLength=ascii.length*8;
+  var hash=sha256Hex.h=sha256Hex.h||[],k=sha256Hex.k=sha256Hex.k||[];
+  var primeCounter=k.length,isComposite={};
+  for(var candidate=2;primeCounter<64;candidate++){
+    if(!isComposite[candidate]){
+      for(i=0;i<313;i+=candidate)isComposite[i]=candidate;
+      hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii+="\x80";
+  while(ascii.length%64-56)ascii+="\x00";
+  for(i=0;i<ascii.length;i++){
+    j=ascii.charCodeAt(i);if(j>>8)return "";
+    words[i>>2]|=j<<((3-i)%4)*8;
+  }
+  words[words.length]=(asciiBitLength/maxWord)|0;
+  words[words.length]=asciiBitLength;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),oldHash=hash;
+    hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2];
+      var a=hash[0],e=hash[4];
+      var temp1=hash[7]
+        +(rr(e,6)^rr(e,11)^rr(e,25))
+        +((e&hash[5])^((~e)&hash[6]))
+        +k[i]
+        +(w[i]=(i<16)?w[i]:(w[i-16]
+          +(rr(w15,7)^rr(w15,18)^(w15>>>3))
+          +w[i-7]
+          +(rr(w2,17)^rr(w2,19)^(w2>>>10))
+        )|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(i=0;i<8;i++){
+    for(j=3;j+1;j--){
+      var b=(hash[i]>>(j*8))&255;
+      result+=((b<16)?"0":"")+b.toString(16);
+    }
+  }
+  return result;
+}
+function hashPin(salt,pin){
+  var h=sha256Hex(salt+":"+pin);
+  for(var i=1;i<10000;i++)h=sha256Hex(h+":"+salt);
+  return h;
+}
+function newSalt(){
+  var s="";
+  try{
+    var a=new Uint8Array(16);crypto.getRandomValues(a);
+    a.forEach(function(b){s+=((b<16)?"0":"")+b.toString(16)});
+  }catch(e){
+    for(var i=0;i<32;i++)s+="0123456789abcdef"[Math.floor(Math.random()*16)];
+  }
+  return s;
+}
+function verifyPin(pin){return !!(lockCfg.hash&&pin&&hashPin(lockCfg.salt,pin)===lockCfg.hash)}
+function biometricStatus(){
+  try{if(window.Android&&Android.biometricStatus)return Android.biometricStatus()}catch(e){}
+  return "unsupported";
+}
+function biometricStatusText(st){
+  return {ok:"可用",not_enrolled:"未录入指纹（先在系统设置里录入）",no_hardware:"本机无指纹硬件",
+    unavailable:"暂时不可用",unsupported:"系统不支持（需 Android 9 以上）"}[st]||st;
+}
+function lockMsg(t){$("lockMsg").textContent=t||""}
+function updateLockUI(){
+  var total=(lockMode==="unlock"||lockMode==="verify")?Math.max(4,lockCfg.pinLen||4):6;
+  var h="";
+  for(var i=0;i<total;i++)h+='<span class="lockDot'+(i<lockEntry.length?" on":"")+'"></span>';
+  $("lockDots").innerHTML=h;
+  var bioOk=lockMode==="unlock"&&lockCfg.biometric&&biometricStatus()==="ok";
+  $("lockBioBtn").style.display=bioOk?"":"none";
+  $("lockCancelBtn").style.display=lockMode==="unlock"?"none":"";
+  $("lockConfirmBtn").style.display=(lockMode==="setup1"||lockMode==="setup2")?"":"none";
+  $("lockConfirmBtn").disabled=lockEntry.length<4;
+  $("lockHint").textContent=lockMode==="unlock"
+    ?"忘记密码无法找回，只能清除应用数据（数据会丢失）":"";
+}
+function showLockPad(mode,title,sub,cb){
+  lockMode=mode;lockEntry="";lockCallback=cb||null;
+  $("lockTitle").textContent=title;
+  $("lockSub").textContent=sub||"";
+  lockMsg("");
+  $("lockScreen").classList.add("open");
+  updateLockUI();updateLockCooldown();
+  if(mode==="unlock"&&lockCfg.biometric&&biometricStatus()==="ok")
+    setTimeout(function(){if(lockLocked&&lockMode==="unlock")tryBiometric()},400);
+}
+function hideLockPad(){
+  $("lockScreen").classList.remove("open");
+  lockEntry="";lockFirstPin="";lockCallback=null;
+  if(lockCooldownTimer){clearInterval(lockCooldownTimer);lockCooldownTimer=null}
+}
+function lockNow(){
+  if(!lockCfg.enabled||!lockCfg.hash)return;
+  lockLocked=true;lockCoverOnly=false;
+  closeSheet();
+  showLockPad("unlock","快捷短语已锁定","输入数字密码解锁");
+}
+function unlockSuccess(){
+  lockCfg.failCount=0;lockCfg.lockedUntil=0;saveLockCfg();
+  lockLocked=false;lockCoverOnly=false;lockHiddenAt=0;
+  hideLockPad();
+  if(typeof maybeShowUpdateNotes==="function")maybeShowUpdateNotes();
+}
+function lockFail(){
+  lockCfg.failCount=(lockCfg.failCount||0)+1;
+  var msg="密码不对，请重新输入";
+  if(lockCfg.failCount>=5){
+    lockCfg.lockedUntil=Date.now()+30000;lockCfg.failCount=0;
+    msg="连续输错 5 次，请等 30 秒再试";
+  }
+  saveLockCfg();
+  lockEntry="";updateLockUI();lockMsg(msg);updateLockCooldown();
+  var box=$("lockBox");box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");
+  try{if(window.Android&&Android.vibrate)Android.vibrate(120)}catch(e){}
+}
+function updateLockCooldown(){
+  if(lockCooldownTimer){clearInterval(lockCooldownTimer);lockCooldownTimer=null}
+  var left=Math.ceil(((lockCfg.lockedUntil||0)-Date.now())/1000);
+  if(left<=0)return;
+  lockMsg("输错次数太多，请等 "+left+" 秒再试");
+  lockCooldownTimer=setInterval(function(){
+    var l=Math.ceil(((lockCfg.lockedUntil||0)-Date.now())/1000);
+    if(l<=0){clearInterval(lockCooldownTimer);lockCooldownTimer=null;lockMsg("")}
+    else lockMsg("输错次数太多，请等 "+l+" 秒再试");
+  },500);
+}
+function lockInCooldown(){return (lockCfg.lockedUntil||0)>Date.now()}
+function submitLockEntry(){
+  var pin=lockEntry;
+  if(lockMode==="unlock"){
+    if(verifyPin(pin))unlockSuccess();else lockFail();
+  }else if(lockMode==="verify"){
+    if(verifyPin(pin)){
+      lockCfg.failCount=0;lockCfg.lockedUntil=0;saveLockCfg();
+      var cb=lockCallback;hideLockPad();if(cb)cb();
+    }else lockFail();
+  }else if(lockMode==="setup1"){
+    if(pin.length<4||pin.length>6){lockMsg("密码要 4 到 6 位数字");return}
+    lockFirstPin=pin;
+    showLockPad("setup2","再次输入密码","两次输入一致才能保存",lockCallback);
+  }else if(lockMode==="setup2"){
+    if(pin!==lockFirstPin){
+      lockMsg("两次输入不一致，请重新设置");
+      var cb2=lockCallback;
+      setTimeout(function(){showLockPad("setup1","设置数字密码","输入 4 到 6 位数字，点「完成」",cb2)},700);
+      lockEntry="";updateLockUI();return;
+    }
+    var cb3=lockCallback;hideLockPad();if(cb3)cb3(pin);
+  }
+}
+function lockKey(d){
+  if(lockInCooldown()){updateLockCooldown();return}
+  if(lockEntry.length>=6)return;
+  lockEntry+=d;lockMsg("");updateLockUI();
+  try{if(window.Android&&Android.vibrate)Android.vibrate(15)}catch(e){}
+  if((lockMode==="unlock"||lockMode==="verify")&&lockEntry.length>=(lockCfg.pinLen||4))
+    setTimeout(submitLockEntry,120);
+}
+function buildLockPad(){
+  var pad=$("lockPad"),h="";
+  ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(function(k){
+    h+=k?'<button type="button" class="lockKey" data-k="'+k+'">'+k+"</button>":'<span></span>';
+  });
+  pad.innerHTML=h;
+  pad.querySelectorAll(".lockKey").forEach(function(b){
+    b.onclick=function(){
+      if(b.dataset.k==="⌫"){lockEntry=lockEntry.slice(0,-1);updateLockUI()}
+      else lockKey(b.dataset.k);
+    };
+  });
+  $("lockConfirmBtn").onclick=function(){if(lockEntry.length>=4)submitLockEntry()};
+  $("lockCancelBtn").onclick=function(){hideLockPad();lockSettingsSheet()};
+  $("lockBioBtn").onclick=function(){tryBiometric()};
+}
+function tryBiometric(){
+  if(lockBioPrompting)return;
+  try{
+    if(window.Android&&Android.authenticateBiometric){
+      lockBioPrompting=true;
+      if(!Android.authenticateBiometric()){lockBioPrompting=false;lockMsg("指纹不可用，请输入数字密码")}
+      return;
+    }
+  }catch(e){lockBioPrompting=false}
+  lockMsg("指纹不可用，请输入数字密码");
+}
+window.__onBiometric=function(ok,code,msg){
+  lockBioPrompting=false;
+  if(ok){if(lockLocked)unlockSuccess();return}
+  if(!lockLocked)return;
+  if(code===13||code===10)lockMsg("已取消指纹，请输入数字密码");
+  else lockMsg("指纹解锁失败，请输入数字密码");
+};
+window.__onBiometricFailed=function(){
+  if(lockLocked)lockMsg("指纹不匹配，再试一次或输入数字密码");
+};
+/* 切后台/回前台：原生 onPause/onResume 回调（抑制=App 内系统弹窗期间，不锁） */
+window.__onAppPause=function(suppressed){
+  if(suppressed||!lockCfg.enabled||lockLocked)return;
+  lockHiddenAt=Date.now();
+  if(lockCfg.relock==="immediate"){lockNow();return}
+  /* 1 分钟模式：先盖住内容防最近任务预览，回来未超时自动揭开，超时才要解锁 */
+  lockLocked=true;lockCoverOnly=true;
+  showLockPad("unlock","快捷短语","内容已隐藏");
+};
+window.__onAppResume=function(suppressed){
+  if(suppressed){lockHiddenAt=0;return}
+  if(!lockCfg.enabled)return;
+  if(lockCoverOnly){
+    if(Date.now()-lockHiddenAt>=60000){
+      lockCoverOnly=false;
+      showLockPad("unlock","快捷短语已锁定","输入数字密码解锁");
+    }else{
+      lockCoverOnly=false;lockLocked=false;lockHiddenAt=0;hideLockPad();
+    }
+  }
+};
+/* 非 App 环境（浏览器预览）用 visibilitychange 兜底；App 内以原生回调为准，
+   避免选文件等系统弹窗把页面 hidden 时误锁 */
+if(!(window.Android&&Android.authenticateBiometric)){
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)window.__onAppPause(0);else window.__onAppResume(0);
+  });
+}
+function setNewPin(pin,after){
+  lockCfg.salt=newSalt();
+  lockCfg.hash=hashPin(lockCfg.salt,pin);
+  lockCfg.pinLen=pin.length;
+  lockCfg.failCount=0;lockCfg.lockedUntil=0;
+  saveLockCfg();
+  if(after)after();
+}
+function enableLockFlow(){
+  openSheet("<h2>开启安全锁屏</h2>"
+    +"<p>开启后，打开 App 和切后台回来都要先解锁（数字密码或指纹）。</p>"
+    +"<p style=\"color:var(--danger);font-weight:650\">⚠ 忘记密码无法找回，只能清除应用数据才能进，数据会全部丢失。开启前建议先在整体设置里导出备份，并牢记密码。</p>"
+    +'<div class="btnRow"><button class="btn sec" id="lockEnNo">取消</button>'
+    +'<button class="btn pri" id="lockEnYes">知道了，设置密码</button></div>');
+  $("lockEnNo").onclick=function(){lockSettingsSheet()};
+  sheetDismiss=function(){lockSettingsSheet()};
+  $("lockEnYes").onclick=function(){
+    closeSheet();
+    showLockPad("setup1","设置数字密码","输入 4 到 6 位数字，点「完成」",function(pin){
+      lockCfg.enabled=true;
+      if(biometricStatus()==="ok")lockCfg.biometric=true;
+      setNewPin(pin,function(){
+        showToast("安全锁屏已开启",true);
+        lockSettingsSheet();
+      });
+    });
+  };
+}
+function lockSettingsSheet(){
+  var st=biometricStatus(),items=[];
+  if(!lockCfg.enabled){
+    items.push({label:"开启安全锁屏（设置数字密码）",fn:function(){enableLockFlow()}});
+    items.push({label:"指纹解锁："+biometricStatusText(st)+"（开启锁屏后可用）",fn:function(){lockSettingsSheet()}});
+    items.push({label:"⚠ 忘记密码无找回，只能清除应用数据",fn:function(){lockSettingsSheet()}});
+  }else{
+    items.push({label:"修改数字密码（需验证原密码）",fn:function(){
+      showLockPad("verify","验证原密码","输入现在的数字密码",function(){
+        showLockPad("setup1","设置新密码","输入 4 到 6 位数字，点「完成」",function(pin){
+          setNewPin(pin,function(){showToast("密码已修改",true);lockSettingsSheet()});
+        });
+      });
+    }});
+    items.push({label:"指纹解锁（"+biometricStatusText(st)+"）",checked:!!lockCfg.biometric,fn:function(){
+      if(!lockCfg.biometric&&st!=="ok"){showToast("指纹"+biometricStatusText(st),true);lockSettingsSheet();return}
+      showLockPad("verify","验证原密码","输入数字密码后"+(lockCfg.biometric?"关闭":"开启")+"指纹解锁",function(){
+        lockCfg.biometric=!lockCfg.biometric;saveLockCfg();
+        showToast(lockCfg.biometric?"指纹解锁已开启":"指纹解锁已关闭",true);
+        lockSettingsSheet();
+      });
+    }});
+    items.push({label:"切后台回来：立即重新锁定",checked:lockCfg.relock==="immediate",fn:function(){
+      lockCfg.relock="immediate";saveLockCfg();lockSettingsSheet();
+    }});
+    items.push({label:"切后台回来：1 分钟后重新锁定",checked:lockCfg.relock==="60",fn:function(){
+      lockCfg.relock="60";saveLockCfg();lockSettingsSheet();
+    }});
+    items.push({label:"关闭安全锁屏（需验证原密码）",danger:true,fn:function(){
+      showLockPad("verify","验证原密码","输入数字密码后关闭安全锁屏",function(){
+        lockCfg.enabled=false;lockCfg.hash="";lockCfg.salt="";lockCfg.pinLen=0;
+        lockCfg.failCount=0;lockCfg.lockedUntil=0;saveLockCfg();
+        showToast("安全锁屏已关闭",true);lockSettingsSheet();
+      });
+    }});
+    items.push({label:"⚠ 忘记密码无找回，只能清除应用数据（数据会丢失）",fn:function(){lockSettingsSheet()}});
+  }
+  menuSheet("🔒 安全锁屏"+(lockCfg.enabled?"（已开启）":"（未开启）"),items);
+}
+buildLockPad();
+if(lockLocked)showLockPad("unlock","快捷短语已锁定","输入数字密码解锁");
+
 render();
 /* 最近更新确认框：换新版本后首次打开弹本版更新内容。
    勾选「本版不再提示」再确认 -> 记录已读版本号，本版后续打开不再弹；
@@ -2626,12 +3123,14 @@ function showUpdateNotesSheet(){
   $("updOk").onclick=done;
   sheetDismiss=done;
 }
-(function maybeShowUpdateNotes(){
+function maybeShowUpdateNotes(){
+  if(typeof lockLocked!=="undefined"&&lockLocked)return; /* 锁屏时不弹，解锁后再弹 */
   if(S.settings.seenUpdateVersion===APP_VERSION)return;
   var hasData=(S.groups&&S.groups.length)||(S.history&&S.history.length)||(S.templates&&S.templates.length)||(S.categories&&S.categories.length);
   if(!hasData){S.settings.seenUpdateVersion=APP_VERSION;save();return}
   showUpdateNotesSheet();
-})();
+}
+maybeShowUpdateNotes();
 </script>
 </body>
 </html>

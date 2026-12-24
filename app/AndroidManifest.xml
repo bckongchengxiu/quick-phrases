@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="37"
-    android:versionName="1.0.28">
+    android:versionCode="38"
+    android:versionName="1.0.29">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 安全锁屏指纹解锁：Android 9+ 用 USE_BIOMETRIC，旧系统用 USE_FINGERPRINT -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="27" />
     <!-- 保存图片到相册：Android 9 及以下需要，Android 10+ 走 MediaStore 无需权限 -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <application
