@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#FFFFFF">
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="快捷短语 · 点一条复制"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#0E7C86"
+        android:paddingBottom="6dp" />
+    <TextView
+        android:id="@+id/widget_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="还没有收藏短语，打开 App 收藏几条就会出现在这里"
+        android:textSize="13sp"
+        android:textColor="#8AA0A4" />
+    <TextView
+        android:id="@+id/widget_item_0"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="15sp"
+        android:textColor="#1C2B2E"
+        android:background="#E6F4F5"
+        android:padding="10dp"
+        android:layout_marginBottom="6dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <TextView
+        android:id="@+id/widget_item_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="15sp"
+        android:textColor="#1C2B2E"
+        android:background="#E6F4F5"
+        android:padding="10dp"
+        android:layout_marginBottom="6dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <TextView
+        android:id="@+id/widget_item_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="15sp"
+        android:textColor="#1C2B2E"
+        android:background="#E6F4F5"
+        android:padding="10dp"
+        android:layout_marginBottom="6dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <TextView
+        android:id="@+id/widget_item_3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="15sp"
+        android:textColor="#1C2B2E"
+        android:background="#E6F4F5"
+        android:padding="10dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+</LinearLayout>

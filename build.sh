@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 1.0.1 构建脚本：无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 1.0.2 构建脚本：无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。1.0.1 为测试版，使用 debug 签名（与本地版同一把 keystore 时可互相覆盖安装）。
+# 含 platforms/android-34 与 build-tools）。1.0.2 为测试版，使用 debug 签名（与本地版同一把 keystore 时可互相覆盖安装）。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-super-copy-1.0.1.apk}"
+OUT="${1:-super-copy-1.0.2.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
@@ -19,9 +19,10 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 # 编译 Java -> dex
 mkdir -p "$WORK/classes"
-javac -encoding UTF-8 -source 17 -target 17 -cp "$PLATFORM" -d "$WORK/classes" \
-  app/java/com/supercopy/app/MainActivity.java
-"$BT/d8" --lib "$PLATFORM" --min-api 24 --output "$WORK" "$WORK"/classes/com/supercopy/app/*.class
+find app/java -name '*.java' > "$WORK/sources.txt"
+javac -encoding UTF-8 -source 17 -target 17 -cp "$PLATFORM" -d "$WORK/classes" @"$WORK/sources.txt"
+find "$WORK/classes" -name '*.class' > "$WORK/classes.txt"
+"$BT/d8" --lib "$PLATFORM" --min-api 24 --output "$WORK" @"$WORK/classes.txt"
 
 # 把 classes.dex 塞进 APK，对齐并签名
 (cd "$WORK" && zip -q unsigned.apk classes.dex)
