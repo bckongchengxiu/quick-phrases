@@ -170,6 +170,34 @@ body.drag-lock{overscroll-behavior:none}
 .notePreview{padding:2px 14px 4px;font-size:14.5px;line-height:1.65;color:var(--sub);white-space:pre-wrap;word-break:break-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .noteMeta{padding:6px 14px 14px;color:var(--muted);font-size:12.5px}
 #noteBody{min-height:46vh;line-height:1.7;font-size:16px}
+#noteBody.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;white-space:pre;overflow:auto}
+.noteTools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.noteTools button{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.noteTools button.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:650}
+.noteImgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.noteImgs .thumb{position:relative}
+.noteImgs img{width:100%;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.noteImgs .kind{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
+.noteImgs .thumbDel{position:absolute;right:5px;top:5px;width:28px;height:28px;min-height:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+.mdPreview{border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.7;word-break:break-word;background:var(--card);min-height:30vh}
+.mdPreview h1{font-size:24px}.mdPreview h2{font-size:20px}.mdPreview h3{font-size:17px}
+.mdPreview code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft2);padding:1px 5px;border-radius:5px;font-size:13.5px}
+.mdPreview pre{background:var(--soft2);padding:12px;border-radius:10px;overflow:auto}
+.mdPreview pre code{background:none;padding:0}
+.mdPreview blockquote{border-left:3px solid var(--pri2);margin:8px 0;padding:2px 12px;color:var(--sub)}
+.mdPreview ul,.mdPreview ol{padding-left:22px}
+.noteBadge{display:inline-block;background:var(--soft2);color:var(--sub);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px;vertical-align:2px}
+.toolOverlay{position:fixed;inset:0;z-index:90;background:var(--bg,#eef4f4);display:flex;flex-direction:column;padding:14px;box-sizing:border-box;overflow:auto}
+.toolOverlay h2{margin:4px 0 10px;font-size:19px;color:var(--ink)}
+.toolOverlay textarea{flex:1;min-height:120px;width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:14px;padding:12px;font-size:15px;line-height:1.6;background:var(--card);color:var(--ink)}
+#drawCanvas{flex:1;width:100%;min-height:300px;background:#fff;border:1px solid var(--line2);border-radius:14px;touch-action:none}
+.drawBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.drawBar button{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px}
+.drawBar button.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:650}
+.drawBar .sw{width:34px;height:34px;min-height:0;border-radius:50%;padding:0}
+.drawBar .sw.on{outline:3px solid var(--pri2);outline-offset:2px}
+.encGrid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.encGrid button{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-size:14px;min-height:40px}
 /* 全局按钮尺寸均衡：小按钮 40px / 常规 44~48px / 主按钮 52px，内边距与间距统一，易点按 */
 button{min-height:40px}
 .hbtn{min-height:40px;padding:8px 15px;font-size:14.5px}
@@ -244,13 +272,17 @@ input[type=text],select{min-height:48px}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.25"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.26"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "标题页右上角 ⋮ 增加「搜索二级标题内容」勾选：打开后搜索同时匹配标题名、短语标题和短语内容，命中的标题可点 📍 定位；关闭只搜标题名",
-  "该设置会保存并包含在备份里"
+  "便签增强：正文支持手绘（笔色/粗细/橡皮/清空，保存为图片附在便签）",
+  "便签可添加图片（相册多选、压缩保存、点开大图、可删除）",
+  "便签可设置语法：纯文本 / Markdown（可预览渲染）/ 代码（等宽字体），随便签保存",
+  "便签增加转化编码工具：选中或全文做 Base64、URL、Unicode、UTF-8/GBK、大小写互转，结果可替换正文或复制",
+  "便签图片/手绘/语法包含在备份里，旧备份可正常导入"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.26","便签增强：正文支持手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（Base64/URL/Unicode/UTF-8/GBK/大小写，选中或全文，结果可替换或复制）；图片与语法进备份，旧备份兼容"],
   ["1.0.25","标题设置可勾选搜索二级标题内容：打开后搜索同时匹配标题名、短语标题与短语内容，命中标题带定位图标；关闭只搜标题名，设置进备份"],
   ["1.0.24","第三页企业改便签页：储存长文本，新建/编辑/删除、列表预览、搜索、置顶/收藏、长按复制全文/删除、字数显示，备份包含便签；去掉企业查询与最近查询，旧备份兼容"],
   ["1.0.23","四个页面顶栏去掉「快捷短语 ·」前缀，只显示页名（标题/历史/企业/符号），顶栏更简洁"],
@@ -315,6 +347,12 @@ function normalizeNotes(){
   S.notes.forEach(function(n){
     n.title=String(n.title||"");n.body=String(n.body||"");
     n.pin=!!n.pin;n.fav=!!n.fav;
+    if(["text","markdown","code"].indexOf(n.syntax)<0)n.syntax="text";
+    if(!Array.isArray(n.images))n.images=[];
+    n.images=n.images.map(function(im){
+      if(typeof im==="string")return {src:im,kind:"photo"};
+      return im&&im.src?{src:String(im.src),kind:im.kind==="draw"?"draw":"photo"}:null;
+    }).filter(Boolean);
     if(!n.created)n.created=n.updated||Date.now();
     if(!n.updated)n.updated=n.created;
   });
@@ -333,7 +371,7 @@ function resetGroupCollapse(gid){
 var HELP={
  groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
- notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。长按便签或点 ⋮ 可复制全文、置顶、收藏或删除；置顶和收藏的排在前面。顶部搜索可按标题或正文搜。便签保存在本地并包含在备份里。",
+ notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签或点 ⋮ 可复制全文、置顶、收藏或删除；置顶和收藏的排在前面。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -1695,7 +1733,10 @@ function renderNotes(){
       +'<div class="noteTitle">'+esc(noteTitle(n))+'</div>'
       +'<button class="menuBtn" data-act="nmenu" data-id="'+n.id+'" aria-label="便签菜单">⋮</button></div>'
       +(body?'<div class="notePreview">'+esc(body)+'</div>':"")
-      +'<div class="noteMeta">'+body.length+' 字 · '+fmtTime(n.updated||n.created)+'</div></div>';
+      +'<div class="noteMeta">'+body.length+' 字 · '+fmtTime(n.updated||n.created)
+      +(n.syntax==="markdown"?'<span class="noteBadge">Markdown</span>':n.syntax==="code"?'<span class="noteBadge">代码</span>':"")
+      +((n.images&&n.images.length)?'<span class="noteBadge">🖼 '+n.images.length+'</span>':"")
+      +'</div></div>';
   });
   return h;
 }
@@ -1710,29 +1751,276 @@ function noteMenu(id){
     {label:"删除便签",danger:true,fn:function(){confirmSheet("删除这条便签？",function(){S.notes=S.notes.filter(function(x){return x.id!==id});save();render();showToast("便签已删除",true)})}}
   ]);
 }
+
+/* ---------- 便签增强：语法 / Markdown / 编码 / 手绘 ---------- */
+function mdInline(t){
+  t=esc(t);
+  t=t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t=t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t=t.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+  t=t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return t;
+}
+function renderMarkdown(src){
+  var lines=String(src||"").split("\n"),out=[],inCode=false,codeBuf=[],listType=null;
+  function closeList(){if(listType){out.push(listType==="ul"?"</ul>":"</ol>");listType=null}}
+  lines.forEach(function(line){
+    if(/^```/.test(line.trim())){
+      if(inCode){out.push("<pre><code>"+esc(codeBuf.join("\n"))+"</code></pre>");codeBuf=[];inCode=false}
+      else{closeList();inCode=true}
+      return;
+    }
+    if(inCode){codeBuf.push(line);return}
+    var m;
+    if(m=line.match(/^(#{1,3})\s+(.*)$/)){closeList();var lv=m[1].length;out.push("<h"+lv+">"+mdInline(m[2])+"</h"+lv+">");return}
+    if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){closeList();out.push("<hr>");return}
+    if(m=line.match(/^\s*>\s?(.*)$/)){closeList();out.push("<blockquote>"+mdInline(m[1])+"</blockquote>");return}
+    if(m=line.match(/^\s*[-*+]\s+(.*)$/)){if(listType!=="ul"){closeList();out.push("<ul>");listType="ul"}out.push("<li>"+mdInline(m[1])+"</li>");return}
+    if(m=line.match(/^\s*\d+[.、)]\s+(.*)$/)){if(listType!=="ol"){closeList();out.push("<ol>");listType="ol"}out.push("<li>"+mdInline(m[1])+"</li>");return}
+    closeList();
+    if(line.trim())out.push("<p>"+mdInline(line)+"</p>");
+  });
+  if(inCode)out.push("<pre><code>"+esc(codeBuf.join("\n"))+"</code></pre>");
+  closeList();
+  return out.join("")||'<p style="color:var(--muted)">（正文为空）</p>';
+}
+function bytesToHex(bytes){return Array.prototype.map.call(bytes,function(b){return (b<16?"0":"")+b.toString(16)}).join(" ")}
+function hexToBytes(t){
+  var clean=String(t).replace(/0x/gi,"").replace(/[^0-9a-fA-F]/g,"");
+  if(!clean||clean.length%2)throw new Error("不是有效的十六进制字节");
+  var out=new Uint8Array(clean.length/2);
+  for(var i=0;i<out.length;i++)out[i]=parseInt(clean.substr(i*2,2),16);
+  return out;
+}
+var gbkReverse=null;
+function gbkEncodeHex(text){
+  /* TextEncoder 不支持 GBK：用 TextDecoder('gbk') 反查映射表尽力编码 */
+  if(!gbkReverse){
+    gbkReverse={};
+    var dec=new TextDecoder("gbk");
+    for(var hi=0x81;hi<=0xFE;hi++)for(var lo=0x40;lo<=0xFE;lo++){
+      if(lo===0x7F)continue;
+      var ch=dec.decode(new Uint8Array([hi,lo]));
+      if(ch&&ch.length===1&&ch!=="\uFFFD"&&!(ch in gbkReverse))gbkReverse[ch]=[hi,lo];
+    }
+  }
+  var bytes=[];
+  for(var i=0;i<text.length;i++){
+    var c=text[i],code=text.charCodeAt(i);
+    if(code<128)bytes.push(code);
+    else if(gbkReverse[c])bytes.push(gbkReverse[c][0],gbkReverse[c][1]);
+    else throw new Error("字符「"+c+"」无法用 GBK 表示");
+  }
+  return bytesToHex(bytes);
+}
+var ENC_OPS=[
+  ["Base64 编码",function(t){var b=new TextEncoder().encode(t),bin="";b.forEach(function(x){bin+=String.fromCharCode(x)});return btoa(bin)}],
+  ["Base64 解码",function(t){var bin=atob(t.replace(/\s/g,"")),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder("utf-8",{fatal:true}).decode(b)}],
+  ["URL 编码",function(t){return encodeURIComponent(t)}],
+  ["URL 解码",function(t){return decodeURIComponent(t)}],
+  ["Unicode 转义",function(t){return t.split("").map(function(c){var n=c.charCodeAt(0);return n<128?c:"\\u"+("0000"+n.toString(16)).slice(-4)}).join("")}],
+  ["Unicode 还原",function(t){return t.replace(/\\u([0-9a-fA-F]{4})/g,function(_,h){return String.fromCharCode(parseInt(h,16))})}],
+  ["UTF-8 字节(十六进制)",function(t){return bytesToHex(new TextEncoder().encode(t))}],
+  ["十六进制→UTF-8",function(t){return new TextDecoder("utf-8",{fatal:true}).decode(hexToBytes(t))}],
+  ["GBK 字节(十六进制)",function(t){return gbkEncodeHex(t)}],
+  ["十六进制→GBK",function(t){return new TextDecoder("gbk").decode(hexToBytes(t))}],
+  ["转大写",function(t){return t.toUpperCase()}],
+  ["转小写",function(t){return t.toLowerCase()}],
+  ["首字母大写",function(t){return t.replace(/\b\w/g,function(c){return c.toUpperCase()})}]
+];
+function openEncodingTool(getSource,applyResult){
+  var src=getSource();
+  var ov=document.createElement("div");ov.className="toolOverlay";
+  ov.innerHTML='<h2>转化编码'+(src.selected?"（已选中 "+src.text.length+" 字）":"（全文）")+'</h2>'
+    +'<div class="encGrid">'+ENC_OPS.map(function(op,i){return '<button data-enc="'+i+'">'+esc(op[0])+'</button>'}).join("")+'</div>'
+    +'<textarea id="encResult" placeholder="点上面任意一项，这里显示转化结果，可再编辑"></textarea>'
+    +'<div class="btnRow"><button class="btn sec" id="encClose">关闭</button>'
+    +'<button class="btn sec" id="encCopy">复制结果</button>'
+    +'<button class="btn pri" id="encApply">替换正文</button></div>';
+  document.body.appendChild(ov);
+  function close(){document.body.removeChild(ov)}
+  ov.querySelectorAll("[data-enc]").forEach(function(b){
+    b.onclick=function(){
+      try{ov.querySelector("#encResult").value=ENC_OPS[+b.dataset.enc][1](src.text)}
+      catch(e){showToast("转化失败："+(e&&e.message?e.message:"内容格式不对"),true)}
+    };
+  });
+  ov.querySelector("#encClose").onclick=close;
+  ov.querySelector("#encCopy").onclick=function(){
+    var v=ov.querySelector("#encResult").value;
+    if(!v){showToast("先点一项转化出结果",true);return}
+    doCopy(v);
+  };
+  ov.querySelector("#encApply").onclick=function(){
+    var v=ov.querySelector("#encResult").value;
+    if(!v){showToast("先点一项转化出结果",true);return}
+    applyResult(v,src);close();showToast("已替换正文，记得保存",true);
+  };
+}
+function openDrawBoard(onSave){
+  var ov=document.createElement("div");ov.className="toolOverlay";
+  var colors=["#222222","#e03a31","#f08c00","#1a9e54","#1971c2","#7048e8","#e64980"];
+  ov.innerHTML='<h2>手绘</h2>'
+    +'<div class="drawBar" id="drawColors">'+colors.map(function(c,i){return '<button class="sw'+(i===0?" on":"")+'" data-color="'+c+'" style="background:'+c+'" aria-label="笔色"></button>'}).join("")
+    +'<button data-w="3">细</button><button data-w="6" class="on">中</button><button data-w="12">粗</button>'
+    +'<button id="drawEraser">橡皮</button><button id="drawClear">清空</button></div>'
+    +'<canvas id="drawCanvas"></canvas>'
+    +'<div class="btnRow"><button class="btn sec" id="drawCancel">取消</button>'
+    +'<button class="btn pri" id="drawSave">保存到便签</button></div>';
+  document.body.appendChild(ov);
+  var cv=ov.querySelector("#drawCanvas"),ctx=cv.getContext("2d");
+  var color=colors[0],width=6,erasing=false,drawing=false,last=null,dirty=false;
+  function fit(){
+    var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    var keep=null;
+    if(cv.width>10){keep=document.createElement("canvas");keep.width=cv.width;keep.height=cv.height;keep.getContext("2d").drawImage(cv,0,0)}
+    cv.width=Math.max(300,Math.round(r.width*dpr));cv.height=Math.max(300,Math.round(r.height*dpr));
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+    if(keep)ctx.drawImage(keep,0,0);
+    ctx.lineCap="round";ctx.lineJoin="round";
+  }
+  fit();
+  function pos(ev){
+    var r=cv.getBoundingClientRect(),t=ev.touches?ev.touches[0]:ev;
+    return {x:(t.clientX-r.left)*cv.width/r.width,y:(t.clientY-r.top)*cv.height/r.height};
+  }
+  function start(ev){ev.preventDefault();drawing=true;last=pos(ev);dot(last)}
+  function dot(pt){
+    ctx.strokeStyle=erasing?"#ffffff":color;
+    ctx.lineWidth=width*(cv.width/cv.getBoundingClientRect().width)*(erasing?3:1);
+    ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+0.1,pt.y+0.1);ctx.stroke();dirty=true;
+  }
+  function move(ev){
+    if(!drawing)return;ev.preventDefault();
+    var pt=pos(ev);
+    ctx.strokeStyle=erasing?"#ffffff":color;
+    ctx.lineWidth=width*(cv.width/cv.getBoundingClientRect().width)*(erasing?3:1);
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(pt.x,pt.y);ctx.stroke();
+    last=pt;dirty=true;
+  }
+  function end(){drawing=false;last=null}
+  cv.addEventListener("touchstart",start,{passive:false});
+  cv.addEventListener("touchmove",move,{passive:false});
+  cv.addEventListener("touchend",end);cv.addEventListener("touchcancel",end);
+  cv.addEventListener("mousedown",start);cv.addEventListener("mousemove",move);
+  document.addEventListener("mouseup",end);
+  ov.querySelectorAll("[data-color]").forEach(function(b){
+    b.onclick=function(){color=b.dataset.color;erasing=false;
+      ov.querySelectorAll("[data-color]").forEach(function(x){x.classList.toggle("on",x===b)});
+      ov.querySelector("#drawEraser").classList.remove("on")};
+  });
+  ov.querySelectorAll("[data-w]").forEach(function(b){
+    b.onclick=function(){width=+b.dataset.w;
+      ov.querySelectorAll("[data-w]").forEach(function(x){x.classList.toggle("on",x===b)})};
+  });
+  ov.querySelector("#drawEraser").onclick=function(){erasing=!erasing;this.classList.toggle("on",erasing)};
+  ov.querySelector("#drawClear").onclick=function(){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);dirty=false};
+  function close(){document.removeEventListener("mouseup",end);document.body.removeChild(ov)}
+  ov.querySelector("#drawCancel").onclick=close;
+  ov.querySelector("#drawSave").onclick=function(){
+    if(!dirty){showToast("先画点什么再保存",true);return}
+    var out=cv.toDataURL("image/jpeg",0.85);
+    close();onSave(out);
+  };
+}
+
 function memoSheet(id){
   var n=id?findNote(id):null;
   var deleted=false,saved=false;
+  var syntax=n?n.syntax||"text":"text";
+  var images=n?(n.images||[]).slice():[];
+  var previewing=false;
   openSheet('<h2>'+(n?"便签":"新建便签")+'</h2>'
     +'<label class="lab">标题（可空，自动取正文第一行）</label>'
     +'<input type="text" id="noteTitle" maxlength="100" placeholder="便签标题" value="'+esc(n?n.title||"":"")+'">'
+    +'<label class="lab">语法</label>'
+    +'<div class="noteTools" id="noteSyntax">'
+    +'<button data-syn="text">纯文本</button><button data-syn="markdown">Markdown</button><button data-syn="code">代码</button>'
+    +'<button id="notePreviewBtn" style="display:none">预览</button></div>'
     +'<label class="lab">正文（长文本）</label>'
     +'<textarea id="noteBody" maxlength="100000" placeholder="在这里储存长文本，可粘贴整段内容">'+esc(n?n.body||"":"")+'</textarea>'
+    +'<div class="mdPreview" id="notePreview" style="display:none"></div>'
+    +'<div class="noteTools">'
+    +'<button id="noteAddImg">🖼 添加图片</button>'
+    +'<button id="noteDraw">✏️ 手绘</button>'
+    +'<button id="noteEncode">🔤 转化编码</button></div>'
+    +'<div id="noteImgs"></div>'
     +'<div class="hint" id="noteCount"></div>'
     +'<div class="btnRow"><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
     +(n?'<div class="btnRow"><button class="btn danger" id="noteDel">删除便签</button></div>':""));
-  function updCount(){$("noteCount").textContent=$("noteBody").value.length+" 字"+(n?" · 更新于 "+fmtTime(n.updated||n.created):"")}
-  updCount();
-  $("noteBody").addEventListener("input",updCount);
+  function updCount(){$("noteCount").textContent=$("noteBody").value.length+" 字"+(images.length?" · 图片 "+images.length+" 张":"")+(n?" · 更新于 "+fmtTime(n.updated||n.created):"")}
+  function renderImgs(){
+    var box=$("noteImgs");
+    if(!images.length){box.innerHTML="";updCount();return}
+    box.innerHTML='<div class="noteImgs">'+images.map(function(im,i){
+      return '<div class="thumb"><img src="'+esc(im.src)+'" data-noteimg="'+i+'" alt="便签图片'+(i+1)+'">'
+        +'<span class="kind">'+(im.kind==="draw"?"手绘":"图片")+'</span>'
+        +'<button type="button" class="thumbDel" data-notedel="'+i+'" aria-label="删除这张图片">✕</button></div>';
+    }).join("")+"</div>";
+    box.querySelectorAll("[data-noteimg]").forEach(function(el){
+      el.onclick=function(){showPhotoViewer(images[+el.dataset.noteimg].src)};
+    });
+    box.querySelectorAll("[data-notedel]").forEach(function(el){
+      el.onclick=function(ev){ev.stopPropagation();images.splice(+el.dataset.notedel,1);saved=false;renderImgs()};
+    });
+    updCount();
+  }
+  function applySyntax(){
+    document.querySelectorAll("#noteSyntax [data-syn]").forEach(function(b){
+      b.classList.toggle("on",b.dataset.syn===syntax);
+    });
+    $("noteBody").classList.toggle("code",syntax==="code");
+    $("notePreviewBtn").style.display=syntax==="markdown"?"":"none";
+    if(syntax!=="markdown"&&previewing)togglePreview(false);
+  }
+  function togglePreview(on){
+    previewing=on;
+    $("notePreviewBtn").textContent=on?"编辑":"预览";
+    $("notePreviewBtn").classList.toggle("on",on);
+    $("noteBody").style.display=on?"none":"";
+    $("notePreview").style.display=on?"":"none";
+    if(on)$("notePreview").innerHTML=renderMarkdown($("noteBody").value);
+  }
+  document.querySelectorAll("#noteSyntax [data-syn]").forEach(function(b){
+    b.onclick=function(){syntax=b.dataset.syn;saved=false;applySyntax()};
+  });
+  $("notePreviewBtn").onclick=function(){togglePreview(!previewing)};
+  $("noteAddImg").onclick=function(){
+    pickPhotos(function(list){
+      if(!list.length)return;
+      list.forEach(function(src){images.push({src:src,kind:"photo"})});
+      saved=false;renderImgs();showToast("已添加 "+list.length+" 张图片，记得保存",true);
+    });
+  };
+  $("noteDraw").onclick=function(){
+    openDrawBoard(function(src){
+      images.push({src:src,kind:"draw"});saved=false;renderImgs();
+      showToast("手绘已附到便签，记得保存",true);
+    });
+  };
+  $("noteEncode").onclick=function(){
+    var ta=$("noteBody"),st=ta.selectionStart,en=ta.selectionEnd;
+    var selected=st!=null&&en!=null&&en>st;
+    openEncodingTool(
+      function(){return {text:selected?ta.value.slice(st,en):ta.value,selected:selected,start:st,end:en}},
+      function(v,src){
+        if(src.selected)ta.value=ta.value.slice(0,src.start)+v+ta.value.slice(src.end);
+        else ta.value=v;
+        saved=false;updCount();
+        if(previewing)$("notePreview").innerHTML=renderMarkdown(ta.value);
+      });
+  };
+  applySyntax();renderImgs();updCount();
+  $("noteBody").addEventListener("input",function(){saved=false;updCount()});
+  $("noteTitle").addEventListener("input",function(){saved=false});
   function persist(){
     if(deleted||saved)return true;
     var title=$("noteTitle").value.trim(),body=$("noteBody").value;
-    if(!title&&!body.trim())return true;
+    if(!title&&!body.trim()&&!images.length)return true;
     if(n){
-      if(n.title===title&&n.body===body){saved=true;return true}
-      n.title=title;n.body=body;n.updated=Date.now();
+      n.title=title;n.body=body;n.syntax=syntax;n.images=images;n.updated=Date.now();
     }else{
-      n={id:uid(),title:title,body:body,pin:false,fav:false,created:Date.now(),updated:Date.now()};
+      n={id:uid(),title:title,body:body,syntax:syntax,images:images,pin:false,fav:false,created:Date.now(),updated:Date.now()};
       S.notes.unshift(n);
     }
     if(!save())return false;
@@ -1751,7 +2039,7 @@ function memoSheet(id){
   };
   /* 点空白/返回关闭时，已填内容先保存，避免长文本丢失 */
   sheetDismiss=function(){if(persist()){closeSheet();render()}else closeSheet()};
-  setTimeout(function(){var el=n?$("noteBody"):$("noteTitle");if(el)el.focus()},60);
+  setTimeout(function(){var el=n?$("noteBody"):$("noteTitle");if(el&&!previewing)el.focus()},60);
 }
 /* 长按便签弹菜单（复制全文/置顶/收藏/删除）；移动超 10px 取消，正常滚动 */
 function bindNoteLongPress(){
