@@ -37,7 +37,13 @@ jobs:
           SUPER_COPY_KEYSTORE_BASE64: ${{ secrets.SUPER_COPY_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$SUPER_COPY_KEYSTORE_BASE64" ]; then
-            echo "$SUPER_COPY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/super-copy.keystore"
+            # 容错提取：只保留合法 base64 行（去掉空格/制表/回车后仅含 A-Za-z0-9+/=），
+            # 遇到含 = 填充的行后停止，忽略其后任何杂行（如误粘的密码说明文字）
+            CLEAN=$(printf '%s\n' "$SUPER_COPY_KEYSTORE_BASE64" | awk '{gsub(/[ \t\r]/, "")} /^[A-Za-z0-9+\/=]+$/ {print; if ($0 ~ /=/) exit}')
+            if [ -z "$CLEAN" ] || ! printf '%s' "$CLEAN" | base64 -d > "$RUNNER_TEMP/super-copy.keystore" 2>/dev/null || [ ! -s "$RUNNER_TEMP/super-copy.keystore" ]; then
+              echo "::error::签名 Secret SUPER_COPY_KEYSTORE_BASE64 解码失败：提取到的内容不是有效的 base64。请到仓库 Settings -> Secrets and variables -> Actions 检查该 Secret，只粘贴 base64 文本本身，不要带其他文字。"
+              exit 1
+            fi
             echo "DEBUG_KEYSTORE=$RUNNER_TEMP/super-copy.keystore" >> "$GITHUB_ENV"
             echo "已使用 Secret 中的签名 keystore（与本地版同签名，可互相覆盖安装保数据）"
           else
