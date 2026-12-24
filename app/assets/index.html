@@ -170,6 +170,29 @@ body.drag-lock{overscroll-behavior:none}
 .entTag.home{color:#8a6d1a;background:#fdf3d7}
 @media (prefers-color-scheme:dark){.entTag.home{color:#f0cd7e;background:#3d3418}}
 .entGo{flex:none;color:var(--line2);font-size:20px}
+/* 全局按钮尺寸均衡：小按钮 40px / 常规 44~48px / 主按钮 52px，内边距与间距统一，易点按 */
+button{min-height:40px}
+.hbtn{min-height:40px;padding:8px 15px;font-size:14.5px}
+.dots{min-width:44px;min-height:44px;padding:4px 8px}
+.searchbar input{min-height:46px}
+.searchbar button{min-height:46px;padding:0 18px}
+.catChip{min-height:40px;padding:9px 16px;font-size:14.5px}
+.catRow button{min-height:40px;padding:8px 15px;font-size:14px}
+.menuBtn{min-width:44px;min-height:44px;padding:8px}
+.addPhraseBtn{min-height:48px;padding:13px 12px}
+.triRow .addPhraseBtn{padding:13px 6px}
+nav button{min-height:46px;padding:11px 0;font-size:15px}
+#fab{min-height:50px;padding:14px 24px}
+.histFab{min-height:50px;padding:14px 20px}
+.btn{min-height:52px;padding:14px 16px}
+.mi{min-height:52px;padding:15px 8px}
+.symChips button,.seg button{min-height:40px;padding:9px 16px;font-size:14.5px}
+.symMore{min-height:44px;padding:12px}
+#peBar button{min-height:44px;padding:11px 17px}
+#photoViewerMenu button{min-height:54px}
+.entCard{min-height:62px}
+input[type=text],select{min-height:48px}
+.photoGrid .thumbDel{min-height:0;width:28px;height:28px}
 </style>
 </head>
 <body>
@@ -224,11 +247,12 @@ var KEY="supercopy_v1";
 var APP_VERSION="1.0.22"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
   "标题页添加按钮移到顶部「说明」左边，右下角悬浮添加去掉（历史页底部添加保留）",
-  "点顶部「＋添加」时若有标题展开，会自动收起全部展开项再打开添加表单"
+  "点顶部「＋添加」时若有标题展开，会自动收起全部展开项再打开添加表单",
+  "全局按钮大小分配均衡：各页按钮高度/内边距/间距统一协调，易点按"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["1.0.22","标题页添加按钮移到顶部「说明」左边，去掉右下角悬浮添加（历史页底部添加保留）；点添加时有展开项会自动收起全部展开项再打开添加表单"],
+  ["1.0.22","标题页添加按钮移到顶部「说明」左边，去掉右下角悬浮添加（历史页底部添加保留）；点添加时有展开项会自动收起全部展开项再打开添加表单；全局按钮尺寸均衡（小按钮40px/常规44~48px/主按钮52px），各页高度内边距间距统一"],
   ["1.0.21","回退修正：去掉二级菜单顶部＋短语标题添加行，展开区恢复 1.0.18 样子；修复上下滑屏没反应（拖动样式误伤全部标题/短语行），长按拖动照常；保留主名称改称标题、展开不生成同名标题行"],
   ["1.0.20","修正：二级菜单不要重复的标题行，展开直接显示短语列表/添加入口；外层标题行与左边＋短语标题入口保留"],
   ["1.0.19","主名称改称标题（短语左格称短语标题）；二级菜单左边可加短语标题（＋短语标题入口，无短语时也有）；展开状态下长按二级菜单标题行也可拖动换位置"],
