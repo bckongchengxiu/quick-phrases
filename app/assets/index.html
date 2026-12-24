@@ -250,7 +250,7 @@ input[type=text],select{min-height:48px}
   <button data-tab="groups" class="on">标题</button>
   <button data-tab="history">历史</button>
   <button data-tab="notes">便签</button>
-  <button data-tab="symbols">符号</button>
+  <button data-tab="symbols">嫑酱</button>
 </nav>
 <div id="toast">✓ 已复制</div>
 <div id="photoViewer"><img id="photoViewerImg" alt="照片大图" draggable="false"><div id="photoViewerHint">长按图片可保存 / 编辑 · 点空白关闭</div>
@@ -282,11 +282,12 @@ var APP_VERSION="1.0.27"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
   "符号页分类改两个下拉菜单：左边符号菜单选符号分类，右边表情菜单选静态表情分类，页面更清爽",
   "去掉手机上显示不出来的符号（罕见/易变方框的），只留常用能显示的符号",
-  "新增各输入法静态表情（颜文字）：开心/难过/生气/爱心/害羞/惊讶/无奈/动物/食物/动作日常，点表情即复制，也可搜索"
+  "新增各输入法静态表情（颜文字）：开心/难过/生气/爱心/害羞/惊讶/无奈/动物/食物/动作日常，点表情即复制，也可搜索",
+  "符号页改名「嫑酱」（顶栏页名和底部导航）"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索"],
+  ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索；符号页改名「嫑酱」（顶栏和底部导航）"],
   ["1.0.26","便签增强：正文支持手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（Base64/URL/Unicode/UTF-8/GBK/大小写，选中或全文，结果可替换或复制）；图片与语法进备份，旧备份兼容"],
   ["1.0.25","标题设置可勾选搜索二级标题内容：打开后搜索同时匹配标题名、短语标题与短语内容，命中标题带定位图标；关闭只搜标题名，设置进备份"],
   ["1.0.24","第三页企业改便签页：储存长文本，新建/编辑/删除、列表预览、搜索、置顶/收藏、长按复制全文/删除、字数显示，备份包含便签；去掉企业查询与最近查询，旧备份兼容"],
@@ -2230,7 +2231,7 @@ document.addEventListener("visibilitychange",function(){
   });
 });
 /* ---------- render & events ---------- */
-var TITLES={groups:"标题",history:"历史",symbols:"符号",notes:"便签"};
+var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签"};
 var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号、表情或分类名",notes:"搜索便签标题或正文"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
