@@ -151,9 +151,14 @@ textarea{min-height:64px;resize:vertical}
 body.drag-lock{overscroll-behavior:none}
 .histText{flex:1;word-break:break-all;white-space:pre-wrap;font-size:15px;cursor:pointer}
 .meta{color:var(--muted);font-size:12px;margin-top:4px}
-.symChips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
-.symChips button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--sub);box-shadow:var(--shadow-sm)}
-.symChips button.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
+.symMenus{display:flex;gap:10px;margin:4px 0 10px}
+.symMenu{flex:1;min-width:0}
+.symMenu label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 5px 4px;font-weight:600}
+.symMenu select{width:100%;box-sizing:border-box;min-height:48px;padding:11px 38px 11px 16px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:650;box-shadow:var(--shadow-sm);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--pri) 50%),linear-gradient(135deg,var(--pri) 50%,transparent 50%);background-position:calc(100% - 21px) 55%,calc(100% - 15px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+.symMenu select:focus{outline:2px solid var(--pri2);outline-offset:1px;border-color:var(--pri2)}
+.emoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.emoBtn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;font-size:16px;line-height:1.3;color:var(--ink);cursor:pointer;word-break:break-all;box-shadow:var(--shadow-sm);min-height:48px}
+.emoBtn:active{background:var(--soft);border-color:var(--pri2)}
 .symGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .symBtn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 2px;font-size:21px;line-height:1.25;color:var(--ink);cursor:pointer;word-break:break-all;box-shadow:var(--shadow-sm)}
 .symBtn:active{background:var(--soft);border-color:var(--pri2)}
@@ -214,7 +219,8 @@ nav button{min-height:46px;padding:11px 0;font-size:15px}
 .histFab{min-height:50px;padding:14px 20px}
 .btn{min-height:52px;padding:14px 16px}
 .mi{min-height:52px;padding:15px 8px}
-.symChips button,.seg button{min-height:40px;padding:9px 16px;font-size:14.5px}
+.seg button{min-height:40px;padding:9px 16px;font-size:14.5px}
+.symMenu select{min-height:48px}
 .symMore{min-height:44px;padding:12px}
 #peBar button{min-height:44px;padding:11px 17px}
 #photoViewerMenu button{min-height:54px}
@@ -272,16 +278,15 @@ input[type=text],select{min-height:48px}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.26"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.27"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "便签增强：正文支持手绘（笔色/粗细/橡皮/清空，保存为图片附在便签）",
-  "便签可添加图片（相册多选、压缩保存、点开大图、可删除）",
-  "便签可设置语法：纯文本 / Markdown（可预览渲染）/ 代码（等宽字体），随便签保存",
-  "便签增加转化编码工具：选中或全文做 Base64、URL、Unicode、UTF-8/GBK、大小写互转，结果可替换正文或复制",
-  "便签图片/手绘/语法包含在备份里，旧备份可正常导入"
+  "符号页分类改两个下拉菜单：左边符号菜单选符号分类，右边表情菜单选静态表情分类，页面更清爽",
+  "去掉手机上显示不出来的符号（罕见/易变方框的），只留常用能显示的符号",
+  "新增各输入法静态表情（颜文字）：开心/难过/生气/爱心/害羞/惊讶/无奈/动物/食物/动作日常，点表情即复制，也可搜索"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索"],
   ["1.0.26","便签增强：正文支持手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（Base64/URL/Unicode/UTF-8/GBK/大小写，选中或全文，结果可替换或复制）；图片与语法进备份，旧备份兼容"],
   ["1.0.25","标题设置可勾选搜索二级标题内容：打开后搜索同时匹配标题名、短语标题与短语内容，命中标题带定位图标；关闭只搜标题名，设置进备份"],
   ["1.0.24","第三页企业改便签页：储存长文本，新建/编辑/删除、列表预览、搜索、置顶/收藏、长按复制全文/删除、字数显示，备份包含便签；去掉企业查询与最近查询，旧备份兼容"],
@@ -360,7 +365,7 @@ function normalizeNotes(){
 }
 normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-var tab="groups", query="", expanded={}, symCat="全部", symExpanded={};
+var tab="groups", query="", expanded={}, symCat="全部", emoCat="全部表情", symKind="symbol", symExpanded={};
 var catFilter="all"; /* 标题分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
@@ -372,7 +377,7 @@ var HELP={
  groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
  notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签或点 ⋮ 可复制全文、置顶、收藏或删除；置顶和收藏的排在前面。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
- symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
+ symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选静态表情（颜文字）分类；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 var toastTimer=null;
@@ -1664,19 +1669,45 @@ var SYMBOL_CATS=[
 ["数字/字母","0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz〇一二三四五六七八九十百千万亿０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🅊🅋🅌🅍🅎🅏🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩🅪🅫🅬🅭🅮🅯🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉"],
 ["数学字母","𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝑎𝑏𝑐𝑑𝑒𝑓𝑔𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛𝒜𝒞𝒟𝒢𝒥𝒦𝒩𝒪𝒫𝒬𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹𝒻𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝔄𝔅𝔇𝔈𝔉𝔊𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔𝔖𝔗𝔘𝔙𝔚𝔛𝔜𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔸𝔹𝔻𝔼𝔽𝔾𝕀𝕁𝕂𝕃𝕄𝕆𝕊𝕋𝕌𝕍𝕎𝕏𝕐𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝖠𝖡𝖢𝖣𝖤𝖥𝖦𝖧𝖨𝖩𝖪𝖫𝖬𝖭𝖮𝖯𝖰𝖱𝖲𝖳𝖴𝖵𝖶𝖷𝖸𝖹𝖺𝖻𝖼𝖽𝖾𝖿𝗀𝗁𝗂𝗃𝗄𝗅𝗆𝗇𝗈𝗉𝗊𝗋𝗌𝗍𝗎𝗏𝗐𝗑𝗒𝗓𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝚤𝚥𝚨𝚩𝚪𝚫𝚬𝚭𝚮𝚯𝚰𝚱𝚲𝚳𝚴𝚵𝚶𝚷𝚸𝚹𝚺𝚻𝚼𝚽𝚾𝚿𝛀𝛁𝛂𝛃𝛄𝛅𝛆𝛇𝛈𝛉𝛊𝛋𝛌𝛍𝛎𝛏𝛐𝛑𝛒𝛓𝛔𝛕𝛖𝛗𝛘𝛙𝛚𝛛𝛜𝛝𝛞𝛟𝛠𝛡𝛢𝛣𝛤𝛥𝛦𝛧𝛨𝛩𝛪𝛫𝛬𝛭𝛮𝛯𝛰𝛱𝛲𝛳𝛴𝛵𝛶𝛷𝛸𝛹𝛺𝛻𝛼𝛽𝛾𝛿𝜀𝜁𝜂𝜃𝜄𝜅𝜆𝜇𝜈𝜉𝜊𝜋𝜌𝜍𝜎𝜏𝜐𝜑𝜒𝜓𝜔𝜕𝜖𝜗𝜘𝜙𝜚𝜛𝜜𝜝𝜞𝜟𝜠𝜡𝜢𝜣𝜤𝜥𝜦𝜧𝜨𝜩𝜪𝜫𝜬𝜭𝜮𝜯𝜰𝜱𝜲𝜳𝜴𝜵𝜶𝜷𝜸𝜹𝜺𝜻𝜼𝜽𝜾𝜿𝝀𝝁𝝂𝝃𝝄𝝅𝝆𝝇𝝈𝝉𝝊𝝋𝝌𝝍𝝎𝝏𝝐𝝑𝝒𝝓𝝔𝝕𝝖𝝗𝝘𝝙𝝚𝝛𝝜𝝝𝝞𝝟𝝠𝝡𝝢𝝣𝝤𝝥𝝦𝝧𝝨𝝩𝝪𝝫𝝬𝝭𝝮𝝯𝝰𝝱𝝲𝝳𝝴𝝵𝝶𝝷𝝸𝝹𝝺𝝻𝝼𝝽𝝾𝝿𝞀𝞁𝞂𝞃𝞄𝞅𝞆𝞇𝞈𝞉𝞊𝞋𝞌𝞍𝞎𝞏𝞐𝞑𝞒𝞓𝞔𝞕𝞖𝞗𝞘𝞙𝞚𝞛𝞜𝞝𝞞𝞟𝞠𝞡𝞢𝞣𝞤𝞥𝞦𝞧𝞨𝞩𝞪𝞫𝞬𝞭𝞮𝞯𝞰𝞱𝞲𝞳𝞴𝞵𝞶𝞷𝞸𝞹𝞺𝞻𝞼𝞽𝞾𝞿𝟀𝟁𝟂𝟃𝟄𝟅𝟆𝟇𝟈𝟉𝟊𝟋𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿"]
 ];
+/* 去掉显示不出来的符号：罕见区块/组合符/私用区/过新码位在多数手机字体上是方框 */
+var SYM_BAD=[[0x300,0x36F],[0x483,0x489],[0x591,0x5C7],[0x610,0x61F],[0x64B,0x65F],[0x670,0x670],[0x6D6,0x6ED],[0x711,0x74A],[0x7FD,0x7FF],[0x816,0x819],[0x81B,0x823],[0x825,0x82D],[0x859,0x85B],[0x8E2,0x902],[0x93A,0x93C],[0x941,0x948],[0x94D,0x94D],[0x951,0x957],[0x962,0x963],[0x981,0x983],[0x9BC,0x9BC],[0x9C1,0x9C4],[0x9CD,0x9CD],[0x9E2,0x9E3],[0x1AB0,0x1AFF],[0x1B00,0x1B7F],[0x1C00,0x1C4F],[0x1D00,0x1D2B],[0x1D6B,0x1D77],[0x1D9B,0x1DBF],[0x1DC0,0x1DFF],[0x20BE,0x20CF],[0x20D0,0x20FF],[0x2189,0x218F],[0x2340,0x237F],[0x2400,0x2426],[0x2440,0x245F],[0x2B00,0x2BFF],[0x2C00,0x2C5F],[0x2D00,0x2D2F],[0x2DE0,0x2DFF],[0x2E00,0x2E7F],[0x2FF0,0x2FFF],[0x31A0,0x31BF],[0x31C0,0x31EF],[0x4DC0,0x4DFF],[0xA700,0xA71F],[0xA788,0xA788],[0xA7F8,0xA7FF],[0xA800,0xA82F],[0xA880,0xA8DF],[0xA900,0xA92F],[0xA930,0xA95F],[0xA980,0xA9DF],[0xAA00,0xAA5F],[0xABC0,0xABFF],[0xD800,0xDFFF],[0xE000,0xF8FF],[0xFB1E,0xFB1E],[0xFE00,0xFE0F],[0xFE20,0xFE2F],[0xFEFF,0xFEFF],[0xFFF0,0xFFFF],[0x10100,0x1013F],[0x10280,0x1029F],[0x10300,0x1032F],[0x10400,0x1044F],[0x10450,0x1047F],[0x10480,0x104AF],[0x10500,0x1052F],[0x10600,0x107FF],[0x10800,0x10FFF],[0x11000,0x11FFF],[0x12000,0x1247F],[0x13000,0x1342F],[0x14400,0x1467F],[0x16800,0x16AFF],[0x16B00,0x16B8F],[0x16F00,0x16F9F],[0x16FE0,0x16FFF],[0x17000,0x18AFF],[0x18B00,0x18CFF],[0x1AFF0,0x1AFFF],[0x1B000,0x1B0FF],[0x1B100,0x1B12F],[0x1B130,0x1B16F],[0x1B170,0x1B2FF],[0x1BC00,0x1BC9F],[0x1BCB0,0x1BCC0],[0x1BCF0,0x1BCFF],[0x1D000,0x1D1FF],[0x1D2C0,0x1D2D3],[0x1D2E0,0x1D2FF],[0x1D800,0x1DAAF],[0x1DA00,0x1DAAF],[0x1E000,0x1E02F],[0x1E030,0x1E08F],[0x1E100,0x1E14F],[0x1E200,0x1E2FF],[0x1E300,0x1E8FF],[0x1E900,0x1E95F],[0x1EC70,0x1ECBF],[0x1ED00,0x1ED4F],[0x1EE00,0x1EEFF],[0x1F000,0x1F02F],[0x1F0A0,0x1F0FF],[0x1F100,0x1F1FF],[0x1F3FB,0x1F3FF],[0x1F650,0x1F67F],[0x1F700,0x1F77F],[0x1F780,0x1F7FF],[0x1F800,0x1F8FF],[0x1FA00,0x1FFFF],[0x20000,0x2FFFF],[0x30000,0x10FFFF]];
+var SYM_KEEP={0x231A:1,0x231B:1,0x2328:1,0x23CF:1,0x23E9:1,0x23EA:1,0x23EB:1,0x23EC:1,0x23ED:1,0x23EE:1,0x23F0:1,0x23F1:1,0x23F2:1,0x23F3:1,0x23F8:1,0x23F9:1,0x23FA:1,0x2460:0,0x2B50:1,0x2B55:1};
+function symVisible(ch){
+var cp=ch.codePointAt(0);
+if(SYM_KEEP[cp])return true;
+for(var i=0;i<SYM_BAD.length;i++){if(cp>=SYM_BAD[i][0]&&cp<=SYM_BAD[i][1])return false}
+return true;
+}
+var EMOJI_CATS=[["开心", ["(¬‿¬)", "(^_^)", "(≧▽≦)", "(＾▽＾)", "ヽ(✿ﾟ▽ﾟ)ノ", "(o^▽^o)", "(☆▽☆)", "(＾ω＾)", "(´▽`)", "(￣▽￣)", "(๑˃ᴗ˂)ﻭ", "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧", "(^o^)/", "(≧∇≦)/", "(⌒▽⌒)", "(＾▽＾)/", "(๑•̀ㅂ•́)و✧", "( •̀ ω •́ )✧", "o(〃＾▽＾〃)o", "(ﾟ▽ﾟ*)", "(˶ᵔᵕᵔ˶)", "(≧∀≦)♪", "٩(◕‿◕｡)۶", "(❁´◡`❁)"]], ["难过", ["(╥﹏╥)", "(T_T)", "(ಥ﹏ಥ)", "(；′⌒`)", "(╯︵╰,)", "(´；ω；`)", "(｡•́︿•̀｡)", "(╥_╥)", "(◞‸◟)", "(˘･_･˘)", "(._.)", "(>_<)", "(；一_一)", "(ﾉД`)", "(´-ω-`)", "(╥﹏╥)ノ", "(｡ŏ﹏ŏ)", "(눈_눈)", "(⊙﹏⊙)", "(´Д`)", "(╯_╰)", "(；ω；)", "(｡>﹏<｡)", "(´;︵;`)"]], ["生气", ["(╯°□°）╯︵ ┻━┻", "(¬_¬)", "(눈_눈)", "(ಠ_ಠ)", "(╬▔皿▔)╯", "(╯‵□′)╯", "(｀д´)", "(￣へ￣)", "(¬､¬)", "(；¬д¬)", "(╯°Д°)╯", "(ノಠ益ಠ)ノ", "(ง'̀-'́)ง", "(ಠ益ಠ)", "(｀_´)ゞ", "(╬ಠ益ಠ)", "(¬_¬)ﾉ", "(￣_￣)", "(눈‸눈)", "(｀ε´)", "(╯▔皿▔)╯", "(¬ω¬)", "(ಠ⌣ಠ)", "(｀⌒´メ)"]], ["爱心", ["(♡˙︶˙♡)", "(♥ω♥*)", "(´ε｀ )♡", "(♡‿♡)", "(◕‿◕)♡", "(˘³˘)♥", "(ɔˆ ³(ˆ⌣ˆc)", "(♡°▽°♡)", "(´∀｀)♡", "(◍•ᴗ•◍)❤", "(♥_♥)", "(˶˃ ᵕ ˂˶)♡", "(♡◕‿◕♡)", "(´▽`ʃ♡ƪ)", "(◕‿◕✿)", "(♡´౪`♡)", "(˘⌣˘)♡", "(♥‿♥)", "(◍´꒳`◍)♡", "(♡(>ᴗ<)♡)", "(´♡‿♡`)", "(◕‿◕)♥", "(♡•̀ᴗ•́♡)", "(˶ᵔᵕᵔ˶)♡"]], ["害羞", ["(⁄ ⁄•⁄ω⁄•⁄ ⁄)", "(〃∀〃)", "(´,,•ω•,,)♡", "(◍•ᴗ•◍)", "(⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄)", "(〃▽〃)", "(´▽`ʃ♡ƪ)", "(˶ᵔᵕᵔ˶)", "(⁄ ⁄•⁄-⁄•⁄ ⁄)", "(〃ω〃)", "(´,,•ω•,,)", "(◕‿◕✿)", "(⁄ ⁄^⁄ᗢ⁄^⁄ ⁄)", "(〃´∀｀)", "(´ε｀ )", "(˶˃ ᵕ ˂˶)", "(⁄ ⁄>⁄ω⁄<⁄ ⁄)", "(〃∀〃)ゞ", "(´▽`)", "(◍•ᴗ•◍)❤", "(⁄ ⁄•⁄ω⁄•⁄ ⁄)♡", "(〃▽〃)ノ", "(´,,•ω•,,)ノ", "(˶ᵔᵕᵔ˶)♡"]], ["惊讶", ["(⊙_⊙)", "(°o°)!", "Σ(°△°|||)", "(⊙ˍ⊙)", "(ﾟДﾟ)", "(◎_◎;)", "(°_°;)", "Σ(っ°Д°;)っ", "(⊙﹏⊙)", "(ﾟoﾟ)", "(°▽°;)", "Σ(ﾟдﾟ)", "(⊙_☉)", "(°△°;)", "(ﾟдﾟ；)", "Σ(°ロ°)", "(⊙.⊙)", "(°Д°)", "(ﾟДﾟ≡ﾟДﾟ)", "Σ(⊙▽⊙)", "(◎o◎)", "(°o°;)", "(⊙▽⊙)", "Σ(°△°||)"]], ["无奈", ["(￣▽￣)\"", "(¬_¬ )", "(´-ω-`)", "(￣_￣|||)", "(；一_一)", "(¯\\_(ツ)_/¯)", "(´･ω･`)", "(￣ヘ￣)", "(¬‿¬)", "(；¬д¬)", "(´_ゝ`)", "(￣ε￣)", "(¬ω¬)", "(´-﹏-`；)", "(￣▽￣;)", "(¬､¬)", "(´･_･`)", "(￣^￣)", "(；￣Д￣)", "(´_`)", "(¬_¬)ﾉ", "(￣へ￣)", "(´-ω-` )", "(；´д｀)ゞ"]], ["动物", ["(=^･ω･^=)", "(=^･ｪ･^=)", "(•ㅅ•)", "(ᵔᴥᵔ)", "(￣(エ)￣)", "(=^･^=)", "(・ω・)", "(•ө•)", "(◕ᴥ◕)", "(=^∇^=)", "(ᵔ◡ᵔ)", "(•ᴥ•)", "(=^･ω･^=)ﾉ", "(・∀・)", "(•ω•)", "(ᵔᴥᵔ)ノ", "(=^･ｪ･^=)ﾉ", "(◕‿◕)", "(•ㅅ•)♡", "(￣(ｴ)￣)", "(=^･^=)ノ", "(・ω・)ノ", "(ᵔ◡ᵔ)♡", "(•ᴥ•)ノ"]], ["食物", ["(っ˘ڡ˘ς)", "(´～`)", "(￣﹃￣)", "(๑´ڡ`๑)", "(っ˘ڡ˘ς)ノ", "(´▽`)", "(￣▽￣)／", "(๑•̀ㅂ•́)و", "(っ˘ڡ˘ς)♡", "(´～`)ノ", "(￣﹃￣)ノ", "(๑´ڡ`๑)♡", "(っ˘ڡ˘ς)♪", "(´▽`)♪", "(￣▽￣)♡", "(๑•̀ㅂ•́)و✧", "(っ˘ڡ˘ς)✧", "(´～`)♡", "(￣﹃￣)♡", "(๑´ڡ`๑)♪", "(っ˘ڡ˘ς)✿", "(´▽`)✿", "(￣▽￣)✿", "(๑•̀ㅂ•́)و♡"]], ["动作/日常", ["(ﾉ´ヮ`)ﾉ*: ･ﾟ", "(づ｡◕‿‿◕｡)づ", "(づ￣ ³￣)づ", "ヽ(°〇°)ﾉ", "(ﾉ◕ヮ◕)ﾉ", "(づ◕‿◕)づ", "(ﾉ´ヮ`)ﾉ", "ヽ(✿ﾟ▽ﾟ)ノ", "(づ｡◕‿‿◕｡)づ♡", "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧", "(づ￣ ³￣)づ♡", "ヽ(°〇°)ﾉ♡", "(ﾉ´ヮ`)ﾉ♡", "(づ◕‿◕)づ♡", "(ﾉ◕ヮ◕)ﾉ♡", "ヽ(✿ﾟ▽ﾟ)ノ♡", "(づ｡◕‿‿◕｡)づ✿", "(ﾉ´ヮ`)ﾉ✿", "(づ￣ ³￣)づ✿", "ヽ(°〇°)ﾉ✿", "(ﾉ◕ヮ◕)ﾉ✿", "(づ◕‿◕)づ✿", "ヽ(✿ﾟ▽ﾟ)ノ✿", "(ﾉ´ヮ`)ﾉ*:･ﾟ✧"]]];
 function symList(str){
 var seen={},out=[];
-Array.from(str).forEach(function(ch){if(!seen[ch]){seen[ch]=1;out.push(ch)}});
+Array.from(str).forEach(function(ch){if(!seen[ch]&&symVisible(ch)){seen[ch]=1;out.push(ch)}});
 return out;
 }
+function symMenusHtml(){
+var h='<div class="symMenus"><div class="symMenu"><label>符号菜单</label><select id="symCatSel" aria-label="选择符号分类">';
+h+='<option value="全部"'+(symKind==="symbol"&&symCat==="全部"?" selected":"")+'>全部符号</option>';
+SYMBOL_CATS.forEach(function(c){h+='<option value="'+esc(c[0])+'"'+(symKind==="symbol"&&symCat===c[0]?" selected":"")+'>'+esc(c[0])+"（"+symList(c[1]).length+"）</option>"});
+h+='</select></div><div class="symMenu"><label>表情菜单</label><select id="emoCatSel" aria-label="选择表情分类">';
+h+='<option value="全部表情"'+(symKind==="emoji"&&emoCat==="全部表情"?" selected":"")+'>全部表情</option>';
+EMOJI_CATS.forEach(function(c){h+='<option value="'+esc(c[0])+'"'+(symKind==="emoji"&&emoCat===c[0]?" selected":"")+'>'+esc(c[0])+"（"+c[1].length+"）</option>"});
+h+="</select></div></div>";
+return h;
+}
 function renderSymbols(){
-var cats=SYMBOL_CATS.filter(function(c){return symCat==="全部"||c[0]===symCat});
-var h='<div class="symChips"><button data-symcat="全部" class="'+(symCat==="全部"?"on":"")+'">全部</button>';
-SYMBOL_CATS.forEach(function(c){
-h+='<button data-symcat="'+esc(c[0])+'" class="'+(symCat===c[0]?"on":"")+'">'+esc(c[0])+"</button>";
-});
+var h=symMenusHtml(),shown=0;
+if(!query&&symKind==="emoji"){
+var ecats=EMOJI_CATS.filter(function(c){return emoCat==="全部表情"||c[0]===emoCat});
+ecats.forEach(function(c){
+shown+=c[1].length;
+h+='<div class="secTitle">'+esc(c[0])+'（'+c[1].length+'）</div><div class="emoGrid">';
+c[1].forEach(function(e){h+='<button class="emoBtn" data-act="copySymbol" data-sym="'+esc(e)+'" aria-label="复制表情 '+esc(e)+'">'+esc(e)+"</button>"});
 h+="</div>";
-var shown=0;
+});
+if(!shown)h+='<div class="empty">没有表情</div>';
+return h;
+}
+var cats=SYMBOL_CATS.filter(function(c){return query||symCat==="全部"||c[0]===symCat});
 cats.forEach(function(c){
 var list=symList(c[1]);
 if(query&&c[0].indexOf(query)<0)list=list.filter(function(ch){return ch===query||query.indexOf(ch)>=0});
@@ -1691,13 +1722,23 @@ h+='<button class="symBtn" data-act="copySymbol" data-sym="'+esc(ch)+'" aria-lab
 h+="</div>";
 if(showList.length<list.length)h+='<button class="symMore" data-symmore="'+esc(c[0])+'">展开全部 '+list.length+' 个符号</button>';
 });
-if(!shown)h+='<div class="empty">没有找到这个符号<br>换个分类或清空搜索试试</div>';
+if(query){
+EMOJI_CATS.forEach(function(c){
+var list=c[1].filter(function(e){return c[0].indexOf(query)>=0||e.indexOf(query)>=0});
+if(!list.length)return;
+shown+=list.length;
+h+='<div class="secTitle">表情 · '+esc(c[0])+'（'+list.length+'）</div><div class="emoGrid">';
+list.forEach(function(e){h+='<button class="emoBtn" data-act="copySymbol" data-sym="'+esc(e)+'" aria-label="复制表情 '+esc(e)+'">'+esc(e)+"</button>"});
+h+="</div>";
+});
+}
+if(!shown)h+='<div class="empty">没有找到这个符号或表情<br>换个分类或清空搜索试试</div>';
 return h;
 }
 function bindSymbols(){
-document.querySelectorAll("[data-symcat]").forEach(function(b){
-b.onclick=function(){symCat=b.dataset.symcat;window.scrollTo(0,0);render()};
-});
+var ss=$("symCatSel"),es=$("emoCatSel");
+if(ss)ss.onchange=function(){symKind="symbol";symCat=ss.value;window.scrollTo(0,0);render()};
+if(es)es.onchange=function(){symKind="emoji";emoCat=es.value;window.scrollTo(0,0);render()};
 document.querySelectorAll("[data-symmore]").forEach(function(b){
 b.onclick=function(){symExpanded[b.dataset.symmore]=true;render()};
 });
@@ -2190,7 +2231,7 @@ document.addEventListener("visibilitychange",function(){
 });
 /* ---------- render & events ---------- */
 var TITLES={groups:"标题",history:"历史",symbols:"符号",notes:"便签"};
-var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号或分类名",notes:"搜索便签标题或正文"};
+var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号、表情或分类名",notes:"搜索便签标题或正文"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
