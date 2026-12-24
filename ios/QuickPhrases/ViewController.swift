@@ -90,6 +90,7 @@ class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDele
       window.Android = {
         copy: function(t){ cache = String(t); post({action:"copy", text:String(t)}); return true; },
         paste: function(){ post({action:"paste"}); return cache; },
+        setEditing: function(on){},
         openUrl: function(u){ post({action:"openUrl", url:String(u)}); return true; },
         saveImage: function(src, name){
           post({action:"saveImage", src:String(src), name:String(name||"")}); return true;

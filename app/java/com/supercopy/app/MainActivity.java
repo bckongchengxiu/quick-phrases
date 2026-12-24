@@ -112,6 +112,25 @@ public class MainActivity extends Activity {
             }
         }
 
+        /**
+         * 编辑状态切换：JS 在触摸落到 input/textarea 时传 true，原生放行
+         * 长按，系统弹出全选/复制/粘贴/剪切菜单；非编辑区传 false，
+         * 恢复拦截长按，避免系统选择菜单抢走列表长按拖动/分区长按。
+         */
+        @JavascriptInterface
+        public void setEditing(boolean editing) {
+            runOnUiThread(() -> {
+                if (web == null) return;
+                if (editing) {
+                    web.setOnLongClickListener(null);
+                    web.setLongClickable(true);
+                } else {
+                    web.setOnLongClickListener(v -> true);
+                    web.setLongClickable(false);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void exitApp() {
             runOnUiThread(() -> finish());
@@ -304,8 +323,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        // Consume native long-press so text selection / context menu does not
-        // steal the in-page long-press drag gesture.
+        // 默认拦截原生长按，避免系统选择菜单抢走页面内长按拖动；
+        // 编辑输入框时 JS 经 Bridge.setEditing(true) 临时放行系统文本菜单。
         web.setOnLongClickListener(v -> true);
         web.setLongClickable(false);
         web.addJavascriptInterface(new Bridge(), "Android");
