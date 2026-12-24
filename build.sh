@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 超级复制 1.0.6 构建脚本：无 Gradle，直接用 Android build-tools 打包。
+# 超级复制 1.0.7 构建脚本：无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。1.0.6 为测试版，使用 debug 签名。
+# 含 platforms/android-34 与 build-tools）。1.0.7 为测试版，使用 debug 签名（与本地版同一把 keystore 时可互相覆盖安装）。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-super-copy-1.0.6.apk}"
+OUT="${1:-super-copy-1.0.7.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
@@ -33,12 +33,16 @@ if [ -n "${DEBUG_KEYSTORE:-}" ]; then KEYSTORE="$DEBUG_KEYSTORE"
 elif [ -f ../debug.keystore ]; then KEYSTORE="../debug.keystore"
 else KEYSTORE="$HOME/.android/debug.keystore"; fi
 mkdir -p "$(dirname "$KEYSTORE")"
+# 签名密码/别名可由环境变量传入（GitHub Actions 里来自 Secrets），缺省用 debug 默认值。
+KS_PASS="${SUPER_COPY_KEYSTORE_PASSWORD:-android}"
+KEY_PASS="${SUPER_COPY_KEY_PASSWORD:-$KS_PASS}"
+KEY_ALIAS="${SUPER_COPY_KEY_ALIAS:-androiddebugkey}"
 if [ ! -f "$KEYSTORE" ]; then
-  keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
-  --out "$OUT" "$WORK/aligned.apk"
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
+  --ks-key-alias "$KEY_ALIAS" --out "$OUT" "$WORK/aligned.apk"
 "$BT/apksigner" verify "$OUT"
 echo "APK 已生成: $OUT"

@@ -1,4 +1,4 @@
-# 超级复制（Super Copy）1.0.6
+# 超级复制（Super Copy）1.0.7
 
 可以快速复制你自己编辑的文本短语的 Android 工具 App。
 
@@ -9,12 +9,12 @@
 ## 下载安装
 
 到本仓库 [Releases](https://github.com/bckongchengxiu/super-copy/releases) 下载最新版
-`super-copy-1.0.6.apk`，在手机上打开安装。安装时需允许「未知来源」。
+`super-copy-1.0.7.apk`，在手机上打开安装。安装时需允许「未知来源」。
 当前为测试版（debug 签名）。
 
-注意签名：GitHub Actions 构建版的签名与作者本地构建版不同，两者互装需先卸载旧版
-再安装（App 内数据会清除）；同一来源（都是 GitHub 构建版，或都是本地版）的后续
-版本可直接覆盖安装、数据不丢。
+注意签名：仓库配置签名 Secrets 后，GitHub Actions 构建版与作者本地构建版为
+同一签名，可互相覆盖安装、数据不丢；未配置 Secrets 时为临时签名，
+与本地版互装需先卸载旧版（App 内数据会清除）。
 
 ## 功能
 
@@ -38,6 +38,8 @@
 - 历史页：复制历史（搜索、置顶、删除），⋮ 为历史相关功能。
 - 拼接页：多选短语/历史 + 手动条目拼接，分隔符、去空行/去重、预览、一键复制；
   ⋮ 为整体设置。
+- 返回键/手势返回：先关大图/弹窗/表单；历史/拼接页先回主名称页；有主名称
+  展开时返回收起展开项；没有展开项时弹出确认退出框，点「退出」才退出。
 - 复制后底部显示「已复制」1 秒。内容上限 20000 字，主名称/标题 100 字。
 
 ## 数据说明
@@ -52,7 +54,7 @@
 ```bash
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
-bash build.sh super-copy-1.0.6.apk
+bash build.sh super-copy-1.0.7.apk
 ```
 
 无 Gradle：单 Activity WebView + 内嵌 HTML/CSS/JS（`app/assets/index.html`），
@@ -69,3 +71,16 @@ workflow 模板放在 `workflow/super-copy-apk.yml`。在 GitHub 网页端：
 
 之后 push 到 `main` 或在 Actions 页手动触发时，会自动构建 APK、上传 artifact，
 并创建/更新对应版本 Release 的 APK 资产，供所有人下载。
+
+## 与作者本地版同签名（仓库所有者配置 Secrets）
+
+在仓库 Settings → Secrets and variables → Actions 添加以下 Secrets 后，
+Actions 构建会使用与作者本地版相同的签名 keystore，两个来源的 APK
+可互相覆盖安装保数据：
+
+- `SUPER_COPY_KEYSTORE_BASE64`：签名 keystore 文件的 base64 文本
+- `SUPER_COPY_KEYSTORE_PASSWORD`：keystore 密码
+- `SUPER_COPY_KEY_ALIAS`：密钥别名
+- `SUPER_COPY_KEY_PASSWORD`：密钥密码
+
+未配置时 workflow 会生成临时 debug keystore 签名。keystore 本体不要提交到仓库。

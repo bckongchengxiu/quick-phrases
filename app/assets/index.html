@@ -245,11 +245,25 @@ function closeSheet(){$("sheetWrap").classList.remove("open");sheetOpen=false;sh
 function dismissSheet(){if(sheetDismiss){var f=sheetDismiss;sheetDismiss=null;f()}else closeSheet()}
 $("sheetWrap").addEventListener("click",function(e){if(e.target===this)dismissSheet()});
 $("photoViewer").addEventListener("click",function(){this.classList.remove("open")});
+/* 返回键/手势返回优先级：大图 → 弹窗/表单 → 非主名称页回主名称页 →
+   有展开的主名称则全部收起 → 清除搜索 → 弹出确认退出框（点退出才真退出） */
 window.__onBack=function(){
   if($("photoViewer").classList.contains("open")){$("photoViewer").classList.remove("open");return true}
   if(sheetOpen){dismissSheet();return true}
+  if(tab!=="groups"){tab="groups";window.scrollTo(0,0);render();return true}
+  var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
+  if(hasExpanded){expanded={};render();return true}
   if(query){query="";$("search").value="";render();return true}
-  return false;
+  openSheet("<h2>退出</h2><p>确定要退出超级复制吗？</p>"
+    +'<div class="btnRow"><button class="btn sec" id="exitNo">取消</button>'
+    +'<button class="btn pri" id="exitYes">退出</button></div>');
+  $("exitNo").onclick=closeSheet;
+  $("exitYes").onclick=function(){
+    closeSheet();
+    try{if(window.Android&&Android.exitApp){Android.exitApp();return}}catch(e){}
+    /* 非 App 环境（浏览器预览）无退出能力，仅关闭确认框 */
+  };
+  return true;
 };
 function menuSheet(title,items){
   var h="<h2>"+esc(title)+"</h2>";
