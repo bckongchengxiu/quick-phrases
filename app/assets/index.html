@@ -88,14 +88,15 @@ textarea{min-height:64px;resize:vertical}
 body.drag-lock{overscroll-behavior:none}
 .histText{flex:1;word-break:break-all;white-space:pre-wrap;font-size:15px;cursor:pointer}
 .meta{color:#8aa0a4;font-size:12px;margin-top:4px}
-.pick{display:flex;gap:10px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid #f0f4f5}
-.pick input{width:20px;height:20px;margin-top:2px;flex:none}
-.pick .pl{flex:1;word-break:break-all;font-size:15px}
-.pick .pl small{color:#8aa0a4;display:block;margin-top:2px;white-space:pre-wrap}
+.symChips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.symChips button{border:1px solid #cfdee0;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;color:#33555b}
+.symChips button.on{background:#0e7c86;color:#fff;border-color:#0e7c86;font-weight:700}
+.symGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.symBtn{background:#fff;border:1px solid #e3edee;border-radius:12px;padding:12px 2px;font-size:21px;line-height:1.25;color:#1c2b2e;cursor:pointer;word-break:break-all}
+.symBtn:active{background:#e6f4f5;border-color:#0e7c86}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .seg button{border:1px solid #cfdee0;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px}
 .seg button.on{background:#0e7c86;color:#fff;border-color:#0e7c86}
-#preview{background:#f7fafa;border:1px solid #e3edee;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;min-height:60px;font-size:15px}
 .secTitle{font-size:15px;font-weight:700;margin:18px 0 6px;color:#33555b}
 </style>
 </head>
@@ -118,7 +119,7 @@ body.drag-lock{overscroll-behavior:none}
 <nav>
   <button data-tab="groups" class="on">主名称</button>
   <button data-tab="history">历史</button>
-  <button data-tab="combine">拼接</button>
+  <button data-tab="symbols">符号</button>
 </nav>
 <div id="toast">✓ 已复制</div>
 <div id="photoViewer"><img id="photoViewerImg" alt="照片大图"></div>
@@ -143,7 +144,7 @@ function phrasePhotos(p){
 }
 (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-var tab="groups", query="", expanded={}, combineSel=[], manualItems=[];
+var tab="groups", query="", expanded={}, symCat="全部";
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
 function resetGroupCollapse(gid){
@@ -151,9 +152,9 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在拼接页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜。",
+ groups:"点主名称展开二级菜单；点短语只复制内容（不复制标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击标题展开/收起照片，点缩略图看大图。点开主名称后说明和照片默认收起，只显示小标记。长按主名称、短语或分割线可拖动排序；点文本后面的 ⋮ 修改、置顶或删除。搜索按主名称搜。",
  history:"这里保存复制过的内容，点一条即可再复制。右上角 ⋮ 可排序、只看置顶、暂停记录或清空历史。",
- combine:"勾选短语、历史或手动添加条目，按勾选顺序拼接，选好分隔符后一键复制。右上角 ⋮ 是整体设置。"};
+ symbols:"符号按分类排列，点上方分类切换，也可搜索符号或分类名；点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（自动滚动、已复制提示、分割线样式等）。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 var toastTimer=null;
@@ -428,7 +429,7 @@ function dividerSheet(gid,pid,after){
   openSheet("<h2>"+(p?"编辑分割线":"添加分割线")+" · "+esc(g.name)+"</h2>"
     +'<label class="lab">中间文字（可不填，不填就是纯线）</label>'
     +'<input type="text" id="dvLabel" maxlength="30" placeholder="如：常用 / 地址" value="'+esc(p?p.label||"":"")+'">'
-    +'<div class="hint">分割线样式（线型/颜色/粗细）在拼接页右上角 ⋮ 整体设置里修改。</div>'
+    +'<div class="hint">分割线样式（线型/颜色/粗细）在符号页右上角 ⋮ 整体设置里修改。</div>'
     +'<div class="btnRow"><button class="btn sec" id="dvCancel">取消</button><button class="btn pri" id="dvSave">保存分割线</button></div>');
   function done(){if(after)after();else{closeSheet();render()}}
   $("dvCancel").onclick=done;
@@ -617,80 +618,57 @@ function addHistorySheet(){
   $("ahSave").onclick=doSaveHistory;
   sheetDismiss=doSaveHistory;
 }
-/* ---------- combine ---------- */
-function combineItems(){
-  var items=[];
-  S.groups.forEach(function(g){g.phrases.forEach(function(p){if(p.type==="divider")return;items.push({key:"p:"+p.id,label:(p.title||"无标题")+" · "+g.name,text:p.text})})});
-  S.history.forEach(function(h){items.push({key:"h:"+h.id,label:"历史",text:h.text})});
-  manualItems.forEach(function(m,i){items.push({key:"m:"+i,label:"手动",text:m})});
-  return items;
+/* ---------- symbols ---------- */
+function symRange(a,b){var out="";for(var c=a;c<=b;c++)out+=String.fromCodePoint(c);return out}
+var SYMBOL_CATS=[
+["中文标点","，。、；：？！·…—～「」『』《》〈〉“”‘’（）〔〕〖〗〘〙〚〛﹝﹞﹙﹚﹛﹜﹗﹖﹔﹕﹑﹒﹐﹟﹠﹡﹢﹣﹤﹥﹦﹨﹩﹪﹫﹬﹭﹮﹯ﹰﹱﹲﹳﹴ﹵ﹶﹷﹸﹹﹺﹻﹼﹽﹾﹿ"],
+["英文标点",".,;:?!'\"`~@#$%^&*_-+=|\/<>()[]{}«»‹›„‚“”‘’•·…—–"],
+["数学符号","＋－×÷±∓＝≠≈≡＜＞≤≥∞√∛∜∑∏∫∮∂∇∆∈∉⊂⊃⊆⊇∪∩∅∀∃∄∴∵∶∷∝∠⊥∥∦∼≌≅≃≒≪≫⌈⌉⌊⌋½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎"],
+["箭头","←↑→↓↔↕↖↗↘↙⇐⇑⇒⇓⇔⇕⇦⇧⇨⇩⟵⟶⟷⟸⟹⟺↩↪↺↻⟲⟳⤴⤵⬅⬆➡⬇⬀⬁⬂⬃⬄⬈⬉⬊⬋⬌⬍⬎⬏⬐⬑⬒⬓⬔⬕⬖⬗⬘⬙⬚⬛⬜⬝⬞⬟⬠⬡⬢⬣⬤⬥⬦⬧⬨⬩⬪⬫⬬⬭⬮⬯⬰⬱⬲⬳⬴⬵⬶⬷⬸⬹⬺⬻⬼⬽⬾⬿➜➤➥➦➧➨➩➪➫➬➭➮➯➰➱➲➳➴➵➶➷➸➹➺➻➼➽➾"],
+["货币","¥￥$€£¢₽₹₩₪₫₴₸₺₼₾₿¤₡₢₣₤₥₦₧₨₭₮₯₰₱₲₳₵₶₷"],
+["单位/度量","°℃℉%‰‱㎜㎝㎞㎟㎠㎡㎥㎦㎧㎨㎩㎪㎫㎬㎭㎮㎯㎰㎱㎲㎳㎴㎵㎶㎷㎸㎹㎺㎻㎼㎽㎾㎿㏑㏒㏕㏖㏗㏘㏙㏚㏛㏜㏝㏞㏟㏠㏡㏢㏣㏤㏥㏦㏧㏨㏩㏪㏫㏬㏭㏮㏯㏰㏱㏲㏳㏴㏵㏶㏷㏸㏹㏺㏻㏼㏽㏾㏿Ωµ№℀℁ℂ℄℅℆ℇ℈℉ℊℋℌℍℎℏℐℑℒℓ℔ℕ№℗℘ℙℚℛℜℝ℞℟℠℡™℣ℤ℥Ω℧ℨ℩KÅℬℭ℮ℯℰℱℲℳℴℵℶℷℸℹ℺℻ℼℽℾℿ"],
+["几何图形","●○◎◉◌◍◐◑◒◓◔◕◖◗◘◙◚◛◜◝◞◟◠◡◢◣◤◥◦◧◨◩◪◫◬◭◮◯◰◱◲◳◴◵◶◷◸◹◺◻◼◽◾◿■□▢▣▤▥▦▧▨▩▪▫▬▭▮▯▲△▴▵▶▷▸▹►▻▼▽▾▿◀◁◂◃◄◅◆◇◈◊⬟⬠⬡⬢⬣⬤⬥⬦⬧⬨⬩⬪⬫⬬⬭⬮⬯"],
+["星形/装饰","★☆✦✧✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋♠♣♥♦♤♧♡♢⚑⚐✂✄✆✉✎✏✐✑✒✓✔✕✖✗✘✙✚✛✜✝✞✟✠✡✢✣✤✥✦✧✨✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿"],
+["括号","()[]{}<>（）〔〕《》〈〉「」『』﹝﹞﹙﹚﹛﹜〖〗〘〙〚〛⟨⟩⟪⟫⟬⟭⟮⟯⦃⦄⦅⦆⦇⦈⦉⦊⦋⦌⦍⦎⦏⦐⦑⦒⦓⦔⦕⦖⦗⦘"],
+["希腊字母","ΑαΒβΓγΔδΕεΖζΗηΘθΙιΚκΛλΜμΝνΞξΟοΠπΡρΣσςΤτΥυΦφΧχΨψΩω"],
+["拼音/注音","āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüêㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ"],
+["特殊符号","©®™°℃℉№§¶†‡•·…‰‱′″‴※‼‽⁂⁃⁄⁅⁆⁇⁈⁉⁊⁋⁌⁍⁎⁏⁐⁑⁒⁓⁔⁕⁖⁗⁘⁙⁚⁛⁜⁝⁞ ⌀⌂⌘⌥⌦⌧⌫⌬⌭⌮⌯⌰⌱⌲⌳⌴⌵⌶⌷⌸⌹⌺⌻⌼⌽⌾⌿"],
+["序号/圈字",symRange(0x2460,0x2473)+symRange(0x2474,0x2487)+symRange(0x2488,0x249B)+symRange(0x24B6,0x24CF)+symRange(0x24D0,0x24E9)+"⓪ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻ"],
+["天气/杂项","☀☁☂☃☄☎☏☑☒☓☔☕☖☗☘☙☚☛☜☝☞☟☠☡☢☣☤☥☦☧☨☩☪☫☬☭☮☯☰☱☲☳☴☵☶☷☸☹☺☻☼☽☾☿♀♂⚥⚦⚧⚨⚩⚪⚫⚬⚭⚮⚯⚰⚱⚲⚳⚴⚵⚶⚷⚸⚹⚺⚻⚼⚽⚾⚿⛄⛅⛈⛉⛊⛋⛌⛍⛎⛏⛐⛑⛒⛓⛔⛕⛖⛗⛘⛙⛚⛛⛜⛝⛞⛟⛠⛡⛢⛣⛤⛥⛦⛧⛨⛩⛪⛫⛬⛭⛮⛯⛰⛱⛲⛳⛴⛵⛶⛷⛸⛹⛺⛻⛼⛽⛾⛿"],
+["线条/制表","─━│┃┄┅┆┇┈┉┊┋┌┍┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋╌╍╎╏═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬╭╮╯╰╱╲╳╴╵╶╷╸╹╺╻╼╽╾╿▀▄█▌▐░▒▓"],
+["日文假名","あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"]
+];
+function symList(str){
+var seen={},out=[];
+Array.from(str).forEach(function(ch){if(!seen[ch]){seen[ch]=1;out.push(ch)}});
+return out;
 }
-function combineResult(){
-  var items=combineItems(),map={};items.forEach(function(it){map[it.key]=it.text});
-  var parts=combineSel.filter(function(k){return map[k]!=null}).map(function(k){return map[k]});
-  var trim=$("cbTrim")&&$("cbTrim").checked, dedupe=$("cbDedupe")&&$("cbDedupe").checked, noEmpty=$("cbNoEmpty")&&$("cbNoEmpty").checked;
-  var lines=[];
-  parts.forEach(function(p){String(p).split("\n").forEach(function(l){lines.push(trim?l.trim():l)})});
-  if(noEmpty)lines=lines.filter(function(l){return l.trim()!==""});
-  if(dedupe){var seen={},out=[];lines.forEach(function(l){if(!seen[l]){seen[l]=1;out.push(l)}});lines=out}
-  var sep=S.settings.sep;
-  if(sep==="custom")sep=$("cbCustom")?$("cbCustom").value:"";
-  return lines.join(sep);
+function renderSymbols(){
+var cats=SYMBOL_CATS.filter(function(c){return symCat==="全部"||c[0]===symCat});
+var h='<div class="symChips"><button data-symcat="全部" class="'+(symCat==="全部"?"on":"")+'">全部</button>';
+SYMBOL_CATS.forEach(function(c){
+h+='<button data-symcat="'+esc(c[0])+'" class="'+(symCat===c[0]?"on":"")+'">'+esc(c[0])+"</button>";
+});
+h+="</div>";
+var shown=0;
+cats.forEach(function(c){
+var list=symList(c[1]);
+if(query&&c[0].indexOf(query)<0)list=list.filter(function(ch){return ch===query||query.indexOf(ch)>=0});
+if(!list.length)return;
+shown+=list.length;
+h+='<div class="secTitle">'+esc(c[0])+'（'+list.length+'）</div><div class="symGrid">';
+list.forEach(function(ch){
+h+='<button class="symBtn" data-act="copySymbol" data-sym="'+esc(ch)+'" aria-label="复制符号 '+esc(ch)+'">'+esc(ch)+"</button>";
+});
+h+="</div>";
+});
+if(!shown)h+='<div class="empty">没有找到这个符号<br>换个分类或清空搜索试试</div>';
+return h;
 }
-function refreshPreview(){
-  var r=combineResult();
-  if($("preview")){$("preview").textContent=r||"（勾选条目后这里预览拼接结果）";$("cbCount").textContent="共 "+r.length+" 字 · 已选 "+combineSel.length+" 条"}
-}
-function renderCombine(){
-  var items=combineItems();
-  var h='<div class="secTitle">选择要拼接的条目（按勾选顺序）</div>';
-  if(!items.length)h+='<div class="empty">暂无可拼接内容<br>先在主名称里添加短语，或点右下角手动添加</div>';
-  items.forEach(function(it){
-    var on=combineSel.indexOf(it.key)>=0;
-    h+='<label class="pick"><input type="checkbox" data-pick="'+esc(it.key)+'"'+(on?" checked":"")+'><span class="pl">'+esc(it.label)+"<small>"+esc(it.text)+"</small></span></label>";
-  });
-  var seps=[["\n","换行"],[" ","空格"],[",","逗号"],["、","顿号"],["custom","自定义"]];
-  h+='<div class="secTitle">分隔符</div><div class="seg">';
-  seps.forEach(function(s){h+='<button data-sep="'+esc(s[0])+'" class="'+(S.settings.sep===s[0]?"on":"")+'">'+s[1]+"</button>"});
-  h+='</div><input type="text" id="cbCustom" placeholder="自定义分隔符" style="display:'+(S.settings.sep==="custom"?"block":"none")+'">';
-  h+='<div class="secTitle">整理</div>'
-    +'<label class="pick"><input type="checkbox" id="cbTrim" checked><span class="pl">每行去首尾空格</span></label>'
-    +'<label class="pick"><input type="checkbox" id="cbNoEmpty" checked><span class="pl">去空行</span></label>'
-    +'<label class="pick"><input type="checkbox" id="cbDedupe"><span class="pl">去重复行</span></label>';
-  h+='<div class="secTitle">预览</div><div id="preview"></div><div class="hint" id="cbCount"></div>';
-  h+='<div class="btnRow"><button class="btn sec" id="cbSave">存为短语</button><button class="btn pri" id="cbCopy">一键复制全部</button></div>';
-  return h;
-}
-function bindCombine(){
-  document.querySelectorAll("[data-pick]").forEach(function(cb){
-    cb.onchange=function(){
-      var k=cb.dataset.pick;
-      if(cb.checked){if(combineSel.indexOf(k)<0)combineSel.push(k)}
-      else combineSel=combineSel.filter(function(x){return x!==k});
-      refreshPreview();
-    };
-  });
-  document.querySelectorAll("[data-sep]").forEach(function(b){
-    b.onclick=function(){S.settings.sep=b.dataset.sep;save();render()};
-  });
-  ["cbTrim","cbNoEmpty","cbDedupe"].forEach(function(id){if($(id))$(id).onchange=refreshPreview});
-  if($("cbCustom"))$("cbCustom").oninput=refreshPreview;
-  if($("cbCopy"))$("cbCopy").onclick=function(){var r=combineResult();if(!r){showToast("先勾选要拼接的条目",true);return}doCopy(r)};
-  if($("cbSave"))$("cbSave").onclick=function(){
-    var r=combineResult();if(!r){showToast("先勾选要拼接的条目",true);return}
-    var g=S.groups.filter(function(x){return x.name==="拼接"})[0];
-    if(!g){g={id:uid(),name:"拼接",pin:false,created:Date.now(),lastUsed:Date.now(),phrases:[]};S.groups.push(g)}
-    g.phrases.push({id:uid(),title:"拼接结果",text:r,pin:false});save();showToast("已存到主名称「拼接」",true);
-  };
-  refreshPreview();
-}
-function addManualSheet(){
-  openSheet('<h2>手动添加拼接条目</h2><textarea id="amText" maxlength="20000" placeholder="输入一条文本"></textarea>'
-    +'<div class="btnRow"><button class="btn sec" id="amCancel">取消</button><button class="btn pri" id="amSave">添加并勾选</button></div>');
-  $("amCancel").onclick=closeSheet;
-  function doSaveManual(){var v=$("amText").value;if(!v.trim()){closeSheet();return}manualItems.push(v);combineSel.push("m:"+(manualItems.length-1));closeSheet();render()}
-  $("amSave").onclick=doSaveManual;
-  sheetDismiss=doSaveManual;
+function bindSymbols(){
+document.querySelectorAll("[data-symcat]").forEach(function(b){
+b.onclick=function(){symCat=b.dataset.symcat;window.scrollTo(0,0);render()};
+});
 }
 /* ---------- top-right menus per page ---------- */
 function dotsMenu(){
@@ -710,8 +688,7 @@ function dotsMenu(){
       {label:"清空历史（保留置顶）",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){S.history=S.history.filter(function(h){return h.pin});save();render()})}}
     ]);
   }else{
-    var seps=[["\n","默认分隔符：换行"],[" ","默认分隔符：空格"],[",","默认分隔符：逗号"],["、","默认分隔符：顿号"]];
-    var items=seps.map(function(s){return{label:s[1],checked:S.settings.sep===s[0],keepOpen:true,fn:function(){S.settings.sep=s[0];save();render();dotsMenu()}}});
+    var items=[];
     items.push({label:"自动滚动",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();dotsMenu()}});
     items.push({label:"复制最后一条后回顶部",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();dotsMenu()}});
     items.push({label:"「已复制」提示",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();dotsMenu()}});
@@ -726,15 +703,15 @@ function dotsMenu(){
   }
 }
 /* ---------- render & events ---------- */
-var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",combine:"快捷短语 · 拼接"};
-var PLACE={groups:"搜索主名称",history:"搜索历史记录",combine:"搜索可拼接条目"};
+var TITLES={groups:"快捷短语 · 主名称",history:"快捷短语 · 历史",symbols:"快捷短语 · 符号"};
+var PLACE={groups:"搜索主名称",history:"搜索历史记录",symbols:"搜索符号或分类名"};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
   $("search").placeholder=PLACE[tab];
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
-  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():renderCombine();
-  if(tab==="combine")bindCombine();
+  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():renderSymbols();
+  if(tab==="symbols")bindSymbols(); $("fab").style.display=tab==="symbols"?"none":"";
   bindDrag();
 }
 document.querySelectorAll("nav button").forEach(function(b){
@@ -747,7 +724,7 @@ $("searchClear").onclick=function(){query="";$("search").value="";render()};
 $("fab").onclick=function(){
   if(tab==="groups")addGroupSheet();
   else if(tab==="history")addHistorySheet();
-  else addManualSheet();
+  
 };
 $("toTop").onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
 window.addEventListener("scroll",function(){
@@ -798,7 +775,7 @@ $("main").addEventListener("click",function(e){
   }
   else if(act==="addPhrase"){addPhraseSheet(gid,0)}
   else if(act==="addDivider"){dividerSheet(gid,null)}
-  else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
+  else if(act==="copySymbol"){doCopy(el.dataset.sym)} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
   else if(act==="hmenu"){e.stopPropagation();historyMenu(el.dataset.id)}
 });
 /* ---------- long-press drag reorder (with resistance) ----------
