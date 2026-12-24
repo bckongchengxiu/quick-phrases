@@ -1,10 +1,19 @@
 # 快捷短语（Quick Phrases）1.0.12
 
+**快捷短语 Quick Phrases** 是一款 Android 快速复制工具：把常用语、地址、
+账号、回复模板等文本按「主名称 → 快捷短语」整理好，点一下就复制到剪贴板，
+粘贴到任何 App。还带符号库（点击复制符号）和企业信息查询入口，
+所有数据只存在手机本地，不联网收集个人信息。
+
+Quick Phrases is a fast-copy clipboard tool for Android: organize your
+frequently used phrases, addresses and reply templates under main names,
+tap a phrase to copy it to the clipboard, and paste anywhere. It also
+includes a symbol library (tap to copy symbols) and quick links for
+company information lookup. All data stays on your device.
+
 原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.12。
 包名（com.supercopy.app）与签名不变，且 versionCode 为 21，
 所以可直接覆盖安装旧版、数据不丢。Release 资产文件名暂保留 super-copy 前缀。
-
-可以快速复制你自己编辑的文本短语的 Android 工具 App。
 
 「快捷短语」是主名称 → 快捷短语两级结构：主名称下挂多条带标题的快捷短语，
 点短语只复制内容（标题只是标签、不复制），适合存地址、账号、常用回复、车辆信息等
