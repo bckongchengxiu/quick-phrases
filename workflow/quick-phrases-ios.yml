@@ -11,6 +11,7 @@ on:
     paths:
       - "ios/**"
       - "app/assets/**"
+      - "icon/**"
       - ".github/workflows/quick-phrases-ios.yml"
   workflow_dispatch:
 
@@ -22,6 +23,12 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
+
+      - name: 还原 App 图标（base64 文本解码为 PNG）
+        run: |
+          if [ -f icon/icon-1024.png.b64 ]; then
+            base64 -d icon/icon-1024.png.b64 > ios/QuickPhrases/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+          fi
 
       - name: 模拟器构建验证
         run: |

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="21"
-    android:versionName="1.0.12">
+    android:versionCode="22"
+    android:versionName="1.0.13">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 保存图片到相册：Android 9 及以下需要，Android 10+ 走 MediaStore 无需权限 -->
@@ -10,6 +10,7 @@
     <application
         android:label="快捷短语"
         android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true">
         <activity

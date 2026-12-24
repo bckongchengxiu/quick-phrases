@@ -1,4 +1,4 @@
-# 快捷短语（Quick Phrases）1.0.12
+# 快捷短语（Quick Phrases）1.0.13
 
 **快捷短语 Quick Phrases** 是一款 Android 快速复制工具：把常用语、地址、
 账号、回复模板等文本按「主名称 → 快捷短语」整理好，点一下就复制到剪贴板，
@@ -11,15 +11,16 @@ tap a phrase to copy it to the clipboard, and paste anywhere. It also
 includes a symbol library (tap to copy symbols) and quick links for
 company information lookup. All data stays on your device.
 
-原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.12。
-包名（com.supercopy.app）与签名不变，且 versionCode 为 21，
+原名「超级复制」，2026-12-24 改名为「快捷短语」，版本号重新从 1.0.0 开始，现为 1.0.13。
+包名（com.supercopy.app）与签名不变，且 versionCode 为 22，
 所以可直接覆盖安装旧版、数据不丢。Release 资产文件名暂保留 super-copy 前缀。
 
 「快捷短语」是主名称 → 快捷短语两级结构：主名称下挂多条带标题的快捷短语，
 点短语只复制内容（标题只是标签、不复制），适合存地址、账号、常用回复、车辆信息等
 需要反复粘贴的文本。
 
-1.0.12 照片与说明整体互换位置：标题格第二行变为「照片 N▾ 说明▸」，展开后照片在左、说明在右同一行；说明编辑为多行输入（可回车换行），显示时按照片高度范围换行排布，说明更长时整行高度随之增长、不截断。
+1.0.13 照片与说明整体互换位置：标题格第二行变为「照片 N▾ 说明▸」，展开后照片在左、说明在右同一行；说明编辑为多行输入（可回车换行），显示时按照片高度范围换行排布，说明更长时整行高度随之增长、不截断。
+1.0.13 全局美化 + 新图标：主色渐变（青绿→蓝绿）、卡片圆角阴影层次、底部导航改为悬浮胶囊（选中项渐变高亮）、顶栏渐变圆角、弹窗/菜单/toast/按钮质感统一，并适配系统深色模式；新图标为双层卡片（复制叠层）+ 橙色对勾徽章，含 Android 自适应图标与 1024 PNG（icon/ 目录，PNG 以 base64 文本 icon-1024.png.b64 入库供 iOS 构建解码）。功能与数据不变。
 1.0.10 短语行布局调整：标题格加宽（88px→104px）、内容格相应变窄；说明与照片展开时在同一行显示（左端与标题对齐，标题/内容一行、说明/照片一行，共 2 行），照片张数只用数字标记、不带单位；标题或内容过长时单行不换行，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环，不溢出不走动、离屏暂停。
 1.0.8 同一条短语分区域长按：长按左侧标题拖动整条换位置；长按右侧内容（或说明）弹出菜单（复制/编辑/收藏/说明/照片/复制一份/删除，无移动/插入/置顶项，单击内容仍直接复制）；长按展开的照片拖动换图片位置（点照片放大、大图长按保存/编辑不变）。
 1.0.9 分割线 ⋮ 新增「复制一条分割线」（复制条目本身到原分割线下方，不是复制文本）；短语与分割线 ⋮ 新增「向上/向下插入分割线」（中间文字可选，位置精确、收藏置顶不顶走）。点分割线本身不复制文本。短语说明展开显示的字号加大一号（13.5px，仍小于标题/内容文字）。
@@ -35,7 +36,7 @@ company information lookup. All data stays on your device.
 ## 下载安装
 
 到本仓库 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 下载最新版
-`super-copy-1.0.12.apk`，在手机上打开安装。安装时需允许「未知来源」。
+`super-copy-1.0.13.apk`，在手机上打开安装。安装时需允许「未知来源」。
 当前为测试版（debug 签名）。
 
 注意签名：仓库配置签名 Secrets 后，GitHub Actions 构建版与作者本地构建版为
@@ -90,7 +91,7 @@ company information lookup. All data stays on your device.
 ```bash
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
-bash build.sh super-copy-1.0.12.apk
+bash build.sh super-copy-1.0.13.apk
 ```
 
 无 Gradle：单 Activity WebView + 内嵌 HTML/CSS/JS（`app/assets/index.html`），
