@@ -46,28 +46,28 @@ jobs:
             echo "未配置 SUPER_COPY_KEYSTORE_BASE64 Secret，将生成临时 debug keystore 签名"
           fi
 
-      - name: 构建 APK（1.0.29 测试版，debug 签名）
+      - name: 构建 APK（1.0.30 测试版，debug 签名）
         working-directory: super-copy
         env:
           SUPER_COPY_KEYSTORE_PASSWORD: ${{ secrets.SUPER_COPY_KEYSTORE_PASSWORD }}
           SUPER_COPY_KEY_ALIAS: ${{ secrets.SUPER_COPY_KEY_ALIAS }}
           SUPER_COPY_KEY_PASSWORD: ${{ secrets.SUPER_COPY_KEY_PASSWORD }}
-        run: bash build.sh super-copy-1.0.29.apk
+        run: bash build.sh super-copy-1.0.30.apk
 
       - name: 上传构建 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: super-copy-1.0.29-apk
-          path: super-copy/super-copy-1.0.29.apk
+          name: super-copy-1.0.30-apk
+          path: super-copy/super-copy-1.0.30.apk
 
-      - name: 创建/更新 v1.0.29 Release 并上传 APK
+      - name: 创建/更新 v1.0.30 Release 并上传 APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          NOTES="快捷短语 1.0.29 测试版（debug 签名）。下载 super-copy-1.0.29.apk 安装，安装时需允许未知来源。数据保存在手机本地，与 Muse 空间版不互通。配置签名 Secrets 后与作者本地版同签名，可互相覆盖安装保数据。"
-          if gh release view v1.0.29 >/dev/null 2>&1; then
-            gh release upload v1.0.29 super-copy/super-copy-1.0.29.apk --clobber
+          NOTES="快捷短语 1.0.30 测试版（debug 签名）。下载 super-copy-1.0.30.apk 安装，安装时需允许未知来源。数据保存在手机本地，与 Muse 空间版不互通。配置签名 Secrets 后与作者本地版同签名，可互相覆盖安装保数据。"
+          if gh release view v1.0.30 >/dev/null 2>&1; then
+            gh release upload v1.0.30 super-copy/super-copy-1.0.30.apk --clobber
           else
-            gh release create v1.0.29 super-copy/super-copy-1.0.29.apk \
-              --title "快捷短语 1.0.29" --notes "$NOTES"
+            gh release create v1.0.30 super-copy/super-copy-1.0.30.apk \
+              --title "快捷短语 1.0.30" --notes "$NOTES"
           fi
