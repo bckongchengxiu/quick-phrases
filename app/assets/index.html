@@ -323,13 +323,14 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.31"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.32"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "整体设置重新规划分组：复制与提示、显示与滚动、分割线样式、数据备份、安全、关于与版本，找设置更清楚；标题/历史/便签页的 ⋮ 设置也按用途分组",
-  "设置里每一项长按可查看使用说明/详情（用途、打开/关闭的影响、注意事项），看完点「返回设置」回到原处；单击仍照常操作，不会误触"
+  "导入备份新增合并导入：朋友分享的备份选「合并导入」，自己存的内容保留、备份内容加进来，重复的自动跳过，设置不覆盖；选「覆盖导入」仍是替换全部数据（有警告确认）",
+  "加密备份输密码解密后同样可选合并或覆盖；合并包含标题/短语/分类/模版/便签/历史，同名标题的短语并到一起"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.32","导入备份新增合并导入：选备份文件后可选「合并导入」或「覆盖导入」。合并导入自己存的内容保留、备份内容加进来，重复自动跳过（分类按名称对上、标题同名同分类时短语并到一起、短语/模版/便签按内容判重、历史按文本判重），设置不覆盖；覆盖导入替换全部数据并保留警告确认。加密备份输密码解密后同样可选合并或覆盖，旧备份兼容，导入失败不破坏现有数据"],
   ["1.0.31","设置整理：嫑酱页 ⋮ 整体设置重新规划分组（复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本），标题页 ⋮（排序与优先/搜索/分类与模版/复制/展开收起）、历史页 ⋮（排序与显示/记录/清理）、便签页 ⋮（新建/排序方式）与安全锁屏设置同步分组，顺序清晰、按钮均衡不变。设置里每一项长按（约半秒）弹出使用说明/详情，说明用途与打开/关闭的影响及注意事项，点「返回设置」回到原设置处，单击照常操作、长按不误触；设置顶部有长按提示"],
   ["1.0.30","嫑酱表情菜单去掉「车标/汽车品牌」这一项（Unicode 无官方车标字形，原「🚗品牌名」组合不像车标，整类移除）：表情菜单由 29 类 2226 个变为 28 类 2139 个，下拉菜单与搜索都不再出现车标，其他分类保留。历史页下方「清除」静默清除不再弹提示，撤销按钮仍可用"],
   ["1.0.29","新增安全锁屏（嫑酱页 ⋮ 整体设置「安全锁屏」）：4-6 位数字密码二次确认、加盐哈希保存不存明文，打开 App 数字键盘/指纹解锁（系统 BiometricPrompt，失败可切数字），切后台回来立即或 1 分钟后重新锁定可选，修改/关闭/指纹开关需验证原密码，连续输错 5 次等 30 秒；忘记密码无找回只能清除应用数据，开启时明确提示。备份加密导出：导出可选加密（设密码，AES-GCM+PBKDF2），导入加密备份输密码解密、密码错提示，普通导出保留、旧备份兼容，加密密码忘了无法恢复、导出时提示；锁屏密码不进备份。便签长按拖动排序松手保存：置顶组最前、收藏组其次、组内手动顺序优先（不跨组、搜索时不拖），便签页 ⋮ 可选排序方式（手动/更新时间/创建时间/标题，保存设置，拖动自动切回手动），便签 ⋮ 菜单含打开/复制全文/置顶/收藏/上移/下移/删除。标题页补齐收藏优先开关（置顶优先、收藏其次，与便签一致），排序方式手动/最近使用/标题/创建时间，长按拖动与 ⋮ 置顶/收藏/上移/下移齐全"],
@@ -780,23 +781,19 @@ window.__onExportDone=function(ok){
   showToast(ok?"备份已保存":"已取消导出",true);
 };
 function importBackup(){
-  confirmSheet("导入备份会覆盖当前全部数据（标题、短语、照片、便签、历史、设置），确定继续吗？",function(){
-    if(window.Android&&Android.importBackup){Android.importBackup();return}
-    var inp=document.createElement("input");
-    inp.type="file";inp.accept=".json,application/json,text/plain";inp.style.display="none";
-    document.body.appendChild(inp);
-    inp.onchange=function(){
-      var f=inp.files&&inp.files[0];
-      document.body.removeChild(inp);
-      if(!f)return;
-      var rd=new FileReader();
-      rd.onload=function(){window.__onImportBackup(String(rd.result||""))};
-      rd.readAsText(f);
-    };
-    inp.click();
-  });
-  /* confirmSheet 的确认按钮文案是「删除」，这里改成「继续导入」 */
-  var yes=$("cfYes");if(yes){yes.textContent="继续导入";yes.classList.remove("danger");yes.classList.add("pri")}
+  if(window.Android&&Android.importBackup){Android.importBackup();return}
+  var inp=document.createElement("input");
+  inp.type="file";inp.accept=".json,application/json,text/plain";inp.style.display="none";
+  document.body.appendChild(inp);
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];
+    document.body.removeChild(inp);
+    if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){window.__onImportBackup(String(rd.result||""))};
+    rd.readAsText(f);
+  };
+  inp.click();
 }
 window.__onImportBackup=function(json){
   if(!json){showToast("已取消导入",true);return}
@@ -804,14 +801,14 @@ window.__onImportBackup=function(json){
     var parsed=JSON.parse(json);
     if(parsed&&parsed.encrypted&&parsed.cipher){promptDecryptImport(parsed);return}
     var data=parsed&&parsed.data?parsed.data:parsed;
-    applyImportedData(data);
+    chooseImportMode(data);
   }catch(e){
     showToast("导入失败：不是有效的快捷短语备份文件",true);
   }
 };
 function promptDecryptImport(env){
   openSheet("<h2>导入加密备份</h2>"
-    +"<p>这份备份已加密，输入导出时设置的密码解密后导入（会覆盖当前全部数据）。</p>"
+    +"<p>这份备份已加密，输入导出时设置的密码解密后，再选合并导入还是覆盖导入。</p>"
     +'<label class="lab">加密密码</label><input type="password" id="impPw" autocomplete="current-password" placeholder="输入加密密码">'
     +'<div class="hint" id="impErr" style="color:var(--danger)"></div>'
     +'<div class="btnRow"><button class="btn sec" id="impNo">取消</button>'
@@ -830,7 +827,7 @@ function promptDecryptImport(env){
       try{
         var parsed=JSON.parse(plain);
         var data=parsed&&parsed.data?parsed.data:parsed;
-        closeSheet();applyImportedData(data);
+        closeSheet();chooseImportMode(data);
       }catch(e){
         $("impErr").textContent="解密成功但备份内容无效，无法导入";
       }
@@ -840,20 +837,159 @@ function promptDecryptImport(env){
   $("impPw").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
   setTimeout(function(){var el=$("impPw");if(el)el.focus()},80);
 }
-function applyImportedData(data){
+function validBackupData(data){
+  return !!(data&&Array.isArray(data.groups)&&Array.isArray(data.history));
+}
+function backupCounts(data){
+  var phrases=0;
+  (data.groups||[]).forEach(function(g){phrases+=(g.phrases||[]).length});
+  return {groups:(data.groups||[]).length,phrases:phrases,
+    categories:Array.isArray(data.categories)?data.categories.length:0,
+    templates:Array.isArray(data.templates)?data.templates.length:0,
+    notes:Array.isArray(data.notes)?data.notes.length:0,
+    history:(data.history||[]).length};
+}
+/* 选文件（加密的先解密）后选导入方式：合并保留自己的内容，覆盖替换全部 */
+function chooseImportMode(data){
+  if(!validBackupData(data)){showToast("导入失败：不是有效的快捷短语备份文件",true);return}
+  var c=backupCounts(data);
+  openSheet("<h2>导入备份</h2>"
+    +"<p>这份备份里有：标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模版 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条。</p>"
+    +"<p><b>合并导入</b>：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖。朋友分享的备份选这个。</p>"
+    +"<p><b>覆盖导入</b>：用备份替换当前全部数据（标题、短语、照片、便签、历史、设置），自己的内容会被清掉。</p>"
+    +'<div class="btnRow" style="flex-direction:column">'
+    +'<button class="btn pri" id="impMerge">合并导入（保留自己的）</button>'
+    +'<button class="btn danger" id="impOverwrite">覆盖导入（替换全部）</button>'
+    +'<button class="btn sec" id="impCancel">取消</button></div>');
+  sheetDismiss=closeSheet;
+  $("impCancel").onclick=closeSheet;
+  $("impMerge").onclick=function(){applyImportedData(data,"merge")};
+  $("impOverwrite").onclick=function(){
+    confirmSheet("覆盖导入会清掉当前全部数据（标题、短语、照片、便签、历史、设置），换成这份备份，确定继续吗？",function(){
+      applyImportedData(data,"overwrite");
+    });
+    var yes=$("cfYes");if(yes)yes.textContent="确定覆盖";
+  };
+}
+function cloneJson(o){return JSON.parse(JSON.stringify(o))}
+/* 合并规则：分类按名称对上；标题同名同分类时短语并到一起；
+   短语按标题/内容/说明/照片判重，分割线按中间文字判重；
+   模版/便签按内容判重（同名不同内容自动改名保留）；历史按文本判重；
+   设置不覆盖。返回新增/跳过统计。 */
+function mergeImportedData(data){
+  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,history:0,skipped:0};
+  if(!Array.isArray(S.categories))S.categories=[];
+  if(!Array.isArray(S.templates))S.templates=[];
+  if(!Array.isArray(S.notes))S.notes=[];
+  var catMap={};
+  (Array.isArray(data.categories)?data.categories:[]).forEach(function(c){
+    if(!c||!c.name)return;
+    var name=String(c.name).trim();if(!name)return;
+    var ex=null;
+    S.categories.forEach(function(x){if(!ex&&String(x.name).trim()===name)ex=x});
+    if(ex){catMap[c.id]=ex.id;stats.skipped++}
+    else{var nc={id:uid(),name:name};S.categories.push(nc);catMap[c.id]=nc.id;stats.categories++}
+  });
+  function phraseKey(p){
+    if(p.type==="divider")return "div\u0001"+(p.label||"");
+    var photos=phrasePhotos(cloneJson(p));
+    return "ph\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.note||"")+"\u0001"+photos.join("\u0002");
+  }
+  (data.groups||[]).forEach(function(g){
+    if(!g||!g.name)return;
+    var catId=g.catId&&catMap[g.catId]?catMap[g.catId]:null;
+    var ex=null;
+    S.groups.forEach(function(x){
+      if(!ex&&x.name===g.name&&(x.catId||null)===catId)ex=x;
+    });
+    var incoming=(g.phrases||[]).filter(function(p){return p&&(p.type==="divider"||p.text!=null||p.title)});
+    if(!ex){
+      var ng=cloneJson(g);ng.id=uid();
+      if(catId)ng.catId=catId;else delete ng.catId;
+      ng.phrases=incoming.map(function(p){var np=cloneJson(p);np.id=uid();if(np.type!=="divider")phrasePhotos(np);return np});
+      S.groups.push(ng);stats.groups++;stats.phrases+=ng.phrases.length;
+      return;
+    }
+    ex.pin=!!ex.pin||!!g.pin;ex.fav=!!ex.fav||!!g.fav;
+    if((g.lastUsed||0)>(ex.lastUsed||0))ex.lastUsed=g.lastUsed;
+    var seen={};
+    (ex.phrases||[]).forEach(function(p){seen[phraseKey(p)]=1});
+    incoming.forEach(function(p){
+      var key=phraseKey(p);
+      if(seen[key]){stats.skipped++;return}
+      seen[key]=1;
+      var np=cloneJson(p);np.id=uid();if(np.type!=="divider")phrasePhotos(np);
+      ex.phrases.push(np);stats.phrases++;
+    });
+  });
+  (Array.isArray(data.templates)?data.templates:[]).forEach(function(t){
+    if(!t||!t.name)return;
+    var sig=JSON.stringify(t.phrases||[]);
+    var dup=S.templates.some(function(x){
+      if(JSON.stringify(x.phrases||[])!==sig)return false;
+      /* 同名、或上次合并时改名保留的「名称（导入）/（导入）2…」都算重复，重复导入不叠加 */
+      return x.name===t.name||x.name.indexOf(t.name+"（导入）")===0;
+    });
+    if(dup){stats.skipped++;return}
+    var nt=cloneJson(t);nt.id=uid();
+    if(S.templates.some(function(x){return x.name===nt.name})){
+      var base=nt.name+"（导入）",n=2,name=base;
+      while(S.templates.some(function(x){return x.name===name}))name=base+(n++);
+      nt.name=name;
+    }
+    S.templates.push(nt);stats.templates++;
+  });
+  (Array.isArray(data.notes)?data.notes:[]).forEach(function(n){
+    if(!n)return;
+    var sig=JSON.stringify([n.title||"",n.body||"",n.syntax||"text",
+      (Array.isArray(n.images)?n.images:[]).map(function(im){return typeof im==="string"?im:(im&&im.src||"")})]);
+    var dup=S.notes.some(function(x){
+      return JSON.stringify([x.title||"",x.body||"",x.syntax||"text",
+        (Array.isArray(x.images)?x.images:[]).map(function(im){return typeof im==="string"?im:(im&&im.src||"")})])===sig;
+    });
+    if(dup){stats.skipped++;return}
+    var nn=cloneJson(n);nn.id=uid();delete nn.order;
+    S.notes.push(nn);stats.notes++;
+  });
+  (data.history||[]).forEach(function(h){
+    if(!h||!h.text)return;
+    var ex=null;
+    S.history.forEach(function(x){if(!ex&&x.text===h.text)ex=x});
+    if(ex){
+      ex.pin=!!ex.pin||!!h.pin;
+      if((h.ts||0)>(ex.ts||0))ex.ts=h.ts;
+      stats.skipped++;return;
+    }
+    S.history.push({id:uid(),text:h.text,pin:!!h.pin,ts:h.ts||Date.now()});
+    stats.history++;
+  });
+  S.history.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  if(S.history.length>500)S.history=S.history.slice(0,500);
+  return stats;
+}
+function applyImportedData(data,mode){
+  var before=null;
   try{
-    if(!data||!Array.isArray(data.groups)||!Array.isArray(data.history))throw new Error("bad backup");
-    if(!data.settings)data.settings=defaultState().settings;
-    var dflt=defaultState().settings;
-    for(var k in dflt)if(data.settings[k]==null)data.settings[k]=dflt[k];
-    S=data;
+    if(!validBackupData(data))throw new Error("bad backup");
+    before=cloneJson(S);
+    var stats=null;
+    if(mode==="merge"){
+      stats=mergeImportedData(data);
+    }else{
+      if(!data.settings)data.settings=defaultState().settings;
+      var dflt=defaultState().settings;
+      for(var k in dflt)if(data.settings[k]==null)data.settings[k]=dflt[k];
+      S=data;
+    }
     (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-    normalizeCategories();normalizeTemplates();normalizeNotes();clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略；新备份恢复分类、模版、便签与归属 */
+    normalizeCategories();normalizeTemplates();normalizeNotes();clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";$("search").value="";
-    if(!save()){showToast("导入失败：本地空间不足",true);return}
+    if(!save()){S=before;save();showToast("导入失败：本地空间不足，原数据已保留",true);return}
     tab="groups";closeSheet();render();
-    showToast("备份已导入恢复",true);
+    if(stats)showToast("合并完成：新增标题 "+stats.groups+"、短语 "+stats.phrases+"、便签 "+stats.notes+"、历史 "+stats.history+"，重复跳过 "+stats.skipped+" 条",true);
+    else showToast("备份已导入恢复",true);
   }catch(e){
+    if(before){S=before}
     showToast("导入失败：不是有效的快捷短语备份文件",true);
   }
 };
@@ -2410,7 +2546,7 @@ function dotsMenu(){
     divWidths.forEach(function(x){items.push({label:"分割线粗细："+x[1],help:"二级菜单里分割线的粗细，改后立即生效。",checked:S.settings.divWidth===x[0],keepOpen:true,fn:function(){S.settings.divWidth=x[0];save();render();dotsMenu()}})});
     items.push({group:"数据备份"});
     items.push({label:"导出备份（保存到文件）",help:"把标题、分类、模版、短语、说明、照片、便签、历史和设置导出成一个备份文件，自己选保存位置。\n可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。换手机/卸载前先导出。",fn:function(){exportBackup()}});
-    items.push({label:"导入恢复（覆盖现有数据）",help:"选之前导出的备份文件恢复数据，会覆盖现有数据，导入前有确认警告。\n加密备份要输密码解密；旧版本备份也能导入。",fn:function(){importBackup()}});
+    items.push({label:"导入备份（合并或覆盖）",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
     items.push({group:"关于与版本"});
