@@ -1,0 +1,56 @@
+name: 超级复制 APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 安装 Android SDK 组件
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: 读取版本号
+        id: ver
+        run: |
+          VERSION=$(grep -o 'android:versionName="[^"]*"' app/AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "构建版本: $VERSION"
+
+      - name: 构建 APK（测试版，debug 签名）
+        run: bash build.sh "super-copy-${{ steps.ver.outputs.version }}.apk"
+
+      - name: 上传构建 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: super-copy-${{ steps.ver.outputs.version }}-apk
+          path: super-copy-${{ steps.ver.outputs.version }}.apk
+
+      - name: 创建/更新 Release 并上传 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          APK="super-copy-${VERSION}.apk"
+          NOTES="超级复制 ${VERSION} 测试版（debug 签名）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，卸载会清除。注意：GitHub 构建版与作者本地构建版签名不同，互装需先卸载旧版（数据会清）；同一来源的后续版本可覆盖安装保数据。"
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" "$APK" --clobber
+          else
+            gh release create "v${VERSION}" "$APK" \
+              --title "超级复制 ${VERSION}" --notes "$NOTES"
+          fi
