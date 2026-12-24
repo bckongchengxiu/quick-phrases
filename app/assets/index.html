@@ -102,10 +102,6 @@ main{padding:14px 12px}
 .phrase .menuBtn{align-self:center}
 .addPhraseBtn{width:100%;border:1.5px dashed var(--pri2);color:var(--pri);background:var(--card);border-radius:12px;padding:12px;font-size:15px;font-weight:600}
 .addPhraseBtn:active{background:var(--soft)}
-.addTitleRow{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
-.addTitleRow .addTitleBtn{width:104px;flex:none;border:1.5px dashed var(--pri2);color:var(--pri);background:var(--card);border-radius:12px;padding:12px 4px;font-size:15px;font-weight:700}
-.addTitleRow .addTitleBtn:active{background:var(--soft)}
-.addTitleRow .addTitleHint{flex:1;display:flex;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
 .addRow{display:flex;gap:8px}
 .addRow .addPhraseBtn{flex:1}
 .addRow .addDivBtn{flex:none;width:auto;border-style:solid;border-color:var(--line2);color:var(--sub)}
@@ -149,7 +145,7 @@ textarea{min-height:64px;resize:vertical}
 .mi .chk{margin-left:auto;color:var(--pri);font-weight:700}
 .mi.danger{color:var(--danger)}
 .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
-.ghead,.phrase,.dragging{position:relative;z-index:15;box-shadow:0 14px 30px rgba(11,60,70,.3);opacity:.97;touch-action:none;will-change:transform;border-radius:14px}
+.dragging{position:relative;z-index:15;box-shadow:0 14px 30px rgba(11,60,70,.3);opacity:.97;touch-action:none;will-change:transform;border-radius:14px}
 body.drag-lock{overscroll-behavior:none}
 .histText{flex:1;word-break:break-all;white-space:pre-wrap;font-size:15px;cursor:pointer}
 .meta{color:var(--muted);font-size:12px;margin-top:4px}
@@ -223,14 +219,15 @@ body.drag-lock{overscroll-behavior:none}
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.20"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="1.0.21"; /* 每版同步改这里与 UPDATE_NOTES */
 var UPDATE_NOTES=[
-  "修正：展开的二级菜单不再重复生成标题行，展开后直接显示短语列表和添加入口",
-  "外层标题行保留：点它展开/收起，长按拖动换位置，右边 ⋮ 打开菜单",
-  "二级菜单左边「＋ 短语标题」添加入口保留，可连续添加"
+  "回退：去掉二级菜单顶部「＋ 短语标题」添加行，展开区恢复 1.0.18 的样子（底部「＋ 新增快捷短语 / ＋ 分割线」添加）",
+  "修复上下滑屏没反应：列表任意位置上下滑动恢复正常滚动，长按拖动排序照常可用",
+  "保留「主名称」改称「标题」；展开后不生成同名标题行"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["1.0.21","回退修正：去掉二级菜单顶部＋短语标题添加行，展开区恢复 1.0.18 样子；修复上下滑屏没反应（拖动样式误伤全部标题/短语行），长按拖动照常；保留主名称改称标题、展开不生成同名标题行"],
   ["1.0.20","修正：二级菜单不要重复的标题行，展开直接显示短语列表/添加入口；外层标题行与左边＋短语标题入口保留"],
   ["1.0.19","主名称改称标题（短语左格称短语标题）；二级菜单左边可加短语标题（＋短语标题入口，无短语时也有）；展开状态下长按二级菜单标题行也可拖动换位置"],
   ["1.0.18","整体设置增加历史更新版本信息；标题设置可勾选模糊搜索（跳字/拼音容错）；搜索结果带定位图标，点击居中滑到该条"],
@@ -293,7 +290,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单左边点「＋ 短语标题」可直接添加短语标题和内容（新建标题还没有短语时也有）；展开状态下长按二级菜单里的标题行也可拖动换标题位置。",
+ groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索，打开后可跳字匹配；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
  company:"在顶部输入企业名、统一社会信用代码或法人名，再点下面任意平台，用系统浏览器打开查询（免费版跳网页看，深度信息各平台可能需登录/会员）。标「直达搜索」的会带关键词直接到结果页；标「打开首页」的平台没有公开搜索链接，打开后在站内搜索框粘贴/输入关键词。最近查过的会记在上方，点一下复用，标题后面「一键清空」可清空最近查询，清空后点「恢复」可找回（退出 App 后不可恢复）。官方平台（公示系统/信用中国/执行信息公开网等）最权威，商业平台信息更全、更新可能有延迟，重要决定请以官方为准。",
  symbols:"符号共 28 类、去重 8959 个（含箭头全方向全样式 591 个），点上方分类切换，也可搜索符号或分类名；每类先显示一部分，点「展开全部」看全。点击任意符号即可复制，并记入历史。右上角 ⋮ 是整体设置（导出/导入备份、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。"};
@@ -599,7 +596,6 @@ function renderGroups(){
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'+(g.fav?'<span class="fav">⭐</span>':"")+(g.pin?'<span class="pin">📌</span>':"")+'<div class="gname">'+esc(g.name)+'</div>'+(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")+(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")+'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span><span>'+(expanded[g.id]?"▾":"▸")+'</span><button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div>';
     if(expanded[g.id]){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
-      h+='<div class="addTitleRow"><button class="addTitleBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 短语标题</button><div class="addTitleHint">点左边加短语标题，右边填要复制的内容，可连续添加</div></div>';
       (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
         if(p.type==="divider"){
           var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
