@@ -322,11 +322,12 @@ var UPDATE_NOTES=[
   "新增安全锁屏：嫑酱页右上角 ⋮ 整体设置里点「安全锁屏」开启，设置 4 到 6 位数字密码（二次确认，只存哈希不存明文），打开 App 先解锁，也可指纹解锁（需手机有指纹并已在系统录入）；切后台回来可设立即或 1 分钟后重新锁定；修改/关闭需验证原密码",
   "⚠ 忘记锁屏密码无法找回，只能清除应用数据（数据会丢失），开启前建议先导出备份并牢记密码；连续输错 5 次要等 30 秒",
   "备份可加密导出：整体设置导出时可选普通导出或加密导出（设密码，AES-GCM 加密）；导入加密备份时输入密码解密，密码不对会提示；⚠ 加密密码忘了备份无法恢复，导出时请牢记。普通导出和旧备份照常兼容，锁屏密码不进备份",
-  "便签长按可拖动排序，松手保存顺序：置顶组在最前、收藏组其次，组内按拖动的手动顺序（不跨组拖，搜索时不拖动）；便签 ⋮ 菜单含打开、复制全文、置顶、收藏、上移/下移、删除"
+  "便签长按可拖动排序，松手保存顺序：置顶组在最前、收藏组其次，组内按拖动的手动顺序（不跨组拖，搜索时不拖动）；便签页 ⋮ 可选排序方式（手动顺序/更新时间/创建时间/标题，设置保存，拖动自动切回手动）；便签 ⋮ 菜单含打开、复制全文、置顶、收藏、上移/下移、删除",
+  "标题页排序补齐：⋮ 菜单含置顶、收藏、上移/下移，长按标题拖动排序；右上角 ⋮ 可选排序方式（手动顺序/最近使用/标题/创建时间）并可开关置顶优先、收藏优先（置顶在收藏前面，与便签一致）"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["1.0.29","新增安全锁屏（嫑酱页 ⋮ 整体设置「安全锁屏」）：4-6 位数字密码二次确认、加盐哈希保存不存明文，打开 App 数字键盘/指纹解锁（系统 BiometricPrompt，失败可切数字），切后台回来立即或 1 分钟后重新锁定可选，修改/关闭/指纹开关需验证原密码，连续输错 5 次等 30 秒；忘记密码无找回只能清除应用数据，开启时明确提示。备份加密导出：导出可选加密（设密码，AES-GCM+PBKDF2），导入加密备份输密码解密、密码错提示，普通导出保留、旧备份兼容，加密密码忘了无法恢复、导出时提示；锁屏密码不进备份。便签长按拖动排序松手保存：置顶组最前、收藏组其次、组内手动顺序优先（不跨组、搜索时不拖），便签 ⋮ 菜单含打开/复制全文/置顶/收藏/上移/下移/删除"],
+  ["1.0.29","新增安全锁屏（嫑酱页 ⋮ 整体设置「安全锁屏」）：4-6 位数字密码二次确认、加盐哈希保存不存明文，打开 App 数字键盘/指纹解锁（系统 BiometricPrompt，失败可切数字），切后台回来立即或 1 分钟后重新锁定可选，修改/关闭/指纹开关需验证原密码，连续输错 5 次等 30 秒；忘记密码无找回只能清除应用数据，开启时明确提示。备份加密导出：导出可选加密（设密码，AES-GCM+PBKDF2），导入加密备份输密码解密、密码错提示，普通导出保留、旧备份兼容，加密密码忘了无法恢复、导出时提示；锁屏密码不进备份。便签长按拖动排序松手保存：置顶组最前、收藏组其次、组内手动顺序优先（不跨组、搜索时不拖），便签页 ⋮ 可选排序方式（手动/更新时间/创建时间/标题，保存设置，拖动自动切回手动），便签 ⋮ 菜单含打开/复制全文/置顶/收藏/上移/下移/删除。标题页补齐收藏优先开关（置顶优先、收藏其次，与便签一致），排序方式手动/最近使用/标题/创建时间，长按拖动与 ⋮ 置顶/收藏/上移/下移齐全"],
   ["1.0.28","嫑酱表情菜单扩充：新增日式汉字、国旗、车标/汽车品牌（🚗品牌名，Unicode 无官方车标字形）、动物、笑脸、手势、人物、爱心、食物饮料、植物自然、天气天空、交通工具、物品工具、运动活动、音乐、节日庆祝、服装配饰、标志符号、数字方块等 emoji 分类（连同原颜文字 10 类共 29 类 2226 个），点复制、可搜索，下拉单选打勾不变；原颜文字改名「颜文字·」前缀"],
   ["1.0.27","符号页分类胶囊改两个下拉菜单（符号菜单选符号分类、表情菜单选静态表情分类）；去掉显示不出来的罕见符号（去重 8959→7444 个）；新增输入法静态表情颜文字 10 类 240 个，点表情复制、可搜索；符号页改名「嫑酱」（顶栏和底部导航）；下拉菜单单项选择，选一类只显示该类、当前选中打勾"],
   ["1.0.26","便签增强：正文支持手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（Base64/URL/Unicode/UTF-8/GBK/大小写，选中或全文，结果可替换或复制）；图片与语法进备份，旧备份兼容"],
@@ -358,7 +359,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -419,7 +420,7 @@ function resetGroupCollapse(gid){
 var HELP={
  groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接清历史（不弹确认窗），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
- notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
+ notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；便签页右上角 ⋮ 可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
  symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/车标/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（安全锁屏、导出/导入备份（可加密导出）、自动滚动、已复制提示、分割线样式、历史更新版本信息等）。安全锁屏在整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -824,8 +825,9 @@ function sortedGroups(){
   if(mode==="name")arr.sort(function(a,b){return a.name.localeCompare(b.name,"zh")});
   else if(mode==="created")arr.sort(function(a,b){return a.created-b.created});
   else if(mode==="recent")arr.sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0)});
+  /* 与便签一致：置顶优先、收藏其次（都可在标题页 ⋮ 开关），组内按所选排序方式 */
+  if(S.settings.favFirst!==false)arr.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)});
   if(S.settings.pinFirst)arr.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});
-  arr.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)});
   return arr;
 }
 function findGroup(id){return S.groups.filter(function(g){return g.id===id})[0]}
@@ -1301,7 +1303,7 @@ function groupMenu(gid){
     {label:"上移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,-1)){save();render()}}},
     {label:"下移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,1)){save();render()}}},
     {label:g.fav?"取消收藏":"⭐ 收藏标题",fn:function(){g.fav=!g.fav;S.settings.exactOrder=false;save();render()}},
-    {label:g.pin?"取消置顶":"置顶",fn:function(){g.pin=!g.pin;S.settings.exactOrder=false;save();render()}},
+    {label:g.pin?"📌 取消置顶":"📌 置顶",fn:function(){g.pin=!g.pin;S.settings.exactOrder=false;save();render()}},
     {label:"删除标题",danger:true,fn:function(){confirmSheet("删除「"+g.name+"」及其全部短语？",function(){S.groups.splice(idx,1);save();render()})}}
   ]);
 }
@@ -1944,11 +1946,17 @@ function sortedNotes(){
   var list=(S.notes||[]).filter(function(n){
     return !q||noteTitle(n).toLowerCase().indexOf(q)>=0||String(n.body||"").toLowerCase().indexOf(q)>=0;
   });
-  /* 排序协调：置顶组最前、收藏组其次，组内按长按拖动的手动顺序；
-     没拖过的便签按更新时间倒序（新/刚改的在组内靠前），与旧行为一致 */
+  /* 排序协调：置顶组最前、收藏组其次（任何排序方式下都成立），
+     组内按便签页 ⋮ 选的排序方式：手动顺序（长按拖动，没拖过的按更新时间倒序）/
+     更新时间（新到旧）/ 创建时间（新到旧）/ 标题（拼音字母序） */
+  var mode=(S.settings&&S.settings.noteSort)||"manual";
   list.sort(function(a,b){
-    return ((b.pin?1:0)-(a.pin?1:0))||((b.fav?1:0)-(a.fav?1:0))
-      ||(noteOrderKey(a)-noteOrderKey(b));
+    var g=((b.pin?1:0)-(a.pin?1:0))||((b.fav?1:0)-(a.fav?1:0));
+    if(g)return g;
+    if(mode==="updated")return (b.updated||0)-(a.updated||0);
+    if(mode==="created")return (b.created||0)-(a.created||0);
+    if(mode==="title")return noteTitle(a).localeCompare(noteTitle(b),"zh");
+    return noteOrderKey(a)-noteOrderKey(b);
   });
   return list;
 }
@@ -1981,6 +1989,7 @@ function moveNote(id,dir){
   if(idx<0||j<0||j>=group.length){showToast(dir<0?"已经是组内第一条":"已经是组内最后一条",true);return}
   var t=group[idx];group[idx]=group[j];group[j]=t;
   group.forEach(function(x,i){x.order=i});
+  S.settings.noteSort="manual"; /* 上移/下移即切回手动顺序 */
   save();render();showToast("顺序已保存",true);
 }
 function noteMenu(id){
@@ -2292,9 +2301,10 @@ function maybeClearClipboard(){
 /* ---------- top-right menus per page ---------- */
 function dotsMenu(){
   if(tab==="groups"){
-    var sorts=[["manual","手动排序（长按拖动）"],["recent","按最近使用"],["name","按名称"],["created","按添加时间"]];
+    var sorts=[["manual","手动顺序（长按拖动）"],["recent","按最近使用"],["name","按标题"],["created","按创建时间"]];
     var items=sorts.map(function(s){return{label:s[1],checked:S.settings.groupSort===s[0],fn:function(){S.settings.groupSort=s[0];S.settings.exactOrder=false;save();render()}}});
     items.push({label:"置顶优先",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();dotsMenu()}});
+    items.push({label:"收藏优先",checked:S.settings.favFirst!==false,keepOpen:true,fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();render();dotsMenu()}});
     items.push({label:"搜索二级标题内容（短语标题/内容）",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();render();dotsMenu()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();render();dotsMenu()}});
     items.push({label:"管理分类（新增/改名/删除/排序）",fn:function(){categoryManageSheet()}});
@@ -2314,10 +2324,15 @@ function dotsMenu(){
       {label:"清空历史（保留置顶）",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();render()})}}
     ]);
   }else if(tab==="notes"){
-    menuSheet("便签",[
-      {label:"新建便签",fn:function(){memoSheet(null)}},
-      {label:"便签共 "+(S.notes?S.notes.length:0)+" 条（置顶/收藏排前面）",fn:function(){}}
-    ]);
+    var noteSorts=[["manual","手动顺序（长按拖动）"],["updated","按更新时间（新到旧）"],
+      ["created","按创建时间（新到旧）"],["title","按标题"]];
+    var nitems=[{label:"新建便签",fn:function(){memoSheet(null)}}];
+    noteSorts.forEach(function(x){
+      nitems.push({label:"排序："+x[1],checked:((S.settings.noteSort||"manual")===x[0]),
+        fn:function(){S.settings.noteSort=x[0];save();render();dotsMenu()}});
+    });
+    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条（置顶/收藏始终排前面，组内按上面排序）",fn:function(){dotsMenu()}});
+    menuSheet("便签",nitems);
   }else{
     var items=[];
     items.push({label:"导出备份（保存到文件）",fn:function(){exportBackup()}});
@@ -2729,6 +2744,7 @@ function persistOrder(container,item){
       return c.dataset.ngroup===item.dataset.ngroup;
     });
     cards.forEach(function(c,i){var n=findNote(c.dataset.id);if(n)n.order=i});
+    S.settings.noteSort="manual"; /* 拖动即切回手动顺序，拖完的位置才留得住 */
     save();showToast("顺序已保存",true);
   }else if(item.classList.contains("phrase")){
     var gid=item.dataset.gid,g=findGroup(gid);if(!g)return;
