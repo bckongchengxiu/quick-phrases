@@ -327,7 +327,7 @@ var APP_VERSION="0.0.1"; /* 正式版从 0.0.1 起；每版同步改这里、APP
 var APP_VERSION_CODE=42; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
   "正式版发布：版本号从 0.0.1 重新开始（旧测试版 1.0.32 之前的记录保留在历史更新里）。签名不变、versionCode 递增，可直接覆盖安装旧版、数据不丢",
-  "新增自动检测更新：打开 App 时查 GitHub 最新版，有新版会提示并可自动下载，下载完弹系统安装确认（点一下确认即可，数据保留）；不想自动检测可在嫑酱页 ⋮ 整体设置「关于与版本」里关闭",
+  "新增自动检测更新：打开 App 时查 GitHub 最新版，有新版会提示并可自动下载（显示进度条、百分比和已下载大小），下载完弹系统安装确认（点一下确认即可，数据保留）；不想自动检测可在嫑酱页 ⋮ 整体设置「关于与版本」里关闭",
   "新增手动更新：整体设置「关于与版本」里点「手动更新」跳转 GitHub Releases 页面自己下载；发现新版的提示里也有手动更新按钮，和自动下载并列可选"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
@@ -3411,7 +3411,10 @@ function showUpdateSheet(rel){
   openSheet("<h2>发现新版本 "+esc(ver)+"</h2>"
     +"<p>当前版本 "+esc(APP_VERSION)+"。自动下载后会弹系统安装确认，点确认即可覆盖安装，数据保留；也可以手动去 GitHub 下载。</p>"
     +(notes?'<p style="color:var(--sub);white-space:pre-wrap">'+esc(notes)+"</p>":"")
-    +'<p id="updProgress" style="display:none"></p>'
+    +'<div id="updProgress" style="display:none;margin:10px 0">'
+    +'<div style="height:10px;border-radius:5px;background:var(--line2,#d8e2e2);overflow:hidden">'
+    +'<div id="updProgressBar" style="height:100%;width:0%;background:#0e7c86;border-radius:5px;transition:width .2s"></div></div>'
+    +'<p id="updProgressText" style="margin:6px 0 0;color:var(--sub)"></p></div>'
     +'<div class="btnRow"><button class="btn pri" id="updDownload">自动下载更新</button>'
     +'<button class="btn sec" id="updManual">手动更新（GitHub）</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="updLater">稍后提醒</button></div>');
@@ -3425,26 +3428,36 @@ function showUpdateSheet(rel){
     if(!started){showToast("自动下载不可用，可点手动更新",true);return}
     updateDownloading=true;
     $("updDownload").disabled=true;$("updDownload").textContent="正在下载…";
-    var p=$("updProgress");p.style.display="";p.textContent="正在下载更新…0%";
+    var p=$("updProgress");p.style.display="";
+    $("updProgressBar").style.width="0%";
+    $("updProgressText").textContent="正在下载更新…0%";
   };
 }
-window.__onUpdateProgress=function(pct){
-  var p=$("updProgress");
-  if(p){p.style.display="";p.textContent="正在下载更新…"+pct+"%"}
+function fmtBytes(n){
+  if(!n||n<0)return "0 KB";
+  if(n<1024*1024)return Math.round(n/1024)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+window.__onUpdateProgress=function(pct,done,total){
+  var p=$("updProgress");if(!p)return;
+  p.style.display="";
+  $("updProgressBar").style.width=pct+"%";
+  $("updProgressText").textContent="正在下载更新…"+pct+"%（已下载 "+fmtBytes(done)
+    +(total>0?" / "+fmtBytes(total):"")+"）";
 };
 window.__onUpdateDownloaded=function(ok,code){
   updateDownloading=false;
   if(ok){closeSheet();showToast("下载完成，请点确认安装",true);return}
-  var p=$("updProgress"),btn=$("updDownload");
+  var p=$("updProgressText"),btn=$("updDownload");
   if(code==="need_install_permission"){
-    if(p){p.style.display="";p.textContent="还没允许本 App 安装应用：点下面按钮去系统设置开启「允许安装未知应用」，回来再点自动下载更新。"}
+    if(p){$("updProgress").style.display="";p.textContent="还没允许本 App 安装应用：点下面按钮去系统设置开启「允许安装未知应用」，回来再点自动下载更新。"}
     if(btn){btn.disabled=false;btn.textContent="去开启安装权限";
       btn.onclick=function(){
         try{if(window.Android&&Android.openInstallPermissionSettings)Android.openInstallPermissionSettings()}catch(e){}
       };}
     return;
   }
-  if(p){p.style.display="";p.textContent="自动下载失败，可点「手动更新（GitHub）」自己下载。"}
+  if(p){$("updProgress").style.display="";p.textContent="自动下载失败，可点「手动更新（GitHub）」自己下载。"}
   if(btn){btn.disabled=false;btn.textContent="自动下载更新"}
   showToast("下载失败，可点手动更新",true);
 };

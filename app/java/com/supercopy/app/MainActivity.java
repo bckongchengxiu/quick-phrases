@@ -508,10 +508,13 @@ public class MainActivity extends Activity {
                             if (pct != lastPct) {
                                 lastPct = pct;
                                 final int p = pct;
+                                final long doneBytes = done;
+                                final long totalBytes = total;
                                 runOnUiThread(() -> {
                                     if (web != null) web.evaluateJavascript(
                                             "window.__onUpdateProgress && "
-                                                    + "window.__onUpdateProgress(" + p + ")",
+                                                    + "window.__onUpdateProgress(" + p + ","
+                                                    + doneBytes + "," + totalBytes + ")",
                                             null);
                                 });
                             }
