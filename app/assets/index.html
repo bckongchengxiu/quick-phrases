@@ -464,13 +464,13 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.0.43"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=84; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "「我的」→「标题页」加入颜色功能，可以自己改颜色：一级标题颜色、二级标题颜色、二级文本颜色、说明文字颜色、卡片背景颜色都能改",
+  "「我的」→「标题页」加入颜色功能，可以自己改颜色：一级标题颜色、二级标题颜色、二级文本颜色、说明文字颜色、卡片背景颜色都能改；还有「复制完变色」勾选框，勾上后复制过的二级文本变色标记",
   "每种颜色可点常用色、点取色器自己选，或直接填色号（如 #0B7A86），有实时预览；保存后标题页立即变色，也可单项恢复默认或一键恢复全部默认颜色。只改显示，不改标题和短语内容，设置随备份保存",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.42、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.43","「我的」标题页加入自定义颜色：「我的」→「标题页」新增「颜色设置」一组，可以自己改标题页颜色——一级标题颜色、二级标题颜色（展开后左边二级标题格的背景色，格内文字自动配深色/白色保证看得清）、二级文本颜色（右边要复制的二级文本）、说明文字颜色、卡片背景颜色。每种颜色点开有实时预览，可点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86，填错会提示），点「保存颜色」立即保存并在标题页生效；每种可单独「恢复默认」，也有「恢复全部默认颜色」一键清掉五种自定义色。闭眼标题仍以半透明显示区分。只改显示，不改标题/短语/说明内容，复制仍是原来的纯文本，颜色设置随全部备份保存；搜索、分类、模版、便签颜色和其它功能照常"],
+  ["0.0.43","「我的」标题页加入自定义颜色：「我的」→「标题页」新增「颜色设置」一组，可以自己改标题页颜色——一级标题颜色、二级标题颜色（展开后左边二级标题格的背景色，格内文字自动配深色/白色保证看得清）、二级文本颜色（右边要复制的二级文本）、说明文字颜色、卡片背景颜色。每种颜色点开有实时预览，可点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86，填错会提示），点「保存颜色」立即保存并在标题页生效；每种可单独「恢复默认」，也有「恢复全部默认颜色」一键清掉六种自定义色。颜色设置里还有「复制完变色」勾选框：勾上后点复制的二级文本会变成「复制完颜色」（也可自己改色）、加粗并带 ✓，方便看哪条复制过了；标记只在本次打开内保留，关掉勾选、点「清除复制变色标记」或重开 App 就恢复，不勾选则复制完不变色。闭眼标题仍以半透明显示区分。只改显示，不改标题/短语/说明内容，复制仍是原来的纯文本，颜色设置随全部备份保存；搜索、分类、模版、便签颜色和其它功能照常"],
   ["0.0.42","「我的」便签页删新建、加入字号颜色：「我的」→「便签页」里的「新建便签」删除，不再和便签页顶部「＋添加」两处放；新建便签统一点便签页顶部「＋添加」（标题可不填，正文可加图片/手绘、设语法、转化编码照常）。便签页最下边工具栏加入改字号大小、颜色等功能（不在「我的」里放）：正常文本该有的功能都有工具栏里：字号大小（小 14/标准 16/大 18/特大 20/超大 22）、文字颜色（默认跟随深色浅色/青绿/蓝/红/橙/紫/灰）、背景颜色（默认/浅黄/浅绿/浅蓝/浅粉/浅灰）、加粗、斜体、下划线、删除线、对齐（左对齐/居中/右对齐/两端对齐）、行距（紧凑/标准/宽松），都是单项选择、当前选中打勾、带示例预览，点选立即保存生效，菜单保持打开可继续调，长按看说明；还有恢复默认字号与颜色。改后便签列表标题/预览和打开便签的标题/正文/Markdown 预览一起变（代码语法字号相应小一点），只改显示、不改便签内容，复制仍是纯文本，设置随备份保存。「我的」→「便签页」只剩便签数量和排序说明，分类小字是「便签数量 · 排序说明」。便签页新建、编辑、删除、置顶/收藏、排序、编辑多选照常"],
   ["0.0.41","小眼睛一键移到标题页长按：在标题页长按标题第二排的小眼睛（约半秒），调出「一键睁眼」「一键闭眼」菜单（原「一键全部睁眼」「一键全部闭眼」改名），标题和便签一起切换，菜单显示标题/便签数量，点后先确认再执行；先一键闭眼、再逐个睁眼要分享的最稳妥，一键睁眼后分享导出包含全部、确认时提醒隐私。「我的」→「数据与安全」里的「小眼睛一键」整组（标题和两项）删除，不再两处放，数据与安全只剩备份与恢复、安全。短按小眼睛仍只切换这一条；手指滑动超过一点取消长按、正常滑屏不受影响，长按松手不误触切换；编辑多选时点卡片只勾选、不调出一键菜单。便签页小眼睛短按切换照常"],
   ["0.0.40","模版横排添加/编辑/删除/排序：模版页顶栏的「管理分类▾」删除（管理分类仍在分类排「添加分类」和「分类▾」下拉里，删分类不删标题、模板固定不变），横排改成「＋添加、编辑、删除、排序▾」四个按钮，只对应模版功能。添加＝新建模版（下面重复的「＋ 新建模版」去掉，只留上面一个入口）；编辑＝进入点选模版模式（卡片前面圆圈勾选，点卡片只勾选不填写，可全选/反选，选一个点底部「编辑」改模版本身，点顶部「完成」/底部「完成」/返回键退出）；删除＝删掉点选的模版（先确认，可多选批量删；还没点选时点它先进入点选模式）；排序▾＝模版排序方式单选打勾：手动顺序（长按模版拖动换位，松手保存）或名称排序（按模版名称排，右边 ABCD 字母条滑动时显示、不滑不显示）。点模版卡片填写生成信息、模版 ⋮ 编辑/删除、套用此模版照常，其它分类和便签页顶栏照常"],
@@ -548,7 +548,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -610,7 +610,7 @@ var tab="groups", query="", expanded={}, histView="history", /* 历史页顶部�
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模版），all=全部（不显示模版），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模版） */
 var EXPAND_KEY="supercopy_expand_v1";
-var noteOpen={},photoOpen={}; /* 说明/照片展开状态：记录保存，===true 才展开 */
+var noteOpen={},photoOpen={},copiedPhrases={}; /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开 */
 try{var _ex=JSON.parse(localStorage.getItem(EXPAND_KEY)||"null");if(_ex){noteOpen=_ex.noteOpen||{};photoOpen=_ex.photoOpen||{}}}catch(e){}
 var _expandSaved="";
 function persistExpand(){
@@ -1885,7 +1885,7 @@ function renderGroups(){
         }
         h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow">'
           +'<div class="ptitle'+(p.title?"":" empty")+'"'+(p.title&&gc.phraseTitleBg?' style="background:'+gc.phraseTitleBg+';color:'+colorContrastText(gc.phraseTitleBg)+'"':"")+' data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无短语标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
-          +'<div class="ptext"'+(gc.text?' style="color:'+gc.text+'"':"")+' data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span></div>"
+          +'<div class="ptext"'+((gc.copyChange&&copiedPhrases[p.id])?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+' data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+((gc.copyChange&&copiedPhrases[p.id]&&p.text)?"✓ ":"")+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span></div>"
           +'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button></div>'
           +((p.note&&noteOpen[p.id]===true)||(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
             +(phrasePhotos(p).length&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
@@ -2496,7 +2496,7 @@ function phraseMenu(gid,pid,fromContent){
   /* 内容区长按菜单：只有复制/编辑/收藏/说明/照片/复制一份/删除，
      不要移动（上移/下移）、插入、置顶——那些只在 ⋮ 菜单里。 */
   var items=[
-    {label:"复制内容（不含短语标题）",fn:function(){doCopy(p.text)}},
+    {label:"复制内容（不含短语标题）",fn:function(){markCopiedPhrase(p.id);doCopy(p.text);render()}},
     {label:"编辑短语",fn:function(){editPhraseSheet(gid,pid)}},
     {label:p.fav?"取消收藏":"⭐ 收藏短语",fn:function(){p.fav=!p.fav;delete g.exactOrder;save();render();showToast(p.fav?"已收藏，排在最前":"已取消收藏",true)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
@@ -3665,7 +3665,9 @@ function groupColors(){
     phraseTitleBg:validHexColor(st.groupPhraseTitleBgColor),
     text:validHexColor(st.groupTextColor),
     note:validHexColor(st.groupNoteColor),
-    bg:validHexColor(st.groupCardBgColor)
+    bg:validHexColor(st.groupCardBgColor),
+    copied:validHexColor(st.groupCopiedColor)||"#e8a13a",
+    copyChange:!!st.groupCopyChangeColor
   };
 }
 var GROUP_COLOR_DEFS=[
@@ -3683,8 +3685,15 @@ var GROUP_COLOR_DEFS=[
    help:"改短语说明展开后说明文字的颜色，模版列表下面的预览文字也一起变。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n只改显示，不改说明内容。"},
   {kind:"bg",key:"groupCardBgColor",label:"卡片背景颜色",fallback:"#ffffff",
    desc:"标题卡片和展开区域的背景颜色",
-   help:"改标题卡片和展开区域的背景颜色（模版卡片也一起变）。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n建议选浅色背景，深色背景时记得把标题/内容文字改成浅色。只改显示，不改内容。"}
+   help:"改标题卡片和展开区域的背景颜色（模版卡片也一起变）。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n建议选浅色背景，深色背景时记得把标题/内容文字改成浅色。只改显示，不改内容。"},
+  {kind:"copied",key:"groupCopiedColor",label:"复制完颜色",fallback:"#e8a13a",
+   desc:"勾选「复制完变色」后，复制过的二级文本变的颜色",
+   help:"先勾选上面的「复制完变色」，再在这里改复制完变的颜色。\n勾选后点复制的二级文本会变成这个颜色、加粗并带 ✓，方便逐条复制时看哪条复制过了。\n标记只在本次打开内保留；关掉勾选、清除标记或重开 App 就恢复。只改显示，不改内容。"}
 ];
+function markCopiedPhrase(pid){
+  if(!S.settings.groupCopyChangeColor||!pid)return;
+  copiedPhrases[pid]=true;
+}
 var GROUP_COLOR_PRESETS=["#173237","#0b7a86","#0fa3a3","#2f6fb2","#5b5bd6","#7d4fa3","#c0392b","#e64980","#b96a00","#e8a13a","#1a9e54","#5d7a80","#ffffff","#fff7d6","#e6f4ea","#e8f1fb","#fdeef2","#f1f3f4"];
 function groupColorDef(kind){
   var d=null;GROUP_COLOR_DEFS.forEach(function(x){if(x.kind===kind)d=x});return d;
@@ -3718,6 +3727,7 @@ function openGroupColorPicker(kind,refresh){
     else if(kind==="text")gc.text=picked;
     else if(kind==="note")gc.note=picked;
     else if(kind==="bg")gc.bg=picked;
+    else if(kind==="copied")gc.text=picked;
     var box=$("gcPreview"),title=$("gcPvTitle"),phrase=$("gcPvPhrase"),text=$("gcPvText"),note=$("gcPvNote");
     box.style.background=gc.bg||"var(--card)";
     title.style.color=gc.title||"var(--ink)";
@@ -3772,14 +3782,25 @@ function groupSettingItems(refresh){
     items.push({label:"搜索二级标题内容（短语标题/内容）",desc:"搜索同时匹配短语标题和内容",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
     items.push({group:"颜色设置"});
+    items.push({label:"复制完变色",desc:"勾选后复制过的二级文本变色标记，方便看哪条复制过了",
+      help:"勾选：点复制后，这条二级文本变成下面「复制完颜色」（默认橙色，也可自己改色）、加粗并带 ✓，逐条复制时一眼看清哪条复制过了。\n不勾选：复制完不变色，和以前一样。\n标记只在本次打开内保留；关掉勾选会自动清除标记，重开 App 也恢复。只改显示，不改内容。",
+      checked:!!S.settings.groupCopyChangeColor,keepOpen:true,
+      fn:function(){
+        S.settings.groupCopyChangeColor=!S.settings.groupCopyChangeColor;
+        if(!S.settings.groupCopyChangeColor)copiedPhrases={};
+        save();refresh();
+      }});
+    if(Object.keys(copiedPhrases).length)items.push({label:"清除复制变色标记（"+Object.keys(copiedPhrases).length+" 条）",desc:"已复制变色的二级文本恢复原色",
+      help:"把本次打开内所有复制完变色的标记清掉，二级文本恢复原来的颜色。\n不删任何标题和短语，「复制完变色」勾选保持不变，之后复制的还会变色。",
+      fn:function(){copiedPhrases={};refresh();showToast("复制变色标记已清除",true)}});
     GROUP_COLOR_DEFS.forEach(function(def){
       var cur=validHexColor(S.settings[def.key]);
       items.push({label:def.label,desc:def.desc+" · 当前 "+(cur?cur.toUpperCase():"默认"),
         preview:'<span class="colorDot'+(cur?"":" def")+'"'+(cur?' style="background:'+cur+'"':"")+'></span>',
         help:def.help,fn:function(){openGroupColorPicker(def.kind,refresh)}});
     });
-    items.push({label:"恢复全部默认颜色",desc:"五种自定义颜色一起清掉，回到默认配色",
-      help:"把一级标题、二级标题、二级文本、说明文字、卡片背景五种自定义颜色一起恢复默认。\n只改显示，标题和短语内容不受影响。",
+    items.push({label:"恢复全部默认颜色",desc:"六种自定义颜色一起清掉，回到默认配色",
+      help:"把一级标题、二级标题、二级文本、说明文字、卡片背景、复制完六种自定义颜色一起恢复默认（「复制完变色」勾选不变）。\n只改显示，标题和短语内容不受影响。",
       fn:function(){
         GROUP_COLOR_DEFS.forEach(function(def){S.settings[def.key]=""});
         save();refresh();showToast("标题页颜色已恢复默认",true);
@@ -3952,7 +3973,7 @@ var MANUAL=[
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在分类排「添加分类」和「分类▾」下拉里）：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动顺序（长按模版拖动换位）或名称排序（带 ABCD 字母定位）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
-  ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可恢复全部默认颜色。只改显示，复制仍是纯文本，设置随备份保存。"],
+  ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可恢复全部默认颜色。颜色设置里还有「复制完变色」勾选框：勾上后复制过的二级文本变成「复制完颜色」（也可自己改色）、加粗带 ✓，标记只在本次打开内保留，关勾选/清除标记/重开 App 恢复；不勾选复制完不变色。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
@@ -4436,6 +4457,13 @@ $("main").addEventListener("click",function(e){
     var gg=findGroup(gid),p=gg.phrases.filter(function(x){return x.id===pid})[0];
     if(!p||p.text==null||!String(p.text).trim())return; /* 空内容点复制无响应 */
     gg.lastUsed=Date.now();save();
+    markCopiedPhrase(pid);
+    if(S.settings.groupCopyChangeColor){
+      var _gc=groupColors();
+      el.style.color=_gc.copied;el.style.fontWeight="700";el.style.background=_gc.copied+"22";
+      var _inner=el.querySelector(".marqueeInner");
+      if(_inner&&_inner.textContent.indexOf("✓ ")!==0)_inner.textContent="✓ "+_inner.textContent;
+    }
     var row=el.closest(".phrase");
     var copyable=gg.phrases.filter(function(x){return x.type!=="divider"});
     var isLast=copyable[copyable.length-1]===p; /* 分割线不算可复制条目 */
