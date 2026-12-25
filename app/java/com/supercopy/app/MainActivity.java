@@ -144,6 +144,80 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** 悬浮窗权限：是否已允许「显示在其他应用上层」。 */
+        @JavascriptInterface
+        public boolean floatingPermission() {
+            try {
+                return Build.VERSION.SDK_INT < 23
+                        || android.provider.Settings.canDrawOverlays(MainActivity.this);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** 去系统设置开启悬浮窗权限；返回时 onResume 回调 JS 复查并自动打开。 */
+        @JavascriptInterface
+        public boolean openFloatingPermission() {
+            try {
+                suppressRelock = true;
+                runOnUiThread(() -> {
+                    try {
+                        Intent intent = new Intent(
+                                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        notifyFloatingPermissionResume();
+                    }
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /**
+         * 把单条/多条标题展开订到桌面（悬浮窗）。json 为标题快照。
+         * 返回 ok / need_permission（还没开上层显示权限）/ fail。
+         */
+        @JavascriptInterface
+        public String showFloating(String json) {
+            try {
+                if (json == null || json.isEmpty()) return "fail";
+                if (!floatingPermission()) return "need_permission";
+                Intent intent = new Intent(MainActivity.this, FloatingService.class);
+                intent.setAction(FloatingService.ACTION_SHOW);
+                intent.putExtra(FloatingService.EXTRA_JSON, json);
+                runOnUiThread(() -> {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                        else startService(intent);
+                    } catch (Exception ignored) {}
+                });
+                return "ok";
+            } catch (Exception e) {
+                return "fail";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean stopFloating() {
+            try {
+                runOnUiThread(() -> {
+                    try { stopService(new Intent(MainActivity.this, FloatingService.class)); }
+                    catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean floatingRunning() {
+            return FloatingService.isRunning();
+        }
+
         @JavascriptInterface
         public void exitApp() {
             runOnUiThread(() -> finish());
@@ -769,6 +843,17 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** 回到 App 时通知 JS 复查悬浮窗权限（开启权限返回后自动打开待订标题）。 */
+    private void notifyFloatingPermissionResume() {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onFloatingPermissionResume && window.__onFloatingPermissionResume()",
+                        null);
+            }
+        });
+    }
+
     private void notifyExport(boolean ok) {
         if (web != null) {
             web.evaluateJavascript(
@@ -916,6 +1001,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         notifyUpdatePermissionResume();
+        notifyFloatingPermissionResume();
         if (web != null) {
             web.evaluateJavascript(
                     "window.__onAppResume && window.__onAppResume(" + (suppressRelock ? 1 : 0) + ")",
