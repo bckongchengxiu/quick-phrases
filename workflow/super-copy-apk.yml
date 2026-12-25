@@ -1,11 +1,10 @@
+# 快捷短语公开仓库构建模板：整份复制到 .github/workflows/super-copy-apk.yml 即可（仓库根目录结构）。
+# 版本号/versionCode 自动从 app/AndroidManifest.xml 读取，每版不用改这个文件。
 name: 快捷短语 APK
 
 on:
   push:
     branches: [main]
-    paths:
-      - "super-copy/**"
-      - ".github/workflows/super-copy-apk.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +27,15 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: 读取版本号
+        id: ver
+        run: |
+          VERSION=$(grep -o 'android:versionName="[^"]*"' app/AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          VERSION_CODE=$(grep -o 'android:versionCode="[^"]*"' app/AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "构建版本: $VERSION (versionCode $VERSION_CODE)"
+
       - name: 准备签名 keystore（与本地版同签名）
         env:
           SUPER_COPY_KEYSTORE_BASE64: ${{ secrets.SUPER_COPY_KEYSTORE_BASE64 }}
@@ -46,28 +54,31 @@ jobs:
             echo "未配置 SUPER_COPY_KEYSTORE_BASE64 Secret，将生成临时 debug keystore 签名"
           fi
 
-      - name: 构建 APK（0.0.1 正式版）
-        working-directory: super-copy
+      - name: 构建 APK（正式版）
         env:
           SUPER_COPY_KEYSTORE_PASSWORD: ${{ secrets.SUPER_COPY_KEYSTORE_PASSWORD }}
           SUPER_COPY_KEY_ALIAS: ${{ secrets.SUPER_COPY_KEY_ALIAS }}
           SUPER_COPY_KEY_PASSWORD: ${{ secrets.SUPER_COPY_KEY_PASSWORD }}
-        run: bash build.sh super-copy-0.0.1.apk
+        run: bash build.sh "super-copy-${{ steps.ver.outputs.version }}.apk"
 
       - name: 上传构建 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: super-copy-0.0.1-apk
-          path: super-copy/super-copy-0.0.1.apk
+          name: super-copy-${{ steps.ver.outputs.version }}-apk
+          path: super-copy-${{ steps.ver.outputs.version }}.apk
 
-      - name: 创建/更新 v0.0.1 Release 并上传 APK
+      - name: 创建/更新 Release 并上传 APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          NOTES="快捷短语 0.0.1 正式版（versionCode: 42）。下载 super-copy-0.0.1.apk 安装，安装时需允许未知来源。数据保存在手机本地，与 Muse 空间版不互通，卸载会清除。正式版沿用同一签名，可覆盖安装旧测试版保数据。App 内可自动检测更新，也可手动到本页下载。"
-          if gh release view v0.0.1 >/dev/null 2>&1; then
-            gh release upload v0.0.1 super-copy/super-copy-0.0.1.apk --clobber
+          VERSION="${{ steps.ver.outputs.version }}"
+          VERSION_CODE="${{ steps.ver.outputs.version_code }}"
+          APK="super-copy-${VERSION}.apk"
+          NOTES="快捷短语 ${VERSION} 正式版（versionCode: ${VERSION_CODE}）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，与空间版不互通，卸载会清除。沿用同一签名，可覆盖安装旧版保数据。App 内可自动检测更新，也可手动到本页下载。"
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" "$APK" --clobber
+            gh release edit "v${VERSION}" --title "快捷短语 ${VERSION}" --notes "$NOTES"
           else
-            gh release create v0.0.1 super-copy/super-copy-0.0.1.apk \
-              --title "快捷短语 0.0.1" --notes "$NOTES"
+            gh release create "v${VERSION}" "$APK" \
+              --title "快捷短语 ${VERSION}" --notes "$NOTES"
           fi

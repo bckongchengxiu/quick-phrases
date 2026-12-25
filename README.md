@@ -1,11 +1,13 @@
-# 快捷短语 0.0.1（Android APK，正式版）
+# 快捷短语 0.0.2（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，versionCode 为 42（大于旧测试版 1.0.32 的 41），
+包名（com.supercopy.app）与签名不变，0.0.2 的 versionCode 为 43（大于 0.0.1 的 42 与旧测试版 1.0.32 的 41），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
+
+0.0.2 标题设置新增「一键展开所有说明」「一键展开所有照片」（标题页 ⋮「展开与收起」里，展开全部标题并露出所有说明/照片，再点同一项一键收起说明/照片、标题保持展开）。
 
 0.0.1 正式版新增推送更新：打开 App 时自动检测 GitHub Releases 最新版
 （每 6 小时最多查一次、网络失败静默，嫑酱页 ⋮ 整体设置「关于与版本」可关闭），
