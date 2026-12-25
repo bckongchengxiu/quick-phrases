@@ -1,11 +1,17 @@
-# 快捷短语 0.0.29（Android APK，正式版）
+# 快捷短语 0.0.30（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.29 的 versionCode 为 70（大于 0.0.28 的 69），
+包名（com.supercopy.app）与签名不变，0.0.30 的 versionCode 为 71（大于 0.0.29 的 70），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
+
+0.0.30 三点放大：一级标题和二级短语（以及便签、历史、模版、
+分割线）右边的「⋮」三点字号放大、点按范围加大到 52px
+（第二排挤压时自动缩小档也比以前大），参考空间版，不容易
+点不到。打开三点菜单后里面的文字改小一点（16px 改 14.5px、
+行高收紧），一屏能看更多项；「我的」设置文字保持原大小。
 
 0.0.29 收藏、历史、排序：历史页顶部按这个顺序排三个按钮
 （收藏/历史带数量，当前看的那个高亮）。点「⭐收藏」收藏了的
