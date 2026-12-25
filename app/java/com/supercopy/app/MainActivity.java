@@ -399,14 +399,19 @@ public class MainActivity extends Activity {
                         String apkUrl = "", apkName = "";
                         JSONArray assets = rel.optJSONArray("assets");
                         if (assets != null) {
-                            for (int i = 0; i < assets.length(); i++) {
-                                JSONObject a = assets.optJSONObject(i);
-                                if (a == null) continue;
-                                String name = a.optString("name", "");
-                                if (name.toLowerCase().endsWith(".apk")) {
-                                    apkName = name;
-                                    apkUrl = a.optString("browser_download_url", "");
-                                    break;
+                            // 优先新资产名「快捷短语.apk」（中文命名、不带版本号），
+                            // 兼容旧资产名 super-copy-版本号.apk 等任意 .apk。
+                            for (int pass = 0; pass < 2 && apkUrl.isEmpty(); pass++) {
+                                for (int i = 0; i < assets.length(); i++) {
+                                    JSONObject a = assets.optJSONObject(i);
+                                    if (a == null) continue;
+                                    String name = a.optString("name", "");
+                                    boolean isApk = name.toLowerCase().endsWith(".apk");
+                                    if (isApk && (pass == 1 || name.equals("快捷短语.apk"))) {
+                                        apkName = name;
+                                        apkUrl = a.optString("browser_download_url", "");
+                                        break;
+                                    }
                                 }
                             }
                         }
@@ -464,7 +469,7 @@ public class MainActivity extends Activity {
                         || host.equals("objects.githubusercontent.com")
                         || host.equals("release-assets.githubusercontent.com");
                 if (!"https".equals(url.getProtocol()) || !hostOk) return false;
-                String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._-]", "_");
+                String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._\\u4e00-\\u9fff-]", "_");
                 if (!name.toLowerCase().endsWith(".apk") || name.length() < 5) {
                     name = "quick-phrases-update.apk";
                 }
@@ -601,7 +606,7 @@ public class MainActivity extends Activity {
 
         /** 更新包文件（cacheDir/updates/<清洗后的文件名>），防路径穿越。 */
         private File updateFile(String apkName) {
-            String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._-]", "_");
+            String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._\\u4e00-\\u9fff-]", "_");
             if (!name.toLowerCase().endsWith(".apk") || name.length() < 5
                     || name.contains("..")) {
                 return null;

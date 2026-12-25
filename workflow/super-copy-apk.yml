@@ -59,13 +59,13 @@ jobs:
           SUPER_COPY_KEYSTORE_PASSWORD: ${{ secrets.SUPER_COPY_KEYSTORE_PASSWORD }}
           SUPER_COPY_KEY_ALIAS: ${{ secrets.SUPER_COPY_KEY_ALIAS }}
           SUPER_COPY_KEY_PASSWORD: ${{ secrets.SUPER_COPY_KEY_PASSWORD }}
-        run: bash build.sh "super-copy-${{ steps.ver.outputs.version }}.apk"
+        run: bash build.sh "快捷短语.apk"
 
       - name: 上传构建 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: super-copy-${{ steps.ver.outputs.version }}-apk
-          path: super-copy-${{ steps.ver.outputs.version }}.apk
+          name: 快捷短语-apk
+          path: 快捷短语.apk
 
       - name: 创建/更新 Release 并上传 APK
         env:
@@ -73,7 +73,7 @@ jobs:
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           VERSION_CODE="${{ steps.ver.outputs.version_code }}"
-          APK="super-copy-${VERSION}.apk"
+          APK="快捷短语.apk"
           NOTES="快捷短语 ${VERSION} 正式版（versionCode: ${VERSION_CODE}）。下载 ${APK} 安装，安装时需允许未知来源。数据保存在手机本地，与空间版不互通，卸载会清除。沿用同一签名，可覆盖安装旧版保数据。App 内可自动检测更新，也可手动到本页下载。"
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" "$APK" --clobber
