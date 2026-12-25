@@ -187,8 +187,19 @@ public class FloatingService extends Service {
         }
         DisplayMetrics dm = getResources().getDisplayMetrics();
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        int width = panelMode ? Math.min(dm.widthPixels - dp(24), dp(360)) : dp(56);
-        int height = panelMode ? Math.min((int) (dm.heightPixels * 0.72), dp(640)) : dp(56);
+        int width;
+        int height;
+        if (panelMode) {
+            // 自由调节大小：用上次拖右下角保存的宽高，没有就默认；
+            // 钳制在最小可用尺寸和屏幕范围内（转屏/换屏也不出界）
+            width = prefs.getInt("panelW", Math.min(dm.widthPixels - dp(24), dp(360)));
+            height = prefs.getInt("panelH", Math.min((int) (dm.heightPixels * 0.72), dp(640)));
+            width = Math.max(dp(220), Math.min(width, Math.max(dp(220), dm.widthPixels - dp(8))));
+            height = Math.max(dp(260), Math.min(height, Math.max(dp(260), dm.heightPixels - dp(8))));
+        } else {
+            width = dp(56);
+            height = dp(56);
+        }
         int defX = Math.max(0, dm.widthPixels - width - dp(12));
         int defY = dp(110);
         int x = prefs.getInt(panelMode ? "panelX" : "bubbleX", defX);
@@ -267,6 +278,57 @@ public class FloatingService extends Service {
         };
     }
 
+    /** 拖右下角把手自由调节面板宽高，松手保存，下次打开还是这个大小。 */
+    private View.OnTouchListener resizeListener() {
+        return new View.OnTouchListener() {
+            private float downX, downY;
+            private int startW, startH;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = e.getRawX();
+                        downY = e.getRawY();
+                        startW = params == null ? 0 : params.width;
+                        startH = params == null ? 0 : params.height;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        if (params == null || rootView == null) return true;
+                        DisplayMetrics dm = getResources().getDisplayMetrics();
+                        int w = startW + Math.round(e.getRawX() - downX);
+                        int h = startH + Math.round(e.getRawY() - downY);
+                        // 不小于最小可用尺寸、不超出屏幕（留 8dp 边）
+                        params.width = Math.max(dp(220),
+                                Math.min(w, Math.max(dp(220), dm.widthPixels - dp(8))));
+                        params.height = Math.max(dp(260),
+                                Math.min(h, Math.max(dp(260), dm.heightPixels - dp(8))));
+                        // 变大后别把窗口顶出屏幕右/下边
+                        params.x = Math.max(0, Math.min(params.x,
+                                Math.max(0, dm.widthPixels - params.width)));
+                        params.y = Math.max(0, Math.min(params.y,
+                                Math.max(0, dm.heightPixels - params.height)));
+                        try { wm.updateViewLayout(rootView, params); } catch (Exception ignored) {}
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        if (params != null) {
+                            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+                            prefs.edit()
+                                    .putInt("panelW", params.width)
+                                    .putInt("panelH", params.height)
+                                    .putInt("panelX", params.x)
+                                    .putInt("panelY", params.y)
+                                    .apply();
+                        }
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        };
+    }
+
     private TextView text(String s, float sp, int color, boolean bold) {
         TextView t = new TextView(this);
         t.setText(s == null ? "" : s);
@@ -334,7 +396,51 @@ public class FloatingService extends Service {
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // 底栏：左边提示，右下角把手拖动自由调节窗口大小
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setBackgroundColor(Color.parseColor("#E3F2F4"));
+        footer.setPadding(dp(12), dp(2), dp(2), dp(2));
+        TextView hint = text("点短语复制 · 拖右下角调节大小", 11,
+                Color.parseColor("#5E7E87"), false);
+        footer.addView(hint, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView resizeGrip = text("↘", 20, Color.parseColor("#0A7C8C"), true);
+        resizeGrip.setGravity(Gravity.CENTER);
+        resizeGrip.setPadding(dp(10), dp(4), dp(10), dp(4));
+        resizeGrip.setOnTouchListener(resizeListener());
+        footer.addView(resizeGrip);
+        root.addView(footer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return root;
+    }
+
+    /**
+     * 点短语复制：不能在悬浮窗服务里直接写剪贴板——服务没有焦点窗口，
+     * 不少系统会拦截后台写剪贴板（0.0.47 真机点短语复制不进去）。
+     * 改拉起全透明 CopyActivity，等它获焦后按 App 内同一路径复制，
+     * 复制完立即关闭回到桌面。已授予的「显示在其他应用上层」权限
+     * 豁免后台启动 Activity 限制。万一拉起抛错，再退回服务直写兜底。
+     */
+    private void copyViaActivity(String copyText) {
+        try {
+            Intent intent = new Intent(this, CopyActivity.class);
+            intent.putExtra(CopyActivity.EXTRA_TEXT, copyText);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_NO_ANIMATION
+                    | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            startActivity(intent);
+        } catch (Exception e) {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("快捷短语", copyText));
+                Toast.makeText(this, "✓ 已复制", Toast.LENGTH_SHORT).show();
+            } catch (Exception ignored) {
+                Toast.makeText(this, "复制失败，请打开 App 复制", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private void buildContent(LinearLayout content) {
@@ -400,13 +506,17 @@ public class FloatingService extends Service {
                 if (!note.isEmpty()) {
                     row.addView(text(note, 12, Color.parseColor("#7A9299"), false));
                 }
+                row.setClickable(true);
+                for (int k = 0; k < row.getChildCount(); k++) {
+                    row.getChildAt(k).setClickable(false); // 整行可点，子文字不抢点击
+                }
                 row.setOnClickListener(v -> {
                     if (copyText.trim().isEmpty()) return; // 空内容点复制无响应，和 App 内一致
-                    try {
-                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                        cm.setPrimaryClip(ClipData.newPlainText("快捷短语", copyText));
-                        Toast.makeText(this, "✓ 已复制", Toast.LENGTH_SHORT).show();
-                    } catch (Exception ignored) {}
+                    // 点击闪一下，让人知道点中了（复制提示由 CopyActivity 弹）
+                    row.setBackground(rounded(Color.parseColor("#C9E9EC"), 10));
+                    row.postDelayed(() ->
+                            row.setBackground(rounded(Color.parseColor("#F6FAFA"), 10)), 650);
+                    copyViaActivity(copyText);
                 });
                 content.addView(row, rp);
             }

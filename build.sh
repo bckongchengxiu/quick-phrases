@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.47（正式版）构建脚本：悬浮窗（单条/多条标题展开订到桌面，上层显示权限引导、拖动/收起小圆点/关闭、点短语复制）。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.48（正式版）构建脚本：修复悬浮窗点短语不能复制（改走全透明 CopyActivity 获焦后写剪贴板，复制完回桌面）。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 88 大于 0.0.46 的 87，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.47.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 89 大于 0.0.47 的 88，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.48.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.47.apk}"
+OUT="${1:-快捷短语_0.0.48.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"

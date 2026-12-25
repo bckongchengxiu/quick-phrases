@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="88"
-    android:versionName="0.0.47">
+    android:versionCode="89"
+    android:versionName="0.0.48">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 自动检测更新：查 GitHub Releases 最新版并下载 APK -->
@@ -34,6 +34,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <!-- 悬浮窗点短语复制：全透明 Activity 获焦后写剪贴板，复制完立即关闭回桌面 -->
+        <activity
+            android:name=".CopyActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:autoRemoveFromRecents="true"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="stateAlwaysHidden"
+            android:configChanges="orientation|screenSize|keyboardHidden">
         </activity>
         <!-- 更新下载的 APK 经 FileProvider 交给系统安装器 -->
         <provider
