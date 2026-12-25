@@ -20,6 +20,7 @@
 --shadow:0 2px 6px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
 --shadow-sm:0 1px 3px rgba(0,0,0,.4)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html.overlay-lock,body.overlay-lock{overflow:hidden;overscroll-behavior:none}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,var(--soft2) 0,var(--bg) 220px) fixed,var(--bg);color:var(--ink);padding-bottom:150px}
 button{font-family:inherit;transition:transform .08s ease,background .15s ease,box-shadow .15s ease}
 button:active{transform:scale(.97)}
@@ -80,7 +81,7 @@ main{padding:14px 12px 6px}
 .photoGrid img{display:block;width:100%;height:84px;object-fit:cover;border-radius:10px;cursor:pointer;box-shadow:var(--shadow-sm)}
 .photoGrid .thumbDel{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(20,40,44,.75);color:#fff;font-size:15px;line-height:1;padding:0}
 .photoPrev{margin-top:8px}
-#photoViewer{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:70;display:none;align-items:center;justify-content:center}
+#photoViewer{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:70;display:none;align-items:center;justify-content:center;overscroll-behavior:contain}
 #photoViewer.open{display:flex}
 #photoViewer img{max-width:100%;max-height:100%;object-fit:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #photoViewerHint{position:fixed;left:0;right:0;bottom:26px;text-align:center;color:rgba(255,255,255,.75);font-size:13px;pointer-events:none}
@@ -88,7 +89,7 @@ main{padding:14px 12px 6px}
 #photoViewerMenu.open{display:block}
 #photoViewerMenu button{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:16px;font-size:16px;color:var(--ink);text-align:center}
 #photoViewerMenu button:last-child{border-bottom:0;color:var(--sub)}
-#photoEditor{position:fixed;inset:0;background:#111;z-index:80;display:none;flex-direction:column}
+#photoEditor{position:fixed;inset:0;background:#111;z-index:80;display:none;flex-direction:column;overscroll-behavior:contain}
 #photoEditor.open{display:flex}
 #peStage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #peCanvas{max-width:100%;max-height:100%;display:block}
@@ -129,9 +130,9 @@ nav button.on{color:#fff;font-weight:700;background:var(--pri-grad);box-shadow:0
 .histFab:disabled{opacity:.4;box-shadow:none}
 #toTop{position:fixed;right:26px;bottom:calc(156px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(11,90,100,.2);display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(16,42,47,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
-.sheetWrap{position:fixed;inset:0;background:rgba(10,30,35,.5);backdrop-filter:blur(2px);z-index:40;display:none;align-items:flex-end}
+.sheetWrap{position:fixed;inset:0;background:rgba(10,30,35,.5);backdrop-filter:blur(2px);z-index:40;display:none;align-items:flex-end;overscroll-behavior:contain}
 .sheetWrap.open{display:flex}
-.sheet{background:var(--card);width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.sheet{background:var(--card);width:100%;max-height:88vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:14px 16px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
 .sheet::before{content:"";display:block;width:42px;height:5px;border-radius:999px;background:var(--line2);margin:0 auto 14px}
 .sheet h2{margin:0 0 14px;font-size:18px}
 .groupCard{transition:box-shadow .3s}
@@ -204,7 +205,7 @@ body.drag-lock{overscroll-behavior:none}
 .mdPreview blockquote{border-left:3px solid var(--pri2);margin:8px 0;padding:2px 12px;color:var(--sub)}
 .mdPreview ul,.mdPreview ol{padding-left:22px}
 .noteBadge{display:inline-block;background:var(--soft2);color:var(--sub);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px;vertical-align:2px}
-.toolOverlay{position:fixed;inset:0;z-index:90;background:var(--bg,#eef4f4);display:flex;flex-direction:column;padding:14px;box-sizing:border-box;overflow:auto}
+.toolOverlay{position:fixed;inset:0;z-index:90;background:var(--bg,#eef4f4);display:flex;flex-direction:column;padding:14px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .toolOverlay h2{margin:4px 0 10px;font-size:19px;color:var(--ink)}
 .toolOverlay textarea{flex:1;min-height:120px;width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:14px;padding:12px;font-size:15px;line-height:1.6;background:var(--card);color:var(--ink)}
 #drawCanvas{flex:1;width:100%;min-height:300px;background:#fff;border:1px solid var(--line2);border-radius:14px;touch-action:none}
@@ -255,7 +256,7 @@ input[type=text],select{min-height:48px}
 .setCard .mi:last-child{border-bottom:0}
 .setCard .miGroup{margin:14px 0 2px}
 /* 安全锁屏 */
-#lockScreen{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:var(--pri-grad);color:#fff;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#lockScreen{position:fixed;inset:0;z-index:200;display:none;overscroll-behavior:contain;align-items:center;justify-content:center;background:var(--pri-grad);color:#fff;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
 #lockScreen.open{display:flex}
 #lockBox{width:100%;max-width:340px;text-align:center}
 #lockBox.shake{animation:lockShake .4s}
@@ -343,16 +344,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.10"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=51; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.11"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=52; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "「我的」页整体设置「数据备份」新增一键全部睁眼、一键全部闭眼：标题和便签一起切换，点之前会确认并显示标题/便签数量",
-  "一键全部闭眼后，「只导出睁眼」分享文件不带任何标题和便签，适合先全闭眼、再把要分享的逐个点成睁眼；一键全部睁眼则分享导出会包含全部，确认时有提醒",
-  "单个标题/便签的小眼睛切换不变，闭眼照常展开、复制、使用",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.9、数据不丢"
+  "修复弹窗滑动穿透：更新说明等弹窗没关闭时，手滑只能滑弹窗内容，不再滑动后面的主页",
+  "所有弹窗、抽屉菜单、表单、大图、照片编辑、锁屏打开时都锁住主页，弹窗滑到顶/底也不会带主页动；关闭弹窗后主页恢复正常滑动",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.10、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.11","修复弹窗滑动穿透：最近更新等弹窗/抽屉菜单/表单未关闭时，手滑只能滑动弹窗自身内容，不再滑动后面的主页；弹窗内容滑到顶/底、点按遮罩处滑动也不链到主页。大图、照片编辑、锁屏、手绘/编码工具层同样锁住主页，全部关闭后主页恢复正常滚动，列表长按拖动与正常滑屏不受影响"],
   ["0.0.10","设置一键睁眼/闭眼：「我的」页整体设置「数据备份」新增「一键全部睁眼」「一键全部闭眼」，标题和便签一起切换，设置项显示标题/便签数量，点后先弹确认（写明数量和影响）再执行，完成后提示已切换的数量。一键全部闭眼后「只导出睁眼」分享不带任何标题/便签，可再逐个点开要分享的；一键全部睁眼后分享导出包含全部，确认时明确提醒。单个小眼睛切换、使用说明书同步更新"],
   ["0.0.9","小眼睛隐私导出：每个一级标题和每条便签前面加小眼睛图标，点切换睁眼/闭眼（默认睁眼，状态随数据保存并进全部备份；标题/便签 ⋮ 菜单也可切换）。闭眼的正常展开/复制/排序使用，只在分享导出时排除。导出备份分两种范围（「我的」页整体设置「数据备份」）：全部导出含闭眼标题/便签、历史、模版（自己备份/换手机）；只导出睁眼只含睁眼标题（及其短语/说明/照片、所用分类）和睁眼便签，闭眼的全部不进文件，没眼睛标记的历史/模版也不带，避免带出隐私。普通导出与加密导出都可二选一范围，分享文件名带「只含睁眼」标记。第五页「我的」新增使用说明书分类，标题/历史/便签/嫑酱/我的五页功能逐页讲清（复制、眼睛、搜索、分类、模版、便签工具、符号表情、设置、备份导入导出、安全锁屏、更新）"],
   ["0.0.8","新增第五页「我的」，底部导航变为标题/历史/便签/嫑酱/我的五页；全部设置移动到「我的」页并按页分类（标题设置：排序与优先/搜索/分类与模版/复制/展开与收起；历史设置：排序与显示/记录/清理；便签设置：新建/排序方式；嫑酱设置：一键粘贴/提示；整体设置：复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本），点分类标题展开/收起，设置项功能、勾选状态、长按使用说明、持久化与备份不变。标题/历史/便签/嫑酱四页右上角设置图标（⋮）去除，页面只保留添加/说明/搜索等核心操作；条目本身的 ⋮ 编辑菜单保留。各页面卡片间距、导航字号等布局统一优化"],
@@ -569,8 +570,75 @@ function photoGridHTML(photos,delAttr){
 }
 /* ---------- sheet / menu ---------- */
 var sheetOpen=false,sheetDismiss=null;
-function openSheet(html){$("sheet").innerHTML=html;$("sheetWrap").classList.add("open");sheetOpen=true;sheetDismiss=null}
-function closeSheet(){$("sheetWrap").classList.remove("open");sheetOpen=false;sheetDismiss=null}
+/* 弹窗防滑动穿透：任意弹窗/抽屉/菜单/大图/编辑/锁屏/工具层打开时锁住主页滚动，
+   手滑只能滑弹窗自身可滚动内容，滑到顶/底也不链到主页；全部关闭后恢复主页滚动。 */
+function anyOverlayOpen(){
+  return $("sheetWrap").classList.contains("open")
+    ||$("photoViewer").classList.contains("open")
+    ||$("photoEditor").classList.contains("open")
+    ||$("lockScreen").classList.contains("open")
+    ||!!document.querySelector(".toolOverlay");
+}
+function syncOverlayLock(){
+  var on=anyOverlayOpen();
+  document.documentElement.classList.toggle("overlay-lock",on);
+  document.body.classList.toggle("overlay-lock",on);
+}
+function overlayCanScroll(el,dy){ /* dy=手指纵向位移：上滑为负（内容向下滚），下滑为正 */
+  if(!el)return false;
+  var max=el.scrollHeight-el.clientHeight;
+  if(max<=1)return false;
+  if(dy<0)return el.scrollTop<max-1;
+  if(dy>0)return el.scrollTop>0;
+  return true;
+}
+function overlayScrollEls(target){
+  var out=[],el=target;
+  while(el&&el!==document.body&&el.nodeType===1){
+    if(el.classList&&(el.classList.contains("sheet")||el.classList.contains("toolOverlay")))out.push(el);
+    else if(el.tagName==="TEXTAREA"||el.tagName==="SELECT")out.push(el);
+    else{
+      var st=window.getComputedStyle?getComputedStyle(el):null;
+      if(st&&(st.overflowY==="auto"||st.overflowY==="scroll")&&el.scrollHeight>el.clientHeight+1)out.push(el);
+    }
+    el=el.parentElement;
+  }
+  return out;
+}
+function overlayScrollAllowed(target,dy){
+  if(!target||!target.closest)return false;
+  if(!target.closest(".sheetWrap,#photoViewer,#photoEditor,#lockScreen,.toolOverlay"))return false;
+  var els=overlayScrollEls(target);
+  for(var i=0;i<els.length;i++)if(overlayCanScroll(els[i],dy))return true;
+  return false;
+}
+var overlayTouchX=0,overlayTouchY=0;
+document.addEventListener("touchstart",function(e){
+  if(e.touches&&e.touches.length===1){overlayTouchX=e.touches[0].clientX;overlayTouchY=e.touches[0].clientY}
+},{passive:true});
+document.addEventListener("touchmove",function(e){
+  if(!anyOverlayOpen())return; /* 无弹窗时主页列表正常滚动，不拦截 */
+  if(!e.touches||e.touches.length!==1){e.preventDefault();return}
+  var dx=e.touches[0].clientX-overlayTouchX,dy=e.touches[0].clientY-overlayTouchY;
+  overlayTouchX=e.touches[0].clientX;overlayTouchY=e.touches[0].clientY;
+  if(Math.abs(dx)>Math.abs(dy)&&e.target.closest&&e.target.closest(".sheet,.toolOverlay"))return; /* 弹窗内横向滑动（照片条等）放行 */
+  if(!overlayScrollAllowed(e.target,dy))e.preventDefault();
+},{passive:false});
+document.addEventListener("wheel",function(e){
+  if(!anyOverlayOpen())return;
+  if(!overlayScrollAllowed(e.target,-e.deltaY))e.preventDefault();
+},{passive:false});
+/* 大图/照片编辑/锁屏/工具层的开关不经 openSheet，用观察器同步主页锁定状态 */
+if(window.MutationObserver){
+  var overlayObserver=new MutationObserver(syncOverlayLock);
+  ["photoViewer","photoEditor","lockScreen"].forEach(function(id){
+    overlayObserver.observe($(id),{attributes:true,attributeFilter:["class"]});
+  });
+  overlayObserver.observe(document.body,{childList:true});
+}
+syncOverlayLock();
+function openSheet(html){$("sheet").innerHTML=html;$("sheetWrap").classList.add("open");sheetOpen=true;sheetDismiss=null;syncOverlayLock()}
+function closeSheet(){$("sheetWrap").classList.remove("open");sheetOpen=false;sheetDismiss=null;syncOverlayLock()}
 /* 点空白处/返回键关闭表单时，先让表单自己处理（如已填内容先保存），避免填了却丢失 */
 function dismissSheet(){if(sheetDismiss){var f=sheetDismiss;sheetDismiss=null;f()}else closeSheet()}
 var menuGuardUntil=0; /* 长按弹菜单后，松手产生的 click 在此时间前一律忽略 */
