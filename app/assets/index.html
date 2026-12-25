@@ -404,18 +404,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.18"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=59; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.19"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=60; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "四个页面搜索框上移：搜索框在最上面，添加/编辑/说明按钮换到搜索框下面",
-  "编辑后面新增「排序▾」下拉菜单：标题/历史/便签各页选自己的排序方式，当前选中打勾，点选立即生效",
-  "「我的」页面里的排序设置已删除，不再两处重复找；排序只在各页顶部下拉里选",
-  "置顶优先/收藏优先（标题页）、只看置顶（历史页）也一起搬进排序下拉",
-  "搜索框旁边的「清除」按钮删除：双击搜索框即可清空，搜索框为空时灰色字提醒可双击清空",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.17、数据不丢"
+  "「展开全部/收起全部」改名「展开全部主标题/收起全部主标题」",
+  "展开/收起全部主标题只对主标题生效：说明和照片原来展开还是收起，保持原样、不再过问",
+  "一键展开所有说明/一键展开所有照片保持独立，照常单独控制说明和照片",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.18、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.19","展开全部/收起全部改名展开全部主标题/收起全部主标题（「我的」→标题页→展开与收起）：只展开/收起全部主标题，说明和照片的展开状态不再过问、不改变，原来展开的仍展开、收起的仍收起。一键展开所有说明/一键展开所有照片保持独立，照常单独控制说明和照片"],
   ["0.0.18","搜索框上移 + 排序下拉：标题/历史/便签/嫑酱四个页面搜索框移到最上面，添加/编辑/说明按钮换到搜索框下面一排（页名在左）。编辑按钮后面新增「排序▾」下拉菜单（历史页在说明左边；嫑酱页无排序、仍用符号/表情分类下拉）：标题页可选手动顺序/最近使用/按标题/按创建时间，另含置顶优先、收藏优先开关；历史页可选按时间/按字数，另含只看置顶开关；便签页可选手动顺序/更新时间/创建时间/按标题。单项选择、当前选中打勾，点选立即生效并保存，长按看说明。「我的」页面里的排序设置全部删除（标题页/历史页/便签页分类不再有排序项），不在两处重复。搜索框旁「清除」按钮删除，改双击搜索框清空，搜索框为空时灰色提示字写明双击清空"],
   ["0.0.17","修复加密备份导入识别：导入时先识别加密信封再统计内容，选到 App 或空间版生成的密码备份会先弹输入密码，密码对解密后选合并/覆盖，密码不对留在输入框提示重试；兼容旧版 cipher 字段、ciphertext 等别名字段、文件 BOM 和嵌套信封，避免被误判为没有内容而不给输密码机会。新导出加密备份增加明确 type/algorithm 加密标记，AES-GCM+PBKDF2 格式与旧备份兼容"],
   ["0.0.16","「我的」页上半部分小巧化：顶部头像、名称、版本说明和数量概览（标题/历史/便签/模版）整体缩小、间距收紧；设置分类按钮不再一排横向滑动，改固定两排网格（每排三个：标题页/历史页/便签页、通用复制/数据与安全/关于）一屏看全，不用左右滑找。点分类只显示这一类、概览点跳页、每项小字说明与长按使用说明不变。导入导出完成时明确提醒：导出完成弹框写明范围（只导出睁眼/全部、是否加密）、标题/短语/分类/模版/便签/历史数量与文件名，取消导出也有提示；导入完成弹框写明合并新增/按备份替换/重复跳过数量（覆盖导入写明恢复后的数量）；导入导出失败弹框说明原因（文件无效、空间不足、加密失败等），原数据保留"],
@@ -3043,8 +3042,8 @@ function groupSettingItems(refresh){
     items.push({label:"管理分类（新增/改名/删除/排序）",desc:"删分类不删标题，变未分类",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。",fn:function(){categoryManageSheet()}});
     items.push({label:"模版（新建/套用/管理）",desc:"套用模版一键生成新标题",help:"模版是一套预先排好的短语结构。套用模版可一键生成带全部短语的新标题，再改名、选分类、填内容。\n模版不含照片，随备份一起保存。",fn:function(){templateManageSheet()}});
     items.push({group:"展开与收起"});
-    items.push({label:"展开全部",desc:"展开当前列表全部标题，点后回标题页",help:"把当前列表的标题全部展开，露出各自的短语。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});goTab("groups");showToast("已展开全部标题",true)}});
-    items.push({label:"收起全部",desc:"收起全部标题，点后回标题页",help:"把展开的标题全部收起，只显示标题列表，方便快速找标题。",fn:function(){expanded={};goTab("groups");showToast("已收起全部标题",true)}});
+    items.push({label:"展开全部主标题",desc:"只展开全部主标题，说明/照片状态不变",help:"把全部主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，保持原样、不再过问。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true});goTab("groups");showToast("已展开全部主标题",true)}});
+    items.push({label:"收起全部主标题",desc:"只收起全部主标题，说明/照片状态不变",help:"把展开的主标题全部收起，只显示标题列表，方便快速找标题。只对主标题生效：说明和照片的展开状态保持原样、不再过问，再展开主标题时还是原来的样子。",fn:function(){expanded={};goTab("groups");showToast("已收起全部主标题",true)}});
     var _notePhrases=[],_photoPhrases=[];
     S.groups.forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type==="divider")return;if(p.note)_notePhrases.push(p);if(phrasePhotos(p).length)_photoPhrases.push(p)})});
     var _allNotesOpen=_notePhrases.length>0&&_notePhrases.every(function(p){return noteOpen[p.id]===true});
