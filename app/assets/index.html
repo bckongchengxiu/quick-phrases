@@ -404,17 +404,18 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.16"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=57; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.17"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=58; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "「我的」页上半部分做小巧了：顶部头像、名称、版本和数量概览都缩小，不占地方",
-  "设置分类按钮不再一排横向滑动，改成固定两排（每排三个）一屏看全：标题页、历史页、便签页、通用复制、数据与安全、关于",
-  "导入导出完成时明确提醒：导出完成弹框写明范围和标题/短语/便签等数量与文件名；导入完成弹框写明新增、替换、跳过数量；失败也弹框说明原因",
-  "点分类只显示这一类设置，每项小字说明、长按看使用说明不变",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.15、数据不丢"
+  "修复加密备份导入识别：选到密码加密的备份文件，先弹输入密码，不再按普通备份识别成没有内容",
+  "兼容 App 旧版和空间版加密备份格式（cipher/ciphertext 等字段、BOM、嵌套信封都能识别）",
+  "密码输对后解密再选合并/覆盖导入；密码不对留在输入框提示重试，不会直接失败退出",
+  "新导出的加密备份带明确加密标记，App 与空间版更容易识别",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.16、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.17","修复加密备份导入识别：导入时先识别加密信封再统计内容，选到 App 或空间版生成的密码备份会先弹输入密码，密码对解密后选合并/覆盖，密码不对留在输入框提示重试；兼容旧版 cipher 字段、ciphertext 等别名字段、文件 BOM 和嵌套信封，避免被误判为没有内容而不给输密码机会。新导出加密备份增加明确 type/algorithm 加密标记，AES-GCM+PBKDF2 格式与旧备份兼容"],
   ["0.0.16","「我的」页上半部分小巧化：顶部头像、名称、版本说明和数量概览（标题/历史/便签/模版）整体缩小、间距收紧；设置分类按钮不再一排横向滑动，改固定两排网格（每排三个：标题页/历史页/便签页、通用复制/数据与安全/关于）一屏看全，不用左右滑找。点分类只显示这一类、概览点跳页、每项小字说明与长按使用说明不变。导入导出完成时明确提醒：导出完成弹框写明范围（只导出睁眼/全部、是否加密）、标题/短语/分类/模版/便签/历史数量与文件名，取消导出也有提示；导入完成弹框写明合并新增/按备份替换/重复跳过数量（覆盖导入写明恢复后的数量）；导入导出失败弹框说明原因（文件无效、空间不足、加密失败等），原数据保留"],
   ["0.0.15","标题页、便签页编辑多选：顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式，标题/便签前面出现圆圈勾选，点选多条（编辑时点卡片只勾选、不展开/不打开/不拖动/不触发眼睛和 ⋮），底部操作条显示已选数量，可全选/反选（按当前搜索/分类下看得见的条目）、批量复制（标题复制标题名+下面短语「短语标题：内容」，便签复制标题+正文，多条空行隔开，记入历史）、批量置顶/取消置顶、收藏/取消收藏、睁眼/闭眼（菜单二选一）、批量删除（先确认、写明数量），标题还可批量移动分类（含未分类和新增分类并移入）。点顶部「完成」/底部「完成」/切换页面/返回键退出编辑恢复正常"],
   ["0.0.14","「我的」页参考空间版重排、更好找：顶部数量概览（标题/历史/便签/模版个数）点一下跳到对应页（模版打开模版管理）；全部设置改分类切换——标题页（排序与优先/搜索/分类与模版/展开与收起/分割线样式）、历史页（排序与显示/记录/清理）、便签页（新建/排序方式）、通用复制（一键粘贴/已复制提示/自动滚动/复制最后一条回顶部）、数据与安全（一键全部睁眼/闭眼、导出备份、导入备份、安全锁屏）、关于（使用说明书、自动检测更新、检查更新、手动更新、最近更新、历史版本信息），点分类只显示这一类、当前分类打勾高亮，不再六张折叠卡堆一起找。每项设置带小字说明，长按看详细使用说明和当前状态不变。展开/收起全部、一键展开所有说明/照片点后自动回标题页看效果，清空历史确认后自动回历史页，切页自动回顶部。设置项一个不少、功能/勾选状态/持久化与备份格式不变"],
@@ -927,13 +928,39 @@ function encryptBackupText(plain,password,cb){
       return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(plain));
     })
     .then(function(buf){
-      cb(JSON.stringify({app:"quick-phrases",encrypted:true,backupVersion:1,
+      cb(JSON.stringify({app:"quick-phrases",type:"quick-phrases-encrypted-backup",encrypted:true,backupVersion:1,algorithm:"AES-GCM",
         kdf:"PBKDF2-SHA256",iterations:210000,
         salt:bytesToB64(salt),iv:bytesToB64(iv),cipher:bytesToB64(new Uint8Array(buf))}));
     })
     .catch(function(){cb(null)});
 }
-function decryptBackupText(env,password,cb){
+function normalizeEncryptedEnvelope(parsed){
+  var cur=parsed,guard=0;
+  while(cur&&typeof cur==="string"&&guard++<3){
+    try{cur=JSON.parse(cur.replace(/^\uFEFF/,""))}catch(e){return null}
+  }
+  while(cur&&typeof cur==="object"&&guard++<6){
+    var cipher=cur.cipher||cur.ciphertext||cur.encryptedData||cur.dataCipher||cur.payloadCipher;
+    var marked=cur.encrypted===true||cur.encrypted==="true"||cur.type==="quick-phrases-encrypted-backup"||cur.format==="quick-phrases-encrypted-backup";
+    if(marked||(cipher&&cur.salt&&(cur.iv||cur.nonce))){
+      return {app:cur.app||"quick-phrases",type:"quick-phrases-encrypted-backup",encrypted:true,
+        backupVersion:cur.backupVersion||1,algorithm:cur.algorithm||"AES-GCM",
+        kdf:cur.kdf||"PBKDF2-SHA256",iterations:cur.iterations||cur.kdfIterations||210000,
+        salt:cur.salt,iv:cur.iv||cur.nonce,cipher:cipher};
+    }
+    var nested=cur.envelope||cur.encryptedBackup||cur.backup;
+    if(!nested&&cur.data&&typeof cur.data==="object"&&(cur.data.encrypted||cur.data.cipher||cur.data.ciphertext))nested=cur.data;
+    if(!nested)break;
+    cur=nested;
+    while(cur&&typeof cur==="string"&&guard++<6){
+      try{cur=JSON.parse(cur.replace(/^\uFEFF/,""))}catch(e){return null}
+    }
+  }
+  return null;
+}
+function decryptBackupText(rawEnv,password,cb){
+  var env=normalizeEncryptedEnvelope(rawEnv);
+  if(!env||!env.cipher||!env.salt||!env.iv){cb(null);return}
   try{
     if(window.Android&&Android.decryptBackup){
       cb(Android.decryptBackup(JSON.stringify(env),password)||null);return;
@@ -1036,11 +1063,19 @@ function importBackup(){
 window.__onImportBackup=function(json){
   if(!json){showToast("已取消导入",true);return}
   try{
-    var parsed=JSON.parse(json);
-    if(parsed&&parsed.encrypted&&parsed.cipher){promptDecryptImport(parsed);return}
+    var text=String(json).replace(/^\uFEFF/,"").trim();
+    var parsed=JSON.parse(text);
+    /* 加密备份没有明文 groups/history，必须先识别信封并弹密码，不能先按普通备份判空。 */
+    var env=normalizeEncryptedEnvelope(parsed);
+    if(env){promptDecryptImport(env);return}
     var data=parsed&&parsed.data?parsed.data:parsed;
     chooseImportMode(data);
   }catch(e){
+    /* 文件头损坏但仍带加密标记时也先给输密码机会，解密失败会在密码框内提示重试/损坏。 */
+    if(/quick-phrases-encrypted-backup|\"encrypted\"\s*:\s*true|\"cipher(text)?\"\s*:/.test(String(json))){
+      promptDecryptImport({encrypted:true});
+      return;
+    }
     showResultSheet("导入失败","不是有效的快捷短语备份文件，导入没有完成，原数据没有改动。请选择快捷短语导出的备份文件重试。");
   }
 };
@@ -1059,7 +1094,7 @@ function promptDecryptImport(env){
     $("impErr").textContent="正在解密…";
     decryptBackupText(env,pw,function(plain){
       if(!plain){
-        $("impErr").textContent="密码不对或文件已损坏，请重新输入";
+        $("impErr").textContent=(!env.cipher||!env.salt||!env.iv)?"这份加密备份文件不完整或已损坏，无法解密，请重新导出后再导入":"密码不对或文件已损坏，请重新输入";
         $("impPw").value="";$("impPw").focus();return;
       }
       try{

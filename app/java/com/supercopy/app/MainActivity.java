@@ -308,7 +308,9 @@ public class MainActivity extends Activity {
                 byte[] cipherBytes = cipher.doFinal(plain.getBytes(StandardCharsets.UTF_8));
                 JSONObject env = new JSONObject();
                 env.put("app", "quick-phrases");
+                env.put("type", "quick-phrases-encrypted-backup");
                 env.put("encrypted", true);
+                env.put("algorithm", "AES-GCM");
                 env.put("backupVersion", 1);
                 env.put("kdf", "PBKDF2-SHA256");
                 env.put("iterations", 210000);
@@ -327,11 +329,14 @@ public class MainActivity extends Activity {
             try {
                 if (envelopeJson == null || password == null || password.isEmpty()) return null;
                 JSONObject env = new JSONObject(envelopeJson);
-                int iterations = env.optInt("iterations", 210000);
+                int iterations = env.optInt("iterations", env.optInt("kdfIterations", 210000));
                 if (iterations < 10000 || iterations > 1000000) return null;
                 byte[] salt = Base64.decode(env.getString("salt"), Base64.DEFAULT);
-                byte[] iv = Base64.decode(env.getString("iv"), Base64.DEFAULT);
-                byte[] cipherBytes = Base64.decode(env.getString("cipher"), Base64.DEFAULT);
+                byte[] iv = Base64.decode(env.has("iv") ? env.getString("iv") : env.getString("nonce"), Base64.DEFAULT);
+                String cipherText = env.has("cipher") ? env.getString("cipher")
+                        : env.has("ciphertext") ? env.getString("ciphertext")
+                        : env.getString("encryptedData");
+                byte[] cipherBytes = Base64.decode(cipherText, Base64.DEFAULT);
                 javax.crypto.SecretKey key = deriveBackupKey(password, salt, iterations);
                 javax.crypto.Cipher cipher =
                         javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
