@@ -38,6 +38,12 @@ body.multi-edit{padding-bottom:300px}
 .selCheck{flex:none;width:26px;height:26px;margin-right:10px;border:2px solid var(--line2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;background:var(--card)}
 .selCheck.on{background:var(--pri-grad);border-color:transparent}
 .card.selOn{outline:2px solid var(--pri2);outline-offset:-2px;background:var(--soft2)}
+#noteToolBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:21;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(11,90,100,.22);padding:6px;display:none;gap:4px}
+#noteToolBar.open{display:flex}
+#noteToolBar button{flex:1 1 0;min-width:0;min-height:48px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-size:13.5px;font-weight:650;padding:4px 2px;line-height:1.3}
+#noteToolBar button:active{background:var(--soft2)}
+#noteToolBar .ntVal{display:block;font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.notesTab{padding-bottom:220px}
 #selBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:22;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(11,90,100,.22);padding:10px;display:none}
 #selBar.open{display:block}
 .selBarTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -391,6 +397,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <button id="toTop" aria-label="回到最顶">↑</button>
 <div id="fabRow"><button class="histFab" id="histUndo" style="display:none">撤销</button><button class="histFab danger" id="histClear" style="display:none">清除</button><button id="fab">＋添加</button></div>
 <div id="selBar"></div>
+<div id="noteToolBar" aria-label="便签工具栏"></div>
 <nav>
   <button data-tab="groups" class="on">标题</button>
   <button data-tab="history">历史</button>
@@ -444,12 +451,12 @@ var APP_VERSION="0.0.42"; /* 正式版从 0.0.1 起；每版同步改这里、AP
 var APP_VERSION_CODE=83; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
   "「我的」→「便签页」里的「新建便签」删除，不再两处放；新建便签点便签页顶部「＋添加」",
-  "「我的」→「便签页」加入改字号大小、颜色等功能：字号大小、文字颜色、背景颜色、行距单选打勾、立即生效，也可恢复默认；列表和打开便签一起变，只改显示不改内容",
+  "便签页最下边工具栏加入改字号大小、颜色等功能：字号大小、文字颜色、背景颜色、行距单选打勾、立即生效，也可恢复默认；列表和打开便签一起变，只改显示不改内容。「我的」→「便签页」只剩便签数量和排序说明",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.41、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.42","「我的」便签页删新建、加入字号颜色：「我的」→「便签页」里的「新建便签」删除，不再和便签页顶部「＋添加」两处放；新建便签统一点便签页顶部「＋添加」（标题可不填，正文可加图片/手绘、设语法、转化编码照常）。「我的」→「便签页」加入改字号大小、颜色等功能：字号大小（小 14/标准 16/大 18/特大 20/超大 22）、文字颜色（默认跟随深色浅色/青绿/蓝/红/橙/紫/灰）、背景颜色（默认/浅黄/浅绿/浅蓝/浅粉/浅灰）、行距（紧凑/标准/宽松），都是单项选择、当前选中打勾、带示例预览，点选立即保存生效，菜单保持打开可继续调，长按看说明；还有恢复默认字号与颜色。改后便签列表标题/预览和打开便签的标题/正文/Markdown 预览一起变（代码语法字号相应小一点），只改显示、不改便签内容，复制仍是纯文本，设置随备份保存。便签数量和排序说明保留，分类小字改成「字号大小 · 颜色 · 便签数量」。便签页新建、编辑、删除、置顶/收藏、排序、编辑多选照常"],
+  ["0.0.42","「我的」便签页删新建、加入字号颜色：「我的」→「便签页」里的「新建便签」删除，不再和便签页顶部「＋添加」两处放；新建便签统一点便签页顶部「＋添加」（标题可不填，正文可加图片/手绘、设语法、转化编码照常）。便签页最下边工具栏加入改字号大小、颜色等功能（不在「我的」里放）：字号大小（小 14/标准 16/大 18/特大 20/超大 22）、文字颜色（默认跟随深色浅色/青绿/蓝/红/橙/紫/灰）、背景颜色（默认/浅黄/浅绿/浅蓝/浅粉/浅灰）、行距（紧凑/标准/宽松），都是单项选择、当前选中打勾、带示例预览，点选立即保存生效，菜单保持打开可继续调，长按看说明；还有恢复默认字号与颜色。改后便签列表标题/预览和打开便签的标题/正文/Markdown 预览一起变（代码语法字号相应小一点），只改显示、不改便签内容，复制仍是纯文本，设置随备份保存。「我的」→「便签页」只剩便签数量和排序说明，分类小字是「便签数量 · 排序说明」。便签页新建、编辑、删除、置顶/收藏、排序、编辑多选照常"],
   ["0.0.41","小眼睛一键移到标题页长按：在标题页长按标题第二排的小眼睛（约半秒），调出「一键睁眼」「一键闭眼」菜单（原「一键全部睁眼」「一键全部闭眼」改名），标题和便签一起切换，菜单显示标题/便签数量，点后先确认再执行；先一键闭眼、再逐个睁眼要分享的最稳妥，一键睁眼后分享导出包含全部、确认时提醒隐私。「我的」→「数据与安全」里的「小眼睛一键」整组（标题和两项）删除，不再两处放，数据与安全只剩备份与恢复、安全。短按小眼睛仍只切换这一条；手指滑动超过一点取消长按、正常滑屏不受影响，长按松手不误触切换；编辑多选时点卡片只勾选、不调出一键菜单。便签页小眼睛短按切换照常"],
   ["0.0.40","模版横排添加/编辑/删除/排序：模版页顶栏的「管理分类▾」删除（管理分类仍在分类排「添加分类」和「分类▾」下拉里，删分类不删标题、模板固定不变），横排改成「＋添加、编辑、删除、排序▾」四个按钮，只对应模版功能。添加＝新建模版（下面重复的「＋ 新建模版」去掉，只留上面一个入口）；编辑＝进入点选模版模式（卡片前面圆圈勾选，点卡片只勾选不填写，可全选/反选，选一个点底部「编辑」改模版本身，点顶部「完成」/底部「完成」/返回键退出）；删除＝删掉点选的模版（先确认，可多选批量删；还没点选时点它先进入点选模式）；排序▾＝模版排序方式单选打勾：手动顺序（长按模版拖动换位，松手保存）或名称排序（按模版名称排，右边 ABCD 字母条滑动时显示、不滑不显示）。点模版卡片填写生成信息、模版 ⋮ 编辑/删除、套用此模版照常，其它分类和便签页顶栏照常"],
   ["0.0.39","管理分类下拉固定顶栏：模版页「分类与模版」这个标题取消、「模版（新建/套用/管理）」项取消，页面里那块卡片删掉。管理分类放到原来上方「＋添加」的位置，做「管理分类▾」下拉式菜单、固定在顶栏（滑动模版列表时不消失）：点开选「＋ 新增分类」（建好仍停在模版页）或「管理分类（改名/删除/排序）」，删分类不删标题、模板固定不可改名/删除。新建模版仍点下面「＋ 新建模版」一个入口，套用/编辑/删除模版直接点模版卡片或它的 ⋮，分类排照常固定，其它分类和便签页顶部「＋添加」照常"],
@@ -3631,7 +3638,7 @@ function historySettingItems(refresh){
       {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}}
     ];
 }
-/* 便签显示样式（「我的」→「便签页」改字号大小、颜色等）：只改显示不改内容，
+/* 便签显示样式（便签页最下边工具栏改字号大小、颜色等）：只改显示不改内容，
    取值全部走白名单，导入的旧/异常设置不会把任意样式塞进页面。 */
 var NOTE_FONT_SIZES=[[14,"小"],[16,"标准"],[18,"大"],[20,"特大"],[22,"超大"]];
 var NOTE_TEXT_COLORS=[["default","默认（跟随深色/浅色）",""],["teal","青绿","#0e7c86"],["blue","蓝","#2f6fb2"],["red","红","#c0392b"],["orange","橙","#b96a00"],["purple","紫","#7d4fa3"],["gray","灰","#5d7a80"]];
@@ -3689,16 +3696,40 @@ function openNoteStyleMenu(kind,refresh){
   }
   menuSheet(title,items,{backFn:function(){openNoteStyleMenu(kind,refresh)}});
 }
+/* 便签页最下边工具栏：字号大小、颜色等（不在「我的」里放） */
+var noteToolItemsCache=[];
+function noteToolItems(){
+  var st=noteStyle();
+  function shortName(list,key){var n=noteStyleName(list,key);return n.replace(/（.*）/,"")}
+  return [
+    {label:"字号",desc:st.fontSize+"px",help:"改便签显示的字号大小：小 14/标准 16/大 18/特大 20/超大 22，单项选择、当前选中打勾、带示例预览。\n列表标题/预览和打开便签的标题/正文一起变，只改显示不改内容。",fn:function(){openNoteStyleMenu("font",render)}},
+    {label:"颜色",desc:shortName(NOTE_TEXT_COLORS,st.textKey),help:"改便签标题和正文的文字颜色：默认跟随深色/浅色，或青绿/蓝/红/橙/紫/灰，单项选择、当前选中打勾。\n只改显示不改内容。",fn:function(){openNoteStyleMenu("color",render)}},
+    {label:"背景",desc:shortName(NOTE_BG_COLORS,st.bgKey),help:"改便签卡片和正文框的背景颜色：默认/浅黄/浅绿/浅蓝/浅粉/浅灰，单项选择、当前选中打勾。\n选浅色背景时默认文字自动变深色，深色模式也看得清。只改显示不改内容。",fn:function(){openNoteStyleMenu("bg",render)}},
+    {label:"行距",desc:noteStyleName(NOTE_LINE_HEIGHTS,st.lhKey),help:"改便签预览和正文的行距：紧凑/标准/宽松，单项选择、当前选中打勾。\n长文本选宽松更好读，选紧凑一屏看更多。只改显示不改内容。",fn:function(){openNoteStyleMenu("lh",render)}},
+    {label:"默认",desc:"恢复",help:"把字号大小、文字颜色、背景颜色、行距一起恢复默认（标准 16px、默认颜色、默认背景、标准行距）。\n便签内容不受影响。",fn:function(){S.settings.noteFontSize=16;S.settings.noteTextColor="default";S.settings.noteBgColor="default";S.settings.noteLineHeight="normal";save();render();showToast("已恢复默认字号与颜色",true)}}
+  ];
+}
+function renderNoteToolBar(){
+  var bar=$("noteToolBar");if(!bar)return;
+  var show=tab==="notes"&&!(multiEdit&&multiEdit.kind==="notes");
+  document.body.classList.toggle("notesTab",tab==="notes");
+  bar.classList.toggle("open",show);
+  $("toTop").style.bottom=show?"calc(148px + env(safe-area-inset-bottom))":"";
+  if(!show){bar.innerHTML="";noteToolItemsCache=[];return}
+  noteToolItemsCache=noteToolItems();
+  bar.innerHTML=noteToolItemsCache.map(function(it,i){
+    return '<button data-note-tool-idx="'+i+'">'+esc(it.label)+'<span class="ntVal">'+esc(it.desc)+"</span></button>";
+  }).join("");
+  bar.querySelectorAll("[data-note-tool-idx]").forEach(function(b){
+    var it=noteToolItemsCache[+b.dataset.noteToolIdx];if(!it)return;
+    bindSettingButton(b,it,function(){it.fn()},function(){
+      settingHelpSheet("便签工具栏",noteToolItemsCache,{backFn:closeSheet},it);
+    });
+  });
+}
 function noteSettingItems(refresh){
-    var st=noteStyle();
-    var nitems=[{group:"字号与颜色"}];
-    nitems.push({label:"字号大小",desc:"当前："+noteStyleName(NOTE_FONT_SIZES,st.fontKey)+" "+st.fontSize+"px，点开选",help:"改便签显示的字号大小：小 14/标准 16/大 18/特大 20/超大 22，单项选择、当前选中打勾、带示例预览。\n列表标题/预览和打开便签的标题/正文一起变，只改显示不改内容。",fn:function(){openNoteStyleMenu("font",refresh)}});
-    nitems.push({label:"文字颜色",desc:"当前："+noteStyleName(NOTE_TEXT_COLORS,st.textKey)+"，点开选",help:"改便签标题和正文的文字颜色：默认跟随深色/浅色，或青绿/蓝/红/橙/紫/灰，单项选择、当前选中打勾。\n只改显示不改内容。",fn:function(){openNoteStyleMenu("color",refresh)}});
-    nitems.push({label:"背景颜色",desc:"当前："+noteStyleName(NOTE_BG_COLORS,st.bgKey)+"，点开选",help:"改便签卡片和正文框的背景颜色：默认/浅黄/浅绿/浅蓝/浅粉/浅灰，单项选择、当前选中打勾。\n选浅色背景时默认文字自动变深色，深色模式也看得清。只改显示不改内容。",fn:function(){openNoteStyleMenu("bg",refresh)}});
-    nitems.push({label:"行距",desc:"当前："+noteStyleName(NOTE_LINE_HEIGHTS,st.lhKey)+"，点开选",help:"改便签预览和正文的行距：紧凑/标准/宽松，单项选择、当前选中打勾。\n长文本选宽松更好读，选紧凑一屏看更多。只改显示不改内容。",fn:function(){openNoteStyleMenu("lh",refresh)}});
-    nitems.push({label:"恢复默认字号与颜色",desc:"字号标准、颜色和行距恢复默认",help:"把字号大小、文字颜色、背景颜色、行距一起恢复默认（标准 16px、默认颜色、默认背景、标准行距）。\n便签内容不受影响。",fn:function(){S.settings.noteFontSize=16;S.settings.noteTextColor="default";S.settings.noteBgColor="default";S.settings.noteLineHeight="normal";save();refresh();showToast("已恢复默认字号与颜色",true)}});
-    nitems.push({group:"说明"});
-    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「排序▾」里选",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按便签页顶部「排序▾」选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。新建便签点便签页顶部「＋添加」。",fn:function(){refresh()}});
+    var nitems=[{group:"说明"}];
+    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「排序▾」里选",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按便签页顶部「排序▾」选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。新建便签点便签页顶部「＋添加」，字号大小、颜色等在便签页最下边工具栏改。",fn:function(){refresh()}});
     return nitems;
 }
 function commonSettingItems(refresh){
@@ -3754,7 +3785,7 @@ var MANUAL=[
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
   ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按小眼睛调出（标题和便签一起，带数量确认）。"],
-  ["字号与颜色","在「我的」→「便签页」可改便签字号大小（小/标准/大/特大/超大）、文字颜色、背景颜色和行距（紧凑/标准/宽松），单项选择、当前选中打勾、带示例预览，点选立即保存生效，也可恢复默认。列表标题/预览和打开便签的标题/正文/Markdown 预览一起变；只改显示，不改便签内容，复制出去仍是纯文本，设置随备份保存。"],
+  ["字号与颜色","便签页最下边工具栏可改便签字号大小（小/标准/大/特大/超大）、文字颜色、背景颜色和行距（紧凑/标准/宽松），单项选择、当前选中打勾、带示例预览，点选立即保存生效，也可恢复默认。列表标题/预览和打开便签的标题/正文/Markdown 预览一起变；只改显示，不改便签内容，复制出去仍是纯文本，设置随备份保存。"],
   ["正文工具","手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、点大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（选中或全文做 Base64/URL/Unicode/UTF-8/GBK/大小写，结果可替换或复制）。"],
   ["编辑多选","顶部「编辑」进入多选：点选便签，底部可全选/反选、批量复制（标题+正文）、置顶/收藏、睁眼/闭眼、删除（先确认）。编辑时点卡片只勾选不打开，点「完成」退出。"],
   ["排序与菜单","长按便签拖动换位置（置顶组最前、收藏其次、组内手动顺序）；排序方式在顶部「排序▾」下拉里选（单选打勾）。⋮ 可打开、复制全文、置顶、收藏、上下移、删除。"] ]},
@@ -3763,7 +3794,7 @@ var MANUAL=[
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（只剩搜索设置，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（字号大小、文字/背景颜色、行距、恢复默认和便签数量说明，新建便签在便签页顶部「＋添加」）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
+  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（只剩搜索设置，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（只剩便签数量和排序说明，新建便签在便签页顶部「＋添加」，字号大小、颜色等在便签页最下边工具栏改）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
   ["一键睁眼/一键闭眼","不在「我的」里放了：在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
   ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
@@ -3796,7 +3827,7 @@ function renderMine(){
   mineSections=[
     {key:"groups",title:"标题页",desc:"搜索二级内容 · 模糊搜索",items:groupSettingItems(refreshMine)},
     {key:"history",title:"历史页",desc:"记录 · 清理",items:historySettingItems(refreshMine)},
-    {key:"notes",title:"便签页",desc:"字号大小 · 颜色 · 便签数量",items:noteSettingItems(refreshMine)},
+    {key:"notes",title:"便签页",desc:"便签数量 · 排序说明",items:noteSettingItems(refreshMine)},
     {key:"common",title:"通用复制",desc:"一键粘贴 · 已复制提示 · 复制后滚动",items:commonSettingItems(refreshMine)},
     {key:"data",title:"数据与安全",desc:"导出/导入备份 · 安全锁屏",items:dataSettingItems(refreshMine)},
     {key:"about",title:"关于",desc:"使用说明书 · 检查更新 · 版本信息",items:aboutSettingItems(refreshMine)}
@@ -4105,6 +4136,7 @@ function render(){
   $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():tab==="mine"?renderMine():renderSymbols();
   if(tab==="symbols")bindSymbols();
   if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
+  renderNoteToolBar(); /* 便签页最下边工具栏（字号/颜色/背景/行距/默认），编辑多选时让位多选条 */
   $("fab").style.display=(tab==="history"&&histView!=="fav")?"":"none";
   /* 模版页顶栏横排「＋添加、编辑、删除、排序▾」只对应模版功能；
      模版里的「管理分类」已删（管理分类在分类排「添加分类」/「分类▾」下拉里） */
