@@ -90,6 +90,17 @@ main{padding:14px 12px 6px}
 /* 分类这一排固定在顶栏下方：滑动列表时不消失，随时看得见当前分类（--headerH 由 JS 按顶栏实测高度同步） */
 .catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--soft2),var(--bg));box-shadow:0 6px 14px -8px rgba(11,90,100,.25)}
 .catBar::-webkit-scrollbar{display:none}
+/* 按名称排序时右侧 ABCD 快速定位字母条：手指在字母条上上下滑动，中间显示大字母并跳到该首字母第一条。
+   touch-action:none 只加在字母条本身（滑动定位专用），列表行不加，普通上下滑屏不受影响 */
+body.alphaOn main{padding-right:36px}
+body.alphaOn .catBar{margin-right:-36px} /* 分类排仍铺满，不被字母条挤窄 */
+.alphaRail{position:fixed;right:3px;top:50%;transform:translateY(-50%);z-index:18;display:flex;flex-direction:column;align-items:center;padding:7px 2px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid var(--line);box-shadow:var(--shadow-sm);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media (prefers-color-scheme:dark){.alphaRail{background:rgba(24,38,42,.78)}}
+.alphaLetter{width:22px;height:16.5px;line-height:16.5px;text-align:center;font-size:11px;font-weight:650;color:var(--pri);border-radius:999px}
+.alphaLetter.empty{opacity:.32}
+.alphaLetter.on{background:var(--pri-grad);color:#fff}
+#alphaBubble{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;width:92px;height:92px;border-radius:24px;background:rgba(16,42,47,.9);color:#fff;font-size:54px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 14px 36px rgba(0,0,0,.35);pointer-events:none}
+#alphaBubble.open{display:flex}
 .catChip{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 2px;font-size:13px;box-shadow:var(--shadow-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
 .catChip .n{opacity:.75;font-size:11px;margin-left:2px}
@@ -378,6 +389,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
   <button data-tab="symbols">嫑酱</button>
   <button data-tab="mine">我的</button>
 </nav>
+<div id="alphaBubble"></div>
 <div id="toast">✓ 已复制</div>
 <div id="photoViewer"><img id="photoViewerImg" alt="照片大图" draggable="false"><div id="photoViewerHint">长按图片可保存 / 编辑 · 点空白关闭</div>
 <div id="photoViewerMenu">
@@ -419,14 +431,15 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.30"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=71; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.31"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=72; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "一级标题和二级短语右边的「⋮」三点放大了（点按范围也加大，参考空间版），不容易点不到；打开三点菜单后里面的文字改小一点，一屏能看更多项",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.29、数据不丢"
+  "选「按名称排序」时（排序选项原「按标题」已改名），标题页右边显示 ABCD 快速定位字母条（A–Z 和 #）：手指在字母条上上下滑动，屏幕中间显示大字母，列表跳到该拼音首字母的第一条；没有该字母时跳到后面最近的字母。其它排序方式不显示字母条",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.30、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.31","字母快速定位：标题页选「排序▾ → 按名称排序」时（排序选项原「按标题」改名为「按名称排序」，便签页和收藏里同名选项一并改名），右边显示 ABCD 快速定位字母条（A–Z 和 #，中文标题按拼音首字母、英文按首字母、数字和其它开头归 #，没有标题的字母变淡）。手指在字母条上上下滑动，屏幕中间显示大字母，列表实时跳到该首字母的第一条（没有该字母时跳到后面最近的字母，松手大字母消失）；点一下字母也可直接跳。自己上下滑列表时，字母条会高亮当前滑到的首字母。手动/最近使用/按创建时间排序时不显示字母条，置顶/收藏优先的标题仍在最前"],
   ["0.0.30","三点放大：一级标题和二级短语（以及便签、历史、模版、分割线）右边的「⋮」三点字号放大、点按范围加大到 52px（第二排挤压时自动缩小档也比以前大），参考空间版，不容易点不到。打开三点菜单后里面的文字改小一点（16px 改 14.5px、行高收紧），一屏能看更多项；「我的」设置里的文字保持原大小不变"],
   ["0.0.29","收藏、历史、排序：历史页顶部按这个顺序排三个按钮（收藏/历史带数量，当前看的那个高亮）。点「⭐收藏」收藏了的标题集中在这里管理——列表显示标题名、分类和短语条数（置顶的带 📌），点「打开」跳回标题页定位到该标题并展开，点「取消收藏」只移出收藏、标题和短语不删；顶部搜索框在收藏里按标题/分类/短语标题搜，也可全部取消收藏（先确认）。点「历史」回复制历史列表。在收藏里点「排序▾」可选按标题页顺序/按名称/按最近使用，在历史里仍是按时间/按字数+只看置顶。在标题 ⋮「⭐ 收藏标题」或标题页编辑多选批量收藏的标题都会出现在这里；还没有收藏时有说明去哪里收藏"],
   ["0.0.28","分类排固定：标题页分类这一排（模版、全部、常用、添加分类、分类▾）固定在顶栏下方，往下滑列表时这一排不消失、随时看得见当前分类（以前一滑就看不到上面是啥了）。固定位置按顶栏实际高度自动对齐，横竖屏/字号变化也不错位"],
@@ -883,6 +896,99 @@ function groupMatches(g,q){
     return nameMatches(p.title||"",q)||nameMatches(p.content||"",q);
   });
 }
+/* ---------- 按名称排序时的 ABCD 快速定位字母 ---------- */
+var ALPHA_LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
+var TITLE_INITIAL_OVERRIDES={"重庆":"C","长城":"C","长江":"C","长沙":"C","长春":"C","长治":"C","长兴":"C","长乐":"C","长汀":"C","长白":"C","长岛":"C","厦门":"X","乐清":"Y","乐昌":"Y","六安":"L","番禺":"P","铅山":"Y","单县":"S","重阳":"C"};
+function titleInitial(name){
+  var n=String(name||"").trim();
+  var ov=TITLE_INITIAL_OVERRIDES[n.slice(0,2)];
+  if(ov)return ov;
+  for(var i=0;i<n.length;i++){
+    var ch=n[i];
+    if(/[A-Za-z]/.test(ch))return ch.toUpperCase();
+    if(/[0-9]/.test(ch))return "#";
+    var py=pyMap()[ch];
+    if(py)return py[0].toUpperCase();
+    if(/[\u4e00-\u9fff]/.test(ch))return "#"; /* 拼音表没有的汉字归 # */
+    /* 空格、括号、引号等符号跳过，看下一个字 */
+  }
+  return "#";
+}
+function alphaIndexOn(){
+  return tab==="groups"&&catFilter!=="template"&&S.settings.groupSort==="name"&&!query&&!(multiEdit&&multiEdit.kind==="groups");
+}
+function alphaRailHTML(list){
+  if(!alphaIndexOn()||!list.length)return "";
+  var have={};
+  list.forEach(function(g){have[titleInitial(g.name)]=1});
+  return '<div class="alphaRail" id="alphaRail" aria-label="字母快速定位">'
+    +ALPHA_LETTERS.map(function(L){
+      return '<div class="alphaLetter'+(have[L]?"":" empty")+'" data-letter="'+L+'">'+L+"</div>";
+    }).join("")+"</div>";
+}
+function alphaJumpTo(letter){
+  var list=visibleGroups();if(!list.length)return;
+  var start=ALPHA_LETTERS.indexOf(letter),target=null;
+  /* 先找该字母第一条；没有就往后找最近有标题的字母；# 在最后，再没有就找 # */
+  for(var i=start;i<ALPHA_LETTERS.length&&!target;i++)
+    target=list.filter(function(g){return titleInitial(g.name)===ALPHA_LETTERS[i]})[0]||null;
+  if(!target)target=list.filter(function(g){return titleInitial(g.name)==="#"})[0]||list[list.length-1];
+  var card=document.querySelector('.groupCard[data-gid="'+target.id+'"]');if(!card)return;
+  var header=$("topHeader"),cat=document.querySelector(".catBar");
+  var offset=(header?header.offsetHeight:0)+(cat?cat.offsetHeight:0)+6;
+  var y=card.getBoundingClientRect().top+window.scrollY-offset;
+  window.scrollTo(0,Math.max(0,y));
+}
+function alphaSetActive(letter){
+  document.querySelectorAll(".alphaLetter").forEach(function(el){
+    el.classList.toggle("on",el.dataset.letter===letter);
+  });
+}
+function bindAlphaRail(){
+  var rail=$("alphaRail");
+  document.body.classList.toggle("alphaOn",!!rail);
+  if(!rail)return;
+  var bubble=$("alphaBubble"),scrubbing=false,lastLetter="";
+  function letterAt(clientY){
+    var r=rail.getBoundingClientRect();
+    var idx=Math.floor((clientY-r.top)/r.height*ALPHA_LETTERS.length);
+    idx=Math.max(0,Math.min(ALPHA_LETTERS.length-1,idx));
+    return ALPHA_LETTERS[idx];
+  }
+  function scrub(e){
+    var L=letterAt(e.clientY);
+    bubble.textContent=L;bubble.classList.add("open");
+    alphaSetActive(L);
+    if(L!==lastLetter){lastLetter=L;alphaJumpTo(L)}
+  }
+  rail.addEventListener("pointerdown",function(e){
+    e.preventDefault();scrubbing=true;lastLetter="";
+    try{rail.setPointerCapture(e.pointerId)}catch(err){}
+    scrub(e);
+  });
+  rail.addEventListener("pointermove",function(e){if(scrubbing){e.preventDefault();scrub(e)}});
+  function end(){scrubbing=false;bubble.classList.remove("open")}
+  rail.addEventListener("pointerup",end);
+  rail.addEventListener("pointercancel",end);
+}
+/* 自己上下滑列表时，字母条高亮当前滑到的首字母（只在按名称排序显示字母条时） */
+var alphaScrollTick=false;
+window.addEventListener("scroll",function(){
+  if(alphaScrollTick||!$("alphaRail"))return;
+  alphaScrollTick=true;
+  requestAnimationFrame(function(){
+    alphaScrollTick=false;
+    var rail=$("alphaRail");if(!rail)return;
+    var header=$("topHeader"),cat=document.querySelector(".catBar");
+    var line=(header?header.offsetHeight:0)+(cat?cat.offsetHeight:0)+10;
+    var cards=document.querySelectorAll(".groupCard"),cur=null;
+    cards.forEach(function(card){
+      if(card.getBoundingClientRect().top<=line)cur=card;
+    });
+    if(!cur&&cards.length)cur=cards[0];
+    if(cur){var g=findGroup(cur.dataset.gid);if(g)alphaSetActive(titleInitial(g.name))}
+  });
+},{passive:true});
 /* ---------- 导出备份 / 导入恢复 ---------- */
 /* 导出范围：all=全部导出（含闭眼标题/便签、历史、模版，自己备份）；
    open=只导出睁眼（分享用）：只含睁眼标题（短语/说明/照片/所用分类）和睁眼便签，
@@ -1609,6 +1715,7 @@ function renderGroups(){
       :"这个分类下还没有标题<br>添加时选这个分类，或在标题 ⋮ 里移动到分类");
     return h+'<div class="empty">'+emptyMsg+"</div>";
   }
+  h+=alphaRailHTML(list);
   list.forEach(function(g){
     h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+'" data-gid="'+g.id+'">';
     /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、分类、条数、（定位）、展开箭头、⋮ */
@@ -3258,7 +3365,7 @@ function openSortMenu(){
     title="标题排序";
     var sorts=[["manual","手动顺序（长按拖动）","标题按你长按拖动排好的顺序显示。\n在标题行长按约半秒后上下拖动，松手保存；向上/向下插入也会切到手动顺序，保证插入位置精确。"],
       ["recent","按最近使用","最近复制过的标题排在前面，常用的自动靠前。\n手动拖动的顺序不生效，改回「手动顺序」后恢复。"],
-      ["name","按标题","按标题文字顺序排列，找标题时规律固定。"],
+      ["name","按名称排序","按名称文字顺序排列，找标题时规律固定。\n选这个排序时右边显示 ABCD 快速定位字母条：手指在字母条上上下滑动，中间显示大字母并跳到该拼音首字母的第一条。"],
       ["created","按创建时间","按标题创建先后排列，新建的与旧的次序固定。"]];
     items.push({group:"排序方式（单选）"});
     sorts.forEach(function(x){items.push({label:x[1],help:x[2],checked:S.settings.groupSort===x[0],
@@ -3272,7 +3379,7 @@ function openSortMenu(){
     title="收藏排序";
     items.push({group:"排序方式（单选）"});
     [["group","按标题页顺序","收藏标题按标题页现在的顺序显示（置顶、收藏优先和标题页排序方式都算）。"],
-     ["name","按名称","收藏标题按标题文字顺序排列，置顶的仍在最前。"],
+     ["name","按名称排序","收藏标题按名称文字顺序排列，置顶的仍在最前。"],
      ["recent","按最近使用","最近复制过的收藏标题排在前面，置顶的仍在最前。"]].forEach(function(x){
       items.push({label:x[1],help:x[2],checked:(S.settings.favSort||"group")===x[0],
         fn:function(){S.settings.favSort=x[0];save();render();showToast("收藏排序已更新",true)}});
@@ -3292,7 +3399,7 @@ function openSortMenu(){
     var noteSorts=[["manual","手动顺序（长按拖动）","便签按长按拖动排好的顺序显示。置顶组最前、收藏组其次，组内手动顺序优先；不跨组拖，搜索时不拖。"],
       ["updated","按更新时间（新到旧）","最近编辑过的便签排在前面。置顶/收藏仍在前面，组内按更新时间排。"],
       ["created","按创建时间（新到旧）","新建的便签排在前面，编辑不会改变位置。"],
-      ["title","按标题","按便签标题文字顺序排列；没标题的按正文第一行算。"]];
+      ["title","按名称排序","按便签名称文字顺序排列；没标题的按正文第一行算。"]];
     items.push({group:"排序方式（单选）"});
     noteSorts.forEach(function(x){items.push({label:x[1],help:x[2]+"\n拖动或上移/下移会自动切回手动顺序。",checked:((S.settings.noteSort||"manual")===x[0]),
       fn:function(){S.settings.noteSort=x[0];save();render();showToast("便签排序已更新",true)}})});
@@ -3432,7 +3539,7 @@ var MANUAL=[
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
-  ["分类、排序、拖动","分类这一排 5 个缩小图标与上面 5 个按钮对齐：模版、全部、常用、添加分类、下拉式菜单，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示置顶/收藏），全部单独一个，点「添加分类」新建分类，下拉式菜单选其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。一级标题和二级短语右边的「⋮」三点已放大、点按范围加大，打开后的菜单文字改小一点。"],
+  ["分类、排序、拖动","分类这一排 5 个缩小图标与上面 5 个按钮对齐：模版、全部、常用、添加分类、下拉式菜单，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示置顶/收藏），全部单独一个，点「添加分类」新建分类，下拉式菜单选其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。选「按名称排序」时右边显示 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母）：手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母；自己滑列表时字母条高亮当前首字母；其它排序不显示。一级标题和二级短语右边的「⋮」三点已放大、点按范围加大，打开后的菜单文字改小一点。"],
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版，模板点顶部「＋添加」新建模版。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
@@ -3440,7 +3547,7 @@ var MANUAL=[
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
   ["底部三个按钮","撤销 / 清除 / 添加：清除点一下直接静默清掉（不弹确认、不弹提示），清错了点撤销恢复；但退出 App 后撤销失效。单条 ⋮ 删除不可撤销。添加可手动加一条历史。"],
-  ["收藏、历史、排序","历史页顶部按「收藏、历史、排序」排（收藏/历史带数量，当前看的那个高亮）：点「⭐收藏」收藏了的标题集中在这里管理，列表显示标题名、分类和短语条数，点「打开」跳回标题页定位到该标题并展开，点「取消收藏」只移出收藏、标题和短语不删，顶部搜索框在收藏里搜收藏标题，也可全部取消收藏（先确认）；点「历史」回复制历史。在收藏里「排序▾」可选按标题页顺序/按名称/按最近使用，在历史里是按时间/按字数+只看置顶。收藏标题在标题页：标题 ⋮「⭐ 收藏标题」，或顶部「编辑」多选后批量收藏。返回键在收藏里先回历史列表。"],
+  ["收藏、历史、排序","历史页顶部按「收藏、历史、排序」排（收藏/历史带数量，当前看的那个高亮）：点「⭐收藏」收藏了的标题集中在这里管理，列表显示标题名、分类和短语条数，点「打开」跳回标题页定位到该标题并展开，点「取消收藏」只移出收藏、标题和短语不删，顶部搜索框在收藏里搜收藏标题，也可全部取消收藏（先确认）；点「历史」回复制历史。在收藏里「排序▾」可选按标题页顺序/按名称排序/按最近使用，在历史里是按时间/按字数+只看置顶。收藏标题在标题页：标题 ⋮「⭐ 收藏标题」，或顶部「编辑」多选后批量收藏。返回键在收藏里先回历史列表。"],
   ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）和只看置顶在顶部「排序▾」下拉里选；暂停记录历史、删历史同时清剪贴板在「我的」→「历史页」里。复制敏感内容前可先暂停记录。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
@@ -3794,6 +3901,7 @@ function render(){
   $("histUndo").disabled=!histUndoSnapshot;
   syncHeaderH();
   fitMetaRows();
+  bindAlphaRail(); /* 按名称排序时绑定右侧 ABCD 字母条（其它情况只清 body 标记） */
   bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
   bindInlinePhotoDrag();
   scheduleMarquees();
