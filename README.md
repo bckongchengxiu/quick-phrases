@@ -1,12 +1,17 @@
-# 快捷短语 0.0.33（Android APK，正式版）
+# 快捷短语 0.0.34（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.33 的 versionCode 为 74（大于 0.0.32 的 73），
+包名（com.supercopy.app）与签名不变，0.0.34 的 versionCode 为 75（大于 0.0.33 的 74），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
-本地交付 APK 文件名：快捷短语_0.0.33.apk（中文名带版本号）。
+本地交付 APK 文件名：快捷短语_0.0.34.apk（中文名带版本号）。
+
+0.0.34 修复字母条间距：0.0.33 在 App 里字母条被撑得太长、
+滑到底才看见 I。这版总高固定 390px 且不超过屏高 57%，
+A–Z 和 # 全部在一屏内均分显示，能直接看到 Z；滑动时显示、
+不滑不显示、滑动定位和大字母提示照常。
 
 0.0.33 字母条按空间版比例：名称排序时右边 ABCD 快速定位字母条
 长度改成和空间版一样，总高 min(390px,57dvh)、字母均分，比
