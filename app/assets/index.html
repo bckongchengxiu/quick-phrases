@@ -323,14 +323,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.3"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=44; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.4"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=45; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "修复自动更新安装按钮：没允许安装时点「去开启安装权限」，在系统设置开启后返回 App，弹窗会自动变成「自动下载更新」按钮；更新包已下载好的会直接弹系统安装确认，不会再停在没有安装按钮的状态",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.2、数据不丢；打开 App 会自动检测到本版更新，也可手动更新"
+  "修复检测不到新版本：去掉原来 6 小时才查一次的限制（上次检测时间会随数据保留、跨版本不重置，刚查过就发新版时 6 小时内都查不到），现在每次打开 App 都检测最新版，回前台也会复查",
+  "整体设置「关于与版本」新增「检查更新」：点一下立即查，并明确提示已是最新版 / 发现新版本 / 检查失败原因；「手动更新」跳转 GitHub 保留",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.3、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.4","修复检测不到新版本（0.0.2 查不到 0.0.3）：根因是自动检测有 6 小时节流，且上次检测时间存在本地数据里、覆盖安装保留不重置——0.0.1 检测到 0.0.2 时记下时间，装上 0.0.2 后 6 小时内不再检测，期间发布的 0.0.3 就查不到。现去掉 6 小时节流：每次打开 App 必查、回前台复查（同一进程内 1 分钟防重复），请求不走缓存。整体设置「关于与版本」新增「检查更新」立即检测并明确反馈已是最新版/发现新版本/失败原因（网络、GitHub 限流、无安装包），手动更新跳转 GitHub 保留"],
   ["0.0.3","修复自动更新开启安装权限后没有安装按钮：更新弹窗改为按权限状态切换按钮——未允许安装时显示「去开启安装权限」，去系统设置开启后返回 App（回前台/弹窗重开/定时复查都会重新检测权限）自动变成「自动下载更新」；更新包已下载好的，开启权限返回后直接弹系统安装确认，取消安装后弹窗保留「立即安装更新」按钮可重试。下载带进度条、手动更新按钮不变"],
   ["0.0.2","标题设置新增一键展开所有说明/所有照片：标题页 ⋮「展开与收起」里点「一键展开所有说明」展开全部标题并露出所有短语说明，再点「一键收起所有说明」只收说明（标题保持展开）；照片同理。单条说明/照片的单击、双击展开方式不变"],
   ["0.0.1","正式版起点：版本号从 0.0.1 重新开始（versionCode 42，大于旧测试版 1.0.32 的 41，同签名可覆盖安装保数据；更新判断按 versionCode/发布顺序，不比版本号字符串，避免 0.0.1 被误判为低于 1.0.32）。新增推送更新：打开 App 时自动检测 GitHub Releases 最新版（节流、网络失败静默，设置可关），有新版提示并自动下载 APK，下载完弹系统安装确认（安卓不能静默安装，最后一步点确认）；整体设置「关于与版本」新增手动更新，点击跳转 GitHub Releases 页面，更新提示里手动更新与自动下载并列可选。正式版在 GitHub 公开仓库 bckongchengxiu/quick-phrases 的 Releases 发布"],
@@ -2566,7 +2568,8 @@ function dotsMenu(){
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
     items.push({group:"关于与版本"});
-    items.push({label:"自动检测更新",help:"打开：打开 App 时查 GitHub 最新版（每 6 小时最多查一次，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();dotsMenu()}});
+    items.push({label:"自动检测更新",help:"打开：每次打开 App 都查 GitHub 最新版（回前台也复查，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();dotsMenu()}});
+    items.push({label:"检查更新",help:"立即查 GitHub 最新版，不等自动检测。\n结果会明确提示：已是最新版、发现新版本（可自动下载或手动更新）、或检查失败的原因。\n当前版本 "+APP_VERSION+"（正式版）。",fn:function(){checkUpdateNow()}});
     items.push({label:"手动更新（打开 GitHub 下载）",help:"跳转 GitHub Releases 页面（github.com/bckongchengxiu/quick-phrases/releases），自己选最新版 APK 下载安装。\n当前版本 "+APP_VERSION+"（正式版）。覆盖安装同签名版本数据不丢；卸载会清除本地数据，卸载前先导出备份。",fn:function(){openUpdatePage()}});
     items.push({label:"查看最近更新（"+APP_VERSION+"）",help:"查看当前版本改了什么。换新版本后首次打开也会自动弹这个说明。",fn:function(){showUpdateNotesSheet()}});
     items.push({label:"历史更新版本信息",help:"从新到旧查看每个版本的功能变化记录。",fn:function(){showVersionHistorySheet()}});
@@ -3255,6 +3258,7 @@ window.__onAppResume=function(suppressed){
       lockCoverOnly=false;lockLocked=false;lockHiddenAt=0;hideLockPad();
     }
   }
+  if(!lockLocked&&typeof maybeCheckUpdate==="function")maybeCheckUpdate();
 };
 /* 非 App 环境（浏览器预览）用 visibilitychange 兜底；App 内以原生回调为准，
    避免选文件等系统弹窗把页面 hidden 时误锁 */
@@ -3403,26 +3407,59 @@ function isNewerRelease(tag,body){
   }
   return false;
 }
+var updateChecking=false,updateManualCheck=false,updateLastCheckAt=0;
+function startUpdateCheck(manual){
+  if(updateChecking){if(manual)showToast("正在检查更新…",true);return}
+  if(!(window.Android&&Android.checkUpdate)){
+    if(manual)showToast("检查更新失败：当前环境不支持，请点手动更新",true);return;
+  }
+  updateChecking=true;updateManualCheck=!!manual;updateLastCheckAt=Date.now();
+  S.settings.lastUpdateCheck=updateLastCheckAt;save();
+  try{Android.checkUpdate()}catch(e){
+    updateChecking=false;updateManualCheck=false;
+    if(manual)showToast("检查更新失败：无法发起检测，请点手动更新",true);
+  }
+}
 function maybeCheckUpdate(attempt){
   if(S.settings.autoUpdateCheck===false)return;
-  if(!(window.Android&&Android.checkUpdate))return;
+  if(updateChecking)return;
   if(typeof lockLocked!=="undefined"&&lockLocked){updateCheckPending=true;return}
-  var now=Date.now();
-  if(now-(S.settings.lastUpdateCheck||0)<6*3600*1000)return; /* 节流：6 小时最多查一次 */
+  /* 不再用持久化的 6 小时节流：上次检测时间随数据保留、跨版本不重置，
+     刚检测过就发布新版时会被挡住整整 6 小时（0.0.2 查不到 0.0.3 即因此）。
+     每次打开 App 必查；仅同一进程内 1 分钟防重复（回前台频繁触发时）。 */
+  if(updateLastCheckAt&&Date.now()-updateLastCheckAt<60*1000)return;
   attempt=attempt||0;
-  if(sheetOpen&&attempt<5){ /* 最近更新等弹窗开着时稍后再查，避免盖住弹窗 */
+  if(sheetOpen&&attempt<30){ /* 最近更新等弹窗开着时稍后再查，避免盖住弹窗 */
     setTimeout(function(){maybeCheckUpdate(attempt+1)},4000);return;
   }
   if(sheetOpen)return;
-  S.settings.lastUpdateCheck=now;save();
-  try{Android.checkUpdate()}catch(e){}
+  startUpdateCheck(false);
+}
+function checkUpdateNow(){
+  closeSheet();
+  showToast("正在检查更新…",true);
+  startUpdateCheck(true);
 }
 window.__onUpdateCheck=function(json){
-  if(!json)return; /* 网络失败静默 */
+  var manual=updateManualCheck;
+  updateChecking=false;updateManualCheck=false;
   var rel=null;
-  try{rel=JSON.parse(json)}catch(e){return}
-  if(!rel||!rel.apkUrl||!isNewerRelease(rel.tag,rel.body))return;
-  if(typeof lockLocked!=="undefined"&&lockLocked)return;
+  try{rel=json?JSON.parse(json):null}catch(e){rel=null}
+  if(!rel||rel.error||!rel.apkUrl){
+    if(manual){
+      var why=!rel?"网络不通或 GitHub 无响应"
+        :rel.error==="http_403"||rel.error==="http_429"?"GitHub 接口限流，稍后再试"
+        :rel.error==="no_apk"?"最新发布里没有 APK 安装包"
+        :rel.error?("请求失败（"+rel.error+"）"):"网络不通或 GitHub 无响应";
+      showToast("检查更新失败："+why+"，可点手动更新",true);
+    }
+    return; /* 自动检测失败静默 */
+  }
+  if(!isNewerRelease(rel.tag,rel.body)){
+    if(manual)showToast("已是最新版 "+APP_VERSION,true);
+    return;
+  }
+  if(typeof lockLocked!=="undefined"&&lockLocked){updateCheckPending=true;return}
   showUpdateSheet(rel);
 };
 function updateCanInstall(){
@@ -3614,7 +3651,7 @@ document.addEventListener("visibilitychange",function(){
 window.addEventListener("focus",function(){refreshUpdatePermission(true)});
 window.addEventListener("pageshow",function(){refreshUpdatePermission(true)});
 maybeShowUpdateNotes();
-setTimeout(function(){maybeCheckUpdate()},2500); /* 首次/每次打开检测更新（节流、静默） */
+setTimeout(function(){maybeCheckUpdate()},2500); /* 每次打开必查（失败静默） */
 </script>
 </body>
 </html>

@@ -359,8 +359,9 @@ public class MainActivity extends Activity {
 
         /**
          * 自动检测更新：查 GitHub Releases 最新版（公开仓库，免登录）。
-         * 结果经 window.__onUpdateCheck(jsonOrNull) 回调 JS：含 tag、说明、
-         * APK 下载地址；网络失败/无资产回调 null，JS 静默不打扰。
+         * 结果经 window.__onUpdateCheck(json) 回调 JS：成功含 tag、说明、
+         * APK 下载地址；失败含 error（http_403 限流/no_apk/network），
+         * 自动检测时 JS 静默，手动检查时 JS 明确提示原因。请求不走缓存。
          * 是否比当前新由 JS 按 versionCode 标记/发布顺序判断。
          */
         @JavascriptInterface
@@ -370,13 +371,19 @@ public class MainActivity extends Activity {
                 HttpURLConnection conn = null;
                 try {
                     URL url = new URL("https://api.github.com/repos/"
-                            + "bckongchengxiu/quick-phrases/releases/latest");
+                            + "bckongchengxiu/quick-phrases/releases/latest?t="
+                            + System.currentTimeMillis());
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(8000);
+                    conn.setUseCaches(false);
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setRequestProperty("Cache-Control", "no-cache");
                     conn.setRequestProperty("User-Agent", "quick-phrases-android");
-                    if (conn.getResponseCode() == 200) {
+                    int httpCode = conn.getResponseCode();
+                    if (httpCode != 200) {
+                        result = new JSONObject().put("error", "http_" + httpCode).toString();
+                    } else {
                         StringBuilder sb = new StringBuilder();
                         try (InputStream in = conn.getInputStream();
                              BufferedReader reader = new BufferedReader(
@@ -413,10 +420,16 @@ public class MainActivity extends Activity {
                             out.put("apkUrl", apkUrl);
                             out.put("apkName", apkName);
                             result = out.toString();
+                        } else {
+                            result = new JSONObject().put("error", "no_apk").toString();
                         }
                     }
                 } catch (Exception ignored) {
-                    result = null;
+                    try {
+                        result = new JSONObject().put("error", "network").toString();
+                    } catch (Exception e2) {
+                        result = null;
+                    }
                 } finally {
                     if (conn != null) conn.disconnect();
                 }
