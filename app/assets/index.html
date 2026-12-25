@@ -409,12 +409,13 @@ var APP_VERSION_CODE=57; /* 与 AndroidManifest versionCode 一致，更新判�
 var UPDATE_NOTES=[
   "「我的」页上半部分做小巧了：顶部头像、名称、版本和数量概览都缩小，不占地方",
   "设置分类按钮不再一排横向滑动，改成固定两排（每排三个）一屏看全：标题页、历史页、便签页、通用复制、数据与安全、关于",
+  "导入导出完成时明确提醒：导出完成弹框写明范围和标题/短语/便签等数量与文件名；导入完成弹框写明新增、替换、跳过数量；失败也弹框说明原因",
   "点分类只显示这一类设置，每项小字说明、长按看使用说明不变",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.15、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.16","「我的」页上半部分小巧化：顶部头像、名称、版本说明和数量概览（标题/历史/便签/模版）整体缩小、间距收紧；设置分类按钮不再一排横向滑动，改固定两排网格（每排三个：标题页/历史页/便签页、通用复制/数据与安全/关于）一屏看全，不用左右滑找。点分类只显示这一类、概览点跳页、每项小字说明与长按使用说明不变"],
+  ["0.0.16","「我的」页上半部分小巧化：顶部头像、名称、版本说明和数量概览（标题/历史/便签/模版）整体缩小、间距收紧；设置分类按钮不再一排横向滑动，改固定两排网格（每排三个：标题页/历史页/便签页、通用复制/数据与安全/关于）一屏看全，不用左右滑找。点分类只显示这一类、概览点跳页、每项小字说明与长按使用说明不变。导入导出完成时明确提醒：导出完成弹框写明范围（只导出睁眼/全部、是否加密）、标题/短语/分类/模版/便签/历史数量与文件名，取消导出也有提示；导入完成弹框写明合并新增/按备份替换/重复跳过数量（覆盖导入写明恢复后的数量）；导入导出失败弹框说明原因（文件无效、空间不足、加密失败等），原数据保留"],
   ["0.0.15","标题页、便签页编辑多选：顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式，标题/便签前面出现圆圈勾选，点选多条（编辑时点卡片只勾选、不展开/不打开/不拖动/不触发眼睛和 ⋮），底部操作条显示已选数量，可全选/反选（按当前搜索/分类下看得见的条目）、批量复制（标题复制标题名+下面短语「短语标题：内容」，便签复制标题+正文，多条空行隔开，记入历史）、批量置顶/取消置顶、收藏/取消收藏、睁眼/闭眼（菜单二选一）、批量删除（先确认、写明数量），标题还可批量移动分类（含未分类和新增分类并移入）。点顶部「完成」/底部「完成」/切换页面/返回键退出编辑恢复正常"],
   ["0.0.14","「我的」页参考空间版重排、更好找：顶部数量概览（标题/历史/便签/模版个数）点一下跳到对应页（模版打开模版管理）；全部设置改分类切换——标题页（排序与优先/搜索/分类与模版/展开与收起/分割线样式）、历史页（排序与显示/记录/清理）、便签页（新建/排序方式）、通用复制（一键粘贴/已复制提示/自动滚动/复制最后一条回顶部）、数据与安全（一键全部睁眼/闭眼、导出备份、导入备份、安全锁屏）、关于（使用说明书、自动检测更新、检查更新、手动更新、最近更新、历史版本信息），点分类只显示这一类、当前分类打勾高亮，不再六张折叠卡堆一起找。每项设置带小字说明，长按看详细使用说明和当前状态不变。展开/收起全部、一键展开所有说明/照片点后自动回标题页看效果，清空历史确认后自动回历史页，切页自动回顶部。设置项一个不少、功能/勾选状态/持久化与备份格式不变"],
   ["0.0.13","导入同标题替换选择：合并导入时遇到和自己同标题的内容，导入前先列出同标题数量（标题几个、便签几条，内容完全相同的重复不算），有多条同名逐条确认选择，也可一键「全部同上」统一选择——按备份内容替换我的（整条换成备份的短语/说明/照片/分类，位置不变）、保留我的合并（标题短语并进来去重；便签保留我的、备份另存一条并标「（导入）」）、跳过同标题（不导入这条，其他内容照常合并）。默认保留我的合并，和以前一样安全。眼睛隐私规则保持：我的或备份任一为闭眼，替换或合并后都保持闭眼，替换不会把闭眼隐私睁开。覆盖导入、加密备份解密后合并、设置不覆盖等原有规则不变"],
@@ -864,19 +865,37 @@ function exportDataForScope(scope){
 function backupPayloadJson(scope){
   return JSON.stringify({app:"quick-phrases",backupVersion:1,exportScope:scope==="open"?"open-eyes-only":"all",exportedAt:new Date().toISOString(),data:exportDataForScope(scope)});
 }
-function doExportFile(json,namePrefix){
+var pendingExportInfo=null; /* 本次导出范围/数量，等保存结果回来弹完成提醒 */
+function exportCountsText(c){
+  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模版 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条";
+}
+function showResultSheet(title,body){
+  openSheet("<h2>"+esc(title)+"</h2><p>"+body+"</p>"
+    +'<div class="btnRow"><button class="btn pri" id="resultOk">知道了</button></div>');
+  sheetDismiss=closeSheet;
+  $("resultOk").onclick=closeSheet;
+}
+function doExportFile(json,namePrefix,scope,encrypted){
   var d=new Date(),p=function(n){return (n<10?"0":"")+n};
   var name=namePrefix+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json";
+  pendingExportInfo={scope:scope,encrypted:!!encrypted,name:name,
+    counts:backupCounts(exportDataForScope(scope))};
   if(window.Android&&Android.exportBackup){
-    if(Android.exportBackup(json,name))return;
+    if(Android.exportBackup(json,name))return; /* 保存完原生回调 __onExportDone 弹完成提醒 */
+    pendingExportInfo=null;
+    showResultSheet("导出失败","没能打开保存位置，备份没有导出。请重试，或换一个保存位置。");
+    return;
   }
   /* 非 App 环境兜底：浏览器下载 */
   try{
     var a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));
     a.download=name;a.click();
-    showToast("备份已导出",true);
-  }catch(e){showToast("导出失败",true)}
+    window.__onExportDone(true);
+  }catch(e){
+    pendingExportInfo=null;
+    showResultSheet("导出失败","备份没有导出成功，请重试。");
+  }
 }
 /* 备份加密：AES-GCM + PBKDF2-HMAC-SHA256（210000 次，随机盐/IV）。
    App 内走原生加密；非 App 环境走 WebCrypto，同信封格式可互相解密。
@@ -963,7 +982,7 @@ function exportFormatSheet(scope){
     +'<button class="btn sec" id="expBack">返回选范围</button></div>');
   sheetDismiss=closeSheet;
   $("expBack").onclick=exportBackup;
-  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(scope),openOnly?"快捷短语分享-只含睁眼":"快捷短语备份")};
+  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(scope),openOnly?"快捷短语分享-只含睁眼":"快捷短语备份",scope,false)};
   $("expEnc").onclick=function(){encryptedExportSheet(scope)};
 }
 function encryptedExportSheet(scope){
@@ -984,13 +1003,20 @@ function encryptedExportSheet(scope){
     if(p1!==p2){$("encErr").textContent="两次输入的密码不一致";return}
     closeSheet();showToast("正在加密备份…",true);
     encryptBackupText(backupPayloadJson(scope),p1,function(env){
-      if(!env){showToast("加密失败，请重试",true);return}
-      doExportFile(env,openOnly?"快捷短语加密分享-只含睁眼":"快捷短语加密备份");
+      if(!env){showResultSheet("导出失败","加密没有成功，备份没有导出。请重试。");return}
+      doExportFile(env,openOnly?"快捷短语加密分享-只含睁眼":"快捷短语加密备份",scope,true);
     });
   };
 }
 window.__onExportDone=function(ok){
-  showToast(ok?"备份已保存":"已取消导出",true);
+  var info=pendingExportInfo;pendingExportInfo=null;
+  if(!ok){showToast("已取消导出，备份没有保存",true);return}
+  if(!info){showResultSheet("✅ 导出完成","备份已保存。");return}
+  showResultSheet("✅ 导出完成",
+    (info.scope==="open"?"只导出睁眼（分享用，闭眼隐私、历史、模版没带）":"全部导出（含闭眼标题/便签）")
+    +(info.encrypted?"，已加密":"")
+    +"。<br>文件里有："+exportCountsText(info.counts)
+    +"。<br>文件名："+esc(info.name));
 };
 function importBackup(){
   if(window.Android&&Android.importBackup){Android.importBackup();return}
@@ -1015,7 +1041,7 @@ window.__onImportBackup=function(json){
     var data=parsed&&parsed.data?parsed.data:parsed;
     chooseImportMode(data);
   }catch(e){
-    showToast("导入失败：不是有效的快捷短语备份文件",true);
+    showResultSheet("导入失败","不是有效的快捷短语备份文件，导入没有完成，原数据没有改动。请选择快捷短语导出的备份文件重试。");
   }
 };
 function promptDecryptImport(env){
@@ -1063,7 +1089,7 @@ function backupCounts(data){
 }
 /* 选文件（加密的先解密）后选导入方式：合并保留自己的内容，覆盖替换全部 */
 function chooseImportMode(data){
-  if(!validBackupData(data)){showToast("导入失败：不是有效的快捷短语备份文件",true);return}
+  if(!validBackupData(data)){showResultSheet("导入失败","不是有效的快捷短语备份文件，导入没有完成，原数据没有改动。请选择快捷短语导出的备份文件重试。");return}
   var c=backupCounts(data);
   var conflicts=findImportConflicts(data);
   var cg=conflicts.filter(function(x){return x.kind==="group"}).length;
@@ -1368,13 +1394,17 @@ function applyImportedData(data,mode,choices){
     (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
     normalizeCategories();normalizeTemplates();normalizeNotes();clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";$("search").value="";
-    if(!save()){S=before;save();showToast("导入失败：本地空间不足，原数据已保留",true);return}
+    if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
     tab="groups";closeSheet();render();
-    if(stats)showToast("合并完成：新增标题 "+stats.groups+"、短语 "+stats.phrases+"、便签 "+stats.notes+"、历史 "+stats.history+(stats.replaced?"，按备份替换同标题 "+stats.replaced+" 条":"")+"，重复/跳过 "+stats.skipped+" 条",true);
-    else showToast("备份已导入恢复",true);
+    if(stats)showResultSheet("✅ 导入完成（合并导入）",
+      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模版 "+stats.templates+" 个、便签 "+stats.notes+" 条、历史 "+stats.history+" 条"
+      +(stats.replaced?"；按备份替换同标题 "+stats.replaced+" 条":"")
+      +"；重复/跳过 "+stats.skipped+" 条。自己原有的内容保留，设置没有被覆盖。");
+    else showResultSheet("✅ 导入完成（覆盖导入）",
+      "已用备份替换全部数据。现在有："+exportCountsText(backupCounts(S))+"。");
   }catch(e){
     if(before){S=before}
-    showToast("导入失败：不是有效的快捷短语备份文件",true);
+    showResultSheet("导入失败","不是有效的快捷短语备份文件，导入没有完成，原数据没有改动。请选择快捷短语导出的备份文件重试。");
   }
 };
 /* ---------- groups ---------- */
