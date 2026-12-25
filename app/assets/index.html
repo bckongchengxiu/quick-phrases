@@ -27,13 +27,13 @@ button:active{transform:scale(.97)}
 header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;padding:16px 16px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 22px rgba(10,107,124,.35)}
 .hrow{display:flex;align-items:center;gap:6px;margin-top:12px}
 header.noSearch .hrow{margin-top:0}
-.hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn{white-space:nowrap}
+.hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn,.hbtn.favBtn,.hbtn.histBtn{white-space:nowrap}
 .hrow .hbtn{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px}
 h1{font-size:20px;margin:0;flex:1;min-width:0;white-space:nowrap;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
 .hbtn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
 .hbtn.addBtn{font-weight:700;background:rgba(255,255,255,.34);white-space:nowrap}
 .hbtn.editBtn{white-space:nowrap}
-.hbtn.editBtn.on{background:#fff;color:var(--pri);font-weight:750}
+.hbtn.editBtn.on,.hbtn.favBtn.on,.hbtn.histBtn.on{background:#fff;color:var(--pri);font-weight:750}
 body.multi-edit{padding-bottom:300px}
 .selCheck{flex:none;width:26px;height:26px;margin-right:10px;border:2px solid var(--line2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;background:var(--card)}
 .selCheck.on{background:var(--pri-grad);border-color:transparent}
@@ -104,6 +104,13 @@ main{padding:14px 12px 6px}
 .catRow .nm{flex:1;font-size:16px;font-weight:600;word-break:break-all}
 .catRow button{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:6px 12px;font-size:13.5px}
 .catRow button.danger{color:var(--danger)}
+/* 历史页「我的收藏」管理收藏标题 */
+.favRow{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.favRow .favMain{flex:1;min-width:0}
+.favRow .favName{font-size:16px;font-weight:650;word-break:break-all}
+.favRow .favMeta{color:var(--muted);font-size:12.5px;margin-top:3px;word-break:break-all}
+.favRow button{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--pri);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:650}
+.favRow button.danger{color:var(--danger)}
 .count{flex:none;color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--soft2);border-radius:999px;padding:3px 9px}
 .pin{color:var(--gold);font-size:13px}
 .menuBtn{background:none;border:0;font-size:20px;color:var(--sub);padding:4px 8px;line-height:1;border-radius:50%}
@@ -353,6 +360,8 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
   <div class="hrow">
     <button class="hbtn addBtn" id="topAddBtn">＋添加</button>
     <button class="hbtn editBtn" id="topEditBtn" style="display:none">编辑</button>
+    <button class="hbtn favBtn" id="topFavBtn" style="display:none">⭐收藏</button>
+    <button class="hbtn histBtn" id="topHistBtn" style="display:none">历史</button>
     <button class="hbtn sortBtn" id="topSortBtn" style="display:none">排序▾</button>
     <button class="hbtn dividerBtn" id="topDividerBtn" style="display:none">分割线▾</button>
     <button class="hbtn expandBtn" id="topExpandBtn" style="display:none">展开▾</button>
@@ -410,14 +419,15 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.28"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=69; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.29"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=70; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "分类这一排（模版、全部、常用、添加分类、分类▾）固定在顶部：往下滑列表时这一排不消失，随时看得见现在在哪个分类",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.27、数据不丢"
+  "历史页顶部按「收藏、历史、排序」排：点「⭐收藏」看收藏了的标题并管理（点「打开」跳到标题页定位展开，点「取消收藏」移出收藏、标题本身不删，收藏多了可搜索，也可全部取消收藏），点「历史」回复制历史，「排序▾」按当前看的是收藏还是历史分别排序",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.28、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.29","收藏、历史、排序：历史页顶部按这个顺序排三个按钮（收藏/历史带数量，当前看的那个高亮）。点「⭐收藏」收藏了的标题集中在这里管理——列表显示标题名、分类和短语条数（置顶的带 📌），点「打开」跳回标题页定位到该标题并展开，点「取消收藏」只移出收藏、标题和短语不删；顶部搜索框在收藏里按标题/分类/短语标题搜，也可全部取消收藏（先确认）。点「历史」回复制历史列表。在收藏里点「排序▾」可选按标题页顺序/按名称/按最近使用，在历史里仍是按时间/按字数+只看置顶。在标题 ⋮「⭐ 收藏标题」或标题页编辑多选批量收藏的标题都会出现在这里；还没有收藏时有说明去哪里收藏"],
   ["0.0.28","分类排固定：标题页分类这一排（模版、全部、常用、添加分类、分类▾）固定在顶栏下方，往下滑列表时这一排不消失、随时看得见当前分类（以前一滑就看不到上面是啥了）。固定位置按顶栏实际高度自动对齐，横竖屏/字号变化也不错位"],
   ["0.0.27","模板内容可留空：分类选择里的「模版分类」改名为「模板」。填写模版时判断所选分类——如果选择的是模板，要复制的内容（内容框）可以留空，毕竟是模板，添加新的/覆盖都允许空内容保存（主标题和每条标题框仍不能为空）；不是模板（选其它分类/未分类保存添加信息）时要复制的内容不能留空，空着会拦住、提示第几条并定位，用的时候不能复制空信息。填写页内容标签和提示随所选分类同步切换说明；新建/编辑模版的内容框可留空不变"],
   ["0.0.26","填写模版两个问题修复：分类选择里可以选模板——选其它分类/未分类时按钮是「保存，添加信息」，保存后在标题页添加信息、模版恢复原样；选了模板后按钮改成「添加模版」，点它再选择添加新的还是覆盖：添加新的把填写内容另存为一个新模版（同名自动加序号，原模版不动），覆盖把当前这个模版换成填写的主标题和内容，两种都只存进模板、不在标题页添加信息，选择时可取消返回继续填写。填写模版、编辑/新建模版、套用此模版都取消显示说明那一行（布局和代码都去掉该行，模版列表也不再显示说明，旧说明数据保留、不再显示）。填写校验不变：主标题和每条标题框/内容框都不能为空"],
@@ -481,7 +491,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group"}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -539,7 +549,7 @@ function normalizeNotes(){
 }
 normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-var tab="groups", query="", expanded={}, symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
+var tab="groups", query="", expanded={}, histView="history", /* 历史页顶部顺序：收藏、历史、排序；histView=fav 看收藏标题，=history 看复制历史 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模版），all=全部（不显示模版），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模版） */
 var EXPAND_KEY="supercopy_expand_v1";
@@ -756,6 +766,7 @@ window.__onBack=function(){
   if($("photoViewer").classList.contains("open")){closePhotoViewer();return true}
   if(sheetOpen){dismissSheet();return true}
   if(multiEdit){multiEdit=null;render();return true}
+  if(tab==="history"&&histView==="fav"){histView="history";query="";$("search").value="";window.scrollTo(0,0);render();return true}
   if(tab!=="groups"){tab="groups";window.scrollTo(0,0);render();return true}
   var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
   if(hasExpanded){expanded={};render();return true}
@@ -2689,6 +2700,7 @@ function fmtTime(ts){var d=new Date(ts),now=new Date();var p=function(n){return 
   if(d.toDateString()===now.toDateString())return "今天 "+hm;
   return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm}
 function renderHistory(){
+  if(histView==="fav")return renderFavorites();
   var list=S.history.filter(function(h){return(!query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0)&&(!S.settings.onlyPin||h.pin)});
   if(S.settings.historySort==="len")list=list.slice().sort(function(a,b){return b.text.length-a.text.length});
   else list=list.slice().sort(function(a,b){return b.ts-a.ts});
@@ -2709,6 +2721,42 @@ function historyMenu(id){
     {label:it.pin?"取消置顶":"置顶",fn:function(){it.pin=!it.pin;save();render()}},
     {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？",function(){S.history.splice(idx,1);maybeClearClipboard();save();render()})}}
   ]);
+}
+/* ---------- 收藏（历史页顶部「收藏、历史、排序」）：集中管理收藏的标题 ---------- */
+function favoriteGroups(){
+  var favs=sortedGroups().filter(function(g){return !!g.fav});
+  var mode=S.settings.favSort||"group";
+  if(mode==="name")favs=favs.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"zh")});
+  else if(mode==="recent")favs=favs.slice().sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0)});
+  if(mode!=="group")favs.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)}); /* 置顶的收藏仍在最前 */
+  return favs;
+}
+function renderFavorites(){
+  var favs=favoriteGroups();
+  var q=query.trim().toLowerCase();
+  var list=favs.filter(function(g){
+    if(!q)return true;
+    var cat=g.catId&&findCategory(g.catId)?findCategory(g.catId).name:"未分类";
+    var hay=(g.name+" "+cat+" "+(g.phrases||[]).map(function(x){return x.title||""}).join(" ")).toLowerCase();
+    return hay.indexOf(q)>=0;
+  });
+  var h='<div class="hint" style="margin:0 2px 10px">⭐ 收藏了的标题都在这里管理（共 '+favs.length+' 个）：点「打开」跳到标题页定位并展开，点「取消收藏」只移出收藏，标题和短语不删。顶部搜索框可搜收藏标题。</div>';
+  if(!favs.length)
+    return h+'<div class="empty">还没有收藏的标题<br>在标题页点标题 ⋮「⭐ 收藏标题」，<br>或点顶部「编辑」多选后批量收藏，<br>收藏后就会出现在这里</div>';
+  if(!list.length)
+    return h+'<div class="empty">没有搜到这个收藏标题<br>双击顶部搜索框可清空</div>';
+  list.forEach(function(g){
+    var cat=g.catId&&findCategory(g.catId)?findCategory(g.catId).name:"未分类";
+    var cnt=(g.phrases||[]).filter(function(x){return x.type!=="divider"}).length;
+    h+='<div class="favRow" data-fav-row="'+g.id+'">'
+      +'<div class="favMain"><div class="favName">⭐ '+esc(g.name||"（主标题为空）")+(g.pin?' <span class="pin">📌</span>':"")+'</div>'
+      +'<div class="favMeta">'+esc(cat)+" · "+cnt+' 条短语</div></div>'
+      +'<button type="button" data-act="favOpen" data-gid="'+g.id+'">打开</button>'
+      +'<button type="button" class="danger" data-act="favOff" data-gid="'+g.id+'">取消收藏</button></div>';
+  });
+  if(favs.length>1)
+    h+='<button class="addPhraseBtn" style="border-color:#efc4c2;color:var(--danger)" data-act="favOffAll">全部取消收藏（'+favs.length+' 个标题，标题保留）</button>';
+  return h;
 }
 function addHistorySheet(){
   openSheet('<h2>添加历史</h2><label class="lab">文本内容</label><textarea id="ahText" maxlength="20000" placeholder="粘贴或输入文本"></textarea>'
@@ -3219,6 +3267,15 @@ function openSortMenu(){
       fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();openSortMenu()}});
     items.push({label:"收藏优先",help:"打开：收藏的标题排在普通标题前面（在置顶之后）。\n关闭：收藏星标保留，但不再靠前。",checked:S.settings.favFirst!==false,keepOpen:true,
       fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();render();openSortMenu()}});
+  }else if(tab==="history"&&histView==="fav"){
+    title="收藏排序";
+    items.push({group:"排序方式（单选）"});
+    [["group","按标题页顺序","收藏标题按标题页现在的顺序显示（置顶、收藏优先和标题页排序方式都算）。"],
+     ["name","按名称","收藏标题按标题文字顺序排列，置顶的仍在最前。"],
+     ["recent","按最近使用","最近复制过的收藏标题排在前面，置顶的仍在最前。"]].forEach(function(x){
+      items.push({label:x[1],help:x[2],checked:(S.settings.favSort||"group")===x[0],
+        fn:function(){S.settings.favSort=x[0];save();render();showToast("收藏排序已更新",true)}});
+    });
   }else if(tab==="history"){
     title="历史排序";
     items.push({group:"排序方式（单选）"});
@@ -3382,6 +3439,7 @@ var MANUAL=[
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
   ["底部三个按钮","撤销 / 清除 / 添加：清除点一下直接静默清掉（不弹确认、不弹提示），清错了点撤销恢复；但退出 App 后撤销失效。单条 ⋮ 删除不可撤销。添加可手动加一条历史。"],
+  ["收藏、历史、排序","历史页顶部按「收藏、历史、排序」排（收藏/历史带数量，当前看的那个高亮）：点「⭐收藏」收藏了的标题集中在这里管理，列表显示标题名、分类和短语条数，点「打开」跳回标题页定位到该标题并展开，点「取消收藏」只移出收藏、标题和短语不删，顶部搜索框在收藏里搜收藏标题，也可全部取消收藏（先确认）；点「历史」回复制历史。在收藏里「排序▾」可选按标题页顺序/按名称/按最近使用，在历史里是按时间/按字数+只看置顶。收藏标题在标题页：标题 ⋮「⭐ 收藏标题」，或顶部「编辑」多选后批量收藏。返回键在收藏里先回历史列表。"],
   ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）和只看置顶在顶部「排序▾」下拉里选；暂停记录历史、删历史同时清剪贴板在「我的」→「历史页」里。复制敏感内容前可先暂停记录。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
@@ -3709,22 +3767,28 @@ var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜�
 function syncHeaderH(){var h=$("topHeader");if(h)document.documentElement.style.setProperty("--headerH",h.offsetHeight+"px")}
 function render(){
   persistExpand();
-  $("search").placeholder=PLACE[tab];
+  $("search").placeholder=(tab==="history"&&histView==="fav")?"搜索收藏的标题（双击清空）":PLACE[tab];
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
   $("topHeader").classList.toggle("noSearch",tab==="mine");
+  $("topFavBtn").style.display=tab==="history"?"":"none";
+  $("topHistBtn").style.display=tab==="history"?"":"none";
+  $("topFavBtn").textContent="⭐收藏"+(favoriteGroups().length?" "+favoriteGroups().length:"");
+  $("topHistBtn").textContent="历史"+(S.history.length?" "+S.history.length:"");
+  $("topFavBtn").classList.toggle("on",histView==="fav");
+  $("topHistBtn").classList.toggle("on",histView!=="fav");
   $("topSortBtn").style.display=((tab==="groups"&&catFilter!=="template")||tab==="history"||tab==="notes")?"":"none";
   $("topDividerBtn").style.display=((tab==="groups"&&catFilter!=="template")||tab==="notes")?"":"none";
   $("topExpandBtn").style.display=(tab==="groups"&&catFilter!=="template")?"":"none";
   $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():tab==="mine"?renderMine():renderSymbols();
   if(tab==="symbols")bindSymbols();
   if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
-  $("fab").style.display=tab==="history"?"":"none";
+  $("fab").style.display=(tab==="history"&&histView!=="fav")?"":"none";
   $("topAddBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
   renderMultiBar();
-  $("histClear").style.display=tab==="history"?"":"none";
-  $("histUndo").style.display=tab==="history"?"":"none";
+  $("histClear").style.display=(tab==="history"&&histView!=="fav")?"":"none";
+  $("histUndo").style.display=(tab==="history"&&histView!=="fav")?"":"none";
   $("histClear").disabled=!S.history.length;
   $("histUndo").disabled=!histUndoSnapshot;
   syncHeaderH();
@@ -3749,9 +3813,11 @@ function bindInlinePhotoDrag(){
   });
 }
 document.querySelectorAll("nav button").forEach(function(b){
-  b.onclick=function(){multiEdit=null;tab=b.dataset.tab;query="";$("search").value="";window.scrollTo(0,0);render()};
+  b.onclick=function(){multiEdit=null;tab=b.dataset.tab;histView="history";query="";$("search").value="";window.scrollTo(0,0);render()};
 });
 $("topDividerBtn").onclick=function(){openDividerMenu()};
+$("topFavBtn").onclick=function(){if(histView!=="fav"){histView="fav";query="";$("search").value="";window.scrollTo(0,0);render()}};
+$("topHistBtn").onclick=function(){if(histView!=="history"){histView="history";query="";$("search").value="";window.scrollTo(0,0);render()}};
 $("topSortBtn").onclick=function(){openSortMenu()};
 $("topExpandBtn").onclick=function(){openExpandMenu()};
 $("search").addEventListener("input",function(){query=this.value.trim();render()});
@@ -3858,6 +3924,9 @@ $("main").addEventListener("click",function(e){
   else if(act==="addDivider"){dividerSheet(gid,null)}
   else if(act==="copySymbol"){doCopy(el.dataset.sym,null,{noAccum:true})} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
   else if(act==="hmenu"){e.stopPropagation();historyMenu(el.dataset.id)}
+  else if(act==="favOpen"){var gf=findGroup(gid);if(gf){expanded[gid]=true;locateGroup(gid)}}
+  else if(act==="favOff"){var go=findGroup(gid);if(go){go.fav=false;S.settings.exactOrder=false;save();render();showToast("已取消收藏「"+(go.name||"")+"」，标题保留",true)}}
+  else if(act==="favOffAll"){var favs=favoriteGroups();confirmSheet("把 "+favs.length+" 个标题全部取消收藏？标题和短语都保留，只是不再收藏。",function(){favs.forEach(function(g){g.fav=false});S.settings.exactOrder=false;save();render();showToast("已全部取消收藏，标题保留",true)})}
 });
 /* ---------- long-press drag reorder (with resistance) ----------
    NOTE: use touch events, not pointer events. Without touch-action:none the
