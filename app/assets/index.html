@@ -323,14 +323,15 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.5"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=46; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.6"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=47; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "APK 文件名改中文命名、不带版本号：下载的安装包统一叫「快捷短语.apk」（GitHub Release 资产同步改名，自动更新兼容新旧资产名，旧版也能正常检测下载）",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.4、数据不丢"
+  "空内容也可以保存：一级标题（标题名）不为空就能保存；二级标题（短语标题）不为空时，即使要复制的内容为空也能保存（新增、连续添加、完成、编辑、模版都一样）。空内容点复制无响应，不复制、不提示、不记历史；排序、拖动、插入、编辑、删除等位置功能照常",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.5、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.6","空内容也可以保存：一级标题（标题名）不为空就能保存；二级标题（短语标题）不为空时，即使要复制的内容为空也能保存，新增标题带短语行、新增短语的完成/保存并继续添加/加分割线、编辑短语、模版短语行都同步。空内容点复制无响应（不复制、不提示、不记历史、不触发复制后滚动），排序、长按拖动、插入、编辑、删除、收藏置顶等位置功能正常；短语标题和内容都为空仍不保存"],
   ["0.0.5","APK 文件名改中文命名、不带版本号：安装包统一叫「快捷短语.apk」，GitHub Release 资产同步改名；自动更新优先匹配「快捷短语.apk」、兼容旧资产名 super-copy-版本号.apk，旧版检测下载不受影响"],
   ["0.0.4","修复检测不到新版本（0.0.2 查不到 0.0.3）：根因是自动检测有 6 小时节流，且上次检测时间存在本地数据里、覆盖安装保留不重置——0.0.1 检测到 0.0.2 时记下时间，装上 0.0.2 后 6 小时内不再检测，期间发布的 0.0.3 就查不到。现去掉 6 小时节流：每次打开 App 必查、回前台复查（同一进程内 1 分钟防重复），请求不走缓存。整体设置「关于与版本」新增「检查更新」立即检测并明确反馈已是最新版/发现新版本/失败原因（网络、GitHub 限流、无安装包），手动更新跳转 GitHub 保留"],
   ["0.0.3","修复自动更新开启安装权限后没有安装按钮：更新弹窗改为按权限状态切换按钮——未允许安装时显示「去开启安装权限」，去系统设置开启后返回 App（回前台/弹窗重开/定时复查都会重新检测权限）自动变成「自动下载更新」；更新包已下载好的，开启权限返回后直接弹系统安装确认，取消安装后弹窗保留「立即安装更新」按钮可重试。下载带进度条、手动更新按钮不变"],
@@ -454,6 +455,7 @@ function writeClipboard(text){
    在别处粘贴一次同时粘出多条；符号复制不累积（单符号直接覆盖）。
    清空方式：标题页累积条点「清空」，或关闭开关自动清空。 */
 function doCopy(text,after,opts){
+  if(text==null||!String(text).trim())return; /* 空内容点复制无响应：不复制、不提示、不记历史 */
   if(S.settings.onePaste&&!(opts&&opts.noAccum)){
     pasteAccum.push(text);
     writeClipboard(pasteAccum.join("\n"));
@@ -1101,7 +1103,7 @@ function addGroupSheet(insertAt,insertLabel){
   function doSaveGroup(){
     var name=$("gName").value.trim();if(!name){showToast("请先填标题",true);return false}
     var rows=$("sheet").querySelectorAll(".phraseRow"),phrases=[];
-    rows.forEach(function(r){var t=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;if(c.trim())phrases.push({id:uid(),title:t,text:c,pin:false})});
+    rows.forEach(function(r){var t=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;if(t||c.trim())phrases.push({id:uid(),title:t,text:c,pin:false})});
     var catId=$("gCat")?$("gCat").value:"";
     if(insertAt!=null){
       var ng={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
@@ -1167,8 +1169,8 @@ function addPhraseSheet(gid,count,insertAt,insertLabel){
   };
   function finishAddPhrase(){
     var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
-    if(!c.trim()){
-      if(t||noteVal()||photosData.length){showToast("内容不能为空，填上内容再点完成",true);sheetDismiss=finishAddPhrase;return}
+    if(!t&&!c.trim()){
+      if(noteVal()||photosData.length){showToast("短语标题和内容不能都为空，填上短语标题再点完成",true);sheetDismiss=finishAddPhrase;return}
       closeSheet();render();return;
     }
     putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});save();
@@ -1179,7 +1181,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel){
   sheetDismiss=finishAddPhrase;
   $("apSave").onclick=function(){
     var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
-    if(!c.trim()){showToast("内容不能为空",true);return}
+    if(!t&&!c.trim()){showToast("短语标题和内容不能都为空",true);return}
     putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});save();render();
     addPhraseSheet(gid,count+1,insertAt==null?null:insertAt+1,insertLabel);
     showToast("已添加，可继续添加下一条",true);
@@ -1188,8 +1190,8 @@ function addPhraseSheet(gid,count,insertAt,insertLabel){
     /* 表单里已填的短语先保存，再加分割线，之后回到新增表单继续添加 */
     var t=row.querySelector(".tIn").value.trim(),c=row.querySelector(".cIn").value;
     var added=count,divAt=insertAt,nextAt=insertAt;
-    if(c.trim()){putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});added=count+1;if(insertAt!=null){divAt=insertAt+1;nextAt=insertAt+2}}
-    else if(t||noteVal()||photosData.length){showToast("内容不能为空，填上内容或清空短语标题/说明/照片再加分割线",true);return}
+    if(t||c.trim()){putPhrase({id:uid(),title:t,text:c,pin:false,note:noteVal(),photos:photosData.slice()});added=count+1;if(insertAt!=null){divAt=insertAt+1;nextAt=insertAt+2}}
+    else if(noteVal()||photosData.length){showToast("短语标题和内容都为空，填上短语标题或清空说明/照片再加分割线",true);return}
     else if(insertAt!=null)nextAt=insertAt+1;
     save();render();
     dividerSheet(gid,null,function(){addPhraseSheet(gid,added,nextAt,insertLabel)},divAt);
@@ -1253,8 +1255,8 @@ function editPhraseSheet(gid,pid){
   $("epCancel").onclick=closeSheet;
   function doSavePhrase(){
     var row=$("sheet").querySelector(".phraseRow");
-    var c=row.querySelector(".cIn").value;if(!c.trim()){showToast("内容不能为空",true);return false}
-    p.title=row.querySelector(".tIn").value.trim();p.text=c;p.note=$("epNote").value.trim();p.photos=epPhotos;delete p.photo;if(!save())return false;closeSheet();render();
+    var c=row.querySelector(".cIn").value,tv=row.querySelector(".tIn").value.trim();if(!tv&&!c.trim()){showToast("短语标题和内容不能都为空",true);return false}
+    p.title=tv;p.text=c;p.note=$("epNote").value.trim();p.photos=epPhotos;delete p.photo;if(!save())return false;closeSheet();render();
     return true;
   }
   $("epSave").onclick=doSavePhrase;
@@ -1408,7 +1410,7 @@ function templateEditSheet(tid){
     $("sheet").querySelectorAll("#tplRows > div").forEach(function(r){
       if(r.classList.contains("tplDivRow")){phrases.push({type:"divider",label:r.querySelector(".tIn").value.trim()});return}
       var ti=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;
-      if(c.trim())phrases.push({title:ti,text:c,note:r.querySelector(".nIn").value.trim()});
+      if(ti||c.trim())phrases.push({title:ti,text:c,note:r.querySelector(".nIn").value.trim()});
     });
     if(t){t.name=name;t.phrases=phrases}
     else S.templates.push({id:uid(),name:name,phrases:phrases});
@@ -2710,6 +2712,7 @@ $("main").addEventListener("click",function(e){
   else if(act==="nmenu"){e.stopPropagation();noteMenu(el.dataset.id)}
   else if(act==="copyPhrase"){
     var gg=findGroup(gid),p=gg.phrases.filter(function(x){return x.id===pid})[0];
+    if(!p||p.text==null||!String(p.text).trim())return; /* 空内容点复制无响应 */
     gg.lastUsed=Date.now();save();
     var row=el.closest(".phrase");
     var copyable=gg.phrases.filter(function(x){return x.type!=="divider"});

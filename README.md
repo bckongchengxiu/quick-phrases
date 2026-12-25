@@ -1,11 +1,13 @@
-# 快捷短语 0.0.5（Android APK，正式版）
+# 快捷短语 0.0.6（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.5 的 versionCode 为 46（大于 0.0.4 的 45），
+包名（com.supercopy.app）与签名不变，0.0.6 的 versionCode 为 47（大于 0.0.5 的 46），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
+
+0.0.6 空内容也可以保存：一级标题（标题名）不为空就能保存；二级标题（短语标题）不为空时，即使要复制的内容为空也能保存（新增、连续添加、完成、编辑、模版都一样）。空内容点复制无响应，不复制、不提示、不记历史；排序、拖动、插入、编辑、删除等位置功能照常。
 
 0.0.5 APK 文件名改中文命名、不带版本号：安装包统一叫「快捷短语.apk」，
 GitHub Release 资产同步改名，自动更新兼容新旧资产名。
@@ -111,11 +113,11 @@ GitHub Release 资产同步改名，自动更新兼容新旧资产名。
 - 复制后底部显示「已复制」1 秒。内容上限 20000 字（地址够用），标题/标题 100 字。
 - 数据保存在手机本地（WebView localStorage），与 Muse 空间版数据不互通；卸载 App 会清除数据。
 
-## 下载安装（0.0.5 正式版）
+## 下载安装（0.0.6 正式版）
 
 到公开仓库 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 的
-`v0.0.5` 下载 `快捷短语.apk`（公开仓库免登录），或在 Actions 里下载构建 artifact。
-安装时需允许「未知来源」。0.0.5 与此前同签名版本签名一致（versionCode 46），
+`v0.0.6` 下载 `快捷短语.apk`（公开仓库免登录），或在 Actions 里下载构建 artifact。
+安装时需允许「未知来源」。0.0.6 与此前同签名版本签名一致（versionCode 47），
 可直接覆盖安装、数据不丢；卸载会清除本地数据，卸载前先导出备份。
 装好后打开 App 会自动检测后续新版，也可在整体设置「关于与版本」点手动更新跳转本页。
 
