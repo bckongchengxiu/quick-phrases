@@ -407,14 +407,14 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.0.23"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=64; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "编辑模版简化：只剩主标题和短语的标题框/内容框，去掉分割线、说明框、照片框",
+  "编辑模版简化：只剩主标题、第一栏说明和短语的标题框/内容框，去掉分割线、短语说明框、照片框；第一栏说明不能为空，使用时不显示",
   "主标题可留空、不能删除；新增「删除当前行」按钮，先把光标点进标题框或内容框，再点它整行删除",
-  "套用模版/套用此模版生成时同样不生成分割线、说明框、照片框，主标题不自动生成、可留空",
+  "套用模版/套用此模版也要填第一栏说明（不能为空），生成时不显示说明，也不生成分割线、短语说明框、照片框，主标题不自动生成、可留空",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.22、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.23","模版编辑简化：新建/编辑模版只剩主标题（模版名称）和每条短语的标题框/内容框，去除分割线（不再有「＋ 分割线」、旧模版里的分割线行不显示、保存后去掉）、说明框和照片框（保存的模版短语不再带说明/照片）。主标题可留空保存、不能删除（列表里显示「主标题为空」）；编辑里新增「删除当前行」按钮，先把光标点进某条的标题框或内容框，再点删除按钮，该条标题框和内容框整行删除，光标在主标题时点删除只提示主标题不能删、可留空。套用模版/标题 ⋮「套用此模版」生成时同样不生成分割线、说明框、照片框，主标题不自动生成、可留空（填了同名自动加序号）；空主标题的标题/模版进备份、合并导入不丢失"],
+  ["0.0.23","模版编辑简化：新建/编辑模版只剩主标题（模版名称）、第一栏说明和每条短语的标题框/内容框，去除分割线（不再有「＋ 分割线」、旧模版里的分割线行不显示、保存后去掉）、短语说明框和照片框（保存的模版短语不再带说明/照片）。第一栏说明不能为空（新建/编辑保存、套用生成时都校验，旧模版没说明的套用/编辑时补填），说明只在模版管理和新建/套用表单里看，套用生成后使用时不显示（生成短语不带说明）。主标题可留空保存、不能删除（列表里显示「主标题为空」）；编辑里新增「删除当前行」按钮，先把光标点进某条的标题框或内容框，再点删除按钮，该条标题框和内容框整行删除，光标在主标题时点删除只提示主标题不能删、可留空。套用模版/标题 ⋮「套用此模版」表单第一栏同样有说明、不能为空，生成时同样不生成分割线、短语说明框、照片框、说明不显示，主标题不自动生成、可留空（填了同名自动加序号）；空主标题的标题/模版进备份、合并导入不丢失"],
   ["0.0.22","展开与收起分类范围 + 页名删除：五页左上角页名（标题/历史/便签/嫑酱/我的）全部去掉，按钮一排占满。展开与收起从「我的」移到第一页标题页顶部「展开▾」下拉式菜单（「我的」里面删除），下拉里新增勾选「只对当前分类生效」，并判断显示当前选的分类（全部/未分类/分类名）。勾选后，展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片只作用当前分类的标题，其他分类的展开/说明/照片状态不动；不勾选时对所有分类生效，和以前一样。勾选状态保存，说明/照片状态记录不变"],
   ["0.0.21","五页说明按钮删除 + 分割线样式下拉：标题/历史/便签/嫑酱/我的五个页顶部的「说明」按钮全部删除（说明内容不搬到「我的」，功能说明看「我的」→「关于」→使用说明书，逐页讲清保留）。原在「我的」→「标题页」的分割线样式移到标题页和便签页顶部原来「说明」的位置，改「分割线▾」下拉式菜单：线型（实线/虚线/点线/双线）、颜色（青绿/灰/橙/红/蓝/黑）、粗细（细/中/粗）单项选择、当前选中打勾、每项带分割线预览，点选立即保存并生效、菜单保持打开可继续调，长按看说明；标题页和便签页的分割线样式各自独立保存、只对当前页生效（改一页不影响另一页，旧数据两页先沿用原样式）；「我的」里不再重复放分割线样式"],
   ["0.0.20","记录说明/照片展开状态：每条短语的说明、照片打开过就记下来，主标题收起再展开恢复原来打开过的样子，不再一起收起；退出 App 再打开也保留。一键展开/收起所有说明、所有照片同步更新记录，逐条单击说明、双击照片照常"],
@@ -504,7 +504,7 @@ normalizeCategories();
 function normalizeTemplates(){
   if(!Array.isArray(S.templates))S.templates=[];
   S.templates=S.templates.filter(function(t){return t&&t.id});
-  S.templates.forEach(function(t){t.name=String(t.name||"");if(!Array.isArray(t.phrases))t.phrases=[]}); /* 主标题可留空 */
+  S.templates.forEach(function(t){t.name=String(t.name||"");t.desc=String(t.desc||t.note||t.description||"");t.note=t.desc;if(!Array.isArray(t.phrases))t.phrases=[]}); /* 主标题可留空；第一栏说明 desc/note 互通 */
 }
 normalizeTemplates();
 /* 便签：旧数据/旧备份没有 notes 时补空数组；企业最近查询字段直接忽略删除 */
@@ -1364,9 +1364,9 @@ function mergeImportedData(data,choices){
   });
   (Array.isArray(data.templates)?data.templates:[]).forEach(function(t){
     if(!t||typeof t.name!=="string")return; /* 模版主标题可留空 */
-    var sig=JSON.stringify(t.phrases||[]);
+    var sig=JSON.stringify([t.desc||t.note||t.description||"",t.phrases||[]]);
     var dup=S.templates.some(function(x){
-      if(JSON.stringify(x.phrases||[])!==sig)return false;
+      if(JSON.stringify([x.desc||x.note||"",x.phrases||[]])!==sig)return false;
       /* 同名、或上次合并时改名保留的「名称（导入）/（导入）2…」都算重复，重复导入不叠加 */
       return x.name===t.name||x.name.indexOf(t.name+"（导入）")===0;
     });
@@ -1882,6 +1882,7 @@ function moveGroupCategorySheet(gid){
 function findTemplate(id){return (S.templates||[]).filter(function(t){return t.id===id})[0]}
 function templatePhraseCount(t){return t.phrases.filter(function(p){return p.type!=="divider"}).length}
 function templateDisplayName(t){return t&&t.name?t.name:"（主标题为空）"}
+function templateDesc(t){return String((t&&(t.desc||t.note||t.description))||"")} /* 第一栏说明：不能为空，使用时不显示 */
 /* 生成/保存模版短语时只留标题框+内容框：不生成分割线、说明框、照片框 */
 function cleanTemplatePhrases(phrases,clearText){
   return (phrases||[]).filter(function(p){return p&&p.type!=="divider"})
@@ -1889,9 +1890,9 @@ function cleanTemplatePhrases(phrases,clearText){
 }
 function templateManageSheet(){
   var h="<h2>模版</h2>";
-  if(!S.templates.length)h+='<div class="hint">还没有模版。点下面「＋ 新建模版」自己建（主标题可留空，每条只有标题框和内容框，没有分割线、说明框、照片框），或在标题 ⋮ 里「套用此模版」复制结构。套用模版可一键生成一个带全部短语的新标题。</div>';
+  if(!S.templates.length)h+='<div class="hint">还没有模版。点下面「＋ 新建模版」自己建（主标题可留空，第一栏说明不能为空、使用时不显示，每条只有标题框和内容框，没有分割线、短语说明框、照片框），或在标题 ⋮ 里「套用此模版」复制结构。套用模版可一键生成一个带全部短语的新标题。</div>';
   S.templates.forEach(function(t){
-    h+='<div class="catRow"><div class="nm">'+esc(templateDisplayName(t))+' <span class="count">'+templatePhraseCount(t)+' 条</span></div>'
+    h+='<div class="catRow"><div class="nm">'+esc(templateDisplayName(t))+' <span class="count">'+templatePhraseCount(t)+' 条</span>'+(templateDesc(t)?'<div class="hint" style="margin:2px 0 0">说明：'+esc(templateDesc(t))+'</div>':'')+'</div>'
       +'<button data-tplapply="'+t.id+'">套用</button>'
       +'<button data-tpledit="'+t.id+'">编辑</button>'
       +'<button class="danger" data-tpldel="'+t.id+'">删除</button></div>';
@@ -1925,13 +1926,15 @@ function templateEditSheet(tid){
   if(!rows)rows=tplRowHTML(null);
   openSheet("<h2>"+(t?"编辑模版":"新建模版")+"</h2>"
     +'<label class="lab">主标题（可留空，不能删除）</label><input type="text" id="tplName" maxlength="100" placeholder="主标题可留空" value="'+esc(t?t.name||"":"")+'">'
-    +'<label class="lab">模版短语（标题框在左、内容框在右；没有分割线、说明框、照片框）</label><div id="tplRows">'+rows+"</div>"
+    +'<label class="lab">第一栏说明（不能为空，使用时不显示）</label><input type="text" id="tplDesc" maxlength="500" placeholder="说明不能为空，如这个模版是干什么用的" value="'+esc(t?templateDesc(t):"")+'">'
+    +'<label class="lab">模版短语（标题框在左、内容框在右；没有分割线、短语说明框、照片框）</label><div id="tplRows">'+rows+"</div>"
     +'<div class="hint">删除整行：先把光标点进要删那条的标题框或内容框，再点「删除当前行」，标题框和内容框整行一起删。主标题不能删，可留空。</div>'
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模版</button></div>');
   /* 记住光标最后所在位置：主标题 / 某条短语行（点删除按钮后光标会离开输入框，靠这个判断删哪行） */
   var lastFocusMain=true,lastFocusRow=null;
   $("tplName").onfocus=function(){lastFocusMain=true;lastFocusRow=null};
+  $("tplDesc").onfocus=function(){lastFocusMain=true;lastFocusRow=null};
   $("tplRows").onfocusin=function(e){
     var row=e.target&&e.target.closest?e.target.closest(".tplRow"):null;
     if(row){lastFocusMain=false;lastFocusRow=row}
@@ -1955,13 +1958,15 @@ function templateEditSheet(tid){
   $("tplCancel").onclick=function(){templateManageSheet()};
   function doSaveTpl(){
     var name=$("tplName").value.trim(); /* 主标题可留空，不再拦截 */
+    var desc=$("tplDesc").value.trim();
+    if(!desc){showToast("第一栏说明不能为空",true);$("tplDesc").focus();return false}
     var phrases=[];
     $("sheet").querySelectorAll("#tplRows > .tplRow").forEach(function(r){
       var ti=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;
       if(ti||c.trim())phrases.push({title:ti,text:c}); /* 只存标题+内容，不生成说明/照片/分割线 */
     });
-    if(t){t.name=name;t.phrases=phrases}
-    else S.templates.push({id:uid(),name:name,phrases:phrases});
+    if(t){t.name=name;t.desc=desc;t.note=desc;t.phrases=phrases}
+    else S.templates.push({id:uid(),name:name,desc:desc,note:desc,phrases:phrases});
     save();render();showToast(t?"模版已保存":"模版已新建",true);templateManageSheet();
     return true;
   }
@@ -1974,18 +1979,21 @@ function applyThisTemplateSheet(gid){
   var cnt=g.phrases.filter(function(p){return p.type!=="divider"}).length;
   openSheet("<h2>套用此模版</h2>"
     +'<label class="lab">主标题（不自动生成，可留空）</label><input type="text" id="tplGName" maxlength="100" placeholder="主标题可留空" value="">'
+    +'<label class="lab">第一栏说明（不能为空，使用时不显示）</label><input type="text" id="tplDesc" maxlength="500" placeholder="说明不能为空" value="'+esc(g.desc||g.note||"")+'">'
     +'<label class="lab">分类（可不选）</label>'+categorySelectHTML("tplCat",g.catId||"")
-    +'<div class="hint">复制「'+esc(g.name||"（主标题为空）")+'」的结构生成：只保留左边 '+cnt+' 条短语标题，生成时不生成分割线、说明框、照片框，主标题不自动生成、可留空，每条内容清空自己填写。主标题填了且同名已存在时自动加序号。</div>'
+    +'<div class="hint">复制「'+esc(g.name||"（主标题为空）")+'」的结构生成：只保留左边 '+cnt+' 条短语标题，生成时不生成分割线、短语说明框、照片框，第一栏说明使用时不显示，主标题不自动生成、可留空，每条内容清空自己填写。主标题填了且同名已存在时自动加序号。</div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">套用生成</button></div>');
   $("tplCancel").onclick=closeSheet;
   $("tplApply").onclick=function(){
+    var desc=$("tplDesc").value.trim();
+    if(!desc){showToast("第一栏说明不能为空",true);$("tplDesc").focus();return}
     var name=$("tplGName").value.trim(); /* 主标题可留空 */
     if(name){var base=name,n=2;
       while(S.groups.some(function(x){return x.name===name}))name=base+(n++);}
     var phrases=cleanTemplatePhrases(g.phrases,true).map(function(p){
       return {id:uid(),title:p.title,text:"",pin:false,note:"",photos:[]};
     }); /* 不生成分割线、说明框、照片框 */
-    var ng={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
+    var ng={id:uid(),name:name,desc:desc,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases}; /* 说明只存着不显示，使用时看不到 */
     if(g.exactOrder)ng.exactOrder=true;
     var catId=$("tplCat")?$("tplCat").value:"";
     if(catId)ng.catId=catId;
@@ -2000,18 +2008,22 @@ function applyTemplateSheet(tid){
   var t=findTemplate(tid);if(!t)return;
   openSheet("<h2>套用模版 · "+esc(templateDisplayName(t))+"</h2>"
     +'<label class="lab">主标题（不自动生成，可留空）</label><input type="text" id="tplGName" maxlength="100" placeholder="主标题可留空" value="">'
+    +'<label class="lab">第一栏说明（不能为空，使用时不显示）</label><input type="text" id="tplDesc" maxlength="500" placeholder="说明不能为空" value="'+esc(templateDesc(t))+'">'
     +'<label class="lab">分类（可不选）</label>'+categorySelectHTML("tplCat",(catFilter!=="all"&&catFilter!=="none")?catFilter:"")
-    +'<div class="hint">将生成带模版里 '+templatePhraseCount(t)+' 条短语（只有标题框和内容框，不生成分割线、说明框、照片框）；主标题不自动生成、可留空，填了且同名已存在时自动加序号，不合并、不覆盖。</div>'
+    +'<div class="hint">将生成带模版里 '+templatePhraseCount(t)+' 条短语（只有标题框和内容框，不生成分割线、短语说明框、照片框，第一栏说明使用时不显示）；主标题不自动生成、可留空，填了且同名已存在时自动加序号，不合并、不覆盖。</div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">套用生成</button></div>');
   $("tplCancel").onclick=function(){templateManageSheet()};
   $("tplApply").onclick=function(){
+    var desc=$("tplDesc").value.trim();
+    if(!desc){showToast("第一栏说明不能为空",true);$("tplDesc").focus();return}
+    t.desc=desc;t.note=desc; /* 套用时补/改的说明存回模版，下次套用自动带出 */
     var name=$("tplGName").value.trim(); /* 主标题可留空 */
     if(name){var base=name,n=2;
       while(S.groups.some(function(g){return g.name===name}))name=base+(n++);}
     var phrases=cleanTemplatePhrases(t.phrases,false).map(function(p){
       return {id:uid(),title:p.title,text:p.text,pin:false,note:"",photos:[]};
     }); /* 不生成分割线、说明框、照片框 */
-    var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
+    var g={id:uid(),name:name,desc:desc,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases}; /* 说明只存着不显示，使用时看不到 */
     var catId=$("tplCat")?$("tplCat").value:"";
     if(catId)g.catId=catId;
     S.groups.push(g);expanded[g.id]=true;
@@ -3142,7 +3154,7 @@ function groupSettingItems(refresh){
     items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
     items.push({group:"分类与模版"});
     items.push({label:"管理分类（新增/改名/删除/排序）",desc:"删分类不删标题，变未分类",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。",fn:function(){categoryManageSheet()}});
-    items.push({label:"模版（新建/套用/管理）",desc:"套用模版一键生成新标题",help:"模版是一套预先排好的短语结构：主标题可留空，每条只有标题框和内容框，没有分割线、说明框、照片框。编辑时先把光标点进标题框或内容框，再点「删除当前行」整行删除；主标题不能删。套用生成时同样不生成分割线、说明框、照片框，主标题不自动生成、可留空。\n模版随备份一起保存。",fn:function(){templateManageSheet()}});
+    items.push({label:"模版（新建/套用/管理）",desc:"套用模版一键生成新标题",help:"模版是一套预先排好的短语结构：主标题可留空，第一栏说明不能为空、使用时不显示，每条只有标题框和内容框，没有分割线、短语说明框、照片框。编辑时先把光标点进标题框或内容框，再点「删除当前行」整行删除；主标题不能删。新建和套用模版都要填第一栏说明，套用生成时说明不显示，也不生成分割线、短语说明框、照片框，主标题不自动生成、可留空。\n模版随备份一起保存。",fn:function(){templateManageSheet()}});
     return items;
 }
 function historySettingItems(refresh){
@@ -3206,7 +3218,7 @@ var MANUAL=[
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","顶部横条按分类筛选（全部/各分类/未分类），点「＋分类」自定义分类，删分类不删标题。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。"],
-  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版在「我的」→「标题页」：编辑模版只有主标题（可留空、不能删）和每条的标题框/内容框，没有分割线、说明框、照片框；光标点进标题框或内容框后点「删除当前行」整行删除。套用模版/标题 ⋮「套用此模版」生成时同样不生成分割线、说明框、照片框，主标题不自动生成、可留空，套用此模版只留短语标题、内容清空自己填。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版在「我的」→「标题页」：新建/编辑模版只有主标题（可留空、不能删）、第一栏说明（不能为空、使用时不显示）和每条的标题框/内容框，没有分割线、短语说明框、照片框；光标点进标题框或内容框后点「删除当前行」整行删除。套用模版/标题 ⋮「套用此模版」也要填第一栏说明（不能为空），生成时说明不显示、同样不生成分割线、短语说明框、照片框，主标题不自动生成、可留空，套用此模版只留短语标题、内容清空自己填。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
