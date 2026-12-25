@@ -286,22 +286,21 @@ input[type=text],select{min-height:48px}
 
 
 /* 我的页：全部设置按页分类 */
-.mineHero{display:flex;align-items:center;gap:14px;padding:18px 16px}
-.mineAvatar{flex:none;width:54px;height:54px;border-radius:18px;background:var(--pri-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;box-shadow:0 6px 16px rgba(10,122,134,.35)}
-.mineHeroName{font-size:19px;font-weight:750}
-.mineHeroSub{color:var(--sub);font-size:13.5px;margin-top:3px;line-height:1.55}
+.mineHero{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px}
+.mineAvatar{flex:none;width:38px;height:38px;border-radius:12px;background:var(--pri-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 4px 10px rgba(10,122,134,.3)}
+.mineHeroName{font-size:16px;font-weight:750;line-height:1.25}
+.mineHeroSub{color:var(--sub);font-size:12px;margin-top:1px;line-height:1.4}
 .mineHint{margin:0 2px 10px;font-size:13px;color:var(--muted);line-height:1.6}
-.mineStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-.mineStat{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);padding:12px 4px 10px;text-align:center;color:var(--ink)}
+.mineStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.mineStat{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);padding:7px 2px 6px;text-align:center;color:var(--ink)}
 .mineStat:active{background:var(--soft2)}
-.mineStat b{display:block;font-size:20px;line-height:1.15;color:var(--pri)}
-.mineStat span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
-.mineCats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.mineCats::-webkit-scrollbar{display:none}
-.mineCat{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:10px 16px;font-size:14.5px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.mineStat b{display:block;font-size:16px;line-height:1.15;color:var(--pri)}
+.mineStat span{display:block;margin-top:1px;font-size:11.5px;color:var(--muted)}
+.mineCats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 0 8px}
+.mineCat{border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:7px 2px;font-size:13.5px;box-shadow:var(--shadow-sm);white-space:nowrap;text-align:center}
 .mineCat.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
-.mineSecTitle{margin:2px 2px 8px;font-size:14px;color:var(--muted)}
-.mineSecTitle b{color:var(--ink);font-size:16.5px}
+.mineSecTitle{margin:0 2px 6px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.mineSecTitle b{color:var(--ink);font-size:15px}
 .setCard .mi{align-items:flex-start}
 .miMain{flex:1;min-width:0}
 .miLabel{display:block;line-height:1.45}
@@ -405,18 +404,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.15"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=56; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.16"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=57; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "标题页、便签页顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式",
-  "编辑模式下点选标题/便签（前面出现圆圈勾选），可全选、反选，底部显示已选数量",
-  "选好后可批量复制、置顶/取消置顶、收藏/取消收藏、睁眼/闭眼、删除（删除前确认）；标题还可批量移动分类",
-  "批量复制：标题复制标题名和下面短语（短语标题：内容），便签复制标题和正文，多条之间空行隔开",
-  "点顶部「完成」、底部「完成」、切换页面或按返回键退出编辑，恢复正常点按；编辑时不展开、不打开、不拖动，避免误触",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.14、数据不丢"
+  "「我的」页上半部分做小巧了：顶部头像、名称、版本和数量概览都缩小，不占地方",
+  "设置分类按钮不再一排横向滑动，改成固定两排（每排三个）一屏看全：标题页、历史页、便签页、通用复制、数据与安全、关于",
+  "点分类只显示这一类设置，每项小字说明、长按看使用说明不变",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.15、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.16","「我的」页上半部分小巧化：顶部头像、名称、版本说明和数量概览（标题/历史/便签/模版）整体缩小、间距收紧；设置分类按钮不再一排横向滑动，改固定两排网格（每排三个：标题页/历史页/便签页、通用复制/数据与安全/关于）一屏看全，不用左右滑找。点分类只显示这一类、概览点跳页、每项小字说明与长按使用说明不变"],
   ["0.0.15","标题页、便签页编辑多选：顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式，标题/便签前面出现圆圈勾选，点选多条（编辑时点卡片只勾选、不展开/不打开/不拖动/不触发眼睛和 ⋮），底部操作条显示已选数量，可全选/反选（按当前搜索/分类下看得见的条目）、批量复制（标题复制标题名+下面短语「短语标题：内容」，便签复制标题+正文，多条空行隔开，记入历史）、批量置顶/取消置顶、收藏/取消收藏、睁眼/闭眼（菜单二选一）、批量删除（先确认、写明数量），标题还可批量移动分类（含未分类和新增分类并移入）。点顶部「完成」/底部「完成」/切换页面/返回键退出编辑恢复正常"],
   ["0.0.14","「我的」页参考空间版重排、更好找：顶部数量概览（标题/历史/便签/模版个数）点一下跳到对应页（模版打开模版管理）；全部设置改分类切换——标题页（排序与优先/搜索/分类与模版/展开与收起/分割线样式）、历史页（排序与显示/记录/清理）、便签页（新建/排序方式）、通用复制（一键粘贴/已复制提示/自动滚动/复制最后一条回顶部）、数据与安全（一键全部睁眼/闭眼、导出备份、导入备份、安全锁屏）、关于（使用说明书、自动检测更新、检查更新、手动更新、最近更新、历史版本信息），点分类只显示这一类、当前分类打勾高亮，不再六张折叠卡堆一起找。每项设置带小字说明，长按看详细使用说明和当前状态不变。展开/收起全部、一键展开所有说明/照片点后自动回标题页看效果，清空历史确认后自动回历史页，切页自动回顶部。设置项一个不少、功能/勾选状态/持久化与备份格式不变"],
   ["0.0.13","导入同标题替换选择：合并导入时遇到和自己同标题的内容，导入前先列出同标题数量（标题几个、便签几条，内容完全相同的重复不算），有多条同名逐条确认选择，也可一键「全部同上」统一选择——按备份内容替换我的（整条换成备份的短语/说明/照片/分类，位置不变）、保留我的合并（标题短语并进来去重；便签保留我的、备份另存一条并标「（导入）」）、跳过同标题（不导入这条，其他内容照常合并）。默认保留我的合并，和以前一样安全。眼睛隐私规则保持：我的或备份任一为闭眼，替换或合并后都保持闭眼，替换不会把闭眼隐私睁开。覆盖导入、加密备份解密后合并、设置不覆盖等原有规则不变"],
