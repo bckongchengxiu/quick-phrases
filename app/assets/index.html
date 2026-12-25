@@ -276,6 +276,22 @@ input[type=text],select{min-height:48px}
 .mineHeroName{font-size:19px;font-weight:750}
 .mineHeroSub{color:var(--sub);font-size:13.5px;margin-top:3px;line-height:1.55}
 .mineHint{margin:0 2px 10px;font-size:13px;color:var(--muted);line-height:1.6}
+.mineStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.mineStat{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);padding:12px 4px 10px;text-align:center;color:var(--ink)}
+.mineStat:active{background:var(--soft2)}
+.mineStat b{display:block;font-size:20px;line-height:1.15;color:var(--pri)}
+.mineStat span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.mineCats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mineCats::-webkit-scrollbar{display:none}
+.mineCat{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:10px 16px;font-size:14.5px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.mineCat.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
+.mineSecTitle{margin:2px 2px 8px;font-size:14px;color:var(--muted)}
+.mineSecTitle b{color:var(--ink);font-size:16.5px}
+.setCard .mi{align-items:flex-start}
+.miMain{flex:1;min-width:0}
+.miLabel{display:block;line-height:1.45}
+.miDesc{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--muted);font-weight:400}
+.setCard .mi .chk{flex:none;margin-top:2px;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
 .setCard{padding:4px 12px 10px}
 .setCardHead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:14px 2px 10px;font-size:16.5px;font-weight:750;color:var(--ink);text-align:left}
 .setCardHead .setDesc{flex:1;min-width:0;color:var(--muted);font-size:12.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -372,16 +388,18 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.13"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=54; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.14"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=55; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "合并导入遇到同标题可选择：导入前先列出同标题数量，有多条同名逐条确认选择，或点「全部同上」统一选「按备份替换我的 / 保留我的合并 / 跳过」",
-  "标题同名：替换是整条换成备份内容（位置不变），合并是保留我的、备份短语并进来去重，跳过是不导入这条；便签同标题同样可选（合并为保留我的、备份另存一条）",
-  "眼睛隐私不变：我的或备份任一闭眼，替换/合并后都保持闭眼，不会把隐私睁开",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.12、数据不丢"
+  "「我的」页参考空间版重排：顶部数量概览（标题/历史/便签/模版）点一下跳到对应页",
+  "设置改分类切换：标题页、历史页、便签页、通用复制、数据与安全、关于，点分类只显示这一类，不再六张卡堆一起",
+  "每项设置带小字说明，一眼看懂干什么；长按看详细使用说明不变",
+  "展开/收起类设置点后自动回标题页看效果，清空历史后自动回历史页；设置项一个不少、勾选状态不变",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.13、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.14","「我的」页参考空间版重排、更好找：顶部数量概览（标题/历史/便签/模版个数）点一下跳到对应页（模版打开模版管理）；全部设置改分类切换——标题页（排序与优先/搜索/分类与模版/展开与收起/分割线样式）、历史页（排序与显示/记录/清理）、便签页（新建/排序方式）、通用复制（一键粘贴/已复制提示/自动滚动/复制最后一条回顶部）、数据与安全（一键全部睁眼/闭眼、导出备份、导入备份、安全锁屏）、关于（使用说明书、自动检测更新、检查更新、手动更新、最近更新、历史版本信息），点分类只显示这一类、当前分类打勾高亮，不再六张折叠卡堆一起找。每项设置带小字说明，长按看详细使用说明和当前状态不变。展开/收起全部、一键展开所有说明/照片点后自动回标题页看效果，清空历史确认后自动回历史页，切页自动回顶部。设置项一个不少、功能/勾选状态/持久化与备份格式不变"],
   ["0.0.13","导入同标题替换选择：合并导入时遇到和自己同标题的内容，导入前先列出同标题数量（标题几个、便签几条，内容完全相同的重复不算），有多条同名逐条确认选择，也可一键「全部同上」统一选择——按备份内容替换我的（整条换成备份的短语/说明/照片/分类，位置不变）、保留我的合并（标题短语并进来去重；便签保留我的、备份另存一条并标「（导入）」）、跳过同标题（不导入这条，其他内容照常合并）。默认保留我的合并，和以前一样安全。眼睛隐私规则保持：我的或备份任一为闭眼，替换或合并后都保持闭眼，替换不会把闭眼隐私睁开。覆盖导入、加密备份解密后合并、设置不覆盖等原有规则不变"],
   ["0.0.12","标题卡片改两排布局：第一排只显示标题（长标题占满整行、不再被眼睛/分类/条数挤成多排）；第二排依次小眼睛、置顶/收藏、分类、条数、展开箭头、⋮（搜索时定位 📍 在条数后）；第二排排列不开时自动逐级缩小（图标/字号/间距变小，分类名最后省略）。第一排标题单行显示、显示不开时左右滚动（停顿 2 秒走动到末尾、停顿 2 秒回开头循环，与短语标题一致，不溢出不走动）。便签卡片同样优化：第一排只显示标题（显示不开同样左右滚动），第二排依次小眼睛、置顶/收藏、字数/时间/语法图片标记、⋮，正文预览在下面。点标题展开、点眼睛切换、长按拖动、⋮ 菜单等操作不变"],
   ["0.0.11","修复弹窗滑动穿透：最近更新等弹窗/抽屉菜单/表单未关闭时，手滑只能滑动弹窗自身内容，不再滑动后面的主页；弹窗内容滑到顶/底、点按遮罩处滑动也不链到主页。大图、照片编辑、锁屏、手绘/编码工具层同样锁住主页，全部关闭后主页恢复正常滚动，列表长按拖动与正常滑屏不受影响"],
@@ -489,11 +507,11 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"每个标题第二排有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼标题照常使用，只在「只导出睁眼」分享时不带出去；「我的」整体设置「数据备份」可一键全部睁眼/闭眼。点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」页整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」页标题设置可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」页标题设置「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
- history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；排序、只看置顶、暂停记录等在「我的」页历史设置里。",
- notes:"每条便签前面有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼便签照常使用，只在「只导出睁眼」分享时不带出去；「我的」整体设置「数据备份」可一键全部睁眼/闭眼。便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；「我的」页便签设置可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
- mine:"使用说明书就在本页第一个分类，标题/历史/便签/嫑酱/我的五页功能逐页讲清。分享内容不想带隐私：先把隐私标题/便签点成闭眼（或在这里整体设置「数据备份」一键全部闭眼、再逐个睁眼要分享的），再选「只导出睁眼」。全部设置都在这里，按页分类：标题设置（排序与优先、搜索、分类与模版、一键粘贴、展开与收起）、历史设置（排序与显示、记录、清理）、便签设置（新建、排序方式）、嫑酱设置（一键粘贴、已复制提示）、整体设置（复制与提示、显示与滚动、分割线样式、数据备份、安全锁屏、关于与版本/检查更新）。点分类标题展开或收起；单击设置项直接操作，长按任意一项查看使用说明和当前状态。设置改动立即保存，重启和覆盖安装保留，并包含在备份里。数据只存在本机，卸载会清除，卸载/换手机前先在整体设置导出备份。",
- symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。全部设置在「我的」页（按标题/历史/便签/嫑酱/整体分类，长按任意一项可看使用说明）。安全锁屏在「我的」页整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。打开 App 会自动检测 GitHub 最新版（「我的」页整体设置「关于与版本」可关），有新版提示后可自动下载安装，也可点手动更新跳转 GitHub 页面自己下载。"};
+ groups:"每个标题第二排有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼标题照常使用，只在「只导出睁眼」分享时不带出去；「我的」→「数据与安全」可一键全部睁眼/闭眼。点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」→「标题页」里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」→「标题页」可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」→「标题页」→「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
+ history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；排序、只看置顶、暂停记录等在「我的」→「历史页」里。",
+ notes:"每条便签前面有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼便签照常使用，只在「只导出睁眼」分享时不带出去；「我的」→「数据与安全」可一键全部睁眼/闭眼。便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；「我的」→「便签页」可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
+ mine:"顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页、历史页、便签页、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明。分享不想带隐私：先在「数据与安全」一键全部闭眼、再逐个睁眼要分享的，再选「只导出睁眼」。单击设置项直接操作，长按任意一项看使用说明；展开类设置点后回标题页、清空历史后回历史页。设置改动立即保存，重启和覆盖安装保留。数据只存在本机，卸载会清除，卸载/换手机前先在「数据与安全」全部导出备份。",
+ symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。全部设置在「我的」页（标题页/历史页/便签页/通用复制/数据与安全/关于分类切换，长按任意一项可看使用说明）。安全锁屏在「我的」→「数据与安全」里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。打开 App 会自动检测 GitHub 最新版（「我的」→「关于」可关），有新版提示后可自动下载安装，也可点手动更新跳转 GitHub 页面自己下载。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 var toastTimer=null;
@@ -1602,7 +1620,7 @@ function dividerSheet(gid,pid,after,insertAt,titleLabel){
   openSheet("<h2>"+(p?"编辑分割线":(titleLabel||"添加分割线"))+" · "+esc(g.name)+"</h2>"
     +'<label class="lab">中间文字（可不填，不填就是纯线）</label>'
     +'<input type="text" id="dvLabel" maxlength="30" placeholder="如：常用 / 地址" value="'+esc(p?p.label||"":"")+'">'
-    +'<div class="hint">分割线样式（线型/颜色/粗细）在「我的」页整体设置里修改。</div>'
+    +'<div class="hint">分割线样式（线型/颜色/粗细）在「我的」→「标题页」里修改。</div>'
     +'<div class="btnRow"><button class="btn sec" id="dvCancel">取消</button><button class="btn pri" id="dvSave">保存分割线</button></div>');
   function done(){if(after)after();else{closeSheet();render()}}
   $("dvCancel").onclick=done;
@@ -2529,7 +2547,7 @@ function sortedNotes(){
     return !q||noteTitle(n).toLowerCase().indexOf(q)>=0||String(n.body||"").toLowerCase().indexOf(q)>=0;
   });
   /* 排序协调：置顶组最前、收藏组其次（任何排序方式下都成立），
-     组内按「我的」页便签设置选的排序方式：手动顺序（长按拖动，没拖过的按更新时间倒序）/
+     组内按「我的」→「便签页」选的排序方式：手动顺序（长按拖动，没拖过的按更新时间倒序）/
      更新时间（新到旧）/ 创建时间（新到旧）/ 标题（拼音字母序） */
   var mode=(S.settings&&S.settings.noteSort)||"manual";
   list.sort(function(a,b){
@@ -2891,46 +2909,50 @@ function groupSettingItems(refresh){
       ["name","按标题","按标题文字顺序排列，找标题时规律固定。"],
       ["created","按创建时间","按标题创建先后排列，新建的与旧的次序固定。"]];
     var items=[{group:"排序与优先"}];
-    sorts.forEach(function(x){items.push({label:x[1],help:x[2],checked:S.settings.groupSort===x[0],fn:function(){S.settings.groupSort=x[0];S.settings.exactOrder=false;save();refresh();showToast("标题排序已更新",true)}})});
-    items.push({label:"置顶优先",help:"打开：置顶的标题始终排在最前面（置顶在收藏前面）。\n关闭：置顶标记保留，但不再靠前，按当前排序方式排。",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();refresh()}});
-    items.push({label:"收藏优先",help:"打开：收藏的标题排在普通标题前面（在置顶之后）。\n关闭：收藏星标保留，但不再靠前。",checked:S.settings.favFirst!==false,keepOpen:true,fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();refresh()}});
+    sorts.forEach(function(x){items.push({label:x[1],desc:x[2].split("。")[0].split("\n")[0],help:x[2],checked:S.settings.groupSort===x[0],fn:function(){S.settings.groupSort=x[0];S.settings.exactOrder=false;save();refresh();showToast("标题排序已更新",true)}})});
+    items.push({label:"置顶优先",desc:"置顶的标题始终排最前面",help:"打开：置顶的标题始终排在最前面（置顶在收藏前面）。\n关闭：置顶标记保留，但不再靠前，按当前排序方式排。",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();refresh()}});
+    items.push({label:"收藏优先",desc:"收藏的标题排在普通标题前面",help:"打开：收藏的标题排在普通标题前面（在置顶之后）。\n关闭：收藏星标保留，但不再靠前。",checked:S.settings.favFirst!==false,keepOpen:true,fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();refresh()}});
     items.push({group:"搜索"});
-    items.push({label:"搜索二级标题内容（短语标题/内容）",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
-    items.push({label:"模糊搜索（跳字/拼音容错）",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
+    items.push({label:"搜索二级标题内容（短语标题/内容）",desc:"搜索同时匹配短语标题和内容",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
+    items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
     items.push({group:"分类与模版"});
-    items.push({label:"管理分类（新增/改名/删除/排序）",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。",fn:function(){categoryManageSheet()}});
-    items.push({label:"模版（新建/套用/管理）",help:"模版是一套预先排好的短语结构。套用模版可一键生成带全部短语的新标题，再改名、选分类、填内容。\n模版不含照片，随备份一起保存。",fn:function(){templateManageSheet()}});
-    items.push({group:"复制"});
-    items.push({label:"一键粘贴（多条累积，粘一次全出来）",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；符号不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。顶部累积条可手动清空。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
-    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",help:"只清空一键粘贴已累积的条数，剪贴板恢复为普通单条复制；不删任何短语和历史。",fn:function(){clearPasteAccum();refresh()}});
+    items.push({label:"管理分类（新增/改名/删除/排序）",desc:"删分类不删标题，变未分类",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。",fn:function(){categoryManageSheet()}});
+    items.push({label:"模版（新建/套用/管理）",desc:"套用模版一键生成新标题",help:"模版是一套预先排好的短语结构。套用模版可一键生成带全部短语的新标题，再改名、选分类、填内容。\n模版不含照片，随备份一起保存。",fn:function(){templateManageSheet()}});
     items.push({group:"展开与收起"});
-    items.push({label:"展开全部",help:"把当前列表的标题全部展开，露出各自的短语。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});refresh();showToast("已展开全部标题",true)}});
-    items.push({label:"收起全部",help:"把展开的标题全部收起，只显示标题列表，方便快速找标题。",fn:function(){expanded={};refresh();showToast("已收起全部标题",true)}});
+    items.push({label:"展开全部",desc:"展开当前列表全部标题，点后回标题页",help:"把当前列表的标题全部展开，露出各自的短语。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});goTab("groups");showToast("已展开全部标题",true)}});
+    items.push({label:"收起全部",desc:"收起全部标题，点后回标题页",help:"把展开的标题全部收起，只显示标题列表，方便快速找标题。",fn:function(){expanded={};goTab("groups");showToast("已收起全部标题",true)}});
     var _notePhrases=[],_photoPhrases=[];
     S.groups.forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type==="divider")return;if(p.note)_notePhrases.push(p);if(phrasePhotos(p).length)_photoPhrases.push(p)})});
     var _allNotesOpen=_notePhrases.length>0&&_notePhrases.every(function(p){return noteOpen[p.id]===true});
     var _allPhotosOpen=_photoPhrases.length>0&&_photoPhrases.every(function(p){return photoOpen[p.id]===true});
-    items.push({label:_allNotesOpen?"一键收起所有说明":"一键展开所有说明",help:"点「一键展开所有说明」：展开全部标题，并露出所有短语的说明，不用逐条点短语标题。\n全部说明都展开时这一项变成「一键收起所有说明」，点它只收起说明，标题保持展开。没有说明的短语不受影响。",fn:function(){
+    items.push({label:_allNotesOpen?"一键收起所有说明":"一键展开所有说明",desc:"露出/收起全部说明，点后回标题页",help:"点「一键展开所有说明」：展开全部标题，并露出所有短语的说明，不用逐条点短语标题。\n全部说明都展开时这一项变成「一键收起所有说明」，点它只收起说明，标题保持展开。没有说明的短语不受影响。",fn:function(){
       if(_allNotesOpen){_notePhrases.forEach(function(p){delete noteOpen[p.id]})}
       else{S.groups.forEach(function(g){expanded[g.id]=true});_notePhrases.forEach(function(p){noteOpen[p.id]=true})}
-      refresh();showToast(_allNotesOpen?"已收起所有说明":"已展开所有说明",true)}});
-    items.push({label:_allPhotosOpen?"一键收起所有照片":"一键展开所有照片",help:"点「一键展开所有照片」：展开全部标题，并露出所有短语的照片，不用逐条双击短语标题。照片多时页面会变长、加载稍慢。\n全部照片都展开时这一项变成「一键收起所有照片」，点它只收起照片，标题保持展开。没有照片的短语不受影响。",fn:function(){
+      goTab("groups");showToast(_allNotesOpen?"已收起所有说明":"已展开所有说明",true)}});
+    items.push({label:_allPhotosOpen?"一键收起所有照片":"一键展开所有照片",desc:"露出/收起全部照片，点后回标题页",help:"点「一键展开所有照片」：展开全部标题，并露出所有短语的照片，不用逐条双击短语标题。照片多时页面会变长、加载稍慢。\n全部照片都展开时这一项变成「一键收起所有照片」，点它只收起照片，标题保持展开。没有照片的短语不受影响。",fn:function(){
       if(_allPhotosOpen){_photoPhrases.forEach(function(p){delete photoOpen[p.id]})}
       else{S.groups.forEach(function(g){expanded[g.id]=true});_photoPhrases.forEach(function(p){photoOpen[p.id]=true})}
-      refresh();showToast(_allPhotosOpen?"已收起所有照片":"已展开所有照片",true)}});
+      goTab("groups");showToast(_allPhotosOpen?"已收起所有照片":"已展开所有照片",true)}});
+    items.push({group:"分割线样式"});
+    var divLines=[["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]];
+    divLines.forEach(function(x){items.push({label:"分割线线型："+x[1],desc:"二级菜单里分割线的线型",help:"二级菜单里分割线的线型，改后所有分割线立即按新样式显示。\n分割线可带中间文字，点它不复制文本。",checked:S.settings.divLine===x[0],keepOpen:true,fn:function(){S.settings.divLine=x[0];save();refresh()}})});
+    var divColors=[["#0e7c86","青绿"],["#8aa0a4","灰"],["#e8a13a","橙"],["#d9534f","红"],["#2f6fb2","蓝"],["#333333","黑"]];
+    divColors.forEach(function(x){items.push({label:"分割线颜色："+x[1],desc:"二级菜单里分割线的颜色",help:"二级菜单里分割线的颜色，改后立即生效。深色模式下也按这个颜色显示。",checked:S.settings.divColor===x[0],keepOpen:true,fn:function(){S.settings.divColor=x[0];save();refresh()}})});
+    var divWidths=[[1,"细"],[2,"中"],[4,"粗"]];
+    divWidths.forEach(function(x){items.push({label:"分割线粗细："+x[1],desc:"二级菜单里分割线的粗细",help:"二级菜单里分割线的粗细，改后立即生效。",checked:S.settings.divWidth===x[0],keepOpen:true,fn:function(){S.settings.divWidth=x[0];save();refresh()}})});
     return items;
 }
 function historySettingItems(refresh){
     return [
       {group:"排序与显示"},
-      {label:"按时间排序",help:"最近复制的排在最前面。",checked:S.settings.historySort==="time",fn:function(){S.settings.historySort="time";save();refresh()}},
-      {label:"按字数排序",help:"按内容字数排列，长内容与短内容分开看。",checked:S.settings.historySort==="len",fn:function(){S.settings.historySort="len";save();refresh()}},
-      {label:"只看置顶",help:"打开：历史页只显示置顶的历史。\n关闭：显示全部历史。",checked:S.settings.onlyPin,keepOpen:true,fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();refresh()}},
+      {label:"按时间排序",desc:"最近复制的排最前面",help:"最近复制的排在最前面。",checked:S.settings.historySort==="time",fn:function(){S.settings.historySort="time";save();refresh()}},
+      {label:"按字数排序",desc:"按内容字数排列",help:"按内容字数排列，长内容与短内容分开看。",checked:S.settings.historySort==="len",fn:function(){S.settings.historySort="len";save();refresh()}},
+      {label:"只看置顶",desc:"历史页只显示置顶的",help:"打开：历史页只显示置顶的历史。\n关闭：显示全部历史。",checked:S.settings.onlyPin,keepOpen:true,fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();refresh()}},
       {group:"记录"},
-      {label:"暂停记录历史",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
+      {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
-      {label:"删除历史记录时同时清空剪贴板",help:"打开：删除/清除历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
-      {label:"清空历史（保留置顶）",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();refresh()})}}
+      {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除/清除历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
+      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}}
     ];
 }
 function noteSettingItems(refresh){
@@ -2939,51 +2961,49 @@ function noteSettingItems(refresh){
       ["created","按创建时间（新到旧）","新建的便签排在前面，编辑不会改变位置。"],
       ["title","按标题","按便签标题文字顺序排列；没标题的按正文第一行算。"]];
     var nitems=[{group:"便签"},
-      {label:"新建便签",help:"新建一条便签存长文本：标题可不填，正文可加图片/手绘，可设语法、转化编码。",fn:function(){memoSheet(null)}},
+      {label:"新建便签",desc:"新建一条便签存长文本",help:"新建一条便签存长文本：标题可不填，正文可加图片/手绘，可设语法、转化编码。",fn:function(){memoSheet(null)}},
       {group:"排序方式"}];
     noteSorts.forEach(function(x){
-      nitems.push({label:"排序："+x[1],help:x[2]+"\n拖动或上移/下移会自动切回手动顺序。",checked:((S.settings.noteSort||"manual")===x[0]),
+      nitems.push({label:"排序："+x[1],desc:x[2].split("。")[0],help:x[2]+"\n拖动或上移/下移会自动切回手动顺序。",checked:((S.settings.noteSort||"manual")===x[0]),
         fn:function(){S.settings.noteSort=x[0];save();refresh()}});
     });
     nitems.push({group:"说明"});
-    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条（置顶/收藏始终排前面）",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按上面选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。",fn:function(){refresh()}});
+    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"置顶/收藏始终排前面，长按拖动换位",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按上面选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。",fn:function(){refresh()}});
     return nitems;
 }
-function overallSettingItems(refresh){
+function commonSettingItems(refresh){
     var items=[];
-    items.push({group:"显示与滚动"});
-    items.push({label:"自动滚动",help:"打开：逐条复制到屏幕中间以下时，页面自动下滚一格，下一条正好在手边。\n关闭：复制后页面不动，自己上下滑。",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();refresh()}});
-    items.push({label:"复制最后一条后回顶部",help:"打开：复制完展开列表的最后一条后，自动滚回顶部，方便循环再复制一遍。\n关闭：停在最后一条的位置。列表一屏装得下时不滚动。",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();refresh()}});
-    items.push({group:"分割线样式"});
-    var divLines=[["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]];
-    divLines.forEach(function(x){items.push({label:"分割线线型："+x[1],help:"二级菜单里分割线的线型，改后所有分割线立即按新样式显示。\n分割线可带中间文字，点它不复制文本。",checked:S.settings.divLine===x[0],keepOpen:true,fn:function(){S.settings.divLine=x[0];save();refresh()}})});
-    var divColors=[["#0e7c86","青绿"],["#8aa0a4","灰"],["#e8a13a","橙"],["#d9534f","红"],["#2f6fb2","蓝"],["#333333","黑"]];
-    divColors.forEach(function(x){items.push({label:"分割线颜色："+x[1],help:"二级菜单里分割线的颜色，改后立即生效。深色模式下也按这个颜色显示。",checked:S.settings.divColor===x[0],keepOpen:true,fn:function(){S.settings.divColor=x[0];save();refresh()}})});
-    var divWidths=[[1,"细"],[2,"中"],[4,"粗"]];
-    divWidths.forEach(function(x){items.push({label:"分割线粗细："+x[1],help:"二级菜单里分割线的粗细，改后立即生效。",checked:S.settings.divWidth===x[0],keepOpen:true,fn:function(){S.settings.divWidth=x[0];save();refresh()}})});
-    items.push({group:"数据备份"});
-    var _ec=eyeCounts();
-    items.push({label:"👁 一键全部睁眼（标题 "+_ec.g+" 个 · 便签 "+_ec.n+" 条）",help:"把全部标题和便签的小眼睛一次都睁眼，点后先确认数量。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题和便签，隐私内容也会带出去，分享前请再检查。\n单个标题/便签前面的小眼睛仍可逐个切换。",fn:function(){setAllEyes(false,refresh)}});
-    items.push({label:"🙈 一键全部闭眼（标题 "+_ec.g+" 个 · 便签 "+_ec.n+" 条）",help:"把全部标题和便签的小眼睛一次都闭眼，点后先确认数量。\n闭眼后照常展开、复制、使用，只是「只导出睁眼」分享时都不带出去。适合先全闭眼，再把要分享的逐个点成睁眼。",fn:function(){setAllEyes(true,refresh)}});
-    items.push({label:"导出备份（全部 / 只导出睁眼）",help:"先选范围：\n👁 只导出睁眼（分享用）：只含睁眼标题（短语/说明/照片）和睁眼便签，闭眼的整条不进文件；历史/模版没眼睛标记、可能含隐私，也不带。\n全部导出：含闭眼标题/便签、历史、模版，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼照常使用。",fn:function(){exportBackup()}});
-    items.push({label:"导入备份（合并或覆盖）",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
-    items.push({group:"安全"});
-    items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
-    items.push({group:"关于与版本"});
-    items.push({label:"自动检测更新",help:"打开：每次打开 App 都查 GitHub 最新版（回前台也复查，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();refresh()}});
-    items.push({label:"检查更新",help:"立即查 GitHub 最新版，不等自动检测。\n结果会明确提示：已是最新版、发现新版本（可自动下载或手动更新）、或检查失败的原因。\n当前版本 "+APP_VERSION+"（正式版）。",fn:function(){checkUpdateNow()}});
-    items.push({label:"手动更新（打开 GitHub 下载）",help:"跳转 GitHub Releases 页面（github.com/bckongchengxiu/quick-phrases/releases），自己选最新版 APK 下载安装。\n当前版本 "+APP_VERSION+"（正式版）。覆盖安装同签名版本数据不丢；卸载会清除本地数据，卸载前先导出备份。",fn:function(){openUpdatePage()}});
-    items.push({label:"查看最近更新（"+APP_VERSION+"）",help:"查看当前版本改了什么。换新版本后首次打开也会自动弹这个说明。",fn:function(){showUpdateNotesSheet()}});
-    items.push({label:"历史更新版本信息",help:"从新到旧查看每个版本的功能变化记录。",fn:function(){showVersionHistorySheet()}});
+    items.push({group:"一键粘贴"});
+    items.push({label:"一键粘贴（多条累积，粘一次全出来）",desc:"连续复制多条，粘贴一次全出来；符号不累积",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；嫑酱页的符号/表情不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。顶部累积条可手动清空。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
+    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",desc:"只清累积条数，不删短语和历史",help:"只清空一键粘贴已累积的条数，剪贴板恢复为普通单条复制；不删任何短语、便签和历史。",fn:function(){clearPasteAccum();refresh()}});
+    items.push({group:"复制提示"});
+    items.push({label:"「已复制」提示",desc:"复制后底部显示「✓ 已复制」约 1 秒",help:"打开：点复制后底部显示「✓ 已复制」约 1 秒。\n关闭：复制后不弹提示，复制本身不受影响。",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();refresh()}});
+    items.push({group:"复制后滚动"});
+    items.push({label:"自动滚动",desc:"复制到屏幕中间以下时自动下滚一格",help:"打开：逐条复制到屏幕中间以下时，页面自动下滚一格，下一条正好在手边。\n关闭：复制后页面不动，自己上下滑。",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();refresh()}});
+    items.push({label:"复制最后一条后回顶部",desc:"复制完最后一条自动回顶部循环复制",help:"打开：复制完展开列表的最后一条后，自动滚回顶部，方便循环再复制一遍。\n关闭：停在最后一条的位置。列表一屏装得下时不滚动。",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();refresh()}});
     return items;
 }
-
-function symbolSettingItems(refresh){
+function dataSettingItems(refresh){
     var items=[];
-    items.push({group:"复制与提示"});
-    items.push({label:"一键粘贴（复制多条累积，粘一次全出来）",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；嫑酱页的符号/表情不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
-    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",help:"只清空一键粘贴已累积的条数；不删短语、便签和历史。",fn:function(){clearPasteAccum();refresh()}});
-    items.push({label:"「已复制」提示",help:"打开：点复制后底部显示「✓ 已复制」约 1 秒。\n关闭：复制后不弹提示，复制本身不受影响。",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();refresh()}});
+    items.push({group:"小眼睛一键"});
+    var _ec=eyeCounts();
+    items.push({label:"👁 一键全部睁眼（标题 "+_ec.g+" 个 · 便签 "+_ec.n+" 条）",desc:"全部睁眼后分享导出会包含全部，含隐私",help:"把全部标题和便签的小眼睛一次都睁眼，点后先确认数量。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题和便签，隐私内容也会带出去，分享前请再检查。\n单个标题/便签前面的小眼睛仍可逐个切换。",fn:function(){setAllEyes(false,refresh)}});
+    items.push({label:"🙈 一键全部闭眼（标题 "+_ec.g+" 个 · 便签 "+_ec.n+" 条）",desc:"先全闭眼，再逐个睁眼要分享的最稳妥",help:"把全部标题和便签的小眼睛一次都闭眼，点后先确认数量。\n闭眼后照常展开、复制、使用，只是「只导出睁眼」分享时都不带出去。适合先全闭眼，再把要分享的逐个点成睁眼。",fn:function(){setAllEyes(true,refresh)}});
+    items.push({group:"备份与恢复"});
+    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：只含睁眼标题（短语/说明/照片）和睁眼便签，闭眼的整条不进文件；历史/模版没眼睛标记、可能含隐私，也不带。\n全部导出：含闭眼标题/便签、历史、模版，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼照常使用。",fn:function(){exportBackup()}});
+    items.push({label:"导入备份（合并或覆盖）",desc:"朋友分享的选合并；同标题逐条确认",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
+    items.push({group:"安全"});
+    items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",desc:"数字密码或指纹解锁，忘记无法找回",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
+    return items;
+}
+function aboutSettingItems(refresh){
+    var items=[{group:"使用说明书"}].concat(manualSettingItems().filter(function(it){return !it.group}));
+    items.push({group:"更新与版本"});
+    items.push({label:"自动检测更新",desc:"打开 App 自动查 GitHub 最新版",help:"打开：每次打开 App 都查 GitHub 最新版（回前台也复查，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();refresh()}});
+    items.push({label:"检查更新",desc:"立即查最新版并明确提示结果",help:"立即查 GitHub 最新版，不等自动检测。\n结果会明确提示：已是最新版、发现新版本（可自动下载或手动更新）、或检查失败的原因。\n当前版本 "+APP_VERSION+"（正式版）。",fn:function(){checkUpdateNow()}});
+    items.push({label:"手动更新（打开 GitHub 下载）",desc:"跳 GitHub Releases 自己下载安装",help:"跳转 GitHub Releases 页面（github.com/bckongchengxiu/quick-phrases/releases），自己选最新版 APK 下载安装。\n当前版本 "+APP_VERSION+"（正式版）。覆盖安装同签名版本数据不丢；卸载会清除本地数据，卸载前先导出备份。",fn:function(){openUpdatePage()}});
+    items.push({label:"查看最近更新（"+APP_VERSION+"）",desc:"当前版本改了什么",help:"查看当前版本改了什么。换新版本后首次打开也会自动弹这个说明。",fn:function(){showUpdateNotesSheet()}});
+    items.push({label:"历史更新版本信息",desc:"每个版本的功能变化记录",help:"从新到旧查看每个版本的功能变化记录。",fn:function(){showVersionHistorySheet()}});
     return items;
 }
 
@@ -2991,32 +3011,32 @@ function symbolSettingItems(refresh){
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题展开/收起，点右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。"],
-  ["小眼睛（隐私）","每个标题第二排有小眼睛，点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；「我的」整体设置「数据备份」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
+  ["小眼睛（隐私）","每个标题第二排有小眼睛，点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；「我的」→「数据与安全」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
-  ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」标题设置可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
+  ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","顶部横条按分类筛选（全部/各分类/未分类），点「＋分类」自定义分类，删分类不删标题。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次（可在「我的」开关）。"],
-  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在「我的」整体设置改。模版在「我的」标题设置：套用模版一键生成新标题；标题 ⋮「套用此模版」只留短语标题和分割线、其余清空自己填。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
-  ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」整体设置关闭。"] ]},
+  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在「我的」→「标题页」改。模版在「我的」→「标题页」：套用模版一键生成新标题；标题 ⋮「套用此模版」只留短语标题和分割线、其余清空自己填。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
   ["底部三个按钮","撤销 / 清除 / 添加：清除点一下直接静默清掉（不弹确认、不弹提示），清错了点撤销恢复；但退出 App 后撤销失效。单条 ⋮ 删除不可撤销。添加可手动加一条历史。"],
-  ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）、只看置顶、暂停记录历史、删历史同时清剪贴板，都在「我的」历史设置里。复制敏感内容前可先暂停记录。"] ]},
+  ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）、只看置顶、暂停记录历史、删历史同时清剪贴板，都在「我的」→「历史页」里。复制敏感内容前可先暂停记录。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
-  ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；「我的」整体设置「数据备份」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
+  ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；「我的」→「数据与安全」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
   ["正文工具","手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、点大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（选中或全文做 Base64/URL/Unicode/UTF-8/GBK/大小写，结果可替换或复制）。"],
-  ["排序与菜单","长按便签拖动换位置（置顶组最前、收藏其次、组内手动顺序）；「我的」便签设置可选排序方式。⋮ 可打开、复制全文、置顶、收藏、上下移、删除。"] ]},
+  ["排序与菜单","长按便签拖动换位置（置顶组最前、收藏其次、组内手动顺序）；「我的」→「便签页」可选排序方式。⋮ 可打开、复制全文、置顶、收藏、上下移、删除。"] ]},
  {key:"symbols",title:"嫑酱页说明书",desc:"符号和表情，点一下复制",paras:[
   ["这页干什么","上方两个下拉菜单：左边符号菜单选符号分类，右边表情菜单选表情分类（颜文字、日式汉字、国旗、动物、笑脸等）。下拉是单项选择，选一类只显示那一类、当前选中打勾。"],
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","全部设置都在第五页「我的」，按页分类：使用说明书、标题设置、历史设置、便签设置、嫑酱设置、整体设置。点分类标题展开/收起；单击设置项直接操作，长按任意一项看使用说明和当前状态。"],
-  ["一键睁眼/闭眼","整体设置「数据备份」里有「一键全部睁眼」「一键全部闭眼」：标题和便签一起切换，显示数量、点后先确认。先一键全部闭眼、再逐个睁眼要分享的最稳妥；一键全部睁眼后分享导出会包含全部，隐私也会带出去。"],
-  ["导出备份（分享/备份）","整体设置「数据备份」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
+  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页、历史页、便签页、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。"],
+  ["一键睁眼/闭眼","「数据与安全」里有「一键全部睁眼」「一键全部闭眼」：标题和便签一起切换，显示数量、点后先确认。先一键全部闭眼、再逐个睁眼要分享的最稳妥；一键全部睁眼后分享导出会包含全部，隐私也会带出去。"],
+  ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
-  ["安全锁屏","整体设置里开启：4-6 位数字密码或指纹解锁，切后台回来可设立即/1 分钟后重锁。忘记密码无法找回、只能清除应用数据，开启前先导出备份。锁屏密码不进备份。"],
+  ["安全锁屏","「数据与安全」里开启：4-6 位数字密码或指纹解锁，切后台回来可设立即/1 分钟后重锁。忘记密码无法找回、只能清除应用数据，开启前先导出备份。锁屏密码不进备份。"],
   ["更新与版本","打开 App 自动检测 GitHub 最新版（可关），有新版可自动下载（进度条）、下载完弹系统安装确认；也可点检查更新立即查、手动更新跳 GitHub 下载。最近更新和历史版本信息也在这里。"],
   ["数据存哪","数据只存在本机，不自动同步空间版；覆盖安装同签名版本数据保留，卸载会清除全部数据，卸载/换手机前先全部导出备份。"] ]}
 ];
@@ -3036,46 +3056,62 @@ function showManualSheet(key){
   sheetDismiss=closeSheet;
   $("manualBack").onclick=closeSheet;
 }
-/* ---------- 第五页「我的」：全部设置按页分类 ---------- */
-var mineOpen={groups:true}; /* 分类展开状态（本次会话），默认展开标题设置 */
+/* ---------- 第五页「我的」：参考空间版，概览跳页 + 分类切换只显一类 ---------- */
+var mineCat="groups"; /* 当前分类（本次会话），默认标题页 */
 var mineSections=[];
 function refreshMine(){render()} /* render 在「我的」页保留滚动位置 */
+function goTab(t){tab=t;query="";var _s=$("search");if(_s)_s.value="";window.scrollTo(0,0);render()}
 function renderMine(){
   mineSections=[
-    {key:"manual",title:"使用说明书",desc:"标题 · 历史 · 便签 · 嫑酱 · 我的，逐页讲清",items:manualSettingItems()},
-    {key:"groups",title:"标题设置",desc:"排序与优先 · 搜索 · 分类与模版 · 展开收起",items:groupSettingItems(refreshMine)},
-    {key:"history",title:"历史设置",desc:"排序与显示 · 记录 · 清理",items:historySettingItems(refreshMine)},
-    {key:"notes",title:"便签设置",desc:"新建便签 · 排序方式",items:noteSettingItems(refreshMine)},
-    {key:"symbols",title:"嫑酱设置",desc:"一键粘贴 · 已复制提示",items:symbolSettingItems(refreshMine)},
-    {key:"overall",title:"整体设置",desc:"显示滚动 · 分割线 · 备份 · 安全 · 版本",items:overallSettingItems(refreshMine)}
+    {key:"groups",title:"标题页",desc:"排序与优先 · 搜索 · 分类与模版 · 展开收起 · 分割线",items:groupSettingItems(refreshMine)},
+    {key:"history",title:"历史页",desc:"排序与显示 · 记录 · 清理",items:historySettingItems(refreshMine)},
+    {key:"notes",title:"便签页",desc:"新建便签 · 排序方式",items:noteSettingItems(refreshMine)},
+    {key:"common",title:"通用复制",desc:"一键粘贴 · 已复制提示 · 复制后滚动",items:commonSettingItems(refreshMine)},
+    {key:"data",title:"数据与安全",desc:"小眼睛一键 · 导出/导入备份 · 安全锁屏",items:dataSettingItems(refreshMine)},
+    {key:"about",title:"关于",desc:"使用说明书 · 检查更新 · 版本信息",items:aboutSettingItems(refreshMine)}
   ];
+  var sec=mineSections.filter(function(x){return x.key===mineCat})[0]||mineSections[0];
+  var si=mineSections.indexOf(sec);
   var phraseCount=0;
   (S.groups||[]).forEach(function(g){phraseCount+=(g.phrases||[]).filter(function(x){return x.type!=="divider"}).length});
   var h='<div class="card mineHero"><div class="mineAvatar">快</div><div>'
     +'<div class="mineHeroName">快捷短语</div>'
-    +'<div class="mineHeroSub">版本 '+APP_VERSION+'（正式版）· 标题 '+(S.groups?S.groups.length:0)+' 个 · 短语 '+phraseCount+' 条 · 便签 '+(S.notes?S.notes.length:0)+' 条<br>数据只存在本机，卸载会清除，卸载前先导出备份</div>'
+    +'<div class="mineHeroSub">版本 '+APP_VERSION+'（正式版）· 短语 '+phraseCount+' 条<br>数据只存在本机，卸载会清除，卸载前先导出备份</div>'
     +"</div></div>";
-  h+='<div class="mineHint">全部设置都在这里，按页分类。先看使用说明书了解每页功能；点分类标题展开/收起，单击设置项直接操作，长按任意一项查看使用说明。</div>';
-  mineSections.forEach(function(sec,si){
-    var open=!!mineOpen[sec.key];
-    h+='<div class="card setCard"><button class="setCardHead" data-mine-head="'+sec.key+'">'
-      +esc(sec.title)+'<span class="setDesc">'+esc(sec.desc)+'</span><span class="chev">'+(open?"▾":"▸")+"</span></button>";
-    if(open){
-      sec.items.forEach(function(it,i){
-        if(it.group){h+='<div class="miGroup">'+esc(it.group)+"</div>";return}
-        h+='<button class="mi'+(it.danger?" danger":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'">'
-          +esc(it.label)+(it.checked?'<span class="chk">✓</span>':"")+"</button>";
-      });
-    }
-    h+="</div>";
+  h+='<div class="mineStats">'
+    +'<button class="mineStat" data-mine-jump="groups"><b>'+(S.groups?S.groups.length:0)+'</b><span>标题</span></button>'
+    +'<button class="mineStat" data-mine-jump="history"><b>'+(S.history?S.history.length:0)+'</b><span>历史</span></button>'
+    +'<button class="mineStat" data-mine-jump="notes"><b>'+(S.notes?S.notes.length:0)+'</b><span>便签</span></button>'
+    +'<button class="mineStat" data-mine-jump="templates"><b>'+(S.templates?S.templates.length:0)+'</b><span>模版</span></button>'
+    +"</div>";
+  h+='<div class="mineCats">'+mineSections.map(function(x){
+      return '<button class="mineCat'+(x.key===sec.key?" on":"")+'" data-mine-cat="'+x.key+'">'+esc(x.title)+"</button>";
+    }).join("")+"</div>";
+  h+='<div class="mineSecTitle"><b>'+esc(sec.title)+'</b> · '+esc(sec.desc)+'<br>单击直接操作，长按任意一项看使用说明</div>';
+  h+='<div class="card setCard">';
+  sec.items.forEach(function(it,i){
+    if(it.group){h+='<div class="miGroup">'+esc(it.group)+"</div>";return}
+    h+='<button class="mi'+(it.danger?" danger":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'">'
+      +'<span class="miMain"><span class="miLabel">'+esc(it.label)+"</span>"
+      +(it.desc?'<span class="miDesc">'+esc(it.desc)+"</span>":"")+"</span>"
+      +(it.checked?'<span class="chk">✓</span>':"")+"</button>";
   });
+  h+="</div>";
   return h;
 }
 function bindMine(){
-  document.querySelectorAll("[data-mine-head]").forEach(function(b){
+  document.querySelectorAll("[data-mine-jump]").forEach(function(b){
     b.onclick=function(){
       if(Date.now()<menuGuardUntil)return;
-      var k=b.dataset.mineHead;mineOpen[k]=!mineOpen[k];render();
+      var t=b.dataset.mineJump;
+      if(t==="templates"){templateManageSheet();return}
+      goTab(t);
+    };
+  });
+  document.querySelectorAll("[data-mine-cat]").forEach(function(b){
+    b.onclick=function(){
+      if(Date.now()<menuGuardUntil)return;
+      mineCat=b.dataset.mineCat;window.scrollTo(0,0);render();
     };
   });
   document.querySelectorAll("[data-mine-sec]").forEach(function(b){
@@ -3541,7 +3577,7 @@ function persistOrder(container,item){
 })();
 
 /* ---------- 安全锁屏（数字密码 / 指纹解锁） ----------
-   设置入口：「我的」页整体设置「安全锁屏」。
+   设置入口：「我的」→「数据与安全」→「安全锁屏」。
    密码只存加盐迭代 SHA-256 哈希（独立 localStorage 键，不进备份、不存明文）；
    修改/关闭/指纹开关需先验证原密码；忘记密码无找回，只能清除应用数据。
    打开 App 先锁屏；切后台回来按设置立即或 1 分钟后重新锁定
@@ -3809,7 +3845,7 @@ function setNewPin(pin,after){
 function enableLockFlow(){
   openSheet("<h2>开启安全锁屏</h2>"
     +"<p>开启后，打开 App 和切后台回来都要先解锁（数字密码或指纹）。</p>"
-    +"<p style=\"color:var(--danger);font-weight:650\">⚠ 忘记密码无法找回，只能清除应用数据才能进，数据会全部丢失。开启前建议先在整体设置里导出备份，并牢记密码。</p>"
+    +"<p style=\"color:var(--danger);font-weight:650\">⚠ 忘记密码无法找回，只能清除应用数据才能进，数据会全部丢失。开启前建议先在「我的」→「数据与安全」里导出备份，并牢记密码。</p>"
     +'<div class="btnRow"><button class="btn sec" id="lockEnNo">取消</button>'
     +'<button class="btn pri" id="lockEnYes">知道了，设置密码</button></div>');
   $("lockEnNo").onclick=function(){lockSettingsSheet()};
@@ -3831,7 +3867,7 @@ function lockSettingsSheet(){
   if(!lockCfg.enabled){
     items.push({group:"锁屏"});items.push({label:"开启安全锁屏（设置数字密码）",help:"设置 4-6 位数字密码（二次确认，只存加盐哈希、不存明文）。开启后打开 App 要先解锁。\n⚠ 忘记密码无法找回，只能清除应用数据，开启前先导出备份。",fn:function(){enableLockFlow()}});
     items.push({label:"指纹解锁："+biometricStatusText(st)+"（开启锁屏后可用）",help:"指纹解锁需手机支持并已在系统里录入指纹。开启锁屏后，锁屏界面可指纹解锁，失败可切数字密码。",fn:function(){lockSettingsSheet()}});
-    items.push({group:"注意"});items.push({label:"⚠ 忘记密码无找回，只能清除应用数据",help:"锁屏密码不存明文、没有找回通道。忘了只能在系统设置里清除应用数据，标题/短语/便签等数据会全部丢失。\n开启锁屏前请先在整体设置导出备份，并牢记密码。",fn:function(){lockSettingsSheet()}});
+    items.push({group:"注意"});items.push({label:"⚠ 忘记密码无找回，只能清除应用数据",help:"锁屏密码不存明文、没有找回通道。忘了只能在系统设置里清除应用数据，标题/短语/便签等数据会全部丢失。\n开启锁屏前请先在「我的」→「数据与安全」导出备份，并牢记密码。",fn:function(){lockSettingsSheet()}});
   }else{
     items.push({group:"密码与指纹"});items.push({label:"修改数字密码（需验证原密码）",help:"先输现在的数字密码验证，再设置新密码（4-6 位，二次确认）。",fn:function(){
       showLockPad("verify","验证原密码","输入现在的数字密码",function(){
