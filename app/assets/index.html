@@ -472,16 +472,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.51"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=92; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.52"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=93; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "悬浮窗「十」的左边能调节透明度：标题栏在「十」左边加了「◐」按钮，顺序「◐」「十」「—」「✕」",
-  "点「◐」展开透明度滑杆，拖动在 20%~100% 之间调节，松手保存、下次打开还是这个透明度；再点「◐」收起滑杆",
-  "收起成小圆点「短」时保持不透明，免得太淡找不到；点「十」打开 App 后关闭悬浮窗、点「—」收起、✕ 关闭照常",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.50、数据不丢"
+  "悬浮窗标题栏顺序改「+」「◐」「十」「—」「✕」：透明度「◐」的左边新增「+」号",
+  "点「+」弹出主程序，点一条标题就加入悬浮窗（已在悬浮窗里的不重复加）；不想加了点横幅「取消」或返回键退出点选",
+  "点「十」弹出主程序后关闭悬浮窗照常；点「+」加一条时不关窗",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.51、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.52","悬浮窗「+」再选一条加入：标题栏顺序改「+」「◐」「十」「—」「✕」，透明度「◐」的左边新增「+」号。点「+」弹出主程序并进入点选模式（顶部横幅提示，可搜索/切分类找标题），点一条标题就把这一条展开加入正在运行的悬浮窗、排在已有标题后面，悬浮窗共几个标题会提示；这一条已经在悬浮窗里则不重复加、只提示已在里面；不想加了点横幅「取消」或按返回键退出点选，悬浮窗不动。点「十」弹出主程序后关闭悬浮窗照常（通知栏和「我的」→「标题页」→「关闭悬浮窗」也照常）。「◐」透明度滑杆、「—」收起小圆点、点短语复制、拖标题栏移动、拖右下角调大小、单条/多条标题展开订到桌面都照常"],
   ["0.0.51","悬浮窗「十」的左边能调节透明度：打开悬浮窗后，标题栏在「十」左边加了「◐」按钮，按钮顺序「◐」「十」「—」「✕」。点「◐」在标题栏下面展开透明度滑杆，拖动在 20%~100% 之间调节悬浮窗透明度（最低 20%，免得淡到找不到窗），拖动时立即变淡/变实，松手保存，下次打开悬浮窗还是这个透明度；再点「◐」收起滑杆。收起成小圆点「短」时保持不透明，点圆点再展开恢复调好的透明度。点「十」打开 App 后关闭悬浮窗、点「—」收起、「✕」关闭悬浮窗、点短语复制、拖标题栏移动位置、拖右下角「↘」自由调节窗口大小、单条/多条标题展开订到桌面都照常"],
   ["0.0.50","悬浮窗的打开改成「十」：打开悬浮窗后，标题栏原来的「+」改成「十」，按钮顺序与其它软件统一为「—」「十」「✕」，最大化后是关闭悬浮窗。点「十」打开 App；「—」收起成小圆点「短」、点小圆点再展开，✕ 关闭照常，按钮功能不变。悬浮窗点短语复制（闪一下透明页写剪贴板）、拖标题栏移动位置、拖右下角「↘」自由调节窗口大小、单条/多条标题展开订到桌面都照常"],
   ["0.0.49","悬浮窗按钮改名：打开悬浮窗后，标题栏原来的「打开」和「收起」分别重新命名为「+」和「—」。点「+」打开 App，点「—」把悬浮窗收起成小圆点「短」、点小圆点再展开，✕ 关闭照常；按钮功能不变。悬浮窗点短语复制（闪一下透明页写剪贴板）、拖标题栏移动位置、拖右下角「↘」自由调节窗口大小、单条/多条标题展开订到桌面都照常"],
@@ -688,7 +689,7 @@ function clearPasteAccum(silent){
 var pendingFloatingPayload=null; /* 等用户去系统设置开上层显示权限，返回后自动打开 */
 function floatingPayload(groups){
   return JSON.stringify({titles:(groups||[]).map(function(g){
-    return {name:g.name,phrases:(g.phrases||[]).map(function(p){
+    return {id:g.id,name:g.name,phrases:(g.phrases||[]).map(function(p){
       if(p.type==="divider")return {type:"divider",label:p.label||""};
       return {title:p.title||"",text:p.text||"",note:p.note||""};
     })};
@@ -737,6 +738,35 @@ window.__onFloatingPermissionResume=function(){
 function stopFloatingWindow(){
   try{if(window.Android&&Android.stopFloating)Android.stopFloating()}catch(e){}
   showToast("悬浮窗已关闭",true);
+}
+var floatingAddPick=false; /* 悬浮窗点「+」弹出主程序：点一条标题加入悬浮窗，仅本次会话 */
+window.__onFloatingAddPick=function(){
+  floatingAddPick=true;
+  multiEdit=null;tab="groups";catFilter="all";query="";$("search").value="";expanded={};
+  window.scrollTo(0,0);render();
+  showToast("点一条标题加入悬浮窗",true);
+};
+function cancelFloatingAddPick(){
+  floatingAddPick=false;render();showToast("已取消加入悬浮窗",true);
+}
+function addGroupToFloating(g){
+  var r="fail";
+  try{if(window.Android&&Android.addFloating)r=Android.addFloating(floatingPayload([g]))}catch(e){}
+  var parts=String(r).split(":"),count=parts[1]||"";
+  if(parts[0]==="ok"){
+    floatingAddPick=false;render();
+    showToast("已加入悬浮窗：「"+(g.name||"标题")+"」（共 "+count+" 个标题）",true);
+  }else if(parts[0]==="already"){
+    floatingAddPick=false;render();
+    showToast("「"+(g.name||"标题")+"」已经在悬浮窗里了（共 "+count+" 个标题）",true);
+  }else if(r==="not_running"){
+    floatingAddPick=false;render();
+    showToast("悬浮窗已经关了，先点标题 ⋮「悬浮到桌面」重新打开",true);
+  }else if(r==="need_permission"){
+    showToast("还没允许「显示在其他应用上层」，加不进去",true);
+  }else{
+    showToast("加入悬浮窗失败，再点一次试试",true);
+  }
 }
 function addHistory(text){
   if(S.settings.pauseHistory||!text)return;
@@ -903,6 +933,7 @@ window.__onBack=function(){
   if($("noteStyleOverlay").classList.contains("open")){closeNoteStyleOverlay(true);return true}
   if(sheetOpen){dismissSheet();return true}
   if(multiEdit){multiEdit=null;render();return true}
+  if(floatingAddPick){floatingAddPick=false;render();return true}
   if(tab==="history"&&histView==="fav"){histView="history";query="";$("search").value="";window.scrollTo(0,0);render();return true}
   if(tab!=="groups"){tab="groups";window.scrollTo(0,0);render();return true}
   var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
@@ -1969,6 +2000,8 @@ function renderGroups(){
   var list=visibleGroups();
   var editing=multiEdit&&multiEdit.kind==="groups";
   var h=catBarHTML();
+  if(floatingAddPick)
+    h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">🪟 点一条标题加入悬浮窗（可搜索/切分类找）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="floatingAddCancel">取消</button></div>';
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   if(!list.length){
@@ -3923,7 +3956,7 @@ function groupSettingItems(refresh){
     var items=[];
     items.push({group:"悬浮窗"});
     items.push({label:"悬浮窗权限（显示在其他应用上层）",desc:floatingPermissionOn()?"已允许，可把标题展开订到桌面":"未允许，点这里去系统设置开启",
-      help:"悬浮窗把单条或者多条标题展开订到桌面，盖在桌面和其它 App 上层，点短语直接复制。\n单条：标题 ⋮「悬浮到桌面（单条展开）」。多条：标题页顶部「编辑」多选几个标题，点底部「悬浮」。\n第一次要允许系统权限「显示在其他应用上层」：点这一项去系统设置打开开关，返回后自动打开刚才选的标题。\n悬浮窗里拖标题栏移动位置，标题栏按钮顺序「◐」「十」「—」「✕」：点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节悬浮窗透明度并保存（小圆点保持不透明），点「十」打开 App 并关闭悬浮窗，点「✕」关闭悬浮窗，点标题头收起/展开单个。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面，这是为了绕开系统对后台写剪贴板的拦截。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新；悬浮复制不记入历史。\n注意：悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订，开了安全锁屏也挡不住悬浮窗。",
+      help:"悬浮窗把单条或者多条标题展开订到桌面，盖在桌面和其它 App 上层，点短语直接复制。\n单条：标题 ⋮「悬浮到桌面（单条展开）」。多条：标题页顶部「编辑」多选几个标题，点底部「悬浮」。\n第一次要允许系统权限「显示在其他应用上层」：点这一项去系统设置打开开关，返回后自动打开刚才选的标题。\n悬浮窗里拖标题栏移动位置，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节悬浮窗透明度并保存（小圆点保持不透明），点「十」打开 App 并关闭悬浮窗，点「✕」关闭悬浮窗，点标题头收起/展开单个。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面，这是为了绕开系统对后台写剪贴板的拦截。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新；悬浮复制不记入历史。\n注意：悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订，开了安全锁屏也挡不住悬浮窗。",
       fn:function(){
         if(floatingPermissionOn()){showToast("悬浮窗权限已允许：标题 ⋮ 或编辑多选点「悬浮」",true);refresh();return}
         confirmSheet("去系统设置允许「显示在其他应用上层」？\n\n打开开关后返回 App，再点标题 ⋮「悬浮到桌面」，或编辑多选点「悬浮」。",function(){
@@ -4281,7 +4314,7 @@ var MANUAL=[
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、悬浮（多条标题展开订到桌面）、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶/收藏标记，展开置顶期间一级标题长按拖动暂停。"],
-  ["悬浮窗","单条或者多条标题可以展开订到桌面：单条点标题 ⋮「悬浮到桌面（单条展开）」，多条点顶部「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「◐」「十」「—」「✕」：点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
+  ["悬浮窗","单条或者多条标题可以展开订到桌面：单条点标题 ⋮「悬浮到桌面（单条展开）」，多条点顶部「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
   ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可点「恢复默认颜色」全部恢复。颜色设置里还有「复制完变色」勾选框：勾上后复制过的二级文本变成「复制完颜色」（也可自己改色）、加粗带 ✓，标记只在本次打开内保留，关勾选/清除标记/重开 App 恢复；不勾选复制完不变色。另有「复制完恢复」勾选框：勾上后变色约 3 秒自动恢复原色，不勾选保持标记。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
@@ -4689,7 +4722,7 @@ function bindInlinePhotoDrag(){
   });
 }
 document.querySelectorAll("nav button").forEach(function(b){
-  b.onclick=function(){multiEdit=null;tab=b.dataset.tab;histView="history";query="";$("search").value="";window.scrollTo(0,0);render()};
+  b.onclick=function(){multiEdit=null;floatingAddPick=false;tab=b.dataset.tab;histView="history";query="";$("search").value="";window.scrollTo(0,0);render()};
 });
 $("topDividerBtn").onclick=function(){openDividerMenu()};
 $("topFavBtn").onclick=function(){if(histView!=="fav"){histView="fav";query="";$("search").value="";window.scrollTo(0,0);render()}};
@@ -4748,6 +4781,16 @@ var lastTitleTap={pid:null,ts:0,timer:null};
 $("main").addEventListener("click",function(e){
   if(suppressClick){suppressClick=false;return}
   if(photoDragSuppressClick){photoDragSuppressClick=false;return}
+  if(floatingAddPick&&tab==="groups"&&catFilter!=="template"){
+    if(e.target.closest('[data-act="floatingAddCancel"]')){cancelFloatingAddPick();return}
+    var pickCard=e.target.closest(".groupCard:not(.tplCard)");
+    if(pickCard){
+      var pickGroup=findGroup(pickCard.dataset.gid);
+      if(pickGroup)addGroupToFloating(pickGroup);
+      return;
+    }
+    /* 点分类/搜索等不选标题的操作照常往下走，方便找标题 */
+  }
   if(multiEdit&&((multiEdit.kind===tab)||(multiEdit.kind==="templates"&&tab==="groups"&&catFilter==="template"))){
     var card=e.target.closest(multiEdit.kind==="templates"?".tplCard":multiEdit.kind==="groups"?".groupCard:not(.tplCard)":".noteCard");
     if(card){toggleMultiSelect(multiEdit.kind==="templates"?card.dataset.tid:multiEdit.kind==="groups"?card.dataset.gid:card.dataset.id);return}
@@ -4840,7 +4883,7 @@ function phraseLongPressZone(el,target){
   return "drag"; /* 短语标题区与行内空白 */
 }
 function bindDrag(){
-  if(multiEdit)return; /* 编辑多选时不长按拖动，避免误触 */
+  if(multiEdit||floatingAddPick)return; /* 编辑多选/悬浮窗点选时不长按拖动，避免误触 */
   document.querySelectorAll(".groupCard > .ghead, .phrase, .noteCard").forEach(function(el){
     el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
     el.addEventListener("touchstart",function(ev){

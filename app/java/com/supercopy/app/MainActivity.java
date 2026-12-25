@@ -25,6 +25,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.WebViewClient;
 import android.webkit.WebView;
 
 import org.json.JSONArray;
@@ -53,6 +54,9 @@ public class MainActivity extends Activity {
     private String pendingExport;
     /** 文件选择/导出导入/权限弹窗/指纹弹窗期间为 true，切后台不触发重新锁定。 */
     private boolean suppressRelock;
+    /** 悬浮窗点「+」打开主程序：页面加载好后通知 JS 进入再选一条加入悬浮窗的点选模式。 */
+    private boolean pendingFloatingAddPick;
+    private boolean pageLoaded;
     private boolean biometricShowing;
     private android.os.CancellationSignal biometricCancel;
 
@@ -216,6 +220,58 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean floatingRunning() {
             return FloatingService.isRunning();
+        }
+
+        /**
+         * 再选一条标题加入正在运行的悬浮窗：把这一条的快照追加到现有悬浮内容后面，
+         * 已在悬浮窗里的不重复加。返回 ok:总数 / already:总数 / not_running /
+         * need_permission / fail。
+         */
+        @JavascriptInterface
+        public String addFloating(String json) {
+            try {
+                if (json == null || json.isEmpty()) return "fail";
+                if (!floatingPermission()) return "need_permission";
+                if (!FloatingService.isRunning()) return "not_running";
+                JSONArray add = new JSONObject(json).optJSONArray("titles");
+                if (add == null || add.length() == 0) return "fail";
+                JSONObject one = add.optJSONObject(0);
+                if (one == null) return "fail";
+                android.content.SharedPreferences prefs =
+                        getSharedPreferences("floating_window", MODE_PRIVATE);
+                JSONArray titles = new JSONArray();
+                try {
+                    JSONArray old = new JSONObject(prefs.getString("payload", ""))
+                            .optJSONArray("titles");
+                    if (old != null) titles = old;
+                } catch (Exception ignored) {}
+                String oneId = one.optString("id", "");
+                for (int i = 0; i < titles.length(); i++) {
+                    JSONObject t = titles.optJSONObject(i);
+                    if (t == null) continue;
+                    boolean same = (!oneId.isEmpty() && oneId.equals(t.optString("id", "")))
+                            || (t.optString("name", "").equals(one.optString("name", ""))
+                                && String.valueOf(t.optJSONArray("phrases"))
+                                        .equals(String.valueOf(one.optJSONArray("phrases"))));
+                    if (same) return "already:" + titles.length();
+                }
+                titles.put(one);
+                JSONObject payload = new JSONObject();
+                payload.put("titles", titles);
+                String merged = payload.toString();
+                Intent intent = new Intent(MainActivity.this, FloatingService.class);
+                intent.setAction(FloatingService.ACTION_SHOW);
+                intent.putExtra(FloatingService.EXTRA_JSON, merged);
+                runOnUiThread(() -> {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                        else startService(intent);
+                    } catch (Exception ignored) {}
+                });
+                return "ok:" + titles.length();
+            } catch (Exception e) {
+                return "fail";
+            }
         }
 
         @JavascriptInterface
@@ -854,6 +910,33 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** 悬浮窗「+」打开主程序：页面就绪后通知 JS 进入再选一条加入悬浮窗的点选模式。 */
+    private void handleFloatingAddIntent(Intent intent) {
+        if (intent != null && intent.getBooleanExtra(FloatingService.EXTRA_ADD_PICK, false)) {
+            intent.removeExtra(FloatingService.EXTRA_ADD_PICK);
+            pendingFloatingAddPick = true;
+        }
+        notifyFloatingAddPick();
+    }
+
+    private void notifyFloatingAddPick() {
+        if (!pendingFloatingAddPick || !pageLoaded || web == null) return;
+        pendingFloatingAddPick = false;
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onFloatingAddPick && window.__onFloatingAddPick()", null);
+            }
+        });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleFloatingAddIntent(intent);
+    }
+
     private void notifyExport(boolean ok) {
         if (web != null) {
             web.evaluateJavascript(
@@ -924,7 +1007,15 @@ public class MainActivity extends Activity {
         web.setOnLongClickListener(v -> true);
         web.setLongClickable(false);
         web.addJavascriptInterface(new Bridge(), "Android");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageLoaded = true;
+                notifyFloatingAddPick();
+            }
+        });
         setContentView(web);
+        handleFloatingAddIntent(getIntent());
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -1002,6 +1093,7 @@ public class MainActivity extends Activity {
         super.onResume();
         notifyUpdatePermissionResume();
         notifyFloatingPermissionResume();
+        notifyFloatingAddPick();
         if (web != null) {
             web.evaluateJavascript(
                     "window.__onAppResume && window.__onAppResume(" + (suppressRelock ? 1 : 0) + ")",

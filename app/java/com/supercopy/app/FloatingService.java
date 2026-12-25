@@ -39,7 +39,8 @@ import java.util.Set;
  * 悬浮窗：把单条/多条标题展开订到桌面（盖在其他 App 上层）。
  * 内容是点「悬浮到桌面」那一刻的快照（标题名+短语标题/内容/说明/分割线，
  * 不带照片）；标题后来改了，重新悬浮一次刷新。点短语直接复制内容。
- * 面板可拖标题栏移动，标题栏「◐」调节透明度（在「十」左边）、「十」打开 App 并关闭悬浮窗、
+ * 面板可拖标题栏移动，标题栏「+」弹出主程序再选一条标题加入悬浮窗（在透明度「◐」左边）、
+ * 「◐」调节透明度、「十」打开 App 后关闭悬浮窗、
  * 「—」收起成小圆点「短」、「✕」关闭悬浮窗，
  * 点圆点再展开，✕ 关闭。
  * 需要系统「显示在其他应用上层」权限（SYSTEM_ALERT_WINDOW），
@@ -49,6 +50,8 @@ public class FloatingService extends Service {
     public static final String ACTION_SHOW = "com.supercopy.app.FLOATING_SHOW";
     public static final String ACTION_STOP = "com.supercopy.app.FLOATING_STOP";
     public static final String EXTRA_JSON = "floating_json";
+    /** 点标题栏「+」打开主程序时带上：主程序进入「再选一条加入悬浮窗」点选模式。 */
+    public static final String EXTRA_ADD_PICK = "floating_add_pick";
 
     private static final String PREFS = "floating_window";
     private static final String CHANNEL_ID = "floating_window";
@@ -211,6 +214,7 @@ public class FloatingService extends Service {
         x = Math.max(0, Math.min(x, Math.max(0, dm.widthPixels - width)));
         y = Math.max(0, Math.min(y, Math.max(0, dm.heightPixels - height)));
 
+        alphaPercent = Math.max(20, Math.min(100, prefs.getInt("panelAlpha", 100)));
         rootView = panelMode ? buildPanel() : buildBubble();
         int type = Build.VERSION.SDK_INT >= 26
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -220,7 +224,6 @@ public class FloatingService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
-        alphaPercent = Math.max(20, Math.min(100, prefs.getInt("panelAlpha", 100)));
         // 透明度只作用于展开面板；小圆点保持不透明，免得太淡找不到
         params.alpha = panelMode ? alphaPercent / 100f : 1f;
         params.gravity = Gravity.TOP | Gravity.START;
@@ -349,8 +352,8 @@ public class FloatingService extends Service {
                                   View.OnClickListener click) {
         TextView b = text(label, 18, Color.WHITE, true);
         b.setGravity(Gravity.CENTER);
-        b.setMinWidth(dp(40));
-        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        b.setMinWidth(dp(36));
+        b.setPadding(dp(6), dp(4), dp(6), dp(4));
         b.setContentDescription(description);
         b.setOnClickListener(click);
         return b;
@@ -409,24 +412,22 @@ public class FloatingService extends Service {
         alphaRow.addView(alphaBar, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        // 标题栏：拖动把手 +「◐」调节透明度（十左边）/「十」打开 App 后关闭悬浮窗 /「—」收起 /「✕」关闭
+        // 标题栏：拖动把手 +「+」再选一条加入（透明度左边）/「◐」调节透明度 /「十」打开 App 后关闭悬浮窗 /「—」收起 /「✕」关闭
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setBackgroundColor(Color.parseColor("#0A7C8C"));
         header.setPadding(dp(12), dp(4), dp(4), dp(4));
         TextView grip = text("⠿ 快捷短语悬浮窗", 14, Color.WHITE, true);
+        grip.setMaxLines(1);
+        grip.setEllipsize(android.text.TextUtils.TruncateAt.END);
         header.addView(grip, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(headerButton("+", "再选一条标题加入悬浮窗", v -> openMain(true)));
         header.addView(headerButton("◐", "调节透明度", v ->
                 alphaRow.setVisibility(alphaRow.getVisibility() == View.VISIBLE
                         ? View.GONE : View.VISIBLE)));
-        header.addView(headerButton("十", "打开 App 并关闭悬浮窗", v -> {
-            Intent open = new Intent(this, MainActivity.class);
-            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            try { startActivity(open); } catch (Exception ignored) {}
-            stopSelf(); // 点完十弹出主程序后，叉掉悬浮窗
-        }));
+        header.addView(headerButton("十", "打开 App 并关闭悬浮窗", v -> openMain(false)));
         header.addView(headerButton("—", "收起悬浮窗", v -> {
             panelMode = false;
             showWindow();
@@ -453,7 +454,7 @@ public class FloatingService extends Service {
         footer.setGravity(Gravity.CENTER_VERTICAL);
         footer.setBackgroundColor(Color.parseColor("#E3F2F4"));
         footer.setPadding(dp(12), dp(2), dp(2), dp(2));
-        TextView hint = text("点短语复制 · ◐调透明度 · 拖右下角调大小", 11,
+        TextView hint = text("点短语复制 · +加一条 · ◐透明度 · 拖右下角调大小", 11,
                 Color.parseColor("#5E7E87"), false);
         footer.addView(hint, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -465,6 +466,15 @@ public class FloatingService extends Service {
         root.addView(footer, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return root;
+    }
+
+    /** 打开主程序：「十」弹出主程序后关闭悬浮窗；「+」打开并让主程序进入再选一条加入的点选模式、不关窗。 */
+    private void openMain(boolean addPick) {
+        Intent open = new Intent(this, MainActivity.class);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (addPick) open.putExtra(EXTRA_ADD_PICK, true);
+        try { startActivity(open); } catch (Exception ignored) {}
+        if (!addPick) stopSelf(); // 点完十弹出主程序后，叉掉悬浮窗
     }
 
     /**
