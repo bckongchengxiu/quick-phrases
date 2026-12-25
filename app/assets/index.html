@@ -51,8 +51,7 @@ body.multi-edit{padding-bottom:300px}
 #help.open{display:block}
 .searchbar{display:flex;gap:8px}
 .searchbar input{flex:1;border:0;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;background:rgba(255,255,255,.96);color:#173237;box-shadow:inset 0 1px 3px rgba(10,80,90,.15)}
-.searchbar input::placeholder{color:#87a3a8}
-.searchbar button{border:0;border-radius:999px;padding:0 16px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:15px;font-weight:600}
+.searchbar input::placeholder{color:#9db4b9}
 main{padding:14px 12px 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
@@ -266,7 +265,6 @@ button{min-height:40px}
 .hbtn{min-height:40px;padding:8px 12px;font-size:14.5px;white-space:nowrap}
 .dots{min-width:44px;min-height:44px;padding:4px 8px}
 .searchbar input{min-height:46px}
-.searchbar button{min-height:46px;padding:0 18px}
 .catChip{min-height:40px;padding:9px 16px;font-size:14.5px}
 .catRow button{min-height:40px;padding:8px 15px;font-size:14px}
 .menuBtn{min-width:44px;min-height:44px;padding:8px}
@@ -343,8 +341,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <body>
 <header id="topHeader">
   <div class="searchbar" id="searchbar">
-    <input id="search" type="text" placeholder="搜索标题">
-    <button id="searchClear">清除</button>
+    <input id="search" type="text" placeholder="搜索标题（支持拼音，双击清空）">
   </div>
   <div class="hrow">
     <h1 id="pageTitle">标题</h1>
@@ -414,11 +411,12 @@ var UPDATE_NOTES=[
   "编辑后面新增「排序▾」下拉菜单：标题/历史/便签各页选自己的排序方式，当前选中打勾，点选立即生效",
   "「我的」页面里的排序设置已删除，不再两处重复找；排序只在各页顶部下拉里选",
   "置顶优先/收藏优先（标题页）、只看置顶（历史页）也一起搬进排序下拉",
+  "搜索框旁边的「清除」按钮删除：双击搜索框即可清空，搜索框为空时灰色字提醒可双击清空",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.17、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.18","搜索框上移 + 排序下拉：标题/历史/便签/嫑酱四个页面搜索框移到最上面，添加/编辑/说明按钮换到搜索框下面一排（页名在左）。编辑按钮后面新增「排序▾」下拉菜单（历史页在说明左边；嫑酱页无排序、仍用符号/表情分类下拉）：标题页可选手动顺序/最近使用/按标题/按创建时间，另含置顶优先、收藏优先开关；历史页可选按时间/按字数，另含只看置顶开关；便签页可选手动顺序/更新时间/创建时间/按标题。单项选择、当前选中打勾，点选立即生效并保存，长按看说明。「我的」页面里的排序设置全部删除（标题页/历史页/便签页分类不再有排序项），不在两处重复"],
+  ["0.0.18","搜索框上移 + 排序下拉：标题/历史/便签/嫑酱四个页面搜索框移到最上面，添加/编辑/说明按钮换到搜索框下面一排（页名在左）。编辑按钮后面新增「排序▾」下拉菜单（历史页在说明左边；嫑酱页无排序、仍用符号/表情分类下拉）：标题页可选手动顺序/最近使用/按标题/按创建时间，另含置顶优先、收藏优先开关；历史页可选按时间/按字数，另含只看置顶开关；便签页可选手动顺序/更新时间/创建时间/按标题。单项选择、当前选中打勾，点选立即生效并保存，长按看说明。「我的」页面里的排序设置全部删除（标题页/历史页/便签页分类不再有排序项），不在两处重复。搜索框旁「清除」按钮删除，改双击搜索框清空，搜索框为空时灰色提示字写明双击清空"],
   ["0.0.17","修复加密备份导入识别：导入时先识别加密信封再统计内容，选到 App 或空间版生成的密码备份会先弹输入密码，密码对解密后选合并/覆盖，密码不对留在输入框提示重试；兼容旧版 cipher 字段、ciphertext 等别名字段、文件 BOM 和嵌套信封，避免被误判为没有内容而不给输密码机会。新导出加密备份增加明确 type/algorithm 加密标记，AES-GCM+PBKDF2 格式与旧备份兼容"],
   ["0.0.16","「我的」页上半部分小巧化：顶部头像、名称、版本说明和数量概览（标题/历史/便签/模版）整体缩小、间距收紧；设置分类按钮不再一排横向滑动，改固定两排网格（每排三个：标题页/历史页/便签页、通用复制/数据与安全/关于）一屏看全，不用左右滑找。点分类只显示这一类、概览点跳页、每项小字说明与长按使用说明不变。导入导出完成时明确提醒：导出完成弹框写明范围（只导出睁眼/全部、是否加密）、标题/短语/分类/模版/便签/历史数量与文件名，取消导出也有提示；导入完成弹框写明合并新增/按备份替换/重复跳过数量（覆盖导入写明恢复后的数量）；导入导出失败弹框说明原因（文件无效、空间不足、加密失败等），原数据保留"],
   ["0.0.15","标题页、便签页编辑多选：顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式，标题/便签前面出现圆圈勾选，点选多条（编辑时点卡片只勾选、不展开/不打开/不拖动/不触发眼睛和 ⋮），底部操作条显示已选数量，可全选/反选（按当前搜索/分类下看得见的条目）、批量复制（标题复制标题名+下面短语「短语标题：内容」，便签复制标题+正文，多条空行隔开，记入历史）、批量置顶/取消置顶、收藏/取消收藏、睁眼/闭眼（菜单二选一）、批量删除（先确认、写明数量），标题还可批量移动分类（含未分类和新增分类并移入）。点顶部「完成」/底部「完成」/切换页面/返回键退出编辑恢复正常"],
@@ -3456,7 +3454,7 @@ function renderMultiBar(){
 }
 /* ---------- render & events ---------- */
 var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签",mine:"我的"};
-var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号、表情或分类名",notes:"搜索便签标题或正文",mine:""};
+var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜索历史记录（双击清空）",symbols:"搜索符号、表情或分类名（双击清空）",notes:"搜索便签标题或正文（双击清空）",mine:""};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
@@ -3502,7 +3500,15 @@ document.querySelectorAll("nav button").forEach(function(b){
 $("helpBtn").onclick=function(){$("help").classList.toggle("open")};
 $("topSortBtn").onclick=function(){openSortMenu()};
 $("search").addEventListener("input",function(){query=this.value.trim();render()});
-$("searchClear").onclick=function(){query="";$("search").value="";render()};
+/* 双击搜索框清空（无清除按钮）：dblclick + 手动双击判定兜底（WebView 双击事件不稳） */
+var lastSearchTap=0;
+function clearSearchBox(){if(!$("search").value&&!query)return;query="";$("search").value="";render();showToast("搜索已清空",true)}
+$("search").addEventListener("dblclick",function(e){e.preventDefault();clearSearchBox()});
+$("search").addEventListener("click",function(){
+  var now=Date.now();
+  if(now-lastSearchTap<380){lastSearchTap=0;clearSearchBox()}
+  else lastSearchTap=now;
+});
 $("fab").onclick=function(){
   if(tab==="history")addHistorySheet();
 };
