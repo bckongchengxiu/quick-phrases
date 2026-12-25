@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int EXPORT_REQUEST = 1002;
     private static final int IMPORT_REQUEST = 1003;
     private static final int SAVE_IMAGE_PERMISSION_REQUEST = 1004;
+    private static final int INSTALL_PERMISSION_REQUEST = 1005;
     private String pendingSaveDataUrl;
     private String pendingSaveFilename;
     private WebView web;
@@ -462,7 +463,50 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** 打开系统「允许安装未知应用」设置页（给本 App 授权后回来重试下载安装）。 */
+        /** 本 App 是否已被允许安装未知应用（Android 8 以下无此限制，恒 true）。 */
+        @JavascriptInterface
+        public boolean canInstallPackages() {
+            try {
+                return Build.VERSION.SDK_INT < 26
+                        || getPackageManager().canRequestPackageInstalls();
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** 指定更新包是否已下载到 cacheDir/updates/（弹窗重开时据此显示立即安装）。 */
+        @JavascriptInterface
+        public boolean hasDownloadedUpdate(String apkName) {
+            try {
+                File file = updateFile(apkName);
+                return file != null && file.isFile() && file.length() > 0;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /**
+         * 安装已下载好的更新包：开启安装权限返回后 JS 调用，直接弹系统安装确认。
+         * 未授权或包不存在返回 false，JS 据此切回「去开启安装权限/自动下载更新」按钮，
+         * 不会停在没有安装按钮的状态。
+         */
+        @JavascriptInterface
+        public boolean installDownloadedUpdate(String apkName) {
+            try {
+                if (!canInstallPackages()) return false;
+                File file = updateFile(apkName);
+                if (file == null || !file.isFile() || file.length() == 0) return false;
+                return launchUpdateInstaller(file);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /**
+         * 打开系统「允许安装未知应用」设置页。用 startActivityForResult，
+         * 返回时 onActivityResult + onResume 都会通知 JS 重新检测权限并切换按钮；
+         * 旧版只 startActivity 且回前台不复查，弹窗停在「去开启安装权限」无安装按钮。
+         */
         @JavascriptInterface
         public boolean openInstallPermissionSettings() {
             try {
@@ -472,8 +516,10 @@ public class MainActivity extends Activity {
                         Intent intent = new Intent(
                                 android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                 Uri.parse("package:" + getPackageName()));
-                        startActivity(intent);
-                    } catch (Exception ignored) {}
+                        startActivityForResult(intent, INSTALL_PERMISSION_REQUEST);
+                    } catch (Exception e) {
+                        notifyUpdatePermissionResume();
+                    }
                 });
                 return true;
             } catch (Exception e) {
@@ -523,30 +569,59 @@ public class MainActivity extends Activity {
                     out.flush();
                 }
                 if (file.length() == 0) throw new Exception("empty");
-                if (Build.VERSION.SDK_INT >= 26
-                        && !getPackageManager().canRequestPackageInstalls()) {
+                if (!canInstallPackages()) {
+                    // 包已下载好留在 cacheDir/updates/，开启权限返回后 JS 直接安装它
                     notifyUpdateDownloaded(false, "need_install_permission");
                     return;
                 }
+                if (launchUpdateInstaller(file)) {
+                    notifyUpdateDownloaded(true, "");
+                } else {
+                    notifyUpdateDownloaded(false, "install_failed");
+                }
+            } catch (Exception e) {
+                notifyUpdateDownloaded(false, "download_failed");
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+
+        /** 更新包文件（cacheDir/updates/<清洗后的文件名>），防路径穿越。 */
+        private File updateFile(String apkName) {
+            String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._-]", "_");
+            if (!name.toLowerCase().endsWith(".apk") || name.length() < 5
+                    || name.contains("..")) {
+                return null;
+            }
+            File dir = new File(getCacheDir(), "updates");
+            File file = new File(dir, name);
+            try {
+                if (!file.getCanonicalPath().startsWith(dir.getCanonicalPath())) return null;
+            } catch (Exception e) {
+                return null;
+            }
+            return file;
+        }
+
+        /** 弹系统安装确认；成功拉起返回 true。 */
+        private boolean launchUpdateInstaller(File file) {
+            try {
                 Uri uri = new Uri.Builder()
                         .scheme("content")
                         .authority(getPackageName() + ".fileprovider")
-                        .appendPath(fileName)
+                        .appendPath(file.getName())
                         .build();
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setDataAndType(uri, "application/vnd.android.package-archive");
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                         | Intent.FLAG_ACTIVITY_NEW_TASK);
                 suppressRelock = true; // 系统安装弹窗期间不触发重新锁定
-                notifyUpdateDownloaded(true, "");
                 runOnUiThread(() -> {
-                    try { startActivity(intent); }
-                    catch (Exception e) { notifyUpdateDownloaded(false, "install_failed"); }
+                    try { startActivity(intent); } catch (Exception ignored) {}
                 });
+                return true;
             } catch (Exception e) {
-                notifyUpdateDownloaded(false, "download_failed");
-            } finally {
-                if (conn != null) conn.disconnect();
+                return false;
             }
         }
 
@@ -660,6 +735,17 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 回到 App 时通知 JS 复查安装权限并切换更新弹窗按钮（开启权限返回必走）。 */
+    private void notifyUpdatePermissionResume() {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onUpdatePermissionResume && window.__onUpdatePermissionResume()",
+                        null);
+            }
+        });
+    }
+
     private void notifyExport(boolean ok) {
         if (web != null) {
             web.evaluateJavascript(
@@ -738,6 +824,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == INSTALL_PERMISSION_REQUEST) {
+            // 从「允许安装未知应用」设置返回：立刻让 JS 复查权限、切出安装按钮
+            notifyUpdatePermissionResume();
+            return;
+        }
         if (requestCode == EXPORT_REQUEST) {
             boolean ok = false;
             if (resultCode == RESULT_OK && data != null && data.getData() != null
@@ -801,6 +892,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        notifyUpdatePermissionResume();
         if (web != null) {
             web.evaluateJavascript(
                     "window.__onAppResume && window.__onAppResume(" + (suppressRelock ? 1 : 0) + ")",

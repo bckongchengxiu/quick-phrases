@@ -1,11 +1,13 @@
-# 快捷短语 0.0.2（Android APK，正式版）
+# 快捷短语 0.0.3（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.2 的 versionCode 为 43（大于 0.0.1 的 42 与旧测试版 1.0.32 的 41），
+包名（com.supercopy.app）与签名不变，0.0.3 的 versionCode 为 44（大于 0.0.2 的 43 与旧测试版 1.0.32 的 41），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
+
+0.0.3 修复自动更新开启安装权限后没有安装按钮：更新弹窗按权限状态切换按钮（未允许安装显示「去开启安装权限」，开启后返回 App 自动变成「自动下载更新」；更新包已下载好的开启权限返回后直接弹系统安装确认，取消后保留「立即安装更新」可重试；回前台、弹窗重开、定时复查都会重新检测权限）。
 
 0.0.2 标题设置新增「一键展开所有说明」「一键展开所有照片」（标题页 ⋮「展开与收起」里，展开全部标题并露出所有说明/照片，再点同一项一键收起说明/照片、标题保持展开）。
 
@@ -102,11 +104,11 @@
 - 复制后底部显示「已复制」1 秒。内容上限 20000 字（地址够用），标题/标题 100 字。
 - 数据保存在手机本地（WebView localStorage），与 Muse 空间版数据不互通；卸载 App 会清除数据。
 
-## 下载安装（0.0.1 正式版）
+## 下载安装（0.0.3 正式版）
 
 到公开仓库 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 的
-`v0.0.1` 下载 `super-copy-0.0.1.apk`（公开仓库免登录），或在 Actions 里下载构建 artifact。
-安装时需允许「未知来源」。0.0.1 与此前同签名版本签名一致（versionCode 42），
+`v0.0.3` 下载 `super-copy-0.0.3.apk`（公开仓库免登录），或在 Actions 里下载构建 artifact。
+安装时需允许「未知来源」。0.0.3 与此前同签名版本签名一致（versionCode 44），
 可直接覆盖安装、数据不丢；卸载会清除本地数据，卸载前先导出备份。
 装好后打开 App 会自动检测后续新版，也可在整体设置「关于与版本」点手动更新跳转本页。
 
@@ -117,7 +119,7 @@
 ```bash
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
-bash build.sh super-copy-0.0.1.apk
+bash build.sh super-copy-0.0.3.apk
 ```
 
 无 Gradle：单 Activity WebView + 内嵌 HTML/CSS/JS（`app/assets/index.html`），

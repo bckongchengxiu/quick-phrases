@@ -323,14 +323,15 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.2"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=43; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.3"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=44; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "标题设置新增「一键展开所有说明」「一键展开所有照片」：在标题页右上角 ⋮「展开与收起」里，点一下展开全部标题并露出所有短语的说明/照片，再点同一项一键收起（只收说明/照片，标题保持展开）",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.1、数据不丢；打开 App 会自动检测到本版更新，也可手动更新"
+  "修复自动更新安装按钮：没允许安装时点「去开启安装权限」，在系统设置开启后返回 App，弹窗会自动变成「自动下载更新」按钮；更新包已下载好的会直接弹系统安装确认，不会再停在没有安装按钮的状态",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.2、数据不丢；打开 App 会自动检测到本版更新，也可手动更新"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.3","修复自动更新开启安装权限后没有安装按钮：更新弹窗改为按权限状态切换按钮——未允许安装时显示「去开启安装权限」，去系统设置开启后返回 App（回前台/弹窗重开/定时复查都会重新检测权限）自动变成「自动下载更新」；更新包已下载好的，开启权限返回后直接弹系统安装确认，取消安装后弹窗保留「立即安装更新」按钮可重试。下载带进度条、手动更新按钮不变"],
   ["0.0.2","标题设置新增一键展开所有说明/所有照片：标题页 ⋮「展开与收起」里点「一键展开所有说明」展开全部标题并露出所有短语说明，再点「一键收起所有说明」只收说明（标题保持展开）；照片同理。单条说明/照片的单击、双击展开方式不变"],
   ["0.0.1","正式版起点：版本号从 0.0.1 重新开始（versionCode 42，大于旧测试版 1.0.32 的 41，同签名可覆盖安装保数据；更新判断按 versionCode/发布顺序，不比版本号字符串，避免 0.0.1 被误判为低于 1.0.32）。新增推送更新：打开 App 时自动检测 GitHub Releases 最新版（节流、网络失败静默，设置可关），有新版提示并自动下载 APK，下载完弹系统安装确认（安卓不能静默安装，最后一步点确认）；整体设置「关于与版本」新增手动更新，点击跳转 GitHub Releases 页面，更新提示里手动更新与自动下载并列可选。正式版在 GitHub 公开仓库 bckongchengxiu/quick-phrases 的 Releases 发布"],
   ["1.0.32","导入备份新增合并导入：选备份文件后可选「合并导入」或「覆盖导入」。合并导入自己存的内容保留、备份内容加进来，重复自动跳过（分类按名称对上、标题同名同分类时短语并到一起、短语/模版/便签按内容判重、历史按文本判重），设置不覆盖；覆盖导入替换全部数据并保留警告确认。加密备份输密码解密后同样可选合并或覆盖，旧备份兼容，导入失败不破坏现有数据"],
@@ -3241,6 +3242,9 @@ window.__onAppPause=function(suppressed){
   showLockPad("unlock","快捷短语","内容已隐藏");
 };
 window.__onAppResume=function(suppressed){
+  /* 从系统设置（开启安装权限）返回时 suppressed=1，也必须先复查更新权限，
+     否则更新弹窗会停在「去开启安装权限」、没有安装按钮 */
+  if(typeof refreshUpdatePermission==="function")refreshUpdatePermission(true);
   if(suppressed){lockHiddenAt=0;return}
   if(!lockCfg.enabled)return;
   if(lockCoverOnly){
@@ -3371,6 +3375,11 @@ function maybeShowUpdateNotes(){
    （1.0.x，发布更早）误判，正式版之间按版本号数字比较。网络失败静默。 */
 var UPDATE_RELEASES_URL="https://github.com/bckongchengxiu/quick-phrases/releases";
 var updateCheckPending=false,updateDownloading=false;
+/* pendingUpdate: {rel, downloaded, awaitingPermission, autoInstallTried}
+   弹窗按钮严格按状态切换：未授权=去开启安装权限；已授权未下载=自动下载更新；
+   已下载=立即安装更新。开启权限返回后 refreshUpdatePermission 重新检测并切换，
+   已下载的直接弹系统安装。 */
+var pendingUpdate=null,updatePermPoll=null;
 function openUpdatePage(){
   var ok=false;
   try{if(window.Android&&Android.openUrl)ok=Android.openUrl(UPDATE_RELEASES_URL)}catch(e){}
@@ -3416,10 +3425,137 @@ window.__onUpdateCheck=function(json){
   if(typeof lockLocked!=="undefined"&&lockLocked)return;
   showUpdateSheet(rel);
 };
+function updateCanInstall(){
+  try{
+    if(window.Android&&Android.canInstallPackages)return !!Android.canInstallPackages();
+  }catch(e){}
+  return true; /* 无桥（浏览器预览）不拦，下载入口本身会失败提示 */
+}
+function updateHasDownloaded(rel){
+  try{
+    if(window.Android&&Android.hasDownloadedUpdate)
+      return !!Android.hasDownloadedUpdate((rel&&rel.apkName)||"");
+  }catch(e){}
+  return false;
+}
+/* 纯状态判定（逻辑自测覆盖）：permission / download / install / downloading */
+function updateButtonState(canInstall,downloaded,downloading){
+  if(downloading)return "downloading";
+  if(!canInstall)return "permission";
+  if(downloaded)return "install";
+  return "download";
+}
+function stopUpdatePermPoll(){
+  if(updatePermPoll){clearInterval(updatePermPoll);updatePermPoll=null}
+}
+function startUpdatePermPoll(){
+  stopUpdatePermPoll();
+  /* 定时复查：分屏改权限、回前台回调漏掉等情况，1 秒内把按钮切回来 */
+  updatePermPoll=setInterval(function(){
+    if(!pendingUpdate||!$("updDownload")){stopUpdatePermPoll();return}
+    refreshUpdatePermission(true);
+  },1000);
+}
+function closeUpdateSheet(){
+  stopUpdatePermPoll();
+  pendingUpdate=null;
+  closeSheet();
+}
+function renderUpdateButton(){
+  var btn=$("updDownload");
+  if(!btn||!pendingUpdate)return;
+  var can=updateCanInstall();
+  var state=updateButtonState(can,pendingUpdate.downloaded,updateDownloading);
+  var prog=$("updProgress"),txt=$("updProgressText");
+  btn.disabled=false;
+  if(state==="downloading"){
+    btn.disabled=true;btn.textContent="正在下载…";
+    return;
+  }
+  if(state==="permission"){
+    btn.textContent="去开启安装权限";
+    btn.onclick=function(){
+      pendingUpdate.awaitingPermission=true;
+      var opened=false;
+      try{if(window.Android&&Android.openInstallPermissionSettings)
+        opened=Android.openInstallPermissionSettings()}catch(e){}
+      if(!opened)showToast("打不开系统设置，可点手动更新",true);
+      startUpdatePermPoll();
+    };
+    if(prog&&txt&&!updateDownloading){
+      prog.style.display="";
+      txt.textContent=pendingUpdate.downloaded
+        ?"更新包已下载好，还没允许本 App 安装应用：点下面按钮去系统设置开启「允许安装未知应用」，开启后返回这里会自动弹出安装。"
+        :"还没允许本 App 安装应用：点下面按钮去系统设置开启「允许安装未知应用」，开启后返回这里，按钮会自动变成「自动下载更新」。";
+    }
+    return;
+  }
+  if(state==="install"){
+    btn.textContent="立即安装更新";
+    btn.onclick=function(){installPendingUpdate()};
+    if(prog&&txt){prog.style.display="";txt.textContent="更新包已下载好，点「立即安装更新」弹系统安装确认，点确认即可覆盖安装、数据保留。"}
+    return;
+  }
+  btn.textContent="自动下载更新";
+  btn.onclick=function(){startUpdateDownload()};
+  if(prog&&txt&&pendingUpdate.awaitingPermission===false&&txt.textContent.indexOf("允许")>=0){
+    txt.textContent="已开启安装权限，点「自动下载更新」开始下载。";
+  }
+}
+/* 回前台/弹窗重开/定时复查统一入口：重新检测权限并切换按钮；
+   刚开启权限且包已下载好时直接弹系统安装（只自动弹一次，取消后保留按钮重试）。 */
+function refreshUpdatePermission(autoInstall){
+  if(!pendingUpdate||!$("updDownload"))return;
+  if(updateDownloading)return;
+  if(!updateCanInstall()){renderUpdateButton();return}
+  var wasAwaiting=pendingUpdate.awaitingPermission;
+  pendingUpdate.awaitingPermission=false;
+  if(autoInstall&&wasAwaiting&&pendingUpdate.downloaded&&!pendingUpdate.autoInstallTried){
+    pendingUpdate.autoInstallTried=true;
+    renderUpdateButton();
+    installPendingUpdate();
+    return;
+  }
+  renderUpdateButton();
+}
+window.__onUpdatePermissionResume=function(){refreshUpdatePermission(true)};
+function installPendingUpdate(){
+  if(!pendingUpdate)return;
+  if(!updateCanInstall()){
+    pendingUpdate.awaitingPermission=true;
+    renderUpdateButton();startUpdatePermPoll();return;
+  }
+  var ok=false;
+  try{if(window.Android&&Android.installDownloadedUpdate)
+    ok=Android.installDownloadedUpdate(pendingUpdate.rel.apkName||"")}catch(e){}
+  if(ok){closeUpdateSheet();showToast("请点确认安装",true);return}
+  /* 包不在了或拉起失败：回到可下载状态，不停在无按钮 */
+  pendingUpdate.downloaded=updateHasDownloaded(pendingUpdate.rel);
+  pendingUpdate.autoInstallTried=false;
+  renderUpdateButton();
+  showToast(pendingUpdate.downloaded?"拉起安装失败，再点一次立即安装":"更新包不在了，点自动下载更新重新下载",true);
+}
+function startUpdateDownload(){
+  if(!pendingUpdate||updateDownloading)return;
+  if(!updateCanInstall()){
+    pendingUpdate.awaitingPermission=true;
+    renderUpdateButton();startUpdatePermPoll();return;
+  }
+  var rel=pendingUpdate.rel,started=false;
+  try{if(window.Android&&Android.downloadUpdate)started=Android.downloadUpdate(rel.apkUrl,rel.apkName||"")}catch(e){}
+  if(!started){showToast("自动下载不可用，可点手动更新",true);return}
+  updateDownloading=true;
+  renderUpdateButton();
+  var p=$("updProgress");p.style.display="";
+  $("updProgressBar").style.width="0%";
+  $("updProgressText").textContent="正在下载更新…0%";
+}
 function showUpdateSheet(rel){
   var ver=String(rel.tag||"").replace(/^v/i,"");
   var notes=String(rel.body||"").trim();
   if(notes.length>300)notes=notes.slice(0,300)+"…";
+  pendingUpdate={rel:rel,downloaded:updateHasDownloaded(rel),
+    awaitingPermission:false,autoInstallTried:false};
   openSheet("<h2>发现新版本 "+esc(ver)+"</h2>"
     +"<p>当前版本 "+esc(APP_VERSION)+"。自动下载后会弹系统安装确认，点确认即可覆盖安装，数据保留；也可以手动去 GitHub 下载。</p>"
     +(notes?'<p style="color:var(--sub);white-space:pre-wrap">'+esc(notes)+"</p>":"")
@@ -3430,20 +3566,11 @@ function showUpdateSheet(rel){
     +'<div class="btnRow"><button class="btn pri" id="updDownload">自动下载更新</button>'
     +'<button class="btn sec" id="updManual">手动更新（GitHub）</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="updLater">稍后提醒</button></div>');
-  sheetDismiss=closeSheet;
-  $("updLater").onclick=closeSheet;
-  $("updManual").onclick=function(){closeSheet();openUpdatePage()};
-  $("updDownload").onclick=function(){
-    if(updateDownloading)return;
-    var started=false;
-    try{if(window.Android&&Android.downloadUpdate)started=Android.downloadUpdate(rel.apkUrl,rel.apkName||"")}catch(e){}
-    if(!started){showToast("自动下载不可用，可点手动更新",true);return}
-    updateDownloading=true;
-    $("updDownload").disabled=true;$("updDownload").textContent="正在下载…";
-    var p=$("updProgress");p.style.display="";
-    $("updProgressBar").style.width="0%";
-    $("updProgressText").textContent="正在下载更新…0%";
-  };
+  sheetDismiss=closeUpdateSheet;
+  $("updLater").onclick=closeUpdateSheet;
+  $("updManual").onclick=function(){closeUpdateSheet();openUpdatePage()};
+  renderUpdateButton();      /* 弹窗重开即按当前权限/已下载状态显示按钮 */
+  startUpdatePermPoll();     /* 定时复查权限变化 */
 }
 function fmtBytes(n){
   if(!n||n<0)return "0 KB";
@@ -3459,20 +3586,33 @@ window.__onUpdateProgress=function(pct,done,total){
 };
 window.__onUpdateDownloaded=function(ok,code){
   updateDownloading=false;
-  if(ok){closeSheet();showToast("下载完成，请点确认安装",true);return}
-  var p=$("updProgressText"),btn=$("updDownload");
+  if(ok){closeUpdateSheet();showToast("下载完成，请点确认安装",true);return}
+  if(!pendingUpdate)return;
+  var p=$("updProgressText");
   if(code==="need_install_permission"){
-    if(p){$("updProgress").style.display="";p.textContent="还没允许本 App 安装应用：点下面按钮去系统设置开启「允许安装未知应用」，回来再点自动下载更新。"}
-    if(btn){btn.disabled=false;btn.textContent="去开启安装权限";
-      btn.onclick=function(){
-        try{if(window.Android&&Android.openInstallPermissionSettings)Android.openInstallPermissionSettings()}catch(e){}
-      };}
+    pendingUpdate.downloaded=true;
+    pendingUpdate.awaitingPermission=true;
+    pendingUpdate.autoInstallTried=false;
+    renderUpdateButton();startUpdatePermPoll();
     return;
   }
-  if(p){$("updProgress").style.display="";p.textContent="自动下载失败，可点「手动更新（GitHub）」自己下载。"}
-  if(btn){btn.disabled=false;btn.textContent="自动下载更新"}
-  showToast("下载失败，可点手动更新",true);
+  if(code==="install_failed"){
+    pendingUpdate.downloaded=updateHasDownloaded(pendingUpdate.rel);
+    pendingUpdate.autoInstallTried=false;
+    renderUpdateButton();
+    showToast("拉起安装失败，可再点立即安装或手动更新",true);
+    return;
+  }
+  pendingUpdate.downloaded=false;
+  if(p){$("updProgress").style.display="";p.textContent="自动下载失败，可再点「自动下载更新」重试，或点「手动更新（GitHub）」自己下载。"}
+  renderUpdateButton();
+  showToast("下载失败，可重试或点手动更新",true);
 };
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)refreshUpdatePermission(true);
+});
+window.addEventListener("focus",function(){refreshUpdatePermission(true)});
+window.addEventListener("pageshow",function(){refreshUpdatePermission(true)});
 maybeShowUpdateNotes();
 setTimeout(function(){maybeCheckUpdate()},2500); /* 首次/每次打开检测更新（节流、静默） */
 </script>
