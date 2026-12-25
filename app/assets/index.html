@@ -42,7 +42,25 @@ main{padding:14px 12px 6px}
 .gTitleRow{display:flex;align-items:center;min-width:0}
 .gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
 .gMetaRow .eyeBtn{margin-left:-8px}
-.gMetaSpacer{flex:1}
+.gMetaSpacer{flex:1;min-width:0}
+/* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
+.gMetaRow,.noteMetaRow{flex-wrap:nowrap;overflow:hidden}
+.gMetaRow.compact,.noteMetaRow.compact{gap:4px}
+.gMetaRow.compact .eyeBtn,.noteMetaRow.compact .eyeBtn{width:32px;height:40px;padding:4px 2px}
+.gMetaRow.compact .eyeBtn svg,.noteMetaRow.compact .eyeBtn svg{width:20px;height:20px}
+.gMetaRow.compact .menuBtn,.noteMetaRow.compact .menuBtn{min-width:36px;min-height:40px;padding:4px;font-size:18px}
+.gMetaRow.compact .catTag,.gMetaRow.compact .count{font-size:11px;padding:2px 6px}
+.gMetaRow.compact .pin,.gMetaRow.compact .fav,.noteMetaRow.compact .pin,.noteMetaRow.compact .fav{font-size:12px}
+.gMetaRow.compact .gChev{font-size:13px}
+.noteMetaRow.compact{font-size:11.5px}
+.noteMetaRow.compact .noteBadge{font-size:10.5px;padding:1px 6px;margin-left:0}
+.gMetaRow.xcompact,.noteMetaRow.xcompact{gap:2px}
+.gMetaRow.xcompact .eyeBtn,.noteMetaRow.xcompact .eyeBtn{width:28px}
+.gMetaRow.xcompact .eyeBtn svg,.noteMetaRow.xcompact .eyeBtn svg{width:18px;height:18px}
+.gMetaRow.xcompact .menuBtn,.noteMetaRow.xcompact .menuBtn{min-width:32px;font-size:16px}
+.gMetaRow.xcompact .catTag{max-width:26%;font-size:10.5px;padding:2px 5px}
+.gMetaRow.xcompact .count{font-size:10.5px;padding:2px 5px}
+.noteMetaRow.xcompact{font-size:11px}
 .gChev{flex:none;color:var(--sub);font-size:15px}
 .gMetaRow .menuBtn{margin-right:-8px}
 .ghead:active{background:var(--card2)}
@@ -358,13 +376,13 @@ var APP_VERSION="0.0.12"; /* 正式版从 0.0.1 起；每版同步改这里、AP
 var APP_VERSION_CODE=53; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
   "标题卡片改两排：第一排只显示标题，长标题不再被挤成好几排；第一排显示不开时左右滚动（停顿2秒走动、停顿2秒回开头循环）",
-  "第二排依次是小眼睛、置顶/收藏、分类、条数、展开箭头和 3 个点",
+  "第二排依次是小眼睛、置顶/收藏、分类、条数、展开箭头和 3 个点，排列不开时自动缩小显示",
   "便签卡片同样改两排：第一排只显示标题，第二排小眼睛、置顶/收藏、字数时间、3 个点",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.11、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.12","标题卡片改两排布局：第一排只显示标题（长标题占满整行、不再被眼睛/分类/条数挤成多排）；第二排依次小眼睛、置顶/收藏、分类、条数、展开箭头、⋮（搜索时定位 📍 在条数后）。第一排标题单行显示、显示不开时左右滚动（停顿 2 秒走动到末尾、停顿 2 秒回开头循环，与短语标题一致，不溢出不走动）。便签卡片同样优化：第一排只显示标题（显示不开同样左右滚动），第二排依次小眼睛、置顶/收藏、字数/时间/语法图片标记、⋮，正文预览在下面。点标题展开、点眼睛切换、长按拖动、⋮ 菜单等操作不变"],
+  ["0.0.12","标题卡片改两排布局：第一排只显示标题（长标题占满整行、不再被眼睛/分类/条数挤成多排）；第二排依次小眼睛、置顶/收藏、分类、条数、展开箭头、⋮（搜索时定位 📍 在条数后）；第二排排列不开时自动逐级缩小（图标/字号/间距变小，分类名最后省略）。第一排标题单行显示、显示不开时左右滚动（停顿 2 秒走动到末尾、停顿 2 秒回开头循环，与短语标题一致，不溢出不走动）。便签卡片同样优化：第一排只显示标题（显示不开同样左右滚动），第二排依次小眼睛、置顶/收藏、字数/时间/语法图片标记、⋮，正文预览在下面。点标题展开、点眼睛切换、长按拖动、⋮ 菜单等操作不变"],
   ["0.0.11","修复弹窗滑动穿透：最近更新等弹窗/抽屉菜单/表单未关闭时，手滑只能滑动弹窗自身内容，不再滑动后面的主页；弹窗内容滑到顶/底、点按遮罩处滑动也不链到主页。大图、照片编辑、锁屏、手绘/编码工具层同样锁住主页，全部关闭后主页恢复正常滚动，列表长按拖动与正常滑屏不受影响"],
   ["0.0.10","设置一键睁眼/闭眼：「我的」页整体设置「数据备份」新增「一键全部睁眼」「一键全部闭眼」，标题和便签一起切换，设置项显示标题/便签数量，点后先弹确认（写明数量和影响）再执行，完成后提示已切换的数量。一键全部闭眼后「只导出睁眼」分享不带任何标题/便签，可再逐个点开要分享的；一键全部睁眼后分享导出包含全部，确认时明确提醒。单个小眼睛切换、使用说明书同步更新"],
   ["0.0.9","小眼睛隐私导出：每个一级标题和每条便签前面加小眼睛图标，点切换睁眼/闭眼（默认睁眼，状态随数据保存并进全部备份；标题/便签 ⋮ 菜单也可切换）。闭眼的正常展开/复制/排序使用，只在分享导出时排除。导出备份分两种范围（「我的」页整体设置「数据备份」）：全部导出含闭眼标题/便签、历史、模版（自己备份/换手机）；只导出睁眼只含睁眼标题（及其短语/说明/照片、所用分类）和睁眼便签，闭眼的全部不进文件，没眼睛标记的历史/模版也不带，避免带出隐私。普通导出与加密导出都可二选一范围，分享文件名带「只含睁眼」标记。第五页「我的」新增使用说明书分类，标题/历史/便签/嫑酱/我的五页功能逐页讲清（复制、眼睛、搜索、分类、模版、便签工具、符号表情、设置、备份导入导出、安全锁屏、更新）"],
@@ -2936,13 +2954,26 @@ function setupMarquees(){
     marqueeObserver.observe(box);
   });
 }
+/* 第二排排列不开就显示小一点：溢出或分类/时间被省略时逐级缩小 */
+function fitMetaRows(){
+  document.querySelectorAll(".gMetaRow,.noteMetaRow").forEach(function(row){
+    row.classList.remove("compact","xcompact");
+    function over(){
+      if(row.scrollWidth>row.clientWidth+1)return true;
+      var t=row.querySelector(".catTag,.noteMetaText");
+      return !!(t&&t.scrollWidth>t.clientWidth+1);
+    }
+    if(over())row.classList.add("compact");
+    if(over())row.classList.add("xcompact");
+  });
+}
 function scheduleMarquees(){
   var token=++marqueeSetupToken;
   requestAnimationFrame(function(){if(token===marqueeSetupToken)setupMarquees()});
 }
 window.addEventListener("resize",function(){
   clearTimeout(marqueeResizeTimer);
-  marqueeResizeTimer=setTimeout(scheduleMarquees,200);
+  marqueeResizeTimer=setTimeout(function(){fitMetaRows();scheduleMarquees()},200);
 });
 document.addEventListener("visibilitychange",function(){
   document.querySelectorAll(".marquee").forEach(function(box){
@@ -2969,6 +3000,7 @@ function render(){
   $("histUndo").style.display=tab==="history"?"":"none";
   $("histClear").disabled=!S.history.length;
   $("histUndo").disabled=!histUndoSnapshot;
+  fitMetaRows();
   bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
   bindInlinePhotoDrag();
   scheduleMarquees();
