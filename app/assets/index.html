@@ -372,16 +372,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.12"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=53; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.13"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=54; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "标题卡片改两排：第一排只显示标题，长标题不再被挤成好几排；第一排显示不开时左右滚动（停顿2秒走动、停顿2秒回开头循环）",
-  "第二排依次是小眼睛、置顶/收藏、分类、条数、展开箭头和 3 个点，排列不开时自动缩小显示",
-  "便签卡片同样改两排：第一排只显示标题，第二排小眼睛、置顶/收藏、字数时间、3 个点",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.11、数据不丢"
+  "合并导入遇到同标题可选择：导入前先列出同标题数量，有多条同名逐条确认选择，或点「全部同上」统一选「按备份替换我的 / 保留我的合并 / 跳过」",
+  "标题同名：替换是整条换成备份内容（位置不变），合并是保留我的、备份短语并进来去重，跳过是不导入这条；便签同标题同样可选（合并为保留我的、备份另存一条）",
+  "眼睛隐私不变：我的或备份任一闭眼，替换/合并后都保持闭眼，不会把隐私睁开",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.12、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.13","导入同标题替换选择：合并导入时遇到和自己同标题的内容，导入前先列出同标题数量（标题几个、便签几条，内容完全相同的重复不算），有多条同名逐条确认选择，也可一键「全部同上」统一选择——按备份内容替换我的（整条换成备份的短语/说明/照片/分类，位置不变）、保留我的合并（标题短语并进来去重；便签保留我的、备份另存一条并标「（导入）」）、跳过同标题（不导入这条，其他内容照常合并）。默认保留我的合并，和以前一样安全。眼睛隐私规则保持：我的或备份任一为闭眼，替换或合并后都保持闭眼，替换不会把闭眼隐私睁开。覆盖导入、加密备份解密后合并、设置不覆盖等原有规则不变"],
   ["0.0.12","标题卡片改两排布局：第一排只显示标题（长标题占满整行、不再被眼睛/分类/条数挤成多排）；第二排依次小眼睛、置顶/收藏、分类、条数、展开箭头、⋮（搜索时定位 📍 在条数后）；第二排排列不开时自动逐级缩小（图标/字号/间距变小，分类名最后省略）。第一排标题单行显示、显示不开时左右滚动（停顿 2 秒走动到末尾、停顿 2 秒回开头循环，与短语标题一致，不溢出不走动）。便签卡片同样优化：第一排只显示标题（显示不开同样左右滚动），第二排依次小眼睛、置顶/收藏、字数/时间/语法图片标记、⋮，正文预览在下面。点标题展开、点眼睛切换、长按拖动、⋮ 菜单等操作不变"],
   ["0.0.11","修复弹窗滑动穿透：最近更新等弹窗/抽屉菜单/表单未关闭时，手滑只能滑动弹窗自身内容，不再滑动后面的主页；弹窗内容滑到顶/底、点按遮罩处滑动也不链到主页。大图、照片编辑、锁屏、手绘/编码工具层同样锁住主页，全部关闭后主页恢复正常滚动，列表长按拖动与正常滑屏不受影响"],
   ["0.0.10","设置一键睁眼/闭眼：「我的」页整体设置「数据备份」新增「一键全部睁眼」「一键全部闭眼」，标题和便签一起切换，设置项显示标题/便签数量，点后先弹确认（写明数量和影响）再执行，完成后提示已切换的数量。一键全部闭眼后「只导出睁眼」分享不带任何标题/便签，可再逐个点开要分享的；一键全部睁眼后分享导出包含全部，确认时明确提醒。单个小眼睛切换、使用说明书同步更新"],
@@ -1027,8 +1028,12 @@ function backupCounts(data){
 function chooseImportMode(data){
   if(!validBackupData(data)){showToast("导入失败：不是有效的快捷短语备份文件",true);return}
   var c=backupCounts(data);
+  var conflicts=findImportConflicts(data);
+  var cg=conflicts.filter(function(x){return x.kind==="group"}).length;
+  var cn=conflicts.length-cg;
   openSheet("<h2>导入备份</h2>"
     +"<p>这份备份里有：标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模版 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条。</p>"
+    +(conflicts.length?"<p>发现<b>同标题 "+conflicts.length+" 个</b>（标题 "+cg+" 个、便签 "+cn+" 条，内容和我的不一样）。点合并导入后，有多条同名逐条确认，或全部同上统一选择：按备份替换我的、保留我的合并、或跳过。</p>":"")
     +"<p><b>合并导入</b>：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖。朋友分享的备份选这个。</p>"
     +"<p><b>覆盖导入</b>：用备份替换当前全部数据（标题、短语、照片、便签、历史、设置），自己的内容会被清掉。</p>"
     +'<div class="btnRow" style="flex-direction:column">'
@@ -1037,7 +1042,10 @@ function chooseImportMode(data){
     +'<button class="btn sec" id="impCancel">取消</button></div>');
   sheetDismiss=closeSheet;
   $("impCancel").onclick=closeSheet;
-  $("impMerge").onclick=function(){applyImportedData(data,"merge")};
+  $("impMerge").onclick=function(){
+    if(conflicts.length)chooseMergeConflicts(data,conflicts);
+    else applyImportedData(data,"merge");
+  };
   $("impOverwrite").onclick=function(){
     confirmSheet("覆盖导入会清掉当前全部数据（标题、短语、照片、便签、历史、设置），换成这份备份，确定继续吗？",function(){
       applyImportedData(data,"overwrite");
@@ -1046,18 +1054,143 @@ function chooseImportMode(data){
   };
 }
 function cloneJson(o){return JSON.parse(JSON.stringify(o))}
+
+/* 同标题冲突：标题按名称（优先同分类那条）、便签按标题（无标题取正文第一行）；
+   内容完全相同的算重复、不算冲突。导入前列出，让用户逐个或全部统一选择
+   替换（按备份）/合并（保留我的）/跳过。眼睛任一闭眼导入后保持闭眼。 */
+function importPhraseKey(p){
+  if(p.type==="divider")return "div\u0001"+(p.label||"");
+  var photos=phrasePhotos(cloneJson(p));
+  return "ph\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.note||"")+"\u0001"+photos.join("\u0002");
+}
+function importGroupSig(g,catName){
+  var incoming=(g.phrases||[]).filter(function(p){return p&&(p.type==="divider"||p.text!=null||p.title)});
+  return JSON.stringify([catName||"",!!g.pin,!!g.fav,!!g.eyeClosed,incoming.map(importPhraseKey)]);
+}
+function importNoteTitleKey(n){
+  if(n.title&&String(n.title).trim())return String(n.title).trim();
+  var first=String(n.body||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)[0];
+  return first?first.slice(0,40):"";
+}
+function importNoteSig(n){
+  return JSON.stringify([n.title||"",n.body||"",n.syntax||"text",
+    (Array.isArray(n.images)?n.images:[]).map(function(im){return typeof im==="string"?im:(im&&im.src||"")})]);
+}
+function findImportConflicts(data){
+  var conflicts=[];
+  var backupCats={};
+  (Array.isArray(data.categories)?data.categories:[]).forEach(function(c){
+    if(c&&c.id)backupCats[c.id]=String(c.name||"").trim();
+  });
+  (data.groups||[]).forEach(function(g,idx){
+    if(!g||!g.name)return;
+    var catName=g.catId?(backupCats[g.catId]||""):"";
+    var same=(S.groups||[]).filter(function(x){return x.name===g.name});
+    if(!same.length)return;
+    var ex=null;
+    same.forEach(function(x){
+      var xn=x.catId&&findCategory(x.catId)?String(findCategory(x.catId).name).trim():"";
+      if(!ex&&xn===catName)ex=x;
+    });
+    if(!ex)ex=same[0];
+    var exCat=ex.catId&&findCategory(ex.catId)?String(findCategory(ex.catId).name).trim():"";
+    if(importGroupSig(ex,exCat)===importGroupSig(g,catName))return;
+    conflicts.push({kind:"group",index:idx,name:g.name,localId:ex.id,
+      mine:(ex.phrases||[]).length,backup:(g.phrases||[]).length,
+      mineEye:!!ex.eyeClosed,backupEye:!!g.eyeClosed});
+  });
+  (Array.isArray(data.notes)?data.notes:[]).forEach(function(n,idx){
+    if(!n)return;
+    var key=importNoteTitleKey(n);if(!key)return;
+    var same=(S.notes||[]).filter(function(x){return importNoteTitleKey(x)===key});
+    if(!same.length)return;
+    if(same.some(function(x){return importNoteSig(x)===importNoteSig(n)}))return;
+    var ex=same[0];
+    conflicts.push({kind:"note",index:idx,name:key,localId:ex.id,
+      mine:String(ex.body||"").length,backup:String(n.body||"").length,
+      mineEye:!!ex.eyeClosed,backupEye:!!n.eyeClosed});
+  });
+  return conflicts;
+}
+function chooseMergeConflicts(data,conflicts){
+  var cg=conflicts.filter(function(x){return x.kind==="group"}).length;
+  var cn=conflicts.length-cg;
+  var h="<h2>合并导入 · 同标题处理</h2>"
+    +"<p>发现同标题 <b>"+conflicts.length+" 个</b>（标题 "+cg+" 个、便签 "+cn+" 条），内容和我的不一样。有多条同名时逐条确认选择；也可以点下面「全部同上」统一处理，再改个别条。没同标题的内容照常合并，设置不覆盖。</p>"
+    +'<div class="btnRow" style="flex-wrap:wrap">'
+    +'<button class="btn sec" id="impAllReplace">全部同上：按备份替换</button>'
+    +'<button class="btn sec" id="impAllMerge">全部同上：保留我的合并</button>'
+    +'<button class="btn sec" id="impAllSkip">全部同上：跳过同标题</button></div>'
+    +"<p>眼睛隐私：我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开。</p>";
+  var nameTotals={};
+  conflicts.forEach(function(x){var k=x.kind+"\u0001"+x.name;nameTotals[k]=(nameTotals[k]||0)+1});
+  var nameSeen={};
+  conflicts.forEach(function(x,i){
+    var isGroup=x.kind==="group";
+    var nk=x.kind+"\u0001"+x.name;nameSeen[nk]=(nameSeen[nk]||0)+1;
+    var dupTag=nameTotals[nk]>1?("（同名第 "+nameSeen[nk]+"/"+nameTotals[nk]+" 条，逐条确认）"):"";
+    h+='<label class="lab">'+(isGroup?"标题":"便签")+"「"+esc(x.name)+"」"+dupTag
+      +(isGroup?("（我的 "+x.mine+" 条短语 · 备份 "+x.backup+" 条短语）")
+               :("（我的正文 "+x.mine+" 字 · 备份正文 "+x.backup+" 字）"))
+      +((x.mineEye||x.backupEye)?" · 有闭眼，导入后保持闭眼":"")+"</label>"
+      +'<select class="impChoice" id="impChoice'+i+'" data-kind="'+x.kind+'" data-index="'+x.index+'">'
+      +'<option value="replace">按备份内容替换我的</option>'
+      +'<option value="merge" selected>'+(isGroup?"保留我的，备份短语合并进来":"保留我的，备份另存一条")+"</option>"
+      +'<option value="skip">跳过这条，不导入</option></select>';
+  });
+  h+='<div class="btnRow" style="flex-direction:column;margin-top:14px">'
+    +'<button class="btn pri" id="impConflictYes">按上面选择合并导入</button>'
+    +'<button class="btn sec" id="impConflictBack">返回</button>'
+    +'<button class="btn sec" id="impConflictCancel">取消导入</button></div>';
+  openSheet(h);
+  sheetDismiss=closeSheet;
+  function setAll(v){
+    conflicts.forEach(function(x,i){var el=$("impChoice"+i);if(el)el.value=v});
+  }
+  $("impAllReplace").onclick=function(){setAll("replace")};
+  $("impAllMerge").onclick=function(){setAll("merge")};
+  $("impAllSkip").onclick=function(){setAll("skip")};
+  $("impConflictCancel").onclick=closeSheet;
+  $("impConflictBack").onclick=function(){chooseImportMode(data)};
+  $("impConflictYes").onclick=function(){
+    var choices={group:{},note:{}};
+    conflicts.forEach(function(x,i){
+      var el=$("impChoice"+i);
+      choices[x.kind][x.index]=el?el.value:"merge";
+    });
+    applyImportedData(data,"merge",choices);
+  };
+}
 /* 合并规则：分类按名称对上；标题同名同分类时短语并到一起；
    短语按标题/内容/说明/照片判重，分割线按中间文字判重；
    模版/便签按内容判重（同名不同内容自动改名保留）；历史按文本判重；
    设置不覆盖。返回新增/跳过统计。 */
-function mergeImportedData(data){
-  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,history:0,skipped:0};
+function mergeImportedData(data,choices){
+  choices=choices||{group:{},note:{}};
+  if(!choices.group)choices.group={};
+  if(!choices.note)choices.note={};
+  var hasChoices=Object.keys(choices.group).length>0||Object.keys(choices.note).length>0;
+  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,history:0,skipped:0,replaced:0};
   if(!Array.isArray(S.categories))S.categories=[];
   if(!Array.isArray(S.templates))S.templates=[];
   if(!Array.isArray(S.notes))S.notes=[];
   var catMap={};
+  var neededCats=null;
+  if(hasChoices){
+    neededCats={};
+    (data.groups||[]).forEach(function(g,gi){
+      if(g&&g.catId&&choices.group[gi]!=="skip")neededCats[g.catId]=1;
+    });
+  }
   (Array.isArray(data.categories)?data.categories:[]).forEach(function(c){
     if(!c||!c.name)return;
+    if(neededCats&&!neededCats[c.id]){
+      /* 跳过的同标题所用新分类不建，避免留空分类；已有的仍对上 */
+      var exCat=null;
+      S.categories.forEach(function(x){if(!exCat&&String(x.name).trim()===String(c.name).trim())exCat=x});
+      if(exCat)catMap[c.id]=exCat.id;
+      return;
+    }
     var name=String(c.name).trim();if(!name)return;
     var ex=null;
     S.categories.forEach(function(x){if(!ex&&String(x.name).trim()===name)ex=x});
@@ -1069,14 +1202,31 @@ function mergeImportedData(data){
     var photos=phrasePhotos(cloneJson(p));
     return "ph\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.note||"")+"\u0001"+photos.join("\u0002");
   }
-  (data.groups||[]).forEach(function(g){
+  (data.groups||[]).forEach(function(g,gIdx){
     if(!g||!g.name)return;
+    var choice=choices.group[gIdx];
     var catId=g.catId&&catMap[g.catId]?catMap[g.catId]:null;
     var ex=null;
     S.groups.forEach(function(x){
       if(!ex&&x.name===g.name&&(x.catId||null)===catId)ex=x;
     });
+    if(!ex&&choice){
+      /* 同标题但分类不同也按用户选择处理，落到同名那条上 */
+      S.groups.forEach(function(x){if(!ex&&x.name===g.name)ex=x});
+    }
     var incoming=(g.phrases||[]).filter(function(p){return p&&(p.type==="divider"||p.text!=null||p.title)});
+    if(ex&&choice==="skip"){stats.skipped++;return}
+    if(ex&&choice==="replace"){
+      var keepId=ex.id,keepCreated=ex.created,wasClosed=!!ex.eyeClosed;
+      var ng=cloneJson(g);ng.id=keepId;
+      if(keepCreated)ng.created=keepCreated;
+      if(catId)ng.catId=catId;else delete ng.catId;
+      ng.phrases=incoming.map(function(p){var np=cloneJson(p);np.id=uid();if(np.type!=="divider")phrasePhotos(np);return np});
+      if(wasClosed||g.eyeClosed)ng.eyeClosed=true;else delete ng.eyeClosed; /* 任一闭眼保持闭眼 */
+      S.groups[S.groups.indexOf(ex)]=ng;
+      stats.replaced++;stats.phrases+=ng.phrases.length;
+      return;
+    }
     if(!ex){
       var ng=cloneJson(g);ng.id=uid();
       if(catId)ng.catId=catId;else delete ng.catId;
@@ -1113,8 +1263,9 @@ function mergeImportedData(data){
     }
     S.templates.push(nt);stats.templates++;
   });
-  (Array.isArray(data.notes)?data.notes:[]).forEach(function(n){
+  (Array.isArray(data.notes)?data.notes:[]).forEach(function(n,nIdx){
     if(!n)return;
+    var choice=choices.note[nIdx];
     var sig=JSON.stringify([n.title||"",n.body||"",n.syntax||"text",
       (Array.isArray(n.images)?n.images:[]).map(function(im){return typeof im==="string"?im:(im&&im.src||"")})]);
     var dupNote=null;
@@ -1123,7 +1274,28 @@ function mergeImportedData(data){
         (Array.isArray(x.images)?x.images:[]).map(function(im){return typeof im==="string"?im:(im&&im.src||"")})])===sig)dupNote=x;
     });
     if(dupNote){if(n.eyeClosed)dupNote.eyeClosed=true;stats.skipped++;return} /* 任一为闭眼就保持闭眼 */
+    var sameTitle=null;
+    var titleKey=importNoteTitleKey(n);
+    if(titleKey)S.notes.forEach(function(x){if(!sameTitle&&importNoteTitleKey(x)===titleKey)sameTitle=x});
+    if(sameTitle&&choice==="skip"){stats.skipped++;return}
+    if(sameTitle&&choice==="replace"){
+      var keepNoteId=sameTitle.id,keepOrder=sameTitle.order,keepNoteCreated=sameTitle.created;
+      var wasNoteClosed=!!sameTitle.eyeClosed;
+      var rn=cloneJson(n);rn.id=keepNoteId;
+      if(typeof keepOrder==="number")rn.order=keepOrder;else delete rn.order;
+      if(keepNoteCreated)rn.created=keepNoteCreated;
+      if(wasNoteClosed||n.eyeClosed)rn.eyeClosed=true;else delete rn.eyeClosed; /* 任一闭眼保持闭眼 */
+      S.notes[S.notes.indexOf(sameTitle)]=rn;
+      stats.replaced++;
+      return;
+    }
     var nn=cloneJson(n);nn.id=uid();delete nn.order;
+    if(sameTitle&&choice==="merge"&&titleKey){
+      /* 保留我的，备份另存一条，标题标（导入）区分 */
+      var base=titleKey+"（导入）",nnName=base,nnSeq=2;
+      while(S.notes.some(function(x){return importNoteTitleKey(x)===nnName}))nnName=base+(nnSeq++);
+      nn.title=nnName;
+    }
     S.notes.push(nn);stats.notes++;
   });
   (data.history||[]).forEach(function(h){
@@ -1142,14 +1314,14 @@ function mergeImportedData(data){
   if(S.history.length>500)S.history=S.history.slice(0,500);
   return stats;
 }
-function applyImportedData(data,mode){
+function applyImportedData(data,mode,choices){
   var before=null;
   try{
     if(!validBackupData(data))throw new Error("bad backup");
     before=cloneJson(S);
     var stats=null;
     if(mode==="merge"){
-      stats=mergeImportedData(data);
+      stats=mergeImportedData(data,choices);
     }else{
       if(!data.settings)data.settings=defaultState().settings;
       var dflt=defaultState().settings;
@@ -1161,7 +1333,7 @@ function applyImportedData(data,mode){
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){S=before;save();showToast("导入失败：本地空间不足，原数据已保留",true);return}
     tab="groups";closeSheet();render();
-    if(stats)showToast("合并完成：新增标题 "+stats.groups+"、短语 "+stats.phrases+"、便签 "+stats.notes+"、历史 "+stats.history+"，重复跳过 "+stats.skipped+" 条",true);
+    if(stats)showToast("合并完成：新增标题 "+stats.groups+"、短语 "+stats.phrases+"、便签 "+stats.notes+"、历史 "+stats.history+(stats.replaced?"，按备份替换同标题 "+stats.replaced+" 条":"")+"，重复/跳过 "+stats.skipped+" 条",true);
     else showToast("备份已导入恢复",true);
   }catch(e){
     if(before){S=before}
@@ -2794,7 +2966,7 @@ function overallSettingItems(refresh){
     items.push({label:"👁 一键全部睁眼（标题 "+_ec.g+" 个 · 便签 "+_ec.n+" 条）",help:"把全部标题和便签的小眼睛一次都睁眼，点后先确认数量。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题和便签，隐私内容也会带出去，分享前请再检查。\n单个标题/便签前面的小眼睛仍可逐个切换。",fn:function(){setAllEyes(false,refresh)}});
     items.push({label:"🙈 一键全部闭眼（标题 "+_ec.g+" 个 · 便签 "+_ec.n+" 条）",help:"把全部标题和便签的小眼睛一次都闭眼，点后先确认数量。\n闭眼后照常展开、复制、使用，只是「只导出睁眼」分享时都不带出去。适合先全闭眼，再把要分享的逐个点成睁眼。",fn:function(){setAllEyes(true,refresh)}});
     items.push({label:"导出备份（全部 / 只导出睁眼）",help:"先选范围：\n👁 只导出睁眼（分享用）：只含睁眼标题（短语/说明/照片）和睁眼便签，闭眼的整条不进文件；历史/模版没眼睛标记、可能含隐私，也不带。\n全部导出：含闭眼标题/便签、历史、模版，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼照常使用。",fn:function(){exportBackup()}});
-    items.push({label:"导入备份（合并或覆盖）",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
+    items.push({label:"导入备份（合并或覆盖）",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
     items.push({group:"关于与版本"});
@@ -2843,7 +3015,7 @@ var MANUAL=[
   ["这页干什么","全部设置都在第五页「我的」，按页分类：使用说明书、标题设置、历史设置、便签设置、嫑酱设置、整体设置。点分类标题展开/收起；单击设置项直接操作，长按任意一项看使用说明和当前状态。"],
   ["一键睁眼/闭眼","整体设置「数据备份」里有「一键全部睁眼」「一键全部闭眼」：标题和便签一起切换，显示数量、点后先确认。先一键全部闭眼、再逐个睁眼要分享的最稳妥；一键全部睁眼后分享导出会包含全部，隐私也会带出去。"],
   ["导出备份（分享/备份）","整体设置「数据备份」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
-  ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。加密备份先输密码解密，旧备份也能导入。"],
+  ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
   ["安全锁屏","整体设置里开启：4-6 位数字密码或指纹解锁，切后台回来可设立即/1 分钟后重锁。忘记密码无法找回、只能清除应用数据，开启前先导出备份。锁屏密码不进备份。"],
   ["更新与版本","打开 App 自动检测 GitHub 最新版（可关），有新版可自动下载（进度条）、下载完弹系统安装确认；也可点检查更新立即查、手动更新跳 GitHub 下载。最近更新和历史版本信息也在这里。"],
   ["数据存哪","数据只存在本机，不自动同步空间版；覆盖安装同签名版本数据保留，卸载会清除全部数据，卸载/换手机前先全部导出备份。"] ]}
