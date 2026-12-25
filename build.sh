@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.25（正式版）构建脚本：固定灰色模版分类只放模版，点选填写校验后生成信息、模版不变。：无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.26（正式版）构建脚本：填写模版可选模版分类（添加模版选添加新的/覆盖），填写页取消第一栏说明行。：无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 66 大于 0.0.24 的 65，可覆盖安装保数据）。APK 文件名中文命名、不带版本号：快捷短语.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 67 大于 0.0.25 的 66，可覆盖安装保数据）。APK 文件名中文命名、不带版本号：快捷短语.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
