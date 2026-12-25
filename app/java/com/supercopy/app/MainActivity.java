@@ -27,6 +27,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -35,6 +36,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
@@ -337,6 +340,222 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return null;
             }
+        }
+
+
+        /** 当前安装包的 versionCode（更新判断以它为准，不比版本号字符串）。 */
+        @JavascriptInterface
+        public long appVersionCode() {
+            try {
+                android.content.pm.PackageInfo info =
+                        getPackageManager().getPackageInfo(getPackageName(), 0);
+                return Build.VERSION.SDK_INT >= 28
+                        ? info.getLongVersionCode() : info.versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        /**
+         * 自动检测更新：查 GitHub Releases 最新版（公开仓库，免登录）。
+         * 结果经 window.__onUpdateCheck(jsonOrNull) 回调 JS：含 tag、说明、
+         * APK 下载地址；网络失败/无资产回调 null，JS 静默不打扰。
+         * 是否比当前新由 JS 按 versionCode 标记/发布顺序判断。
+         */
+        @JavascriptInterface
+        public void checkUpdate() {
+            new Thread(() -> {
+                String result = null;
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL("https://api.github.com/repos/"
+                            + "bckongchengxiu/quick-phrases/releases/latest");
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setRequestProperty("User-Agent", "quick-phrases-android");
+                    if (conn.getResponseCode() == 200) {
+                        StringBuilder sb = new StringBuilder();
+                        try (InputStream in = conn.getInputStream();
+                             BufferedReader reader = new BufferedReader(
+                                     new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                            char[] buf = new char[8192];
+                            int n;
+                            while ((n = reader.read(buf)) > 0) {
+                                sb.append(buf, 0, n);
+                                if (sb.length() > 512 * 1024) break;
+                            }
+                        }
+                        JSONObject rel = new JSONObject(sb.toString());
+                        String apkUrl = "", apkName = "";
+                        JSONArray assets = rel.optJSONArray("assets");
+                        if (assets != null) {
+                            for (int i = 0; i < assets.length(); i++) {
+                                JSONObject a = assets.optJSONObject(i);
+                                if (a == null) continue;
+                                String name = a.optString("name", "");
+                                if (name.toLowerCase().endsWith(".apk")) {
+                                    apkName = name;
+                                    apkUrl = a.optString("browser_download_url", "");
+                                    break;
+                                }
+                            }
+                        }
+                        if (!apkUrl.isEmpty()) {
+                            JSONObject out = new JSONObject();
+                            out.put("tag", rel.optString("tag_name", ""));
+                            out.put("name", rel.optString("name", ""));
+                            out.put("body", rel.optString("body", ""));
+                            out.put("htmlUrl", rel.optString("html_url", ""));
+                            out.put("publishedAt", rel.optString("published_at", ""));
+                            out.put("apkUrl", apkUrl);
+                            out.put("apkName", apkName);
+                            result = out.toString();
+                        }
+                    }
+                } catch (Exception ignored) {
+                    result = null;
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+                final String payload = result;
+                runOnUiThread(() -> {
+                    if (web != null) {
+                        web.evaluateJavascript(
+                                "window.__onUpdateCheck && window.__onUpdateCheck("
+                                        + (payload == null ? "null"
+                                                : JSONObject.quote(payload)) + ")",
+                                null);
+                    }
+                });
+            }).start();
+        }
+
+        /**
+         * 自动下载更新 APK 到 cacheDir/updates/，进度经
+         * window.__onUpdateProgress(0-100) 回调；下载完弹系统安装确认
+         * （安卓不能静默安装，最后一步用户点确认，同签名覆盖保数据）。
+         * 结果经 window.__onUpdateDownloaded(ok, code) 回调：
+         * code=need_install_permission 表示还没允许本 App 安装应用，
+         * JS 引导去系统设置开启后重试；其余失败 JS 提示可手动更新。
+         * 只允许从 GitHub 官方域名下载。
+         */
+        @JavascriptInterface
+        public boolean downloadUpdate(String apkUrl, String apkName) {
+            try {
+                URL url = new URL(apkUrl == null ? "" : apkUrl);
+                String host = url.getHost() == null ? "" : url.getHost();
+                boolean hostOk = host.equals("github.com")
+                        || host.equals("objects.githubusercontent.com")
+                        || host.equals("release-assets.githubusercontent.com");
+                if (!"https".equals(url.getProtocol()) || !hostOk) return false;
+                String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._-]", "_");
+                if (!name.toLowerCase().endsWith(".apk") || name.length() < 5) {
+                    name = "quick-phrases-update.apk";
+                }
+                final String fileName = name;
+                new Thread(() -> downloadAndInstall(url, fileName)).start();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** 打开系统「允许安装未知应用」设置页（给本 App 授权后回来重试下载安装）。 */
+        @JavascriptInterface
+        public boolean openInstallPermissionSettings() {
+            try {
+                suppressRelock = true;
+                runOnUiThread(() -> {
+                    try {
+                        Intent intent = new Intent(
+                                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private void downloadAndInstall(URL url, String fileName) {
+            HttpURLConnection conn = null;
+            try {
+                File dir = new File(getCacheDir(), "updates");
+                if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdirs");
+                File file = new File(dir, fileName);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(30000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "quick-phrases-android");
+                if (conn.getResponseCode() != 200) throw new Exception("http");
+                long total = conn.getContentLengthLong();
+                long done = 0;
+                int lastPct = -1;
+                try (InputStream in = conn.getInputStream();
+                     FileOutputStream out = new FileOutputStream(file)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        done += n;
+                        if (total > 0) {
+                            int pct = (int) Math.min(100, done * 100 / total);
+                            if (pct != lastPct) {
+                                lastPct = pct;
+                                final int p = pct;
+                                runOnUiThread(() -> {
+                                    if (web != null) web.evaluateJavascript(
+                                            "window.__onUpdateProgress && "
+                                                    + "window.__onUpdateProgress(" + p + ")",
+                                            null);
+                                });
+                            }
+                        }
+                    }
+                    out.flush();
+                }
+                if (file.length() == 0) throw new Exception("empty");
+                if (Build.VERSION.SDK_INT >= 26
+                        && !getPackageManager().canRequestPackageInstalls()) {
+                    notifyUpdateDownloaded(false, "need_install_permission");
+                    return;
+                }
+                Uri uri = new Uri.Builder()
+                        .scheme("content")
+                        .authority(getPackageName() + ".fileprovider")
+                        .appendPath(fileName)
+                        .build();
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(uri, "application/vnd.android.package-archive");
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_ACTIVITY_NEW_TASK);
+                suppressRelock = true; // 系统安装弹窗期间不触发重新锁定
+                notifyUpdateDownloaded(true, "");
+                runOnUiThread(() -> {
+                    try { startActivity(intent); }
+                    catch (Exception e) { notifyUpdateDownloaded(false, "install_failed"); }
+                });
+            } catch (Exception e) {
+                notifyUpdateDownloaded(false, "download_failed");
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+
+        private void notifyUpdateDownloaded(boolean ok, String code) {
+            runOnUiThread(() -> {
+                if (web != null) {
+                    web.evaluateJavascript(
+                            "window.__onUpdateDownloaded && window.__onUpdateDownloaded("
+                                    + ok + "," + JSONObject.quote(code == null ? "" : code) + ")",
+                            null);
+                }
+            });
         }
 
         private javax.crypto.SecretKey deriveBackupKey(String password, byte[] salt, int iterations)

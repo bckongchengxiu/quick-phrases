@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="41"
-    android:versionName="1.0.32">
+    android:versionCode="42"
+    android:versionName="0.0.1">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 自动检测更新：查 GitHub Releases 最新版并下载 APK -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 下载完弹系统安装确认（安卓不能静默安装，最后一步用户点确认） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- 安全锁屏指纹解锁：Android 9+ 用 USE_BIOMETRIC，旧系统用 USE_FINGERPRINT -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="27" />
@@ -26,5 +30,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 更新下载的 APK 经 FileProvider 交给系统安装器 -->
+        <provider
+            android:name=".UpdateFileProvider"
+            android:authorities="com.supercopy.app.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+        </provider>
     </application>
 </manifest>

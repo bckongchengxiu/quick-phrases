@@ -323,13 +323,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="1.0.32"; /* 每版同步改这里与 UPDATE_NOTES */
+var APP_VERSION="0.0.1"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=42; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "导入备份新增合并导入：朋友分享的备份选「合并导入」，自己存的内容保留、备份内容加进来，重复的自动跳过，设置不覆盖；选「覆盖导入」仍是替换全部数据（有警告确认）",
-  "加密备份输密码解密后同样可选合并或覆盖；合并包含标题/短语/分类/模版/便签/历史，同名标题的短语并到一起"
+  "正式版发布：版本号从 0.0.1 重新开始（旧测试版 1.0.32 之前的记录保留在历史更新里）。签名不变、versionCode 递增，可直接覆盖安装旧版、数据不丢",
+  "新增自动检测更新：打开 App 时查 GitHub 最新版，有新版会提示并可自动下载，下载完弹系统安装确认（点一下确认即可，数据保留）；不想自动检测可在嫑酱页 ⋮ 整体设置「关于与版本」里关闭",
+  "新增手动更新：整体设置「关于与版本」里点「手动更新」跳转 GitHub Releases 页面自己下载；发现新版的提示里也有手动更新按钮，和自动下载并列可选"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.1","正式版起点：版本号从 0.0.1 重新开始（versionCode 42，大于旧测试版 1.0.32 的 41，同签名可覆盖安装保数据；更新判断按 versionCode/发布顺序，不比版本号字符串，避免 0.0.1 被误判为低于 1.0.32）。新增推送更新：打开 App 时自动检测 GitHub Releases 最新版（节流、网络失败静默，设置可关），有新版提示并自动下载 APK，下载完弹系统安装确认（安卓不能静默安装，最后一步点确认）；整体设置「关于与版本」新增手动更新，点击跳转 GitHub Releases 页面，更新提示里手动更新与自动下载并列可选。正式版在 GitHub 公开仓库 bckongchengxiu/quick-phrases 的 Releases 发布"],
   ["1.0.32","导入备份新增合并导入：选备份文件后可选「合并导入」或「覆盖导入」。合并导入自己存的内容保留、备份内容加进来，重复自动跳过（分类按名称对上、标题同名同分类时短语并到一起、短语/模版/便签按内容判重、历史按文本判重），设置不覆盖；覆盖导入替换全部数据并保留警告确认。加密备份输密码解密后同样可选合并或覆盖，旧备份兼容，导入失败不破坏现有数据"],
   ["1.0.31","设置整理：嫑酱页 ⋮ 整体设置重新规划分组（复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本），标题页 ⋮（排序与优先/搜索/分类与模版/复制/展开收起）、历史页 ⋮（排序与显示/记录/清理）、便签页 ⋮（新建/排序方式）与安全锁屏设置同步分组，顺序清晰、按钮均衡不变。设置里每一项长按（约半秒）弹出使用说明/详情，说明用途与打开/关闭的影响及注意事项，点「返回设置」回到原设置处，单击照常操作、长按不误触；设置顶部有长按提示"],
   ["1.0.30","嫑酱表情菜单去掉「车标/汽车品牌」这一项（Unicode 无官方车标字形，原「🚗品牌名」组合不像车标，整类移除）：表情菜单由 29 类 2226 个变为 28 类 2139 个，下拉菜单与搜索都不再出现车标，其他分类保留。历史页下方「清除」静默清除不再弹提示，撤销按钮仍可用"],
@@ -365,7 +368,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2,autoUpdateCheck:true,lastUpdateCheck:0}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -427,7 +430,7 @@ var HELP={
  groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
  notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；便签页右上角 ⋮ 可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
- symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（按复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本分组，长按任意一项可看使用说明）。安全锁屏在整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。"};
+ symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（按复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本分组，长按任意一项可看使用说明）。安全锁屏在整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。打开 App 会自动检测 GitHub 最新版（整体设置「关于与版本」可关），有新版提示后可自动下载安装，也可点手动更新跳转 GitHub 页面自己下载。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 var toastTimer=null;
@@ -2550,6 +2553,8 @@ function dotsMenu(){
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
     items.push({group:"关于与版本"});
+    items.push({label:"自动检测更新",help:"打开：打开 App 时查 GitHub 最新版（每 6 小时最多查一次，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();dotsMenu()}});
+    items.push({label:"手动更新（打开 GitHub 下载）",help:"跳转 GitHub Releases 页面（github.com/bckongchengxiu/quick-phrases/releases），自己选最新版 APK 下载安装。\n当前版本 "+APP_VERSION+"（正式版）。覆盖安装同签名版本数据不丢；卸载会清除本地数据，卸载前先导出备份。",fn:function(){openUpdatePage()}});
     items.push({label:"查看最近更新（"+APP_VERSION+"）",help:"查看当前版本改了什么。换新版本后首次打开也会自动弹这个说明。",fn:function(){showUpdateNotesSheet()}});
     items.push({label:"历史更新版本信息",help:"从新到旧查看每个版本的功能变化记录。",fn:function(){showVersionHistorySheet()}});
     menuSheet("整体设置",items);
@@ -3120,6 +3125,7 @@ function unlockSuccess(){
   lockLocked=false;lockCoverOnly=false;lockHiddenAt=0;
   hideLockPad();
   if(typeof maybeShowUpdateNotes==="function")maybeShowUpdateNotes();
+  if(typeof maybeCheckUpdate==="function")maybeCheckUpdate();
 }
 function lockFail(){
   lockCfg.failCount=(lockCfg.failCount||0)+1;
@@ -3345,7 +3351,105 @@ function maybeShowUpdateNotes(){
   if(!hasData){S.settings.seenUpdateVersion=APP_VERSION;save();return}
   showUpdateNotesSheet();
 }
+
+/* ---------- 推送更新（正式版 0.0.1 起） ----------
+   打开 App 时查 GitHub Releases 最新版：有新版提示，自动下载与手动更新并列可选；
+   自动下载完弹系统安装确认（安卓不能静默安装）。判断新旧按 versionCode：
+   发布说明带 versionCode 标记时以标记为准；无标记时正式版（0.x）不被旧测试版
+   （1.0.x，发布更早）误判，正式版之间按版本号数字比较。网络失败静默。 */
+var UPDATE_RELEASES_URL="https://github.com/bckongchengxiu/quick-phrases/releases";
+var updateCheckPending=false,updateDownloading=false;
+function openUpdatePage(){
+  var ok=false;
+  try{if(window.Android&&Android.openUrl)ok=Android.openUrl(UPDATE_RELEASES_URL)}catch(e){}
+  if(!ok)window.open(UPDATE_RELEASES_URL,"_blank");
+}
+function parseVersionNums(v){
+  return String(v||"").replace(/^v/i,"").split(".").map(function(x){
+    var n=parseInt(x,10);return isNaN(n)?0:n;
+  });
+}
+function isNewerRelease(tag,body){
+  var m=String(body||"").match(/versionCode\s*[:=]\s*(\d+)/i);
+  if(m)return parseInt(m[1],10)>APP_VERSION_CODE;
+  var remote=String(tag||"").replace(/^v/i,"");
+  if(!remote||remote===APP_VERSION)return false;
+  var rp=parseVersionNums(remote),cp=parseVersionNums(APP_VERSION);
+  if(cp[0]===0&&rp[0]>=1)return false; /* 旧测试版 1.0.x 发布更早，不算新版 */
+  for(var i=0;i<Math.max(rp.length,cp.length);i++){
+    var a=rp[i]||0,b=cp[i]||0;
+    if(a!==b)return a>b;
+  }
+  return false;
+}
+function maybeCheckUpdate(attempt){
+  if(S.settings.autoUpdateCheck===false)return;
+  if(!(window.Android&&Android.checkUpdate))return;
+  if(typeof lockLocked!=="undefined"&&lockLocked){updateCheckPending=true;return}
+  var now=Date.now();
+  if(now-(S.settings.lastUpdateCheck||0)<6*3600*1000)return; /* 节流：6 小时最多查一次 */
+  attempt=attempt||0;
+  if(sheetOpen&&attempt<5){ /* 最近更新等弹窗开着时稍后再查，避免盖住弹窗 */
+    setTimeout(function(){maybeCheckUpdate(attempt+1)},4000);return;
+  }
+  if(sheetOpen)return;
+  S.settings.lastUpdateCheck=now;save();
+  try{Android.checkUpdate()}catch(e){}
+}
+window.__onUpdateCheck=function(json){
+  if(!json)return; /* 网络失败静默 */
+  var rel=null;
+  try{rel=JSON.parse(json)}catch(e){return}
+  if(!rel||!rel.apkUrl||!isNewerRelease(rel.tag,rel.body))return;
+  if(typeof lockLocked!=="undefined"&&lockLocked)return;
+  showUpdateSheet(rel);
+};
+function showUpdateSheet(rel){
+  var ver=String(rel.tag||"").replace(/^v/i,"");
+  var notes=String(rel.body||"").trim();
+  if(notes.length>300)notes=notes.slice(0,300)+"…";
+  openSheet("<h2>发现新版本 "+esc(ver)+"</h2>"
+    +"<p>当前版本 "+esc(APP_VERSION)+"。自动下载后会弹系统安装确认，点确认即可覆盖安装，数据保留；也可以手动去 GitHub 下载。</p>"
+    +(notes?'<p style="color:var(--sub);white-space:pre-wrap">'+esc(notes)+"</p>":"")
+    +'<p id="updProgress" style="display:none"></p>'
+    +'<div class="btnRow"><button class="btn pri" id="updDownload">自动下载更新</button>'
+    +'<button class="btn sec" id="updManual">手动更新（GitHub）</button></div>'
+    +'<div class="btnRow"><button class="btn sec" id="updLater">稍后提醒</button></div>');
+  sheetDismiss=closeSheet;
+  $("updLater").onclick=closeSheet;
+  $("updManual").onclick=function(){closeSheet();openUpdatePage()};
+  $("updDownload").onclick=function(){
+    if(updateDownloading)return;
+    var started=false;
+    try{if(window.Android&&Android.downloadUpdate)started=Android.downloadUpdate(rel.apkUrl,rel.apkName||"")}catch(e){}
+    if(!started){showToast("自动下载不可用，可点手动更新",true);return}
+    updateDownloading=true;
+    $("updDownload").disabled=true;$("updDownload").textContent="正在下载…";
+    var p=$("updProgress");p.style.display="";p.textContent="正在下载更新…0%";
+  };
+}
+window.__onUpdateProgress=function(pct){
+  var p=$("updProgress");
+  if(p){p.style.display="";p.textContent="正在下载更新…"+pct+"%"}
+};
+window.__onUpdateDownloaded=function(ok,code){
+  updateDownloading=false;
+  if(ok){closeSheet();showToast("下载完成，请点确认安装",true);return}
+  var p=$("updProgress"),btn=$("updDownload");
+  if(code==="need_install_permission"){
+    if(p){p.style.display="";p.textContent="还没允许本 App 安装应用：点下面按钮去系统设置开启「允许安装未知应用」，回来再点自动下载更新。"}
+    if(btn){btn.disabled=false;btn.textContent="去开启安装权限";
+      btn.onclick=function(){
+        try{if(window.Android&&Android.openInstallPermissionSettings)Android.openInstallPermissionSettings()}catch(e){}
+      };}
+    return;
+  }
+  if(p){p.style.display="";p.textContent="自动下载失败，可点「手动更新（GitHub）」自己下载。"}
+  if(btn){btn.disabled=false;btn.textContent="自动下载更新"}
+  showToast("下载失败，可点手动更新",true);
+};
 maybeShowUpdateNotes();
+setTimeout(function(){maybeCheckUpdate()},2500); /* 首次/每次打开检测更新（节流、静默） */
 </script>
 </body>
 </html>
