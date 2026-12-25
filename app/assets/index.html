@@ -28,7 +28,7 @@ header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;pa
 .hrow{display:flex;align-items:center;gap:6px;margin-top:12px}
 header.noSearch .hrow{margin-top:0}
 .hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn{white-space:nowrap}
-.hrow .hbtn{flex:1 1 auto}
+.hrow .hbtn{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px}
 h1{font-size:20px;margin:0;flex:1;min-width:0;white-space:nowrap;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
 .hbtn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
 .hbtn.addBtn{font-weight:700;background:rgba(255,255,255,.34);white-space:nowrap}
@@ -87,11 +87,11 @@ main{padding:14px 12px 6px}
 .eyeBtn.closed{color:var(--muted)}
 .groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
-.catBar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catBar{display:flex;gap:6px;padding:2px 4px 12px}
 .catBar::-webkit-scrollbar{display:none}
-.catChip{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 14px;font-size:14px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.catChip{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 2px;font-size:13px;box-shadow:var(--shadow-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
-.catChip .n{opacity:.75;font-size:12px;margin-left:4px}
+.catChip .n{opacity:.75;font-size:11px;margin-left:2px}
 .catChip.manage{color:var(--pri);border-style:dashed;font-weight:600}
 .catChip.tplCat{background:#e9ebee;color:#6b7280;border-color:#d3d8de}
 .catChip.tplCat.on{background:#6b7280;color:#fff;border-color:#6b7280;box-shadow:0 4px 12px rgba(107,114,128,.35)}
@@ -271,7 +271,7 @@ button{min-height:40px}
 .hbtn{min-height:40px;padding:8px 12px;font-size:14.5px;white-space:nowrap}
 .dots{min-width:44px;min-height:44px;padding:4px 8px}
 .searchbar input{min-height:46px}
-.catChip{min-height:40px;padding:9px 16px;font-size:14.5px}
+.catChip{min-height:38px;padding:8px 2px;font-size:13px}
 .catRow button{min-height:40px;padding:8px 15px;font-size:14px}
 .menuBtn{min-width:44px;min-height:44px;padding:8px}
 .addPhraseBtn{min-height:48px;padding:13px 12px}
@@ -412,14 +412,14 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.0.25"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=66; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "分类这一排改成：模版、常用、添加分类、下拉式菜单。模版是固定灰色分类只放模版，刚创建和套用的模版只在这里显示，「全部」和其它分类不显示模版",
+  "分类这一排做 5 个缩小图标和上面 5 个按钮对齐：模版、常用、全部、添加分类、下拉式菜单（全部拉出来，其它分类放下拉里）。模版是固定灰色分类只放模版，刚创建和套用的模版只在这里显示，「全部」和其它分类不显示模版",
   "模版分类固定不可改名/删除，其它标题不能移动到模版分类；点模版填写时检查主标题和每条标题框/内容框都不能为空，主标题可编辑",
   "填写模版时可自由选择其它分类（选择分类时不显示模版分类，可未分类），保存成功在标题页添加信息并定位；模版本身恢复原样、不被改动，以后还能继续使用",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.24、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.25","模版分类：标题页分类这一排改成模版、常用、添加分类、下拉式菜单：模版是固定灰色分类，只用来放模版，常用是名为「常用」的分类（没有时显示全部标题），添加分类直接新建，下拉式菜单选全部/其它分类/未分类/管理分类；模版分类固定不可改名/删除/排序，也不能存放其它非模版信息；刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模版分类显示，标题页「全部」和其它分类不显示模版，其它标题的移动到分类/批量分类/添加/重命名都不能选模版分类，也不能自建名为「模版」的分类。在模版分类点选模版进入填写编辑：检查所有内容不能为空（主标题和每条标题框/内容框都要填，至少一条，第一栏说明仍可留空、使用时不显示），主标题可编辑，分类可自由选择其它分类（除模版分类，也可未分类）；保存成功后在标题页添加信息并自动定位，模版本身不被改动、恢复新建/套用时的状态，以后还能继续使用。模版 ⋮ 可编辑模版本身/删除模版；在模版分类点顶部「＋添加」新建模版"],
+  ["0.0.25","模版分类：标题页分类这一排做 5 个缩小图标与上面 5 个按钮对齐：模版、常用、全部、添加分类、下拉式菜单。模版是固定灰色分类，只用来放模版；常用是名为「常用」的分类（没有时显示置顶/收藏的常用标题）；全部拉出来单独一个；添加分类直接新建；下拉式菜单选其它分类/未分类/管理分类；模版分类固定不可改名/删除/排序，也不能存放其它非模版信息；刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模版分类显示，标题页「全部」和其它分类不显示模版，其它标题的移动到分类/批量分类/添加/重命名都不能选模版分类，也不能自建名为「模版」的分类。在模版分类点选模版进入填写编辑：检查所有内容不能为空（主标题和每条标题框/内容框都要填，至少一条，第一栏说明仍可留空、使用时不显示），主标题可编辑，分类可自由选择其它分类（除模版分类，也可未分类）；保存成功后在标题页添加信息并自动定位，模版本身不被改动、恢复新建/套用时的状态，以后还能继续使用。模版 ⋮ 可编辑模版本身/删除模版；在模版分类点顶部「＋添加」新建模版"],
   ["0.0.24","生成和套用模版时取消分类：套用模版、标题 ⋮「套用此模版」表单去掉分类选择，套用生成的标题不带分类（未分类），也不再沿用原标题或当前筛选的分类；生成后清搜索、切到全部并自动定位到新标题。需要分类时生成后在标题 ⋮「移动到分类」里选。修正必填规则：模版主标题不能为空、必填——新建/编辑模版保存、套用模版/套用此模版生成时主标题空着会拦住并定位到主标题框（旧模版主标题为空的编辑时补填，同名仍自动加序号）；第一栏说明取消必填、可留空，填了使用时仍不显示"],
   ["0.0.23","模版编辑简化：新建/编辑模版只剩主标题（模版名称）、第一栏说明和每条短语的标题框/内容框，去除分割线（不再有「＋ 分割线」、旧模版里的分割线行不显示、保存后去掉）、短语说明框和照片框（保存的模版短语不再带说明/照片）。第一栏说明不能为空（新建/编辑保存、套用生成时都校验，旧模版没说明的套用/编辑时补填），说明只在模版管理和新建/套用表单里看，套用生成后使用时不显示（生成短语不带说明）。主标题可留空保存、不能删除（列表里显示「主标题为空」）；编辑里新增「删除当前行」按钮，先把光标点进某条的标题框或内容框，再点删除按钮，该条标题框和内容框整行删除，光标在主标题时点删除只提示主标题不能删、可留空。套用模版/标题 ⋮「套用此模版」表单第一栏同样有说明、不能为空，生成时同样不生成分割线、短语说明框、照片框、说明不显示，主标题不自动生成、可留空（填了同名自动加序号）；空主标题的标题/模版进备份、合并导入不丢失"],
   ["0.0.22","展开与收起分类范围 + 页名删除：五页左上角页名（标题/历史/便签/嫑酱/我的）全部去掉，按钮一排占满。展开与收起从「我的」移到第一页标题页顶部「展开▾」下拉式菜单（「我的」里面删除），下拉里新增勾选「只对当前分类生效」，并判断显示当前选的分类（全部/未分类/分类名）。勾选后，展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片只作用当前分类的标题，其他分类的展开/说明/照片状态不动；不勾选时对所有分类生效，和以前一样。勾选状态保存，说明/照片状态记录不变"],
@@ -1490,29 +1490,30 @@ function catCount(id){return S.groups.filter(function(g){return id==="none"?!g.c
 function commonCategory(){
   return (S.categories||[]).filter(function(c){return String(c.name).trim()==="常用"})[0]||null;
 }
-/* 分类这一排：模版、常用、添加分类、下拉式菜单。
-   模版=固定灰色分类只放模版；常用=名为「常用」的分类（没有时显示全部标题）；
-   添加分类直接新建；下拉式菜单选全部/其它分类/未分类/管理分类。 */
+/* 分类这一排做 5 个缩小图标，与上面 5 个按钮对齐：模版、常用、全部、添加分类、下拉式菜单。
+   模版=固定灰色分类只放模版；常用=名为「常用」的分类（没有时显示置顶/收藏的常用标题）；
+   全部拉出来单独一个；添加分类直接新建；下拉式菜单选其它分类/未分类/管理分类。 */
 function catBarHTML(){
-  if(catFilter!=="template"&&catFilter!=="all"&&catFilter!=="none"&&!findCategory(catFilter))catFilter="all";
+  if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="all"&&catFilter!=="none"&&!findCategory(catFilter))catFilter="all";
   var common=commonCategory();
-  var commonFilter=common?common.id:"all";
-  var commonCount=common?catCount(common.id):S.groups.length;
+  var commonFilter=common?common.id:"common";
+  var commonCount=common?catCount(common.id):S.groups.filter(function(g){return g.pin||g.fav}).length;
   var dropLabel="分类▾",dropOn=false;
   if(catFilter==="none"){dropLabel="未分类▾";dropOn=true}
-  else if(catFilter!=="template"&&catFilter!=="all"&&catFilter!==commonFilter&&findCategory(catFilter)){
+  else if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="all"&&catFilter!==commonFilter&&findCategory(catFilter)){
     dropLabel=findCategory(catFilter).name+"▾";dropOn=true;
   }
   var h='<div class="catBar">';
   h+='<button class="catChip tplCat'+(catFilter==="template"?" on":"")+'" data-act="catFilter" data-cat="template">模版<span class="n">'+(S.templates?S.templates.length:0)+"</span></button>";
   h+='<button class="catChip'+(catFilter===commonFilter?" on":"")+'" data-act="catFilter" data-cat="'+commonFilter+'">常用<span class="n">'+commonCount+"</span></button>";
-  h+='<button class="catChip manage" data-act="catAddDirect">＋添加分类</button>';
+  h+='<button class="catChip'+(catFilter==="all"?" on":"")+'" data-act="catFilter" data-cat="all">全部<span class="n">'+S.groups.length+"</span></button>";
+  h+='<button class="catChip manage" data-act="catAddDirect">添加分类</button>';
   h+='<button class="catChip'+(dropOn?" on":"")+'" data-act="catDropdown">'+esc(dropLabel)+"</button></div>";
   return h;
 }
 function openCategoryDropdown(){
   function pick(v){return function(){catFilter=v;if(v==="template")multiEdit=null;window.scrollTo(0,0);render()}}
-  var items=[{label:"全部（"+S.groups.length+"）",checked:catFilter==="all",fn:pick("all")}];
+  var items=[]; /* 全部已拉到分类排上，下拉里放其它分类 */
   (S.categories||[]).forEach(function(c){
     items.push({label:c.name+"（"+catCount(c.id)+"）",checked:catFilter===c.id,fn:pick(c.id)});
   });
@@ -1566,6 +1567,7 @@ function setAllEyes(closed,refresh){
 }
 function visibleGroups(){
   if(catFilter==="template")return []; /* 模版分类只显示模版，不显示标题 */
+  if(catFilter==="common")return sortedGroups().filter(function(g){return (g.pin||g.fav)&&(!query||groupMatches(g,query))}); /* 常用：置顶/收藏 */
   /* 搜索跨全部分类（不含模版）；无搜索词时按当前分类筛选 */
   return sortedGroups().filter(function(g){
     if(query)return groupMatches(g,query);
@@ -1649,7 +1651,7 @@ function locateGroup(gid){
 function addGroupSheet(insertAt,insertLabel){
   openSheet("<h2>"+(insertAt==null?"添加标题":insertLabel)+"</h2>"
     +'<label class="lab">标题（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
-    +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",(catFilter!=="all"&&catFilter!=="none"&&catFilter!=="template")?catFilter:"")
+    +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",(catFilter!=="all"&&catFilter!=="none"&&catFilter!=="template"&&catFilter!=="common")?catFilter:"")
     +'<label class="lab">关联的快捷短语（短语标题在左、内容在右，复制时不复制短语标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
     +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>');
@@ -3233,9 +3235,9 @@ function openDividerMenu(){
 function openExpandMenu(){
     var items=[];
     items.push({group:"展开与收起"});
-    var _curCatName=catFilter==="template"?"模版":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")));
+    var _curCatName=catFilter==="template"?"模版":(catFilter==="common"?"常用":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部"))));
     var _scopeOnly=!!S.settings.expandCurrentCatOnly;
-    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
+    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return !!(g.pin||g.fav);if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
     var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
     items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，和以前一样。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
     items.push({label:"展开全部主标题",desc:"只展开"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"的主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，保持原样、不再过问。标题很多时页面会变长。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){expanded[g.id]=true});render();showToast("已展开"+_scopeName+"主标题",true)}});
@@ -3324,7 +3326,7 @@ var MANUAL=[
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
-  ["分类、排序、拖动","分类这一排是模版、常用、添加分类、下拉式菜单：模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示全部），点「＋添加分类」新建分类，下拉式菜单选全部/其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模版分类。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。"],
+  ["分类、排序、拖动","分类这一排 5 个缩小图标与上面 5 个按钮对齐：模版、常用、全部、添加分类、下拉式菜单。模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示置顶/收藏），全部单独一个，点「添加分类」新建分类，下拉式菜单选其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模版分类。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。"],
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模版分类显示，「全部」不显示，模版分类固定不可改名/删除、其它标题不能移入。在模版分类点选模版填写，检查所有内容不能为空（主标题和每条标题框/内容框都要填，第一栏说明可留空、使用时不显示），主标题可编辑，分类可自由选择其它分类（除模版分类，也可未分类）；保存成功在标题页添加信息并定位，模版本身恢复原样、以后还能继续使用。模版 ⋮ 可编辑模版本身/删除模版，模版分类点顶部「＋添加」新建模版。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
