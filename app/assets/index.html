@@ -323,14 +323,15 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.6"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=47; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.7"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=48; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "空内容也可以保存：一级标题（标题名）不为空就能保存；二级标题（短语标题）不为空时，即使要复制的内容为空也能保存（新增、连续添加、完成、编辑、模版都一样）。空内容点复制无响应，不复制、不提示、不记历史；排序、拖动、插入、编辑、删除等位置功能照常",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.5、数据不丢"
+  "新增/修改一级标题保存后自动定位：添加标题、向上/向下插入标题、套用模版生成、重命名修改保存后，列表自动滚动到该标题当前位置（居中）并高亮一下，不用自己翻找；标题在别的分类时自动切到它所在分类保证能看到",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.6、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.7","新增/修改一级标题保存后自动定位：添加标题（同名合并定位到合并后的标题）、向上/向下插入标题、套用模版/套用此模版生成新标题、重命名修改标题保存后，列表自动居中滚动到该标题当前位置并橙色高亮约 1.8 秒；保存时有搜索词会清掉、标题不在当前分类筛选里时自动切到它所在分类，保证定位可见"],
   ["0.0.6","空内容也可以保存：一级标题（标题名）不为空就能保存；二级标题（短语标题）不为空时，即使要复制的内容为空也能保存，新增标题带短语行、新增短语的完成/保存并继续添加/加分割线、编辑短语、模版短语行都同步。空内容点复制无响应（不复制、不提示、不记历史、不触发复制后滚动），排序、长按拖动、插入、编辑、删除、收藏置顶等位置功能正常；短语标题和内容都为空仍不保存"],
   ["0.0.5","APK 文件名改中文命名、不带版本号：安装包统一叫「快捷短语.apk」，GitHub Release 资产同步改名；自动更新优先匹配「快捷短语.apk」、兼容旧资产名 super-copy-版本号.apk，旧版检测下载不受影响"],
   ["0.0.4","修复检测不到新版本（0.0.2 查不到 0.0.3）：根因是自动检测有 6 小时节流，且上次检测时间存在本地数据里、覆盖安装保留不重置——0.0.1 检测到 0.0.2 时记下时间，装上 0.0.2 后 6 小时内不再检测，期间发布的 0.0.3 就查不到。现去掉 6 小时节流：每次打开 App 必查、回前台复查（同一进程内 1 分钟防重复），请求不走缓存。整体设置「关于与版本」新增「检查更新」立即检测并明确反馈已是最新版/发现新版本/失败原因（网络、GitHub 限流、无安装包），手动更新跳转 GitHub 保留"],
@@ -1091,6 +1092,18 @@ function phraseRowHTML(title,text){
     +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容">'+esc(text||"")+"</textarea></div>";
 }
 /* insertAt 为空=普通添加（追加、同名合并）；为数字=在该位置插入新标题（同名也不合并） */
+/* 保存后定位到该一级标题：清搜索、切到它所在分类（保证可见），居中滚动+高亮 */
+function locateGroup(gid){
+  var g=findGroup(gid);if(!g)return;
+  query="";var si=$("search");if(si)si.value="";
+  if(catFilter!=="all"&&catFilter!==(g.catId||"none"))catFilter=g.catId||"all";
+  tab="groups";render();
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');if(!card)return;
+    card.scrollIntoView({block:"center",behavior:"smooth"});
+    card.classList.add("locateHi");setTimeout(function(){card.classList.remove("locateHi")},1800);
+  })});
+}
 function addGroupSheet(insertAt,insertLabel){
   openSheet("<h2>"+(insertAt==null?"添加标题":insertLabel)+"</h2>"
     +'<label class="lab">标题（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
@@ -1111,13 +1124,13 @@ function addGroupSheet(insertAt,insertLabel){
       S.groups.splice(Math.max(0,Math.min(insertAt,S.groups.length)),0,ng);
       S.settings.groupSort="manual";S.settings.exactOrder=true;
       expanded[ng.id]=true;query="";$("search").value="";
-      save();closeSheet();render();showToast("已插入（已切换手动排序）",true);
+      save();closeSheet();showToast("已插入（已切换手动排序）",true);locateGroup(ng.id);
       return true;
     }
-    var ex=S.groups.filter(function(g){return g.name===name})[0];
-    if(ex){ex.phrases=ex.phrases.concat(phrases);if(catId)ex.catId=catId;expanded[ex.id]=true}
-    else{var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};if(catId)g.catId=catId;S.groups.push(g);expanded[g.id]=true}
-    save();closeSheet();render();showToast(ex?"已合并到同名标题":"已添加",true);
+    var ex=S.groups.filter(function(g){return g.name===name})[0],targetId;
+    if(ex){ex.phrases=ex.phrases.concat(phrases);if(catId)ex.catId=catId;expanded[ex.id]=true;targetId=ex.id}
+    else{var g={id:uid(),name:name,pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};if(catId)g.catId=catId;S.groups.push(g);expanded[g.id]=true;targetId=g.id}
+    save();closeSheet();showToast(ex?"已合并到同名标题":"已添加",true);locateGroup(targetId);
     return true;
   }
   $("gSave").onclick=doSaveGroup;
@@ -1268,7 +1281,7 @@ function renameGroupSheet(gid){
     +'<label class="lab">分类</label>'+categorySelectHTML("rnCat",g.catId||"")
     +'<div class="btnRow"><button class="btn sec" id="rnCancel">取消</button><button class="btn pri" id="rnSave">保存</button></div>');
   $("rnCancel").onclick=closeSheet;
-  function doRename(){var v=$("rn").value.trim();if(!v){showToast("标题不能为空",true);return false}g.name=v;var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();render();return true}
+  function doRename(){var v=$("rn").value.trim();if(!v){showToast("标题不能为空",true);return false}g.name=v;var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();locateGroup(gid);return true}
   $("rnSave").onclick=doRename;
   sheetDismiss=function dismissRename(){if(!doRename())sheetDismiss=dismissRename};
 }
@@ -1444,8 +1457,7 @@ function applyThisTemplateSheet(gid){
     if(catId)ng.catId=catId;
     S.groups.push(ng);expanded[ng.id]=true;
     catFilter=catId||"all";query="";$("search").value="";
-    save();closeSheet();tab="groups";render();
-    showToast("已套用结构生成「"+name+"」，内容自己填写",true);
+    save();closeSheet();showToast("已套用结构生成「"+name+"」，内容自己填写",true);locateGroup(ng.id);
   };
   sheetDismiss=closeSheet;
   setTimeout(function(){$("tplGName").focus()},50);
@@ -1471,8 +1483,7 @@ function applyTemplateSheet(tid){
     if(catId)g.catId=catId;
     S.groups.push(g);expanded[g.id]=true;
     catFilter=catId||"all";query="";$("search").value="";
-    save();closeSheet();tab="groups";render();
-    showToast("已按模版生成「"+name+"」",true);
+    save();closeSheet();showToast("已按模版生成「"+name+"」",true);locateGroup(g.id);
   };
   sheetDismiss=function(){templateManageSheet()};
   setTimeout(function(){$("tplGName").focus()},50);
@@ -2704,7 +2715,7 @@ $("main").addEventListener("click",function(e){
   if(act==="pasteClear"){clearPasteAccum();render()}
   else if(act==="catFilter"){catFilter=el.dataset.cat;window.scrollTo(0,0);render()}
   else if(act==="catManage"){categoryManageSheet()}
-  else if(act==="locate"){e.stopPropagation();query="";$("search").value="";catFilter="all";expanded[gid]=true;resetGroupCollapse(gid);render();requestAnimationFrame(function(){var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');if(!card)return;card.scrollIntoView({block:"center",behavior:"smooth"});card.classList.add("locateHi");setTimeout(function(){card.classList.remove("locateHi")},1800)})}
+  else if(act==="locate"){e.stopPropagation();expanded[gid]=true;resetGroupCollapse(gid);locateGroup(gid)}
   else if(act==="toggle"){if(e.target.closest(".menuBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
   else if(act==="pmenu"){e.stopPropagation();phraseMenu(gid,pid)}
