@@ -103,8 +103,8 @@ main{padding:14px 12px 6px}
 .alphaRail{position:fixed;right:3px;top:50%;margin-top:24px;width:28px;height:390px;max-height:57vh;overflow:hidden;box-sizing:border-box;transform:translateY(-50%);z-index:30;padding:4px 2px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid var(--line);box-shadow:var(--shadow-sm);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .alphaRail.show{opacity:1;visibility:visible;pointer-events:auto}
 @media (prefers-color-scheme:dark){.alphaRail{background:rgba(24,38,42,.78)}}
-.alphaLetter{position:absolute;left:50%;margin-left:-11px;width:22px;height:3.7037%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1;font-weight:650;color:var(--pri);border-radius:999px}
-.alphaLetter.empty{opacity:.32}
+.alphaLetter{position:absolute;padding:0;left:50%;margin-left:-11px;width:22px;height:3.7037%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1;font-weight:650;color:var(--pri);border-radius:999px}
+.alphaLetter.alphaDim{opacity:.32;padding:0}
 .alphaLetter.on{background:var(--pri-grad);color:#fff}
 #alphaBubble{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;width:92px;height:92px;border-radius:24px;background:rgba(16,42,47,.9);color:#fff;font-size:54px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 14px 36px rgba(0,0,0,.35);pointer-events:none}
 #alphaBubble.open{display:flex}
@@ -199,7 +199,7 @@ nav button.on{color:#fff;font-weight:700;background:var(--pri-grad);box-shadow:0
 .histFab{background:var(--card);color:var(--pri);border:1px solid var(--line);border-radius:999px;padding:14px 18px;font-size:15px;font-weight:700;box-shadow:0 8px 22px rgba(11,90,100,.2)}
 .histFab.danger{color:#c0392b}
 .histFab:disabled{opacity:.4;box-shadow:none}
-#toTop{position:fixed;right:26px;bottom:calc(156px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(11,90,100,.2);display:none}
+#toTop{position:fixed;right:26px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(11,90,100,.2);display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(16,42,47,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
 .sheetWrap{position:fixed;inset:0;background:rgba(10,30,35,.5);backdrop-filter:blur(2px);z-index:40;display:none;align-items:flex-end;overscroll-behavior:contain}
 .sheetWrap.open{display:flex}
@@ -438,16 +438,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.35"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=76; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.36"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=77; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "修复字母条只显示 A/E/F/G：上一版真机上字母条只看得到 A、E、F、G 几个字母；这版每格固定高度铺满整条，A–Z 和 # 全部显示",
-  "字母条往下移了一点，不贴着上面的分类排；主名称恢复原来的长度，字母条在上层覆盖显示，不再把卡片挤短",
+  "修复字母条缺 A 和 #：上一版没有标题的字母（变淡的那些）被页面通用空状态样式的大内边距挤偏，A 和 # 被挤出字母条看不见；这版改掉，A–Z 和 # 全部在一列对齐显示",
   "滑动时显示、不滑不显示照常：上下滑列表时才出现，停下约1.2秒淡出，手指按住字母条滑动定位时一直显示；滑动定位、大字母提示和高亮照常",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.34、数据不丢"
+  "回到最顶的 ↑ 箭头往下移，不再挡住卡片右边的三点",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.35、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.36","修复字母条缺 A 和 #：0.0.35 真机上字母条 B–Z 显示了，但缺 A 和 #，变淡的字母还错位。原因是没有标题的字母用了页面通用空状态的样式名，带 52px 上下、20px 左右大内边距，把变淡字母挤偏、A 和 # 挤出字母条。这版字母条改用专用样式名并清掉内边距，A–Z 和 # 全部在一列对齐显示。滑动时显示、不滑不显示、手指上下滑动定位、大字母提示、当前首字母高亮照常，标题页/便签页/收藏都一样。回到最顶的 ↑ 箭头往下移（距底 156px 改 88px，贴近底部导航），不再挡住卡片右边的三点"],
   ["0.0.35","修复字母条只显示 A/E/F/G + 往下移一点：0.0.34 真机上名称排序的字母条只看得到 A、E、F、G（旧 WebView 对 flex 均分加 height:0 加 overflow:hidden 的字母格处理异常，格子被撑高、多数字母被裁掉）。这版每格改固定百分比高度（3.7037%，27 格正好铺满 390px 总高）且不用 dvh/min()，A–Z 和 # 全部在一屏内显示；字母条位置比正中往下移一点，不贴着分类排；主名称恢复原来的长度（列表不再给字母条让右边距），字母条在上层覆盖显示。滑动时显示、不滑不显示、手指上下滑动定位、大字母提示、当前首字母高亮照常，标题页/便签页/收藏都一样"],
   ["0.0.34","修复字母条间距：0.0.33 在 App 里字母条被撑得太长、间距过大，滑到底才看见 I，看不到 Z（App 的 WebView 不认 dvh 单位，高度声明失效）。这版字母条总高固定 390px 且不超过屏高 57%，A–Z 和 # 全部在一屏内均分显示，手指上下滑动定位、大字母提示、当前首字母高亮照常；滑动时显示、不滑不显示照常，标题页/便签页/收藏都一样"],
   ["0.0.33","字母条按空间版比例：名称排序时右边 ABCD 快速定位字母条长度改成和空间版一样，总高 min(390px,57dvh)、字母在里面均分，比 0.0.32 缩短一半的那条长、更好按。滑动时显示、不滑不显示照常——上下滑列表时才出现，停下约1.2秒淡出（刚切到名称排序时会先亮一下），手指按住字母条上下滑动定位时一直显示、松手后淡出；滑动定位、中间大字母、当前首字母高亮照常，标题页/便签页/收藏都一样"],
@@ -949,7 +950,7 @@ function alphaRailHTML(list,nameFn){
   return '<div class="alphaRail" id="alphaRail" aria-label="字母快速定位">'
     +ALPHA_LETTERS.map(function(L,i){
       /* 每格绝对定位：top 按 i/27 固定排，不靠 flex 均分（旧 WebView 会裁掉多数字母） */
-      return '<div class="alphaLetter'+(have[L]?"":" empty")+'" data-letter="'+L+'" style="top:'+(i*100/27).toFixed(4)+'%">'+L+"</div>";
+      return '<div class="alphaLetter'+(have[L]?"":" alphaDim")+'" data-letter="'+L+'" style="top:'+(i*100/27).toFixed(4)+'%">'+L+"</div>";
     }).join("")+"</div>";
 }
 function alphaJumpTo(letter){
