@@ -39,8 +39,8 @@ import java.util.Set;
  * 悬浮窗：把单条/多条标题展开订到桌面（盖在其他 App 上层）。
  * 内容是点「悬浮到桌面」那一刻的快照（标题名+短语标题/内容/说明/分割线，
  * 不带照片）；标题后来改了，重新悬浮一次刷新。点短语直接复制内容。
- * 面板可拖标题栏移动，标题栏「—」收起成小圆点「短」、「◐」调节透明度（在「十」左边）、
- * 「十」打开 App（最大化）、最大化后「✕」关闭悬浮窗，
+ * 面板可拖标题栏移动，标题栏「◐」调节透明度（在「十」左边）、「十」打开 App 并关闭悬浮窗、
+ * 「—」收起成小圆点「短」、「✕」关闭悬浮窗，
  * 点圆点再展开，✕ 关闭。
  * 需要系统「显示在其他应用上层」权限（SYSTEM_ALERT_WINDOW），
  * 由 MainActivity 引导用户去系统设置开启。
@@ -409,7 +409,7 @@ public class FloatingService extends Service {
         alphaRow.addView(alphaBar, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        // 标题栏：拖动把手 +「—」收起 /「◐」调节透明度（十左边）/「十」打开 App（最大化）/「✕」关闭，最大化后是关闭，与其它软件顺序统一
+        // 标题栏：拖动把手 +「◐」调节透明度（十左边）/「十」打开 App 后关闭悬浮窗 /「—」收起 /「✕」关闭
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -418,17 +418,18 @@ public class FloatingService extends Service {
         TextView grip = text("⠿ 快捷短语悬浮窗", 14, Color.WHITE, true);
         header.addView(grip, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        header.addView(headerButton("—", "收起悬浮窗", v -> {
-            panelMode = false;
-            showWindow();
-        }));
         header.addView(headerButton("◐", "调节透明度", v ->
                 alphaRow.setVisibility(alphaRow.getVisibility() == View.VISIBLE
                         ? View.GONE : View.VISIBLE)));
-        header.addView(headerButton("十", "打开 App", v -> {
+        header.addView(headerButton("十", "打开 App 并关闭悬浮窗", v -> {
             Intent open = new Intent(this, MainActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             try { startActivity(open); } catch (Exception ignored) {}
+            stopSelf(); // 点完十弹出主程序后，叉掉悬浮窗
+        }));
+        header.addView(headerButton("—", "收起悬浮窗", v -> {
+            panelMode = false;
+            showWindow();
         }));
         header.addView(headerButton("✕", "关闭悬浮窗", v -> stopSelf()));
         header.setOnTouchListener(dragListener(null));
