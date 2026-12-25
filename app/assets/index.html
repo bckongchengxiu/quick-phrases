@@ -438,15 +438,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.37"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=78; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.38"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=79; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "模版页按钮去重：顶部「＋添加」和下面「＋ 新建模版」功能重合，删掉上面的，保留下面「＋ 新建模版」一个入口",
-  "分类排上移：模版页分类这一排（模版、全部、常用、添加分类、分类▾）移到原来顶部添加的位置，紧贴搜索框下面，不再空出一排宽按钮",
-  "其它分类和便签页顶部「＋添加」照常；签名不变、versionCode 递增，可直接覆盖安装 0.0.36、数据不丢"
+  "分类与模版移过去：原来在「我的」→「标题页」里的「分类与模版」（管理分类、模版新建/套用/管理）移到模版页搜索框下面、原来顶部「＋添加」的位置，「我的」里面删掉，不再两处放",
+  "把弄错的改回来：0.0.37 把分类这一排上移到紧贴搜索框是移错了，这版分类排回到原来位置（在「分类与模版」下面），滑动时照常固定",
+  "添加和新建去重不变：顶部「＋添加」已删、保留下面「＋ 新建模版」一个入口；签名不变、versionCode 递增，可直接覆盖安装 0.0.37、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.38","分类与模版移过去 + 把弄错的改回来：原来在「我的」→「标题页」里的「分类与模版」整块（管理分类（新增/改名/删除/排序）、模版（新建/套用/管理））移到模版页搜索框下面、原来顶部「＋添加」的位置，点「管理分类」照常新增/改名/删除/排序分类，点「模版（新建/套用/管理）」照常新建/套用/编辑/删除模版；「我的」里面这一块删掉，不再两处放（「我的」→「标题页」只剩搜索设置）。0.0.37 把分类这一排上移到紧贴搜索框是移错了，这版改回来：分类这一排（模版、全部、常用、添加分类、分类▾）回到原来位置、在「分类与模版」下面，滑动列表时照常固定不消失。添加和新建去重不变：顶部「＋添加」已删、保留下面「＋ 新建模版」一个入口，其它分类和便签页顶部「＋添加」照常"],
   ["0.0.37","模版页按钮去重、分类排上移：模版页顶部「＋添加」和下面「＋ 新建模版」功能重合，这版删掉上面的（取舍：保留下面带「新建模版」字样的入口，一眼看懂是建模版；没有模版时它就在空提示下面，模版多时在列表最后），新建模版只剩一个入口。顶部那排按钮在模版页本来只剩一个宽「＋添加」，删掉后分类这一排（模版、全部、常用、添加分类、分类▾）上移到原来添加的位置、紧贴搜索框下面固定，滑动列表时照常固定不消失。其它分类（全部/常用/自定义）和便签页顶部「＋添加」照常不变，模版填写/编辑/删除、套用此模版照常"],
   ["0.0.36","修复字母条缺 A 和 #：0.0.35 真机上字母条 B–Z 显示了，但缺 A 和 #，变淡的字母还错位。原因是没有标题的字母用了页面通用空状态的样式名，带 52px 上下、20px 左右大内边距，把变淡字母挤偏、A 和 # 挤出字母条。这版字母条改用专用样式名并清掉内边距，A–Z 和 # 全部在一列对齐显示。滑动时显示、不滑不显示、手指上下滑动定位、大字母提示、当前首字母高亮照常，标题页/便签页/收藏都一样。回到最顶的 ↑ 箭头往下移（距底 156px 改 88px，贴近底部导航），不再挡住卡片右边的三点"],
   ["0.0.35","修复字母条只显示 A/E/F/G + 往下移一点：0.0.34 真机上名称排序的字母条只看得到 A、E、F、G（旧 WebView 对 flex 均分加 height:0 加 overflow:hidden 的字母格处理异常，格子被撑高、多数字母被裁掉）。这版每格改固定百分比高度（3.7037%，27 格正好铺满 390px 总高）且不用 dvh/min()，A–Z 和 # 全部在一屏内显示；字母条位置比正中往下移一点，不贴着分类排；主名称恢复原来的长度（列表不再给字母条让右边距），字母条在上层覆盖显示。滑动时显示、不滑不显示、手指上下滑动定位、大字母提示、当前首字母高亮照常，标题页/便签页/收藏都一样"],
@@ -1660,7 +1661,7 @@ function commonCategory(){
 /* 分类这一排做 5 个缩小图标，与上面 5 个按钮对齐：模版、全部、常用、添加分类、下拉式菜单。
    模版=固定灰色分类只放模版；常用=名为「常用」的分类（没有时显示置顶/收藏的常用标题）；
    全部拉出来单独一个；添加分类直接新建；下拉式菜单选其它分类/未分类/管理分类。 */
-function catBarHTML(){
+function catBarHTML(extraStyle){
   if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="all"&&catFilter!=="none"&&!findCategory(catFilter))catFilter="all";
   var common=commonCategory();
   var commonFilter=common?common.id:"common";
@@ -1670,7 +1671,7 @@ function catBarHTML(){
   else if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="all"&&catFilter!==commonFilter&&findCategory(catFilter)){
     dropLabel=findCategory(catFilter).name+"▾";dropOn=true;
   }
-  var h='<div class="catBar">';
+  var h='<div class="catBar"'+(extraStyle?' style="'+extraStyle+'"':"")+'>';
   h+='<button class="catChip tplCat'+(catFilter==="template"?" on":"")+'" data-act="catFilter" data-cat="template">模版<span class="n">'+(S.templates?S.templates.length:0)+"</span></button>";
   h+='<button class="catChip'+(catFilter==="all"?" on":"")+'" data-act="catFilter" data-cat="all">全部<span class="n">'+S.groups.length+"</span></button>";
   h+='<button class="catChip'+(catFilter===commonFilter?" on":"")+'" data-act="catFilter" data-cat="'+commonFilter+'">常用<span class="n">'+commonCount+"</span></button>";
@@ -2107,7 +2108,13 @@ function templateMatchesQuery(t,q){
 }
 /* 固定模板：只放模版（「全部」不显示模版）；点模版填写生成信息，模版本身不变可重复使用 */
 function renderTemplateCategory(){
-  var h=catBarHTML();
+  /* 「分类与模版」从「我的」移到模版页搜索框下面、原来顶部「＋添加」的位置；
+     分类排改回原来位置（在这一块下面，不再紧贴搜索框）。顶部「＋添加」已删，
+     保留下面「＋ 新建模版」一个入口。 */
+  var h='<div class="card setCard catTplCard"><div class="miGroup">分类与模版</div>'
+    +'<button class="mi" data-act="catManage"><span class="miMain"><span class="miLabel">管理分类（新增/改名/删除/排序）</span><span class="miDesc">删分类不删标题；模板固定</span></span></button>'
+    +'<button class="mi" data-act="tplManage"><span class="miMain"><span class="miLabel">模版（新建/套用/管理）</span><span class="miDesc">模版只在固定模板显示</span></span></button></div>';
+  h+=catBarHTML("margin-top:0");
   h+='<div class="hint">固定「模版」分类，只用来放模版。点一个模版填写内容：选其它分类/未分类保存添加信息时要复制的内容不能为空；选模板时要复制的内容可以留空，可添加新的模版或覆盖当前模版。点下面「＋ 新建模版」新建模版。</div>';
   var list=(S.templates||[]).filter(function(t){return templateMatchesQuery(t,query)});
   if(!list.length){
@@ -3522,9 +3529,6 @@ function groupSettingItems(refresh){
     items.push({group:"搜索"});
     items.push({label:"搜索二级标题内容（短语标题/内容）",desc:"搜索同时匹配短语标题和内容",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
-    items.push({group:"分类与模版"});
-    items.push({label:"管理分类（新增/改名/删除/排序）",desc:"删分类不删标题；模板固定",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。\n标题页「全部」左边灰色「模版」分类固定只放模版，不可改名/删除，其它标题不能移动到模板，也不能自建名为「模版」的分类。",fn:function(){categoryManageSheet()}});
-    items.push({label:"模版（新建/套用/管理）",desc:"模版只在固定模板显示",help:"模版只放在标题页「全部」左边固定灰色「模版」分类里，刚创建和套用的模版只在那里显示，「全部」不显示模版；模板固定不可改名/删除，其它标题不能移动到模板。\n在模板点选模版填写：主标题可编辑；判断是不是选择了模板——选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的还是覆盖当前模版；没选模板（其它分类/未分类）时「保存，添加信息」照常显示和添加，但要复制的内容不能留空。填写和编辑模版都不显示说明行。模版 ⋮ 可编辑模版本身/删除模版。\n模版随备份一起保存。",fn:function(){templateManageSheet()}});
     return items;
 }
 function historySettingItems(refresh){
@@ -3588,7 +3592,7 @@ var MANUAL=[
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","分类这一排 5 个缩小图标与上面 5 个按钮对齐：模版、全部、常用、添加分类、下拉式菜单，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示置顶/收藏），全部单独一个，点「添加分类」新建分类，下拉式菜单选其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。选「名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页和收藏里选「名称排序」也一样。一级标题和二级短语右边的「⋮」三点已放大、点按范围加大，打开后的菜单文字改小一点。"],
-  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版，模版页点下面「＋ 新建模版」新建模版（顶部不再有重复的「＋添加」，分类排上移到原来添加的位置、紧贴搜索框）。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页搜索框下面、原来顶部「＋添加」的位置是「分类与模版」：点「管理分类」新增/改名/删除/排序分类，点「模版（新建/套用/管理）」新建/套用/编辑/删除模版（这一块原来在「我的」里，现已移过来、「我的」里删掉）；分类这一排在它下面、回到原来位置。顶部不再有重复的「＋添加」，新建模版点下面「＋ 新建模版」。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
@@ -3608,7 +3612,7 @@ var MANUAL=[
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页、历史页、便签页、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
+  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（只剩搜索设置，「分类与模版」已移到模版页搜索框下面）、历史页、便签页、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
   ["一键睁眼/闭眼","「数据与安全」里有「一键全部睁眼」「一键全部闭眼」：标题和便签一起切换，显示数量、点后先确认。先一键全部闭眼、再逐个睁眼要分享的最稳妥；一键全部睁眼后分享导出会包含全部，隐私也会带出去。"],
   ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
@@ -3639,7 +3643,7 @@ function refreshMine(){render()} /* render 在「我的」页保留滚动位置 
 function goTab(t){tab=t;query="";var _s=$("search");if(_s)_s.value="";window.scrollTo(0,0);render()}
 function renderMine(){
   mineSections=[
-    {key:"groups",title:"标题页",desc:"搜索 · 分类与模版 · 展开收起",items:groupSettingItems(refreshMine)},
+    {key:"groups",title:"标题页",desc:"搜索二级内容 · 模糊搜索",items:groupSettingItems(refreshMine)},
     {key:"history",title:"历史页",desc:"记录 · 清理",items:historySettingItems(refreshMine)},
     {key:"notes",title:"便签页",desc:"新建便签 · 便签数量",items:noteSettingItems(refreshMine)},
     {key:"common",title:"通用复制",desc:"一键粘贴 · 已复制提示 · 复制后滚动",items:commonSettingItems(refreshMine)},
@@ -3942,7 +3946,8 @@ function render(){
   if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
   $("fab").style.display=(tab==="history"&&histView!=="fav")?"":"none";
   /* 模版页删顶部「＋添加」（与下面「＋ 新建模版」重合，只保留下面一个）；
-     顶部按钮排整排隐藏，分类排上移到原来添加的位置、紧贴搜索框 */
+     顶部按钮排整排隐藏，原来添加的位置放「分类与模版」块（在 renderTemplateCategory 里），
+     分类排回到原来位置、在那一块下面 */
   var _tplView=(tab==="groups"&&catFilter==="template");
   $("topAddBtn").style.display=((tab==="groups"&&!_tplView)||tab==="notes")?"":"none";
   document.querySelector(".hrow").style.display=_tplView?"none":"";
@@ -4037,6 +4042,7 @@ $("main").addEventListener("click",function(e){
   else if(act==="tplMenu"){e.stopPropagation();templateCardMenu(el.dataset.tid)}
   else if(act==="tplNew"){templateEditSheet(null,"cat")}
   else if(act==="catManage"){categoryManageSheet()}
+  else if(act==="tplManage"){templateManageSheet()}
   else if(act==="catDropdown"){openCategoryDropdown()}
   else if(act==="catAddDirect"){categorySheet(null,function(){render()})}
   else if(act==="locate"){e.stopPropagation();expanded[gid]=true;resetGroupCollapse(gid);locateGroup(gid)}
