@@ -12,6 +12,14 @@ PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
 [ -n "$BT" ] && [ -f "$PLATFORM" ] || { echo "缺少 Android SDK build-tools 或 platforms/android-34（ANDROID_HOME=$ANDROID_HOME）"; exit 1; }
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
+# 图标 PNG 以 base64 文本入库（快照推送只能传文本），构建时解码到 res
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  mkdir -p "app/res/mipmap-$d"
+  base64 -d "icon/ic_launcher-$d.png.b64" > "app/res/mipmap-$d/ic_launcher.png"
+done
+base64 -d icon/ic_launcher_foreground.png.b64 > app/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+base64 -d icon/ic_launcher_background.png.b64 > app/res/mipmap-xxxhdpi/ic_launcher_background.png
+
 # 编译资源并链接
 "$BT/aapt2" compile --dir app/res -o "$WORK/res.zip"
 "$BT/aapt2" link -o "$WORK/unsigned.apk" -I "$PLATFORM" \

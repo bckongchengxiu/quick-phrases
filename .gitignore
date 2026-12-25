@@ -13,3 +13,5 @@ xcuserdata/
 build/
 build-sim/
 Payload/
+# 构建时由 icon/*.png.b64 解码生成的图标 PNG
+app/res/mipmap-*/ic_launcher*.png
