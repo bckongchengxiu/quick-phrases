@@ -38,27 +38,32 @@ h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px;text-shadow:0 1px 2px rgba
 .searchbar button{border:0;border-radius:999px;padding:0 16px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:15px;font-weight:600}
 main{padding:14px 12px 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
-.ghead{display:flex;align-items:center;gap:8px;padding:15px 14px;cursor:pointer;user-select:none}
+.ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
+.gTitleRow{display:flex;align-items:center;min-width:0}
+.gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
+.gMetaRow .eyeBtn{margin-left:-8px}
+.gMetaSpacer{flex:1}
+.gChev{flex:none;color:var(--sub);font-size:15px}
+.gMetaRow .menuBtn{margin-right:-8px}
 .ghead:active{background:var(--card2)}
-.gname{flex:1;font-size:17px;font-weight:650;word-break:break-all}
+.gname{flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.4;white-space:nowrap;overflow:hidden}
 .eyeBtn{flex:none;background:none;border:0;width:40px;height:44px;padding:6px 4px;color:var(--pri);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .eyeBtn svg{width:24px;height:24px;display:block}
 .eyeBtn.closed{color:var(--muted)}
 .groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
-.noteHead .eyeBtn{margin:-8px 0 -6px -6px}
 .catBar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .catBar::-webkit-scrollbar{display:none}
 .catChip{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 14px;font-size:14px;box-shadow:var(--shadow-sm);white-space:nowrap}
 .catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
 .catChip .n{opacity:.75;font-size:12px;margin-left:4px}
 .catChip.manage{color:var(--pri);border-style:dashed;font-weight:600}
-.catTag{flex:none;color:var(--pri);font-size:12px;background:var(--soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.catTag{flex:0 1 auto;min-width:0;max-width:42%;overflow:hidden;text-overflow:ellipsis;color:var(--pri);font-size:12px;background:var(--soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .catRow{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .catRow .nm{flex:1;font-size:16px;font-weight:600;word-break:break-all}
 .catRow button{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:6px 12px;font-size:13.5px}
 .catRow button.danger{color:var(--danger)}
-.count{color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--soft2);border-radius:999px;padding:2px 9px}
+.count{flex:none;color:var(--muted);font-size:12.5px;white-space:nowrap;background:var(--soft2);border-radius:999px;padding:3px 9px}
 .pin{color:var(--gold);font-size:13px}
 .menuBtn{background:none;border:0;font-size:20px;color:var(--sub);padding:4px 8px;line-height:1;border-radius:50%}
 .phrases{border-top:1px solid var(--line);padding:12px 10px;background:var(--card2)}
@@ -183,9 +188,14 @@ body.drag-lock{overscroll-behavior:none}
 .fav{color:var(--gold)}
 .noteCard{cursor:pointer}
 .noteCard:active{background:var(--card2)}
-.noteHead{display:flex;align-items:flex-start;gap:8px;padding:15px 14px 6px}
-.noteTitle{flex:1;min-width:0;font-size:17px;font-weight:700;word-break:break-all;line-height:1.4}
-.notePreview{padding:2px 14px 4px;font-size:14.5px;line-height:1.65;color:var(--sub);white-space:pre-wrap;word-break:break-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.noteHead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 4px}
+.noteTitleRow{display:flex;align-items:center;min-width:0}
+.noteMetaRow{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:12.5px}
+.noteMetaRow .eyeBtn{margin-left:-8px}
+.noteMetaText{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.noteMetaRow .menuBtn{margin-right:-8px}
+.noteTitle{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;line-height:1.4}
+.notePreview{padding:2px 14px 13px;font-size:14.5px;line-height:1.65;color:var(--sub);white-space:pre-wrap;word-break:break-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .noteMeta{padding:6px 14px 14px;color:var(--muted);font-size:12.5px}
 #noteBody{min-height:46vh;line-height:1.7;font-size:16px}
 #noteBody.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;white-space:pre;overflow:auto}
@@ -344,15 +354,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.11"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=52; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.12"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=53; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "修复弹窗滑动穿透：更新说明等弹窗没关闭时，手滑只能滑弹窗内容，不再滑动后面的主页",
-  "所有弹窗、抽屉菜单、表单、大图、照片编辑、锁屏打开时都锁住主页，弹窗滑到顶/底也不会带主页动；关闭弹窗后主页恢复正常滑动",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.10、数据不丢"
+  "标题卡片改两排：第一排只显示标题，长标题不再被挤成好几排；第一排显示不开时左右滚动（停顿2秒走动、停顿2秒回开头循环）",
+  "第二排依次是小眼睛、置顶/收藏、分类、条数、展开箭头和 3 个点",
+  "便签卡片同样改两排：第一排只显示标题，第二排小眼睛、置顶/收藏、字数时间、3 个点",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.11、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.12","标题卡片改两排布局：第一排只显示标题（长标题占满整行、不再被眼睛/分类/条数挤成多排）；第二排依次小眼睛、置顶/收藏、分类、条数、展开箭头、⋮（搜索时定位 📍 在条数后）。第一排标题单行显示、显示不开时左右滚动（停顿 2 秒走动到末尾、停顿 2 秒回开头循环，与短语标题一致，不溢出不走动）。便签卡片同样优化：第一排只显示标题（显示不开同样左右滚动），第二排依次小眼睛、置顶/收藏、字数/时间/语法图片标记、⋮，正文预览在下面。点标题展开、点眼睛切换、长按拖动、⋮ 菜单等操作不变"],
   ["0.0.11","修复弹窗滑动穿透：最近更新等弹窗/抽屉菜单/表单未关闭时，手滑只能滑动弹窗自身内容，不再滑动后面的主页；弹窗内容滑到顶/底、点按遮罩处滑动也不链到主页。大图、照片编辑、锁屏、手绘/编码工具层同样锁住主页，全部关闭后主页恢复正常滚动，列表长按拖动与正常滑屏不受影响"],
   ["0.0.10","设置一键睁眼/闭眼：「我的」页整体设置「数据备份」新增「一键全部睁眼」「一键全部闭眼」，标题和便签一起切换，设置项显示标题/便签数量，点后先弹确认（写明数量和影响）再执行，完成后提示已切换的数量。一键全部闭眼后「只导出睁眼」分享不带任何标题/便签，可再逐个点开要分享的；一键全部睁眼后分享导出包含全部，确认时明确提醒。单个小眼睛切换、使用说明书同步更新"],
   ["0.0.9","小眼睛隐私导出：每个一级标题和每条便签前面加小眼睛图标，点切换睁眼/闭眼（默认睁眼，状态随数据保存并进全部备份；标题/便签 ⋮ 菜单也可切换）。闭眼的正常展开/复制/排序使用，只在分享导出时排除。导出备份分两种范围（「我的」页整体设置「数据备份」）：全部导出含闭眼标题/便签、历史、模版（自己备份/换手机）；只导出睁眼只含睁眼标题（及其短语/说明/照片、所用分类）和睁眼便签，闭眼的全部不进文件，没眼睛标记的历史/模版也不带，避免带出隐私。普通导出与加密导出都可二选一范围，分享文件名带「只含睁眼」标记。第五页「我的」新增使用说明书分类，标题/历史/便签/嫑酱/我的五页功能逐页讲清（复制、眼睛、搜索、分类、模版、便签工具、符号表情、设置、备份导入导出、安全锁屏、更新）"],
@@ -458,7 +470,7 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"每个标题前面有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼标题照常使用，只在「只导出睁眼」分享时不带出去；「我的」整体设置「数据备份」可一键全部睁眼/闭眼。点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」页整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」页标题设置可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」页标题设置「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
+ groups:"每个标题第二排有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼标题照常使用，只在「只导出睁眼」分享时不带出去；「我的」整体设置「数据备份」可一键全部睁眼/闭眼。点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」页整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」页标题设置可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」页标题设置「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；排序、只看置顶、暂停记录等在「我的」页历史设置里。",
  notes:"每条便签前面有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼便签照常使用，只在「只导出睁眼」分享时不带出去；「我的」整体设置「数据备份」可一键全部睁眼/闭眼。便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；「我的」页便签设置可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
  mine:"使用说明书就在本页第一个分类，标题/历史/便签/嫑酱/我的五页功能逐页讲清。分享内容不想带隐私：先把隐私标题/便签点成闭眼（或在这里整体设置「数据备份」一键全部闭眼、再逐个睁眼要分享的），再选「只导出睁眼」。全部设置都在这里，按页分类：标题设置（排序与优先、搜索、分类与模版、一键粘贴、展开与收起）、历史设置（排序与显示、记录、清理）、便签设置（新建、排序方式）、嫑酱设置（一键粘贴、已复制提示）、整体设置（复制与提示、显示与滚动、分割线样式、数据备份、安全锁屏、关于与版本/检查更新）。点分类标题展开或收起；单击设置项直接操作，长按任意一项查看使用说明和当前状态。设置改动立即保存，重启和覆盖安装保留，并包含在备份里。数据只存在本机，卸载会清除，卸载/换手机前先在整体设置导出备份。",
@@ -1229,7 +1241,15 @@ function renderGroups(){
   }
   list.forEach(function(g){
     h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+'" data-gid="'+g.id+'">';
-    h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'+eyeIconHTML(g)+(g.fav?'<span class="fav">⭐</span>':"")+(g.pin?'<span class="pin">📌</span>':"")+'<div class="gname">'+esc(g.name)+'</div>'+(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")+(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")+'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span><span>'+(expanded[g.id]?"▾":"▸")+'</span><button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div>';
+    /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、分类、条数、（定位）、展开箭头、⋮ */
+    h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
+      +'<div class="gTitleRow"><div class="gname"><span class="marquee"><span class="marqueeInner">'+esc(g.name)+'</span></span></div></div>'
+      +'<div class="gMetaRow">'+eyeIconHTML(g)+(g.pin?'<span class="pin">📌</span>':"")+(g.fav?'<span class="fav">⭐</span>':"")
+      +(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")
+      +'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span>'
+      +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
+      +'<span class="gMetaSpacer"></span><span class="gChev">'+(expanded[g.id]?"▾":"▸")+'</span>'
+      +'<button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div></div>';
     if(expanded[g.id]){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
       (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
@@ -2168,7 +2188,7 @@ function renderHistory(){
   if(!list.length)return '<div class="empty">还没有复制历史<br>复制任意短语后会自动记录在这里</div>';
   var h="";
   list.forEach(function(it){
-    h+='<div class="card"><div class="ghead" style="align-items:flex-start">'+(it.pin?'<span class="pin">📌</span>':"")
+    h+='<div class="card"><div class="ghead" style="flex-direction:row;align-items:flex-start;gap:8px;padding:15px 14px">'+(it.pin?'<span class="pin">📌</span>':"")
       +'<div class="histText" data-act="copyHist" data-id="'+it.id+'">'+esc(it.text)+'<div class="meta">'+it.text.length+" 字 · "+fmtTime(it.ts)+"</div></div>"
       +'<button class="menuBtn" data-act="hmenu" data-id="'+it.id+'">⋮</button></div></div>';
   });
@@ -2340,15 +2360,16 @@ function renderNotes(){
   var h="";
   list.forEach(function(n){
     var body=String(n.body||"");
+    /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、字数/时间/标记、⋮，正文预览在下面 */
     h+='<div class="card noteCard'+(n.eyeClosed?" eyeClosed":"")+'" data-act="openNote" data-id="'+n.id+'" data-ngroup="'+noteGroupKey(n)+'">'
-      +'<div class="noteHead">'+eyeIconHTML(n,"noteEyeToggle",n.id)+(n.pin?'<span class="pin">📌</span>':"")+(n.fav?'<span class="fav">⭐</span>':"")
-      +'<div class="noteTitle">'+esc(noteTitle(n))+'</div>'
-      +'<button class="menuBtn" data-act="nmenu" data-id="'+n.id+'" aria-label="便签菜单">⋮</button></div>'
-      +(body?'<div class="notePreview">'+esc(body)+'</div>':"")
-      +'<div class="noteMeta">'+body.length+' 字 · '+fmtTime(n.updated||n.created)
+      +'<div class="noteHead"><div class="noteTitleRow"><div class="noteTitle"><span class="marquee"><span class="marqueeInner">'+esc(noteTitle(n))+'</span></span></div></div>'
+      +'<div class="noteMetaRow">'+eyeIconHTML(n,"noteEyeToggle",n.id)+(n.pin?'<span class="pin">📌</span>':"")+(n.fav?'<span class="fav">⭐</span>':"")
+      +'<span class="noteMetaText">'+body.length+' 字 · '+fmtTime(n.updated||n.created)+'</span>'
       +(n.syntax==="markdown"?'<span class="noteBadge">Markdown</span>':n.syntax==="code"?'<span class="noteBadge">代码</span>':"")
       +((n.images&&n.images.length)?'<span class="noteBadge">🖼 '+n.images.length+'</span>':"")
-      +'</div></div>';
+      +'<span class="gMetaSpacer"></span><button class="menuBtn" data-act="nmenu" data-id="'+n.id+'" aria-label="便签菜单">⋮</button></div></div>'
+      +(body?'<div class="notePreview">'+esc(body)+'</div>':"")
+      +'</div>';
   });
   return h;
 }
@@ -2780,7 +2801,7 @@ function symbolSettingItems(refresh){
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题展开/收起，点右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。"],
-  ["小眼睛（隐私）","每个标题前面有小眼睛，点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；「我的」整体设置「数据备份」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
+  ["小眼睛（隐私）","每个标题第二排有小眼睛，点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；「我的」整体设置「数据备份」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」标题设置可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
@@ -2876,7 +2897,7 @@ function bindMine(){
   });
 }
 
-/* ---------- 长短语标题/长内容走动显示 ----------
+/* ---------- 长标题/长短语标题/长内容走动显示 ----------
    单行溢出才走动：开头停顿 2 秒 -> 横向走动到末尾 -> 停顿 2 秒 -> 回到开头循环。
    只变换内层文字，不影响点击复制、分区长按与拖动排序；离屏/切后台暂停。 */
 var marqueeObserver=null,marqueeAnimations=[],marqueeSetupToken=0,marqueeResizeTimer=null;
@@ -2887,7 +2908,7 @@ function stopMarquees(){
 }
 function setupMarquees(){
   stopMarquees();
-  document.querySelectorAll(".phrase .marquee").forEach(function(box){
+  document.querySelectorAll(".marquee").forEach(function(box){
     var inner=box.querySelector(".marqueeInner");if(!inner||!inner.animate)return;
     var dist=Math.ceil(inner.getBoundingClientRect().width-box.clientWidth);
     if(dist<=1)return;
@@ -2924,7 +2945,7 @@ window.addEventListener("resize",function(){
   marqueeResizeTimer=setTimeout(scheduleMarquees,200);
 });
 document.addEventListener("visibilitychange",function(){
-  document.querySelectorAll(".phrase .marquee").forEach(function(box){
+  document.querySelectorAll(".marquee").forEach(function(box){
     var a=box._marqueeAnim;if(!a)return;
     if(document.hidden||box._marqueeVisible===false)a.pause();else a.play();
   });
