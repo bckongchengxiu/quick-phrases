@@ -1,11 +1,15 @@
-# 快捷短语 0.0.27（Android APK，正式版）
+# 快捷短语 0.0.28（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.27 的 versionCode 为 68（大于 0.0.26 的 67），
+包名（com.supercopy.app）与签名不变，0.0.28 的 versionCode 为 69（大于 0.0.27 的 68），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
+
+0.0.28 分类排固定：标题页分类这一排（模版、全部、常用、
+添加分类、分类▾）固定在顶栏下方，往下滑列表时这一排不消失，
+随时看得见当前分类。
 
 0.0.27 模板内容可留空：分类选择里的「模板分类」改名为「模板」。
 填写模版时如果选择的是模板，要复制的内容（内容框）可以留空，
