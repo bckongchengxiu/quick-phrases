@@ -218,6 +218,11 @@ nav button.on{color:#fff;font-weight:700;background:var(--pri-grad);box-shadow:0
 .sheet::before{content:"";display:block;width:42px;height:5px;border-radius:999px;background:var(--line2);margin:0 auto 14px}
 .sheet h2{margin:0 0 12px;font-size:16.5px}
 .groupCard{transition:box-shadow .3s}
+/* 展开置顶：点开的标题移到列表最前，标题头吸在顶栏+分类排下方，不收起一直置顶 */
+.groupCard.expandPinned{overflow:visible;outline:2px solid var(--pri2);outline-offset:-2px}
+.groupCard.expandPinned>.ghead{position:sticky;top:calc(var(--headerH,118px) + var(--catH,62px));z-index:18;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 8px 18px -10px rgba(11,90,100,.35)}
+.expandPinTag{flex:none;color:#fff;background:var(--pri-grad);font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.mi.setDisabled{opacity:.45}
 .groupCard.locateHi{box-shadow:0 0 0 3px #e8a13a,0 8px 24px rgba(232,161,58,.45)}
 label.lab{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:600}
 input[type=text],textarea,select{width:100%;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;font-family:inherit}
@@ -467,15 +472,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.45"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=86; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.46"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=87; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "长按工具栏可以移动位置：新建或编辑便签、工具栏显示时，长按工具栏任意处约半秒（会震一下、工具栏描边），上下拖动到顺手的位置，松手就保存，下次打开便签还在这个位置，不挡正在编辑的内容",
-  "长按不动、松手仍看该按钮的使用说明，短按照常操作；点工具栏「默认」恢复字号颜色的同时，工具栏也回到最下边原来的位置",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.44、数据不丢"
+  "展开置顶：「我的」→「标题页」新增「展开置顶」一级勾选框和「二级定位（跟随展开置顶）」二级勾选框。勾上一级时二级默认自动打勾；关闭一级，二级定位也一起关闭；二级定位不能单独打勾，必须先勾一级",
+  "两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置；不收起就一直置顶，收起时取消置顶、回到原来位置并定位到当前位置",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.45、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.46","展开置顶一级/二级勾选：「我的」→「标题页」新增「展开置顶」组。一级勾选框「展开置顶」：勾上后点开的标题置顶显示——临时移到当前列表最前，标题头吸在顶栏和分类排下方，往下滑看二级短语时标题头一直置顶、不收起就一直置顶（带「展开置顶」标记）；收起时取消置顶，回到原来排序位置。二级勾选框「二级定位（跟随展开置顶）」跟随一级：勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级（没勾一级时二级变淡，点它只提示）。两个功能都打勾时，展开置顶并定位到当前位置（滚到顶栏和分类排下方），收起取消置顶后也定位到它原来的当前位置；只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改标题原来的排序、分类和置顶/收藏标记；展开置顶期间一级标题长按拖动暂停（二级短语照常拖），收起或关掉一级勾选即恢复。设置随全部备份保存"],
   ["0.0.45","长按工具栏可以移动位置：新建或编辑便签、标题/正文内容框获焦工具栏在上层显示时，长按工具栏任意处（包括顶部小横条和各个按钮）约半秒，震一下、工具栏描边表示可以移动，手指上下拖动到顺手的位置（不会拖出屏幕上下边），松手保存位置，下次打开/编辑便签工具栏还在这个位置，位置随设置和全部备份保存。长按不动直接松手，仍打开该按钮的使用说明；短按按钮照常操作，不会误触发移动；手指在长按前先滑动则取消长按。点工具栏「默认」恢复字号、颜色等默认的同时，工具栏位置也回到最下边原来的位置。工具栏平时隐藏、获焦才显示、失焦隐藏不变，字号、颜色、背景、加粗、斜体、下划线、删除线、对齐、行距照常，正在编辑未保存的标题和正文不会丢"],
   ["0.0.44","便签工具栏隐藏、编辑获焦才显示：便签列表页不再常驻显示字号/颜色等工具栏，列表底部留白恢复正常、回到最顶箭头位置也恢复，不被工具栏挡住。新建或编辑便签文本时，点标题框或正文内容框获取焦点，工具栏才在编辑抽屉的上层显示（盖在编辑页上面、底部导航上方）；点别处让内容框失焦、切到 Markdown 预览、或关闭/保存便签，工具栏随即隐藏，再点回标题/正文又显示。工具栏功能不变：字号、颜色、背景、加粗、斜体、下划线、删除线、对齐、行距、恢复默认，单选打勾、带示例预览、长按看说明，点选立即保存生效并同步到正在编辑的标题/正文和便签列表；样式菜单在工具栏更上层打开，关掉回到编辑并恢复内容框焦点，正在编辑未保存的标题和正文不会被样式菜单冲掉。只改显示不改内容，复制仍是纯文本，设置随备份保存"],
   ["0.0.43","「我的」标题页加入自定义颜色：「我的」→「标题页」新增「颜色设置」一组，可以自己改标题页颜色——一级标题颜色、二级标题颜色（展开后左边二级标题格的背景色，格内文字自动配深色/白色保证看得清）、二级文本颜色（右边要复制的二级文本）、说明文字颜色、卡片背景颜色。每种颜色点开有实时预览，可点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86，填错会提示），点「保存颜色」立即保存并在标题页生效；每种可单独「恢复默认」，也有「恢复默认颜色」一键清掉六种自定义色。颜色设置里还有「复制完变色」勾选框：勾上后点复制的二级文本会变成「复制完颜色」（也可自己改色）、加粗并带 ✓，方便看哪条复制过了；标记只在本次打开内保留，关掉勾选、点「清除复制变色标记」或重开 App 就恢复，不勾选则复制完不变色。另有「复制完恢复」勾选框：勾上后复制变色约 3 秒自动恢复原色，不勾选则保持变色标记。闭眼标题仍以半透明显示区分。只改显示，不改标题/短语/说明内容，复制仍是原来的纯文本，颜色设置随全部备份保存；搜索、分类、模版、便签颜色和其它功能照常"],
@@ -556,7 +562,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -568,6 +574,8 @@ if(S.settings&&S.settings.noteDivLine==null&&S.settings.divLine!=null){
 }
 /* 旧数据兼容：补齐新增设置项的默认值 */
 (function(){var d=defaultState().settings;for(var k in d)if(S.settings[k]==null)S.settings[k]=d[k]})();
+/* 展开置顶一级/二级：二级定位跟随一级，不能单独开（旧备份/导入不一致时关掉二级） */
+if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;
 /* 旧数据兼容：单张 photo 迁移为 photos 数组 */
 function phrasePhotos(p){
   if(!p)return[];
@@ -615,6 +623,7 @@ function normalizeNotes(){
 normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, histView="history", /* 历史页顶部顺序：收藏、历史、排序；histView=fav 看收藏标题，=history 看复制历史 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
+var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模版），all=全部（不显示模版），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模版） */
 var EXPAND_KEY="supercopy_expand_v1";
@@ -1663,7 +1672,7 @@ function applyImportedData(data,mode,choices){
       S=data;
     }
     (S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type!=="divider")phrasePhotos(p)})});
-    normalizeCategories();normalizeTemplates();normalizeNotes();clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略 */
+    normalizeCategories();normalizeTemplates();normalizeNotes();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
     tab="groups";closeSheet();render();
@@ -1844,16 +1853,56 @@ function bindEyeLongPress(){
     });
   });
 }
+/* 展开置顶：一级 groupExpandPin 开时，点开的标题临时移到当前列表最前并吸顶；
+   二级 groupExpandLocate 跟随一级（不能单独开），开时展开/收起都定位到当前位置。
+   只改临时显示顺序，不改 S.groups 原顺序、排序方式和标题自己的 pin/fav 标记。 */
+function expandPinOn(){return !!(S.settings&&S.settings.groupExpandPin)}
+function expandLocateOn(){return expandPinOn()&&!!S.settings.groupExpandLocate}
+function validExpandPinId(){
+  if(!expandPinOn()||!expandPinId||!expanded[expandPinId]||!findGroup(expandPinId)){expandPinId=null;return null}
+  return expandPinId;
+}
+function locateCurrentGroup(gid){
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');if(!card)return;
+    var header=$("topHeader"),cat=document.querySelector(".catBar");
+    var offset=(header?header.offsetHeight:0)+(cat?cat.offsetHeight:0)+6;
+    var y=card.getBoundingClientRect().top+window.scrollY-offset;
+    window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+    card.classList.add("locateHi");setTimeout(function(){card.classList.remove("locateHi")},1800);
+  })});
+}
+function toggleGroupExpand(gid){
+  if(expanded[gid]){
+    delete expanded[gid];
+    var wasPinned=expandPinId===gid;
+    if(wasPinned)expandPinId=null;
+    render();
+    if(wasPinned&&expandLocateOn())locateCurrentGroup(gid); /* 收起取消置顶，定位回原来位置 */
+    return;
+  }
+  expanded[gid]=true;resetGroupCollapse(gid);
+  if(expandPinOn())expandPinId=gid; /* 新点开的置顶，之前置顶的恢复原位（仍展开） */
+  render();
+  if(expandLocateOn())locateCurrentGroup(gid);
+}
 function visibleGroups(){
   if(catFilter==="template")return []; /* 模板只显示模版，不显示标题 */
-  if(catFilter==="common")return sortedGroups().filter(function(g){return (g.pin||g.fav)&&(!query||groupMatches(g,query))}); /* 常用：置顶/收藏 */
-  /* 搜索跨全部分类（不含模版）；无搜索词时按当前分类筛选 */
-  return sortedGroups().filter(function(g){
+  var list;
+  if(catFilter==="common")list=sortedGroups().filter(function(g){return (g.pin||g.fav)&&(!query||groupMatches(g,query))}); /* 常用：置顶/收藏 */
+  else list=sortedGroups().filter(function(g){
+    /* 搜索跨全部分类（不含模版）；无搜索词时按当前分类筛选 */
     if(query)return groupMatches(g,query);
     if(catFilter==="all")return true;
     if(catFilter==="none")return !g.catId;
     return g.catId===catFilter;
   });
+  var pid=validExpandPinId();
+  if(pid&&!(multiEdit&&multiEdit.kind==="groups")){
+    var idx=list.findIndex(function(g){return g.id===pid});
+    if(idx>0)list.unshift(list.splice(idx,1)[0]); /* 置顶显示；不在当前列表时不硬塞 */
+  }
+  return list;
 }
 function renderGroups(){
   if(catFilter==="template")return renderTemplateCategory();
@@ -1871,11 +1920,12 @@ function renderGroups(){
   h+=alphaRailHTML(list,function(g){return g.name});
   var gc=groupColors();
   list.forEach(function(g){
-    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
+    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、分类、条数、（定位）、展开箭头、⋮ */
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
       +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div></div>'
       +'<div class="gMetaRow">'+eyeIconHTML(g)+(g.pin?'<span class="pin">📌</span>':"")+(g.fav?'<span class="fav">⭐</span>':"")
+      +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")
       +'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span>'
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
@@ -1920,6 +1970,7 @@ function phraseRowHTML(title,text){
 /* 保存后定位到该一级标题：清搜索、切到它所在分类（保证可见），居中滚动+高亮 */
 function locateGroup(gid){
   var g=findGroup(gid);if(!g)return;
+  if(expandPinOn()&&expanded[gid])expandPinId=gid; /* 定位打开的标题同样展开置顶 */
   query="";var si=$("search");if(si)si.value="";
   if(catFilter!=="all"&&catFilter!==(g.catId||"none"))catFilter=g.catId||"all";
   tab="groups";render();
@@ -3809,6 +3860,22 @@ function openGroupColorPicker(kind,refresh){
 }
 function groupSettingItems(refresh){
     var items=[];
+    items.push({group:"展开置顶"});
+    items.push({label:"展开置顶（一级）",desc:"点开的标题置顶显示，不收起一直置顶",
+      help:"勾选：点开一个标题时，它临时移到当前列表最前置顶显示，标题头吸在顶栏和分类排下面，往下滑看二级短语时一直置顶；不收起就一直置顶，收起时取消置顶、回到原来位置。带「展开置顶」标记。\n勾上一级时，下面的二级定位默认自动打勾；关闭一级，二级定位也一起关闭，当前展开置顶立即取消。\n只改临时显示，不改标题原来的排序、分类和置顶/收藏标记；展开置顶期间一级标题长按拖动暂停（二级短语照常拖），收起或关掉一级后恢复。",
+      checked:expandPinOn(),keepOpen:true,
+      fn:function(){
+        if(expandPinOn()){S.settings.groupExpandPin=false;S.settings.groupExpandLocate=false;expandPinId=null}
+        else{S.settings.groupExpandPin=true;S.settings.groupExpandLocate=true} /* 默认二级自动打勾 */
+        save();refresh();
+      }});
+    items.push({label:"二级定位（跟随展开置顶）",desc:expandPinOn()?"展开置顶/收起取消时定位到当前位置":"不能单独打勾，必须先勾展开置顶（一级）",
+      help:"二级定位跟随一级「展开置顶」：勾上一级时它默认自动打勾；关闭一级时它也一起关闭；它不能单独打勾，必须一级打勾后才能勾选或取消。\n两个功能都打勾：点开的标题置顶显示并定位到当前位置，收起时取消置顶、回到原来位置并定位到当前位置。\n只勾一级、取消二级：展开仍置顶、收起仍取消置顶，但不自动滚动定位。",
+      checked:expandLocateOn(),disabled:!expandPinOn(),keepOpen:true,
+      fn:function(){
+        if(!expandPinOn()){showToast("二级定位不能单独打勾，必须先勾展开置顶",true);return}
+        S.settings.groupExpandLocate=!S.settings.groupExpandLocate;save();refresh();
+      }});
     items.push({group:"搜索"});
     items.push({label:"搜索二级标题内容（短语标题/内容）",desc:"搜索同时匹配短语标题和内容",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
@@ -4140,6 +4207,7 @@ var MANUAL=[
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在分类排「添加分类」和「分类▾」下拉里）：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动顺序（长按模版拖动换位）或名称排序（带 ABCD 字母定位）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
+  ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶/收藏标记，展开置顶期间一级标题长按拖动暂停。"],
   ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可点「恢复默认颜色」全部恢复。颜色设置里还有「复制完变色」勾选框：勾上后复制过的二级文本变成「复制完颜色」（也可自己改色）、加粗带 ✓，标记只在本次打开内保留，关勾选/清除标记/重开 App 恢复；不勾选复制完不变色。另有「复制完恢复」勾选框：勾上后变色约 3 秒自动恢复原色，不勾选保持标记。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
@@ -4159,7 +4227,7 @@ var MANUAL=[
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（只剩便签数量和排序说明，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
+  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（只剩便签数量和排序说明，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
   ["一键睁眼/一键闭眼","不在「我的」里放了：在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
   ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
@@ -4190,7 +4258,7 @@ function refreshMine(){render()} /* render 在「我的」页保留滚动位置 
 function goTab(t){tab=t;query="";var _s=$("search");if(_s)_s.value="";window.scrollTo(0,0);render()}
 function renderMine(){
   mineSections=[
-    {key:"groups",title:"标题页",desc:"搜索 · 颜色设置",items:groupSettingItems(refreshMine)},
+    {key:"groups",title:"标题页",desc:"展开置顶 · 搜索 · 颜色设置",items:groupSettingItems(refreshMine)},
     {key:"history",title:"历史页",desc:"记录 · 清理",items:historySettingItems(refreshMine)},
     {key:"notes",title:"便签页",desc:"便签数量 · 排序说明",items:noteSettingItems(refreshMine)},
     {key:"common",title:"通用复制",desc:"一键粘贴 · 已复制提示 · 复制后滚动",items:commonSettingItems(refreshMine)},
@@ -4218,7 +4286,7 @@ function renderMine(){
   h+='<div class="card setCard">';
   sec.items.forEach(function(it,i){
     if(it.group){h+='<div class="miGroup">'+esc(it.group)+"</div>";return}
-    h+='<button class="mi'+(it.danger?" danger":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'">'
+    h+='<button class="mi'+(it.danger?" danger":"")+(it.disabled?" setDisabled":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'"'+(it.disabled?' aria-disabled="true"':"")+'>'
       +'<span class="miMain"><span class="miLabel">'+esc(it.label)+"</span>"
       +(it.desc?'<span class="miDesc">'+esc(it.desc)+"</span>":"")+"</span>"
       +(it.preview||"")
@@ -4482,7 +4550,11 @@ function renderMultiBar(){
 var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签",mine:"我的"};
 var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜索历史记录（双击清空）",symbols:"搜索符号、表情或分类名（双击清空）",notes:"搜索便签标题或正文（双击清空）",mine:""};
 /* 分类排 sticky 的 top 跟顶栏实测高度走（搜索框/按钮显隐、字号、横竖屏变化时重新量） */
-function syncHeaderH(){var h=$("topHeader");if(h)document.documentElement.style.setProperty("--headerH",h.offsetHeight+"px")}
+function syncHeaderH(){
+  var h=$("topHeader");if(h)document.documentElement.style.setProperty("--headerH",h.offsetHeight+"px");
+  var c=document.querySelector(".catBar");
+  document.documentElement.style.setProperty("--catH",(c?c.offsetHeight:62)+"px");
+}
 function render(){
   persistExpand();
   $("search").placeholder=(tab==="history"&&histView==="fav")?"搜索收藏的标题（双击清空）":PLACE[tab];
@@ -4613,7 +4685,7 @@ $("main").addEventListener("click",function(e){
   else if(act==="catDropdown"){openCategoryDropdown()}
   else if(act==="catAddDirect"){categorySheet(null,function(){render()})}
   else if(act==="locate"){e.stopPropagation();expanded[gid]=true;resetGroupCollapse(gid);locateGroup(gid)}
-  else if(act==="toggle"){if(e.target.closest(".menuBtn")||e.target.closest(".eyeBtn"))return;expanded[gid]=!expanded[gid];if(expanded[gid])resetGroupCollapse(gid);render()}
+  else if(act==="toggle"){if(e.target.closest(".menuBtn")||e.target.closest(".eyeBtn"))return;toggleGroupExpand(gid)}
   else if(act==="eyeToggle"){e.stopPropagation();toggleEye(gid)}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
   else if(act==="pmenu"){e.stopPropagation();phraseMenu(gid,pid)}
@@ -4695,6 +4767,7 @@ function bindDrag(){
     el.addEventListener("touchstart",function(ev){
       if(ev.touches.length!==1)return;
       if(ev.target.closest(".menuBtn")||ev.target.closest("button"))return;
+      if(el.classList.contains("ghead")&&validExpandPinId())return; /* 展开置顶期间一级标题不拖，避免临时置顶写进原顺序 */
       if(el.classList.contains("noteCard")){if(!query)startDragSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return}
       if(el.closest(".tplCard")){if(!query)startDragSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return}
       var zone=phraseLongPressZone(el,ev.target);
@@ -4705,6 +4778,7 @@ function bindDrag(){
     el.addEventListener("mousedown",function(ev){
       if(ev.button!==0)return;
       if(ev.target.closest(".menuBtn")||ev.target.closest("button"))return;
+      if(el.classList.contains("ghead")&&validExpandPinId())return;
       if(el.classList.contains("noteCard")){if(!query)startDragSession(el,ev.clientX,ev.clientY,"mouse");return}
       if(el.closest(".tplCard")){if(!query)startDragSession(el,ev.clientX,ev.clientY,"mouse");return}
       var zone=phraseLongPressZone(el,ev.target);
