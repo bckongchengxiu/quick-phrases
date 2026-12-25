@@ -403,16 +403,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.21"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=62; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.22"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=63; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "五个页顶部的「说明」按钮删除，页面更清爽；功能说明看「我的」→「关于」→使用说明书",
-  "分割线样式从「我的」移到标题页和便签页顶部原来「说明」的位置，改「分割线▾」下拉菜单",
-  "下拉里选线型、颜色、粗细，单选打勾、带预览；标题页和便签页各自独立保存，只对当前页生效",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.20、数据不丢"
+  "「我的」→标题页→展开与收起新增勾选「只对当前分类生效」，并显示当前选的分类",
+  "勾选后展开/收起全部主标题、一键展开/收起所有说明/照片只作用当前分类，其他分类不动",
+  "不勾选时和以前一样，对所有分类生效",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.21、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.22","展开与收起分类范围：「我的」→标题页→展开与收起新增勾选「只对当前分类生效」，并判断显示当前选的分类（全部/未分类/分类名）。勾选后，展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片只作用当前分类的标题，其他分类的展开/说明/照片状态不动；不勾选时对所有分类生效，和以前一样。勾选状态保存，说明/照片状态记录不变"],
   ["0.0.21","五页说明按钮删除 + 分割线样式下拉：标题/历史/便签/嫑酱/我的五个页顶部的「说明」按钮全部删除（说明内容不搬到「我的」，功能说明看「我的」→「关于」→使用说明书，逐页讲清保留）。原在「我的」→「标题页」的分割线样式移到标题页和便签页顶部原来「说明」的位置，改「分割线▾」下拉式菜单：线型（实线/虚线/点线/双线）、颜色（青绿/灰/橙/红/蓝/黑）、粗细（细/中/粗）单项选择、当前选中打勾、每项带分割线预览，点选立即保存并生效、菜单保持打开可继续调，长按看说明；标题页和便签页的分割线样式各自独立保存、只对当前页生效（改一页不影响另一页，旧数据两页先沿用原样式）；「我的」里不再重复放分割线样式"],
   ["0.0.20","记录说明/照片展开状态：每条短语的说明、照片打开过就记下来，主标题收起再展开恢复原来打开过的样子，不再一起收起；退出 App 再打开也保留。一键展开/收起所有说明、所有照片同步更新记录，逐条单击说明、双击照片照常"],
   ["0.0.19","展开全部/收起全部改名展开全部主标题/收起全部主标题（「我的」→标题页→展开与收起）：只展开/收起全部主标题，说明和照片的展开状态不再过问、不改变，原来展开的仍展开、收起的仍收起。一键展开所有说明/一键展开所有照片保持独立，照常单独控制说明和照片"],
@@ -469,7 +470,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -3085,20 +3086,25 @@ function groupSettingItems(refresh){
     items.push({label:"管理分类（新增/改名/删除/排序）",desc:"删分类不删标题，变未分类",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。",fn:function(){categoryManageSheet()}});
     items.push({label:"模版（新建/套用/管理）",desc:"套用模版一键生成新标题",help:"模版是一套预先排好的短语结构。套用模版可一键生成带全部短语的新标题，再改名、选分类、填内容。\n模版不含照片，随备份一起保存。",fn:function(){templateManageSheet()}});
     items.push({group:"展开与收起"});
-    items.push({label:"展开全部主标题",desc:"只展开全部主标题，说明/照片状态不变",help:"把全部主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，保持原样、不再过问。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true});goTab("groups");showToast("已展开全部主标题",true)}});
-    items.push({label:"收起全部主标题",desc:"只收起全部主标题，说明/照片状态不变",help:"把展开的主标题全部收起，只显示标题列表，方便快速找标题。只对主标题生效：说明和照片的展开状态保持原样、不再过问，再展开主标题时还是原来的样子。",fn:function(){expanded={};goTab("groups");showToast("已收起全部主标题",true)}});
+    var _curCatName=catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部"));
+    var _scopeOnly=!!S.settings.expandCurrentCatOnly;
+    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
+    var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
+    items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，和以前一样。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();refresh()}});
+    items.push({label:"展开全部主标题",desc:"只展开"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"的主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，保持原样、不再过问。标题很多时页面会变长。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){expanded[g.id]=true});goTab("groups");showToast("已展开"+_scopeName+"主标题",true)}});
+    items.push({label:"收起全部主标题",desc:"只收起"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"展开的主标题收起，只显示标题列表，方便快速找标题。只对主标题生效：说明和照片的展开状态保持原样、不再过问，再展开主标题时还是原来的样子。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，其他分类保持展开；不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){delete expanded[g.id]});goTab("groups");showToast("已收起"+_scopeName+"主标题",true)}});
     var _notePhrases=[],_photoPhrases=[];
-    S.groups.forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type==="divider")return;if(p.note)_notePhrases.push(p);if(phrasePhotos(p).length)_photoPhrases.push(p)})});
+    _scopeGroups.forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type==="divider")return;if(p.note)_notePhrases.push(p);if(phrasePhotos(p).length)_photoPhrases.push(p)})});
     var _allNotesOpen=_notePhrases.length>0&&_notePhrases.every(function(p){return noteOpen[p.id]===true});
     var _allPhotosOpen=_photoPhrases.length>0&&_photoPhrases.every(function(p){return photoOpen[p.id]===true});
-    items.push({label:_allNotesOpen?"一键收起所有说明":"一键展开所有说明",desc:"露出/收起全部说明，点后回标题页",help:"点「一键展开所有说明」：展开全部标题，并露出所有短语的说明，不用逐条点短语标题。\n全部说明都展开时这一项变成「一键收起所有说明」，点它只收起说明，标题保持展开。没有说明的短语不受影响。",fn:function(){
+    items.push({label:_allNotesOpen?"一键收起所有说明":"一键展开所有说明",desc:"露出/收起"+_scopeName+"的说明，点后回标题页",help:"点「一键展开所有说明」：展开"+_scopeName+"的标题，并露出其中所有短语的说明，不用逐条点短语标题。\n"+_scopeName+"的说明全部展开时这一项变成「一键收起所有说明」，点它只收起这些说明，标题保持展开。没有说明的短语不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){
       if(_allNotesOpen){_notePhrases.forEach(function(p){delete noteOpen[p.id]})}
-      else{S.groups.forEach(function(g){expanded[g.id]=true});_notePhrases.forEach(function(p){noteOpen[p.id]=true})}
-      goTab("groups");showToast(_allNotesOpen?"已收起所有说明":"已展开所有说明",true)}});
-    items.push({label:_allPhotosOpen?"一键收起所有照片":"一键展开所有照片",desc:"露出/收起全部照片，点后回标题页",help:"点「一键展开所有照片」：展开全部标题，并露出所有短语的照片，不用逐条双击短语标题。照片多时页面会变长、加载稍慢。\n全部照片都展开时这一项变成「一键收起所有照片」，点它只收起照片，标题保持展开。没有照片的短语不受影响。",fn:function(){
+      else{_scopeGroups.forEach(function(g){expanded[g.id]=true});_notePhrases.forEach(function(p){noteOpen[p.id]=true})}
+      goTab("groups");showToast((_allNotesOpen?"已收起":"已展开")+_scopeName+"说明",true)}});
+    items.push({label:_allPhotosOpen?"一键收起所有照片":"一键展开所有照片",desc:"露出/收起"+_scopeName+"的照片，点后回标题页",help:"点「一键展开所有照片」：展开"+_scopeName+"的标题，并露出其中所有短语的照片，不用逐条双击短语标题。照片多时页面会变长、加载稍慢。\n"+_scopeName+"的照片全部展开时这一项变成「一键收起所有照片」，点它只收起这些照片，标题保持展开。没有照片的短语不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){
       if(_allPhotosOpen){_photoPhrases.forEach(function(p){delete photoOpen[p.id]})}
-      else{S.groups.forEach(function(g){expanded[g.id]=true});_photoPhrases.forEach(function(p){photoOpen[p.id]=true})}
-      goTab("groups");showToast(_allPhotosOpen?"已收起所有照片":"已展开所有照片",true)}});
+      else{_scopeGroups.forEach(function(g){expanded[g.id]=true});_photoPhrases.forEach(function(p){photoOpen[p.id]=true})}
+      goTab("groups");showToast((_allPhotosOpen?"已收起":"已展开")+_scopeName+"照片",true)}});
     return items;
 }
 function historySettingItems(refresh){
@@ -3164,6 +3170,7 @@ var MANUAL=[
   ["分类、排序、拖动","顶部横条按分类筛选（全部/各分类/未分类），点「＋分类」自定义分类，删分类不删标题。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。"],
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版在「我的」→「标题页」：套用模版一键生成新标题；标题 ⋮「套用此模版」只留短语标题和分割线、其余清空自己填。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
+  ["展开与收起范围","「我的」→「标题页」→「展开与收起」：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
