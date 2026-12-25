@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.42（正式版）构建脚本：「我的」→「便签页」删「新建便签」，便签页最下边工具栏加入字号、颜色、加粗、斜体、下划线、删除线、对齐、行距等正常文本功能。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.43（正式版）构建脚本：「我的」→「标题页」加入颜色功能，可以自己改一级标题、短语标题、内容文字、说明文字、卡片背景颜色（常用色/取色器/填色号，实时预览，可恢复默认）。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 83 大于 0.0.41 的 82，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.42.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 84 大于 0.0.42 的 83，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.43.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.42.apk}"
+OUT="${1:-快捷短语_0.0.43.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"

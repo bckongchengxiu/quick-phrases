@@ -287,6 +287,20 @@ body.drag-lock{overscroll-behavior:none}
 .mdPreview blockquote{border-left:3px solid var(--pri2);margin:8px 0;padding:2px 12px;color:var(--sub)}
 .mdPreview ul,.mdPreview ol{padding-left:22px}
 .noteStylePreview{margin-left:auto;flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--line2);line-height:1.35}
+.colorDot{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);box-shadow:inset 0 0 0 2px var(--card)}
+.colorDot.def{background:linear-gradient(135deg,var(--card) 0 48%,var(--line2) 49% 51%,var(--soft2) 52%)}
+.colorPreview{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:var(--card)}
+.colorPreviewTitle{font-size:18px;font-weight:700;line-height:1.4;margin-bottom:10px;word-break:break-all}
+.colorPreviewRow{display:flex;gap:8px;align-items:stretch}
+.colorPreviewPhrase{flex:none;width:104px;border-radius:12px;padding:10px 9px;background:var(--pri-grad);color:#fff;font-size:14px;font-weight:650;display:flex;align-items:center}
+.colorPreviewText{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:15px;display:flex;align-items:center;word-break:break-all}
+.colorPreviewNote{margin-top:8px;font-size:13.5px;color:var(--muted)}
+.colorSwatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0}
+.colorSwatch{width:100%;aspect-ratio:1;min-height:0;border-radius:50%;border:2px solid var(--line2);padding:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65)}
+.colorSwatch.on{outline:3px solid var(--pri2);outline-offset:2px}
+.colorPickRow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.colorPickRow input[type=color]{flex:none;width:64px;height:52px;padding:4px;border:1.5px solid var(--line2);border-radius:12px;background:var(--card)}
+.colorPickRow input[type=text]{flex:1;min-width:0;text-transform:uppercase}
 .noteBadge{display:inline-block;background:var(--soft2);color:var(--sub);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-left:6px;vertical-align:2px}
 .toolOverlay{position:fixed;inset:0;z-index:90;background:var(--bg,#eef4f4);display:flex;flex-direction:column;padding:14px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .toolOverlay h2{margin:4px 0 10px;font-size:19px;color:var(--ink)}
@@ -447,15 +461,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.42"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=83; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.43"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=84; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "「我的」→「便签页」里的「新建便签」删除，不再两处放；新建便签点便签页顶部「＋添加」",
-  "便签页最下边工具栏加入改字号大小、颜色等功能：正常文本该有的功能都有：字号大小、文字颜色、背景颜色、加粗、斜体、下划线、删除线、对齐、行距，立即生效，也可恢复默认；列表和打开便签一起变，只改显示不改内容。「我的」→「便签页」只剩便签数量和排序说明",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.41、数据不丢"
+  "「我的」→「标题页」加入颜色功能，可以自己改颜色：一级标题颜色、短语标题颜色、内容文字颜色、说明文字颜色、卡片背景颜色都能改",
+  "每种颜色可点常用色、点取色器自己选，或直接填色号（如 #0B7A86），有实时预览；保存后标题页立即变色，也可单项恢复默认或一键恢复全部默认颜色。只改显示，不改标题和短语内容，设置随备份保存",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.42、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.43","「我的」标题页加入自定义颜色：「我的」→「标题页」新增「颜色」一组，可以自己改标题页颜色——一级标题颜色、短语标题颜色（左边短语标题格的背景色，格内文字自动配深色/白色保证看得清）、内容文字颜色（右边要复制的内容）、说明文字颜色、卡片背景颜色。每种颜色点开有实时预览，可点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86，填错会提示），点「保存颜色」立即保存并在标题页生效；每种可单独「恢复默认」，也有「恢复全部默认颜色」一键清掉五种自定义色。闭眼标题仍以半透明显示区分。只改显示，不改标题/短语/说明内容，复制仍是原来的纯文本，颜色设置随全部备份保存；搜索、分类、模版、便签颜色和其它功能照常"],
   ["0.0.42","「我的」便签页删新建、加入字号颜色：「我的」→「便签页」里的「新建便签」删除，不再和便签页顶部「＋添加」两处放；新建便签统一点便签页顶部「＋添加」（标题可不填，正文可加图片/手绘、设语法、转化编码照常）。便签页最下边工具栏加入改字号大小、颜色等功能（不在「我的」里放）：正常文本该有的功能都有工具栏里：字号大小（小 14/标准 16/大 18/特大 20/超大 22）、文字颜色（默认跟随深色浅色/青绿/蓝/红/橙/紫/灰）、背景颜色（默认/浅黄/浅绿/浅蓝/浅粉/浅灰）、加粗、斜体、下划线、删除线、对齐（左对齐/居中/右对齐/两端对齐）、行距（紧凑/标准/宽松），都是单项选择、当前选中打勾、带示例预览，点选立即保存生效，菜单保持打开可继续调，长按看说明；还有恢复默认字号与颜色。改后便签列表标题/预览和打开便签的标题/正文/Markdown 预览一起变（代码语法字号相应小一点），只改显示、不改便签内容，复制仍是纯文本，设置随备份保存。「我的」→「便签页」只剩便签数量和排序说明，分类小字是「便签数量 · 排序说明」。便签页新建、编辑、删除、置顶/收藏、排序、编辑多选照常"],
   ["0.0.41","小眼睛一键移到标题页长按：在标题页长按标题第二排的小眼睛（约半秒），调出「一键睁眼」「一键闭眼」菜单（原「一键全部睁眼」「一键全部闭眼」改名），标题和便签一起切换，菜单显示标题/便签数量，点后先确认再执行；先一键闭眼、再逐个睁眼要分享的最稳妥，一键睁眼后分享导出包含全部、确认时提醒隐私。「我的」→「数据与安全」里的「小眼睛一键」整组（标题和两项）删除，不再两处放，数据与安全只剩备份与恢复、安全。短按小眼睛仍只切换这一条；手指滑动超过一点取消长按、正常滑屏不受影响，长按松手不误触切换；编辑多选时点卡片只勾选、不调出一键菜单。便签页小眼睛短按切换照常"],
   ["0.0.40","模版横排添加/编辑/删除/排序：模版页顶栏的「管理分类▾」删除（管理分类仍在分类排「添加分类」和「分类▾」下拉里，删分类不删标题、模板固定不变），横排改成「＋添加、编辑、删除、排序▾」四个按钮，只对应模版功能。添加＝新建模版（下面重复的「＋ 新建模版」去掉，只留上面一个入口）；编辑＝进入点选模版模式（卡片前面圆圈勾选，点卡片只勾选不填写，可全选/反选，选一个点底部「编辑」改模版本身，点顶部「完成」/底部「完成」/返回键退出）；删除＝删掉点选的模版（先确认，可多选批量删；还没点选时点它先进入点选模式）；排序▾＝模版排序方式单选打勾：手动顺序（长按模版拖动换位，松手保存）或名称排序（按模版名称排，右边 ABCD 字母条滑动时显示、不滑不显示）。点模版卡片填写生成信息、模版 ⋮ 编辑/删除、套用此模版照常，其它分类和便签页顶栏照常"],
@@ -533,7 +548,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -1843,11 +1858,12 @@ function renderGroups(){
     return h+'<div class="empty">'+emptyMsg+"</div>";
   }
   h+=alphaRailHTML(list,function(g){return g.name});
+  var gc=groupColors();
   list.forEach(function(g){
-    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+'" data-gid="'+g.id+'">';
+    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、分类、条数、（定位）、展开箭头、⋮ */
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
-      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname"><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div></div>'
+      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div></div>'
       +'<div class="gMetaRow">'+eyeIconHTML(g)+(g.pin?'<span class="pin">📌</span>':"")+(g.fav?'<span class="fav">⭐</span>':"")
       +(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")
       +'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span>'
@@ -1855,7 +1871,7 @@ function renderGroups(){
       +'<span class="gMetaSpacer"></span><span class="gChev">'+(expanded[g.id]?"▾":"▸")+'</span>'
       +'<button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div></div>';
     if(expanded[g.id]&&!editing){
-      h+='<div class="phrases" data-phrases="'+g.id+'">';
+      h+='<div class="phrases" data-phrases="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
       (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
         if(p.type==="divider"){
           var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
@@ -1868,12 +1884,12 @@ function renderGroups(){
           return;
         }
         h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow">'
-          +'<div class="ptitle'+(p.title?"":" empty")+'" data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无短语标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
-          +'<div class="ptext" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span></div>"
+          +'<div class="ptitle'+(p.title?"":" empty")+'"'+(p.title&&gc.phraseTitleBg?' style="background:'+gc.phraseTitleBg+';color:'+colorContrastText(gc.phraseTitleBg)+'"':"")+' data-act="ptitle" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.fav?"⭐ ":"")+esc(p.title||"无短语标题")+(p.pin?" 📌":"")+"</span></span>"+((p.note||phrasePhotos(p).length)?'<span class="noteTags">'+(phrasePhotos(p).length?'<span class="noteTag">照片 '+phrasePhotos(p).length+" "+(photoOpen[p.id]===true?"▾":"▸")+"</span>":"")+(p.note?'<span class="noteTag">说明 '+(noteOpen[p.id]===true?"▾":"▸")+"</span>":"")+"</span>":"")+"</div>"
+          +'<div class="ptext"'+(gc.text?' style="color:'+gc.text+'"':"")+' data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span></div>"
           +'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button></div>'
           +((p.note&&noteOpen[p.id]===true)||(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
             +(phrasePhotos(p).length&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
-            +(p.note&&noteOpen[p.id]===true?'<div class="pnote">'+esc(p.note)+"</div>":"")
+            +(p.note&&noteOpen[p.id]===true?'<div class="pnote"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(p.note)+"</div>":"")
             +"</div>":"")
           +"</div>";
       });
@@ -2202,15 +2218,16 @@ function renderTemplateCategory(){
     return h+'<div class="empty">'+(query?"没有搜到这个模版":"还没有模版<br>点上面「＋添加」新建一个，或在标题 ⋮ 里「套用此模版」存入这里")+'</div>';
   }
   h+=alphaRailHTML(list,function(t){return t.name});
+  var gc=groupColors();
   list.forEach(function(t){
     var titles=cleanTemplatePhrases(t.phrases,false).map(function(x){return x.title}).filter(Boolean);
-    h+='<div class="card groupCard tplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'">'
+    h+='<div class="card groupCard tplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
       +'<div class="ghead" data-act="tplUse" data-tid="'+t.id+'">'
-      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[t.id]):"")+'<div class="gname"><span class="marquee"><span class="marqueeInner">'+esc(templateDisplayName(t))+'</span></span></div></div>'
+      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[t.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(templateDisplayName(t))+'</span></span></div></div>'
       +'<div class="gMetaRow"><span class="tplTag">模版</span><span class="count">'+templatePhraseCount(t)+' 条</span>'
       +'<span class="gMetaSpacer"></span><span class="count">'+(editing?"点选模版":"点选填写 ›")+'</span>'
       +'<button class="menuBtn" data-act="tplMenu" data-tid="'+t.id+'">⋮</button></div></div>'
-      +(titles.length?'<div class="tplPreview">'+esc(titles.join(" · "))+'</div>':"")
+      +(titles.length?'<div class="tplPreview"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(titles.join(" · "))+'</div>':"")
       +'</div>';
   });
   return h;
@@ -3624,11 +3641,149 @@ function openExpandMenu(){
       render();showToast((_allPhotosOpen?"已收起":"已展开")+_scopeName+"照片",true)}});
     menuSheet("展开与收起",items,{backFn:openExpandMenu});
 }
+
+/* 标题页自定义颜色（「我的」→「标题页」→颜色）：可以自己改颜色。
+   只接受 #RRGGBB 色号，导入的旧/异常设置不会把任意样式塞进页面；空=默认。 */
+function validHexColor(v){
+  v=String(v==null?"":v).trim();
+  return /^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():"";
+}
+function normalizeHexColor(v){
+  v=String(v==null?"":v).trim();
+  if(v&&v[0]!=="#")v="#"+v;
+  return validHexColor(v);
+}
+function colorContrastText(hex){
+  hex=validHexColor(hex);if(!hex)return "#ffffff";
+  var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return (0.299*r+0.587*g+0.114*b)>165?"#173237":"#ffffff";
+}
+function groupColors(){
+  var st=S.settings||{};
+  return {
+    title:validHexColor(st.groupTitleColor),
+    phraseTitleBg:validHexColor(st.groupPhraseTitleBgColor),
+    text:validHexColor(st.groupTextColor),
+    note:validHexColor(st.groupNoteColor),
+    bg:validHexColor(st.groupCardBgColor)
+  };
+}
+var GROUP_COLOR_DEFS=[
+  {kind:"title",key:"groupTitleColor",label:"一级标题颜色",fallback:"#173237",
+   desc:"标题页每条一级标题文字的颜色",
+   help:"改标题页每条一级标题文字的颜色（模版名称也一起变）。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86），预览满意后点「保存颜色」。\n闭眼标题仍会半透明显示，方便区分隐私。只改显示，不改标题内容。"},
+  {kind:"phraseTitle",key:"groupPhraseTitleBgColor",key2:"phraseTitleBg",label:"短语标题颜色",fallback:"#0b7a86",
+   desc:"展开后左边短语标题格的颜色",
+   help:"改展开标题后左边短语标题格的背景颜色，格内文字会自动配深色或白色，保证看得清。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n没有短语标题的空位仍是浅色提示。只改显示，不改短语标题。"},
+  {kind:"text",key:"groupTextColor",label:"内容文字颜色",fallback:"#173237",
+   desc:"右边要复制的内容文字颜色",
+   help:"改展开标题后右边要复制的内容文字颜色。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n只改显示，复制出去仍是原来的纯文本，不带颜色。"},
+  {kind:"note",key:"groupNoteColor",label:"说明文字颜色",fallback:"#87a3a8",
+   desc:"短语说明（和模版预览）文字颜色",
+   help:"改短语说明展开后说明文字的颜色，模版列表下面的预览文字也一起变。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n只改显示，不改说明内容。"},
+  {kind:"bg",key:"groupCardBgColor",label:"卡片背景颜色",fallback:"#ffffff",
+   desc:"标题卡片和展开区域的背景颜色",
+   help:"改标题卡片和展开区域的背景颜色（模版卡片也一起变）。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n建议选浅色背景，深色背景时记得把标题/内容文字改成浅色。只改显示，不改内容。"}
+];
+var GROUP_COLOR_PRESETS=["#173237","#0b7a86","#0fa3a3","#2f6fb2","#5b5bd6","#7d4fa3","#c0392b","#e64980","#b96a00","#e8a13a","#1a9e54","#5d7a80","#ffffff","#fff7d6","#e6f4ea","#e8f1fb","#fdeef2","#f1f3f4"];
+function groupColorDef(kind){
+  var d=null;GROUP_COLOR_DEFS.forEach(function(x){if(x.kind===kind)d=x});return d;
+}
+function openGroupColorPicker(kind,refresh){
+  var def=groupColorDef(kind);if(!def)return;
+  var current=validHexColor(S.settings[def.key]);
+  var picked=current||def.fallback;
+  openSheet("<h2>"+esc(def.label)+"</h2>"
+    +'<div class="hint">'+esc(def.desc)+'。点常用色、点下面取色器自己选，或填色号，预览满意后保存。</div>'
+    +'<div class="colorPreview" id="gcPreview">'
+    +'<div class="colorPreviewTitle" id="gcPvTitle">一级标题示例</div>'
+    +'<div class="colorPreviewRow"><div class="colorPreviewPhrase" id="gcPvPhrase">短语标题</div>'
+    +'<div class="colorPreviewText" id="gcPvText">要复制的内容文字</div></div>'
+    +'<div class="colorPreviewNote" id="gcPvNote">这是说明文字示例</div></div>'
+    +'<label class="lab">常用颜色</label>'
+    +'<div class="colorSwatches" id="gcSwatches">'
+    +GROUP_COLOR_PRESETS.map(function(c){return '<button type="button" class="colorSwatch" data-gc-color="'+c+'" style="background:'+c+'" aria-label="颜色 '+c+'"></button>'}).join("")
+    +"</div>"
+    +'<label class="lab">自己选颜色 / 填色号</label>'
+    +'<div class="colorPickRow"><input type="color" id="gcColorInput" value="'+picked+'" aria-label="取色器">'
+    +'<input type="text" id="gcHexInput" maxlength="7" placeholder="#0B7A86" value="'+picked.toUpperCase()+'"></div>'
+    +'<div class="hint" id="gcHint">当前：'+(current?current.toUpperCase():"默认")+'。色号格式 # 加 6 位，如 #0B7A86。</div>'
+    +'<div class="btnRow"><button class="btn sec" id="gcDefault">恢复默认</button>'
+    +'<button class="btn sec" id="gcCancel">取消</button>'
+    +'<button class="btn pri" id="gcSave">保存颜色</button></div>');
+  function preview(){
+    var gc=groupColors();
+    if(kind==="title")gc.title=picked;
+    else if(kind==="phraseTitle")gc.phraseTitleBg=picked;
+    else if(kind==="text")gc.text=picked;
+    else if(kind==="note")gc.note=picked;
+    else if(kind==="bg")gc.bg=picked;
+    var box=$("gcPreview"),title=$("gcPvTitle"),phrase=$("gcPvPhrase"),text=$("gcPvText"),note=$("gcPvNote");
+    box.style.background=gc.bg||"var(--card)";
+    title.style.color=gc.title||"var(--ink)";
+    if(gc.phraseTitleBg){phrase.style.background=gc.phraseTitleBg;phrase.style.color=colorContrastText(gc.phraseTitleBg)}
+    else{phrase.style.background="var(--pri-grad)";phrase.style.color="#fff"}
+    text.style.color=gc.text||"var(--ink)";
+    text.style.background=gc.bg||"var(--card)";
+    note.style.color=gc.note||"var(--muted)";
+    document.querySelectorAll("#gcSwatches [data-gc-color]").forEach(function(b){
+      b.classList.toggle("on",b.dataset.gcColor===picked);
+    });
+  }
+  function setPicked(v,fromHex){
+    var n=normalizeHexColor(v);
+    if(!n){
+      if(fromHex)$("gcHint").textContent="色号不对：要 # 加 6 位，如 #0B7A86。";
+      return false;
+    }
+    picked=n;
+    $("gcColorInput").value=picked;
+    if(!fromHex)$("gcHexInput").value=picked.toUpperCase();
+    $("gcHint").textContent="将保存为 "+picked.toUpperCase()+"，点「保存颜色」生效。";
+    preview();
+    return true;
+  }
+  document.querySelectorAll("#gcSwatches [data-gc-color]").forEach(function(b){
+    b.onclick=function(){setPicked(b.dataset.gcColor,false)};
+  });
+  $("gcColorInput").addEventListener("input",function(){setPicked(this.value,false)});
+  $("gcColorInput").addEventListener("change",function(){setPicked(this.value,false)});
+  $("gcHexInput").addEventListener("input",function(){setPicked(this.value,true)});
+  $("gcHexInput").addEventListener("change",function(){
+    if(setPicked(this.value,true))this.value=picked.toUpperCase();
+  });
+  $("gcSave").onclick=function(){
+    if(!setPicked($("gcHexInput").value,true)){
+      showToast("色号不对，要 # 加 6 位，如 #0B7A86",true);return;
+    }
+    S.settings[def.key]=picked;save();closeSheet();refresh();
+    showToast(def.label+"已保存",true);
+  };
+  $("gcDefault").onclick=function(){
+    S.settings[def.key]="";save();closeSheet();refresh();
+    showToast(def.label+"已恢复默认",true);
+  };
+  $("gcCancel").onclick=closeSheet;
+  preview();
+}
 function groupSettingItems(refresh){
     var items=[];
     items.push({group:"搜索"});
     items.push({label:"搜索二级标题内容（短语标题/内容）",desc:"搜索同时匹配短语标题和内容",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
+    items.push({group:"颜色（可以自己改颜色）"});
+    GROUP_COLOR_DEFS.forEach(function(def){
+      var cur=validHexColor(S.settings[def.key]);
+      items.push({label:def.label,desc:def.desc+" · 当前 "+(cur?cur.toUpperCase():"默认"),
+        preview:'<span class="colorDot'+(cur?"":" def")+'"'+(cur?' style="background:'+cur+'"':"")+'></span>',
+        help:def.help,fn:function(){openGroupColorPicker(def.kind,refresh)}});
+    });
+    items.push({label:"恢复全部默认颜色",desc:"五种自定义颜色一起清掉，回到默认配色",
+      help:"把一级标题、短语标题、内容文字、说明文字、卡片背景五种自定义颜色一起恢复默认。\n只改显示，标题和短语内容不受影响。",
+      fn:function(){
+        GROUP_COLOR_DEFS.forEach(function(def){S.settings[def.key]=""});
+        save();refresh();showToast("标题页颜色已恢复默认",true);
+      }});
     return items;
 }
 function historySettingItems(refresh){
@@ -3797,6 +3952,7 @@ var MANUAL=[
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在分类排「添加分类」和「分类▾」下拉里）：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动顺序（长按模版拖动换位）或名称排序（带 ABCD 字母定位）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
+  ["颜色（自己改颜色）","「我的」→「标题页」→「颜色」可以自己改标题页颜色：一级标题颜色、短语标题颜色（左边格子的背景色，格内文字自动配深色/白色）、内容文字颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可恢复全部默认颜色。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
@@ -3815,7 +3971,7 @@ var MANUAL=[
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（只剩搜索设置，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（只剩便签数量和排序说明，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能都在便签页最下边工具栏里）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
+  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（搜索设置和颜色：标题/短语标题/内容文字/说明/卡片背景颜色都可以自己改，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（只剩便签数量和排序说明，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能都在便签页最下边工具栏里）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
   ["一键睁眼/一键闭眼","不在「我的」里放了：在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
   ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
@@ -3846,7 +4002,7 @@ function refreshMine(){render()} /* render 在「我的」页保留滚动位置 
 function goTab(t){tab=t;query="";var _s=$("search");if(_s)_s.value="";window.scrollTo(0,0);render()}
 function renderMine(){
   mineSections=[
-    {key:"groups",title:"标题页",desc:"搜索二级内容 · 模糊搜索",items:groupSettingItems(refreshMine)},
+    {key:"groups",title:"标题页",desc:"搜索 · 颜色（自己改颜色）",items:groupSettingItems(refreshMine)},
     {key:"history",title:"历史页",desc:"记录 · 清理",items:historySettingItems(refreshMine)},
     {key:"notes",title:"便签页",desc:"便签数量 · 排序说明",items:noteSettingItems(refreshMine)},
     {key:"common",title:"通用复制",desc:"一键粘贴 · 已复制提示 · 复制后滚动",items:commonSettingItems(refreshMine)},
@@ -3877,6 +4033,7 @@ function renderMine(){
     h+='<button class="mi'+(it.danger?" danger":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'">'
       +'<span class="miMain"><span class="miLabel">'+esc(it.label)+"</span>"
       +(it.desc?'<span class="miDesc">'+esc(it.desc)+"</span>":"")+"</span>"
+      +(it.preview||"")
       +(it.checked?'<span class="chk">✓</span>':"")+"</button>";
   });
   h+="</div>";
