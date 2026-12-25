@@ -35,8 +35,8 @@ h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px;text-shadow:0 1px 2px rgba
 .searchbar input{flex:1;border:0;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;background:rgba(255,255,255,.96);color:#173237;box-shadow:inset 0 1px 3px rgba(10,80,90,.15)}
 .searchbar input::placeholder{color:#87a3a8}
 .searchbar button{border:0;border-radius:999px;padding:0 16px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:15px;font-weight:600}
-main{padding:14px 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+main{padding:14px 12px 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
 .ghead{display:flex;align-items:center;gap:8px;padding:15px 14px;cursor:pointer;user-select:none}
 .ghead:active{background:var(--card2)}
 .gname{flex:1;font-size:17px;font-weight:650;word-break:break-all}
@@ -220,7 +220,7 @@ button{min-height:40px}
 .menuBtn{min-width:44px;min-height:44px;padding:8px}
 .addPhraseBtn{min-height:48px;padding:13px 12px}
 .triRow .addPhraseBtn{padding:13px 6px}
-nav button{min-height:46px;padding:11px 0;font-size:15px}
+nav button{min-height:46px;padding:11px 0;font-size:14.5px;white-space:nowrap}
 #fab{min-height:50px;padding:14px 24px}
 .histFab{min-height:50px;padding:14px 20px}
 .btn{min-height:52px;padding:14px 16px}
@@ -234,6 +234,20 @@ nav button{min-height:46px;padding:11px 0;font-size:15px}
 input[type=text],select{min-height:48px}
 .photoGrid .thumbDel{min-height:0;width:28px;height:28px}
 
+
+/* 我的页：全部设置按页分类 */
+.mineHero{display:flex;align-items:center;gap:14px;padding:18px 16px}
+.mineAvatar{flex:none;width:54px;height:54px;border-radius:18px;background:var(--pri-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;box-shadow:0 6px 16px rgba(10,122,134,.35)}
+.mineHeroName{font-size:19px;font-weight:750}
+.mineHeroSub{color:var(--sub);font-size:13.5px;margin-top:3px;line-height:1.55}
+.mineHint{margin:0 2px 10px;font-size:13px;color:var(--muted);line-height:1.6}
+.setCard{padding:4px 12px 10px}
+.setCardHead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:14px 2px 10px;font-size:16.5px;font-weight:750;color:var(--ink);text-align:left}
+.setCardHead .setDesc{flex:1;min-width:0;color:var(--muted);font-size:12.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setCardHead .chev{flex:none;color:var(--muted);font-size:15px}
+.setCard .mi{padding:14px 4px}
+.setCard .mi:last-child{border-bottom:0}
+.setCard .miGroup{margin:14px 0 2px}
 /* 安全锁屏 */
 #lockScreen{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:var(--pri-grad);color:#fff;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
 #lockScreen.open{display:flex}
@@ -265,10 +279,9 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
     <h1 id="pageTitle">标题</h1>
     <button class="hbtn addBtn" id="topAddBtn">＋添加</button>
     <button class="hbtn" id="helpBtn">说明</button>
-    <button class="dots" id="dotsBtn" aria-label="菜单">⋮</button>
   </div>
   <div id="help"></div>
-  <div class="searchbar">
+  <div class="searchbar" id="searchbar">
     <input id="search" type="text" placeholder="搜索标题">
     <button id="searchClear">清除</button>
   </div>
@@ -281,6 +294,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
   <button data-tab="history">历史</button>
   <button data-tab="notes">便签</button>
   <button data-tab="symbols">嫑酱</button>
+  <button data-tab="mine">我的</button>
 </nav>
 <div id="toast">✓ 已复制</div>
 <div id="photoViewer"><img id="photoViewerImg" alt="照片大图" draggable="false"><div id="photoViewerHint">长按图片可保存 / 编辑 · 点空白关闭</div>
@@ -323,14 +337,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.7"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=48; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.8"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=49; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "新增/修改一级标题保存后自动定位：添加标题、向上/向下插入标题、套用模版生成、重命名修改保存后，列表自动滚动到该标题当前位置（居中）并高亮一下，不用自己翻找；标题在别的分类时自动切到它所在分类保证能看到",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.6、数据不丢"
+  "新增第五页「我的」：全部设置都搬到「我的」页，按页分类整理（标题设置/历史设置/便签设置/嫑酱设置/整体设置），点分类展开，单击操作、长按看使用说明不变",
+  "标题/历史/便签/嫑酱四页右上角设置图标（⋮）去掉，页面只留核心操作；标题、短语、便签、历史条目本身的 ⋮ 编辑菜单保留",
+  "各页面布局间距统一优化；底部导航五页（标题/历史/便签/嫑酱/我的）",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.7、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.8","新增第五页「我的」，底部导航变为标题/历史/便签/嫑酱/我的五页；全部设置移动到「我的」页并按页分类（标题设置：排序与优先/搜索/分类与模版/复制/展开与收起；历史设置：排序与显示/记录/清理；便签设置：新建/排序方式；嫑酱设置：一键粘贴/提示；整体设置：复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本），点分类标题展开/收起，设置项功能、勾选状态、长按使用说明、持久化与备份不变。标题/历史/便签/嫑酱四页右上角设置图标（⋮）去除，页面只保留添加/说明/搜索等核心操作；条目本身的 ⋮ 编辑菜单保留。各页面卡片间距、导航字号等布局统一优化"],
   ["0.0.7","新增/修改一级标题保存后自动定位：添加标题（同名合并定位到合并后的标题）、向上/向下插入标题、套用模版/套用此模版生成新标题、重命名修改标题保存后，列表自动居中滚动到该标题当前位置并橙色高亮约 1.8 秒；保存时有搜索词会清掉、标题不在当前分类筛选里时自动切到它所在分类，保证定位可见"],
   ["0.0.6","空内容也可以保存：一级标题（标题名）不为空就能保存；二级标题（短语标题）不为空时，即使要复制的内容为空也能保存，新增标题带短语行、新增短语的完成/保存并继续添加/加分割线、编辑短语、模版短语行都同步。空内容点复制无响应（不复制、不提示、不记历史、不触发复制后滚动），排序、长按拖动、插入、编辑、删除、收藏置顶等位置功能正常；短语标题和内容都为空仍不保存"],
   ["0.0.5","APK 文件名改中文命名、不带版本号：安装包统一叫「快捷短语.apk」，GitHub Release 资产同步改名；自动更新优先匹配「快捷短语.apk」、兼容旧资产名 super-copy-版本号.apk，旧版检测下载不受影响"],
@@ -432,10 +449,11 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在符号页 ⋮ 整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；右上角 ⋮ 可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：右上角 ⋮「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：右上角 ⋮ 或符号页整体设置打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
- history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；右上角 ⋮ 可排序、只看置顶或暂停记录。",
- notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；便签页右上角 ⋮ 可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
- symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。右上角 ⋮ 是整体设置（按复制与提示/显示与滚动/分割线样式/数据备份/安全/关于与版本分组，长按任意一项可看使用说明）。安全锁屏在整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。打开 App 会自动检测 GitHub 最新版（整体设置「关于与版本」可关），有新版提示后可自动下载安装，也可点手动更新跳转 GitHub 页面自己下载。"};
+ groups:"点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」页整体设置里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」页标题设置可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」页标题设置「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
+ history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；排序、只看置顶、暂停记录等在「我的」页历史设置里。",
+ notes:"便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；「我的」页便签设置可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
+ mine:"全部设置都在这里，按页分类：标题设置（排序与优先、搜索、分类与模版、一键粘贴、展开与收起）、历史设置（排序与显示、记录、清理）、便签设置（新建、排序方式）、嫑酱设置（一键粘贴、已复制提示）、整体设置（复制与提示、显示与滚动、分割线样式、数据备份、安全锁屏、关于与版本/检查更新）。点分类标题展开或收起；单击设置项直接操作，长按任意一项查看使用说明和当前状态。设置改动立即保存，重启和覆盖安装保留，并包含在备份里。数据只存在本机，卸载会清除，卸载/换手机前先在整体设置导出备份。",
+ symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。全部设置在「我的」页（按标题/历史/便签/嫑酱/整体分类，长按任意一项可看使用说明）。安全锁屏在「我的」页整体设置里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。打开 App 会自动检测 GitHub 最新版（「我的」页整体设置「关于与版本」可关），有新版提示后可自动下载安装，也可点手动更新跳转 GitHub 页面自己下载。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 var toastTimer=null;
@@ -592,8 +610,9 @@ function settingHelpSheet(title,items,opts,it){
     +'<div class="setHelp">'+esc(it.help||"暂无详细说明。")+"</div>"+state
     +'<div class="btnRow"><button class="btn sec" id="setHelpBack">返回设置</button>'
     +'<button class="btn pri" id="setHelpOk">知道了</button></div>');
-  sheetDismiss=function(){menuSheet(title,items,opts)};
-  $("setHelpBack").onclick=function(){menuSheet(title,items,opts)};
+  var backFn=(opts&&opts.backFn)?opts.backFn:function(){menuSheet(title,items,opts)};
+  sheetDismiss=backFn;
+  $("setHelpBack").onclick=backFn;
   $("setHelpOk").onclick=closeSheet;
 }
 function menuSheet(title,items,opts){
@@ -609,26 +628,32 @@ function menuSheet(title,items,opts){
   var btns=$("sheet").querySelectorAll("[data-mi]");
   btns.forEach(function(b){
     var it=items[+b.dataset.mi];
-    b.onclick=function(){if(Date.now()<menuGuardUntil)return;if(!it.keepOpen)closeSheet();it.fn()};
-    if(!it.help)return;
-    var timer=null,sx=0,sy=0;
-    function cancel(){if(timer){clearTimeout(timer);timer=null}}
-    b.addEventListener("contextmenu",function(e){e.preventDefault()});
-    b.addEventListener("pointerdown",function(e){
-      sx=e.clientX;sy=e.clientY;cancel();
-      timer=setTimeout(function(){
-        timer=null;menuGuardUntil=Date.now()+900;
-        if(navigator.vibrate)try{navigator.vibrate(18)}catch(err){}
-        settingHelpSheet(title,items,opts,it);
-      },550);
-    });
-    b.addEventListener("pointermove",function(e){
-      if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)cancel();
-    });
-    b.addEventListener("pointerup",cancel);
-    b.addEventListener("pointercancel",cancel);
-    b.addEventListener("pointerleave",cancel);
+    bindSettingButton(b,it,function(){if(!it.keepOpen)closeSheet();it.fn()},
+      function(){settingHelpSheet(title,items,opts,it)});
   });
+}
+/* 设置项统一绑定：单击操作、长按约半秒看使用说明（长按不误触单击）。
+   菜单弹窗与「我的」页内联设置共用，helpFn 决定说明页的返回去向。 */
+function bindSettingButton(b,it,onClick,helpFn){
+  b.onclick=function(){if(Date.now()<menuGuardUntil)return;onClick()};
+  if(!it.help)return;
+  var timer=null,sx=0,sy=0;
+  function cancel(){if(timer){clearTimeout(timer);timer=null}}
+  b.addEventListener("contextmenu",function(e){e.preventDefault()});
+  b.addEventListener("pointerdown",function(e){
+    sx=e.clientX;sy=e.clientY;cancel();
+    timer=setTimeout(function(){
+      timer=null;menuGuardUntil=Date.now()+900;
+      if(navigator.vibrate)try{navigator.vibrate(18)}catch(err){}
+      helpFn();
+    },550);
+  });
+  b.addEventListener("pointermove",function(e){
+    if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)cancel();
+  });
+  b.addEventListener("pointerup",cancel);
+  b.addEventListener("pointercancel",cancel);
+  b.addEventListener("pointerleave",cancel);
 }
 function confirmSheet(msg,fn){
   openSheet("<h2>确认</h2><p>"+esc(msg)+'</p><div class="btnRow"><button class="btn sec" id="cfNo">取消</button><button class="btn danger" id="cfYes">删除</button></div>');
@@ -1012,7 +1037,7 @@ function sortedGroups(){
   if(mode==="name")arr.sort(function(a,b){return a.name.localeCompare(b.name,"zh")});
   else if(mode==="created")arr.sort(function(a,b){return a.created-b.created});
   else if(mode==="recent")arr.sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0)});
-  /* 与便签一致：置顶优先、收藏其次（都可在标题页 ⋮ 开关），组内按所选排序方式 */
+  /* 与便签一致：置顶优先、收藏其次（都可在「我的」页标题设置开关），组内按所选排序方式 */
   if(S.settings.favFirst!==false)arr.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)});
   if(S.settings.pinFirst)arr.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});
   return arr;
@@ -1218,7 +1243,7 @@ function dividerSheet(gid,pid,after,insertAt,titleLabel){
   openSheet("<h2>"+(p?"编辑分割线":(titleLabel||"添加分割线"))+" · "+esc(g.name)+"</h2>"
     +'<label class="lab">中间文字（可不填，不填就是纯线）</label>'
     +'<input type="text" id="dvLabel" maxlength="30" placeholder="如：常用 / 地址" value="'+esc(p?p.label||"":"")+'">'
-    +'<div class="hint">分割线样式（线型/颜色/粗细）在符号页右上角 ⋮ 整体设置里修改。</div>'
+    +'<div class="hint">分割线样式（线型/颜色/粗细）在「我的」页整体设置里修改。</div>'
     +'<div class="btnRow"><button class="btn sec" id="dvCancel">取消</button><button class="btn pri" id="dvSave">保存分割线</button></div>');
   function done(){if(after)after();else{closeSheet();render()}}
   $("dvCancel").onclick=done;
@@ -2144,7 +2169,7 @@ function sortedNotes(){
     return !q||noteTitle(n).toLowerCase().indexOf(q)>=0||String(n.body||"").toLowerCase().indexOf(q)>=0;
   });
   /* 排序协调：置顶组最前、收藏组其次（任何排序方式下都成立），
-     组内按便签页 ⋮ 选的排序方式：手动顺序（长按拖动，没拖过的按更新时间倒序）/
+     组内按「我的」页便签设置选的排序方式：手动顺序（长按拖动，没拖过的按更新时间倒序）/
      更新时间（新到旧）/ 创建时间（新到旧）/ 标题（拼音字母序） */
   var mode=(S.settings&&S.settings.noteSort)||"manual";
   list.sort(function(a,b){
@@ -2495,29 +2520,30 @@ function maybeClearClipboard(){
   if(!S.settings.clearClipOnHistClear)return;
   pasteAccum=[];writeClipboard("");
 }
-/* ---------- top-right menus per page ---------- */
-function dotsMenu(){
-  if(tab==="groups"){
+/* ---------- 全部设置（已搬到第五页「我的」，按页分类） ----------
+   原四页右上角 ⋮ 设置菜单去除；设置项定义按页拆成 builder，
+   「我的」页内联渲染，refresh 回调在改动后刷新「我的」页勾选状态。 */
+function groupSettingItems(refresh){
     var sorts=[["manual","手动顺序（长按拖动）","标题按你长按拖动排好的顺序显示。\n在标题行长按约半秒后上下拖动，松手保存；向上/向下插入也会切到手动顺序，保证插入位置精确。"],
       ["recent","按最近使用","最近复制过的标题排在前面，常用的自动靠前。\n手动拖动的顺序不生效，改回「手动顺序」后恢复。"],
       ["name","按标题","按标题文字顺序排列，找标题时规律固定。"],
       ["created","按创建时间","按标题创建先后排列，新建的与旧的次序固定。"]];
     var items=[{group:"排序与优先"}];
-    sorts.forEach(function(x){items.push({label:x[1],help:x[2],checked:S.settings.groupSort===x[0],fn:function(){S.settings.groupSort=x[0];S.settings.exactOrder=false;save();render()}})});
-    items.push({label:"置顶优先",help:"打开：置顶的标题始终排在最前面（置顶在收藏前面）。\n关闭：置顶标记保留，但不再靠前，按当前排序方式排。",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();dotsMenu()}});
-    items.push({label:"收藏优先",help:"打开：收藏的标题排在普通标题前面（在置顶之后）。\n关闭：收藏星标保留，但不再靠前。",checked:S.settings.favFirst!==false,keepOpen:true,fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();render();dotsMenu()}});
+    sorts.forEach(function(x){items.push({label:x[1],help:x[2],checked:S.settings.groupSort===x[0],fn:function(){S.settings.groupSort=x[0];S.settings.exactOrder=false;save();refresh();showToast("标题排序已更新",true)}})});
+    items.push({label:"置顶优先",help:"打开：置顶的标题始终排在最前面（置顶在收藏前面）。\n关闭：置顶标记保留，但不再靠前，按当前排序方式排。",checked:S.settings.pinFirst,keepOpen:true,fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();refresh()}});
+    items.push({label:"收藏优先",help:"打开：收藏的标题排在普通标题前面（在置顶之后）。\n关闭：收藏星标保留，但不再靠前。",checked:S.settings.favFirst!==false,keepOpen:true,fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();refresh()}});
     items.push({group:"搜索"});
-    items.push({label:"搜索二级标题内容（短语标题/内容）",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();render();dotsMenu()}});
-    items.push({label:"模糊搜索（跳字/拼音容错）",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();render();dotsMenu()}});
+    items.push({label:"搜索二级标题内容（短语标题/内容）",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
+    items.push({label:"模糊搜索（跳字/拼音容错）",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
     items.push({group:"分类与模版"});
     items.push({label:"管理分类（新增/改名/删除/排序）",help:"管理标题分类：新增、改名、删除、调整分类顺序。\n删除分类不会删标题，里面的标题会变成「未分类」。",fn:function(){categoryManageSheet()}});
     items.push({label:"模版（新建/套用/管理）",help:"模版是一套预先排好的短语结构。套用模版可一键生成带全部短语的新标题，再改名、选分类、填内容。\n模版不含照片，随备份一起保存。",fn:function(){templateManageSheet()}});
     items.push({group:"复制"});
-    items.push({label:"一键粘贴（多条累积，粘一次全出来）",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；符号不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。顶部累积条可手动清空。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();render();dotsMenu()}});
-    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",help:"只清空一键粘贴已累积的条数，剪贴板恢复为普通单条复制；不删任何短语和历史。",fn:function(){clearPasteAccum();render()}});
+    items.push({label:"一键粘贴（多条累积，粘一次全出来）",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；符号不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。顶部累积条可手动清空。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
+    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",help:"只清空一键粘贴已累积的条数，剪贴板恢复为普通单条复制；不删任何短语和历史。",fn:function(){clearPasteAccum();refresh()}});
     items.push({group:"展开与收起"});
-    items.push({label:"展开全部",help:"把当前列表的标题全部展开，露出各自的短语。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});render()}});
-    items.push({label:"收起全部",help:"把展开的标题全部收起，只显示标题列表，方便快速找标题。",fn:function(){expanded={};render()}});
+    items.push({label:"展开全部",help:"把当前列表的标题全部展开，露出各自的短语。标题很多时页面会变长。",fn:function(){S.groups.forEach(function(g){expanded[g.id]=true;resetGroupCollapse(g.id)});refresh();showToast("已展开全部标题",true)}});
+    items.push({label:"收起全部",help:"把展开的标题全部收起，只显示标题列表，方便快速找标题。",fn:function(){expanded={};refresh();showToast("已收起全部标题",true)}});
     var _notePhrases=[],_photoPhrases=[];
     S.groups.forEach(function(g){(g.phrases||[]).forEach(function(p){if(p.type==="divider")return;if(p.note)_notePhrases.push(p);if(phrasePhotos(p).length)_photoPhrases.push(p)})});
     var _allNotesOpen=_notePhrases.length>0&&_notePhrases.every(function(p){return noteOpen[p.id]===true});
@@ -2525,25 +2551,27 @@ function dotsMenu(){
     items.push({label:_allNotesOpen?"一键收起所有说明":"一键展开所有说明",help:"点「一键展开所有说明」：展开全部标题，并露出所有短语的说明，不用逐条点短语标题。\n全部说明都展开时这一项变成「一键收起所有说明」，点它只收起说明，标题保持展开。没有说明的短语不受影响。",fn:function(){
       if(_allNotesOpen){_notePhrases.forEach(function(p){delete noteOpen[p.id]})}
       else{S.groups.forEach(function(g){expanded[g.id]=true});_notePhrases.forEach(function(p){noteOpen[p.id]=true})}
-      render()}});
+      refresh();showToast(_allNotesOpen?"已收起所有说明":"已展开所有说明",true)}});
     items.push({label:_allPhotosOpen?"一键收起所有照片":"一键展开所有照片",help:"点「一键展开所有照片」：展开全部标题，并露出所有短语的照片，不用逐条双击短语标题。照片多时页面会变长、加载稍慢。\n全部照片都展开时这一项变成「一键收起所有照片」，点它只收起照片，标题保持展开。没有照片的短语不受影响。",fn:function(){
       if(_allPhotosOpen){_photoPhrases.forEach(function(p){delete photoOpen[p.id]})}
       else{S.groups.forEach(function(g){expanded[g.id]=true});_photoPhrases.forEach(function(p){photoOpen[p.id]=true})}
-      render()}});
-    menuSheet("标题设置",items);
-  }else if(tab==="history"){
-    menuSheet("历史设置",[
+      refresh();showToast(_allPhotosOpen?"已收起所有照片":"已展开所有照片",true)}});
+    return items;
+}
+function historySettingItems(refresh){
+    return [
       {group:"排序与显示"},
-      {label:"按时间排序",help:"最近复制的排在最前面。",checked:S.settings.historySort==="time",fn:function(){S.settings.historySort="time";save();render()}},
-      {label:"按字数排序",help:"按内容字数排列，长内容与短内容分开看。",checked:S.settings.historySort==="len",fn:function(){S.settings.historySort="len";save();render()}},
-      {label:"只看置顶",help:"打开：历史页只显示置顶的历史。\n关闭：显示全部历史。",checked:S.settings.onlyPin,keepOpen:true,fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();render();dotsMenu()}},
+      {label:"按时间排序",help:"最近复制的排在最前面。",checked:S.settings.historySort==="time",fn:function(){S.settings.historySort="time";save();refresh()}},
+      {label:"按字数排序",help:"按内容字数排列，长内容与短内容分开看。",checked:S.settings.historySort==="len",fn:function(){S.settings.historySort="len";save();refresh()}},
+      {label:"只看置顶",help:"打开：历史页只显示置顶的历史。\n关闭：显示全部历史。",checked:S.settings.onlyPin,keepOpen:true,fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();refresh()}},
       {group:"记录"},
-      {label:"暂停记录历史",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();dotsMenu()}},
+      {label:"暂停记录历史",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
-      {label:"删除历史记录时同时清空剪贴板",help:"打开：删除/清除历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();dotsMenu()}},
-      {label:"清空历史（保留置顶）",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();render()})}}
-    ]);
-  }else if(tab==="notes"){
+      {label:"删除历史记录时同时清空剪贴板",help:"打开：删除/清除历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
+      {label:"清空历史（保留置顶）",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();refresh()})}}
+    ];
+}
+function noteSettingItems(refresh){
     var noteSorts=[["manual","手动顺序（长按拖动）","便签按长按拖动排好的顺序显示。置顶组最前、收藏组其次，组内手动顺序优先；不跨组拖，搜索时不拖。"],
       ["updated","按更新时间（新到旧）","最近编辑过的便签排在前面。置顶/收藏仍在前面，组内按更新时间排。"],
       ["created","按创建时间（新到旧）","新建的便签排在前面，编辑不会改变位置。"],
@@ -2553,42 +2581,96 @@ function dotsMenu(){
       {group:"排序方式"}];
     noteSorts.forEach(function(x){
       nitems.push({label:"排序："+x[1],help:x[2]+"\n拖动或上移/下移会自动切回手动顺序。",checked:((S.settings.noteSort||"manual")===x[0]),
-        fn:function(){S.settings.noteSort=x[0];save();render();dotsMenu()}});
+        fn:function(){S.settings.noteSort=x[0];save();refresh()}});
     });
     nitems.push({group:"说明"});
-    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条（置顶/收藏始终排前面）",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按上面选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。",fn:function(){dotsMenu()}});
-    menuSheet("便签设置",nitems);
-  }else{
+    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条（置顶/收藏始终排前面）",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按上面选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。",fn:function(){refresh()}});
+    return nitems;
+}
+function overallSettingItems(refresh){
     var items=[];
-    items.push({group:"复制与提示"});
-    items.push({label:"一键粘贴（复制多条累积，粘一次全出来）",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；嫑酱页的符号/表情不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();dotsMenu()}});
-    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",help:"只清空一键粘贴已累积的条数；不删短语、便签和历史。",fn:function(){clearPasteAccum();dotsMenu()}});
-    items.push({label:"「已复制」提示",help:"打开：点复制后底部显示「✓ 已复制」约 1 秒。\n关闭：复制后不弹提示，复制本身不受影响。",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();dotsMenu()}});
-    items.push({label:"删除历史记录时同时清空剪贴板",help:"打开：删除/清除历史时，系统剪贴板也一并清空。\n关闭：只删历史记录，剪贴板内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();dotsMenu()}});
     items.push({group:"显示与滚动"});
-    items.push({label:"自动滚动",help:"打开：逐条复制到屏幕中间以下时，页面自动下滚一格，下一条正好在手边。\n关闭：复制后页面不动，自己上下滑。",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();dotsMenu()}});
-    items.push({label:"复制最后一条后回顶部",help:"打开：复制完展开列表的最后一条后，自动滚回顶部，方便循环再复制一遍。\n关闭：停在最后一条的位置。列表一屏装得下时不滚动。",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();dotsMenu()}});
+    items.push({label:"自动滚动",help:"打开：逐条复制到屏幕中间以下时，页面自动下滚一格，下一条正好在手边。\n关闭：复制后页面不动，自己上下滑。",checked:S.settings.autoScroll,keepOpen:true,fn:function(){S.settings.autoScroll=!S.settings.autoScroll;save();refresh()}});
+    items.push({label:"复制最后一条后回顶部",help:"打开：复制完展开列表的最后一条后，自动滚回顶部，方便循环再复制一遍。\n关闭：停在最后一条的位置。列表一屏装得下时不滚动。",checked:S.settings.backTopOnLast,keepOpen:true,fn:function(){S.settings.backTopOnLast=!S.settings.backTopOnLast;save();refresh()}});
     items.push({group:"分割线样式"});
     var divLines=[["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]];
-    divLines.forEach(function(x){items.push({label:"分割线线型："+x[1],help:"二级菜单里分割线的线型，改后所有分割线立即按新样式显示。\n分割线可带中间文字，点它不复制文本。",checked:S.settings.divLine===x[0],keepOpen:true,fn:function(){S.settings.divLine=x[0];save();render();dotsMenu()}})});
+    divLines.forEach(function(x){items.push({label:"分割线线型："+x[1],help:"二级菜单里分割线的线型，改后所有分割线立即按新样式显示。\n分割线可带中间文字，点它不复制文本。",checked:S.settings.divLine===x[0],keepOpen:true,fn:function(){S.settings.divLine=x[0];save();refresh()}})});
     var divColors=[["#0e7c86","青绿"],["#8aa0a4","灰"],["#e8a13a","橙"],["#d9534f","红"],["#2f6fb2","蓝"],["#333333","黑"]];
-    divColors.forEach(function(x){items.push({label:"分割线颜色："+x[1],help:"二级菜单里分割线的颜色，改后立即生效。深色模式下也按这个颜色显示。",checked:S.settings.divColor===x[0],keepOpen:true,fn:function(){S.settings.divColor=x[0];save();render();dotsMenu()}})});
+    divColors.forEach(function(x){items.push({label:"分割线颜色："+x[1],help:"二级菜单里分割线的颜色，改后立即生效。深色模式下也按这个颜色显示。",checked:S.settings.divColor===x[0],keepOpen:true,fn:function(){S.settings.divColor=x[0];save();refresh()}})});
     var divWidths=[[1,"细"],[2,"中"],[4,"粗"]];
-    divWidths.forEach(function(x){items.push({label:"分割线粗细："+x[1],help:"二级菜单里分割线的粗细，改后立即生效。",checked:S.settings.divWidth===x[0],keepOpen:true,fn:function(){S.settings.divWidth=x[0];save();render();dotsMenu()}})});
+    divWidths.forEach(function(x){items.push({label:"分割线粗细："+x[1],help:"二级菜单里分割线的粗细，改后立即生效。",checked:S.settings.divWidth===x[0],keepOpen:true,fn:function(){S.settings.divWidth=x[0];save();refresh()}})});
     items.push({group:"数据备份"});
     items.push({label:"导出备份（保存到文件）",help:"把标题、分类、模版、短语、说明、照片、便签、历史和设置导出成一个备份文件，自己选保存位置。\n可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。换手机/卸载前先导出。",fn:function(){exportBackup()}});
     items.push({label:"导入备份（合并或覆盖）",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
     items.push({group:"关于与版本"});
-    items.push({label:"自动检测更新",help:"打开：每次打开 App 都查 GitHub 最新版（回前台也复查，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();dotsMenu()}});
+    items.push({label:"自动检测更新",help:"打开：每次打开 App 都查 GitHub 最新版（回前台也复查，网络失败静默不打扰），有新版会提示，可自动下载、下载完弹系统安装确认，点确认即可覆盖安装、数据保留。\n关闭：不再自动检测，想更新时点下面「手动更新」去 GitHub 下载。",checked:S.settings.autoUpdateCheck!==false,keepOpen:true,fn:function(){S.settings.autoUpdateCheck=!(S.settings.autoUpdateCheck!==false);save();refresh()}});
     items.push({label:"检查更新",help:"立即查 GitHub 最新版，不等自动检测。\n结果会明确提示：已是最新版、发现新版本（可自动下载或手动更新）、或检查失败的原因。\n当前版本 "+APP_VERSION+"（正式版）。",fn:function(){checkUpdateNow()}});
     items.push({label:"手动更新（打开 GitHub 下载）",help:"跳转 GitHub Releases 页面（github.com/bckongchengxiu/quick-phrases/releases），自己选最新版 APK 下载安装。\n当前版本 "+APP_VERSION+"（正式版）。覆盖安装同签名版本数据不丢；卸载会清除本地数据，卸载前先导出备份。",fn:function(){openUpdatePage()}});
     items.push({label:"查看最近更新（"+APP_VERSION+"）",help:"查看当前版本改了什么。换新版本后首次打开也会自动弹这个说明。",fn:function(){showUpdateNotesSheet()}});
     items.push({label:"历史更新版本信息",help:"从新到旧查看每个版本的功能变化记录。",fn:function(){showVersionHistorySheet()}});
-    menuSheet("整体设置",items);
-  }
+    return items;
 }
+
+function symbolSettingItems(refresh){
+    var items=[];
+    items.push({group:"复制与提示"});
+    items.push({label:"一键粘贴（复制多条累积，粘一次全出来）",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；嫑酱页的符号/表情不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
+    if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",help:"只清空一键粘贴已累积的条数；不删短语、便签和历史。",fn:function(){clearPasteAccum();refresh()}});
+    items.push({label:"「已复制」提示",help:"打开：点复制后底部显示「✓ 已复制」约 1 秒。\n关闭：复制后不弹提示，复制本身不受影响。",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();refresh()}});
+    return items;
+}
+/* ---------- 第五页「我的」：全部设置按页分类 ---------- */
+var mineOpen={groups:true}; /* 分类展开状态（本次会话），默认展开标题设置 */
+var mineSections=[];
+function refreshMine(){render()} /* render 在「我的」页保留滚动位置 */
+function renderMine(){
+  mineSections=[
+    {key:"groups",title:"标题设置",desc:"排序与优先 · 搜索 · 分类与模版 · 展开收起",items:groupSettingItems(refreshMine)},
+    {key:"history",title:"历史设置",desc:"排序与显示 · 记录 · 清理",items:historySettingItems(refreshMine)},
+    {key:"notes",title:"便签设置",desc:"新建便签 · 排序方式",items:noteSettingItems(refreshMine)},
+    {key:"symbols",title:"嫑酱设置",desc:"一键粘贴 · 已复制提示",items:symbolSettingItems(refreshMine)},
+    {key:"overall",title:"整体设置",desc:"显示滚动 · 分割线 · 备份 · 安全 · 版本",items:overallSettingItems(refreshMine)}
+  ];
+  var phraseCount=0;
+  (S.groups||[]).forEach(function(g){phraseCount+=(g.phrases||[]).filter(function(x){return x.type!=="divider"}).length});
+  var h='<div class="card mineHero"><div class="mineAvatar">快</div><div>'
+    +'<div class="mineHeroName">快捷短语</div>'
+    +'<div class="mineHeroSub">版本 '+APP_VERSION+'（正式版）· 标题 '+(S.groups?S.groups.length:0)+' 个 · 短语 '+phraseCount+' 条 · 便签 '+(S.notes?S.notes.length:0)+' 条<br>数据只存在本机，卸载会清除，卸载前先导出备份</div>'
+    +"</div></div>";
+  h+='<div class="mineHint">全部设置都在这里，按页分类。点分类标题展开/收起；单击设置项直接操作，长按任意一项查看使用说明。</div>';
+  mineSections.forEach(function(sec,si){
+    var open=!!mineOpen[sec.key];
+    h+='<div class="card setCard"><button class="setCardHead" data-mine-head="'+sec.key+'">'
+      +esc(sec.title)+'<span class="setDesc">'+esc(sec.desc)+'</span><span class="chev">'+(open?"▾":"▸")+"</span></button>";
+    if(open){
+      sec.items.forEach(function(it,i){
+        if(it.group){h+='<div class="miGroup">'+esc(it.group)+"</div>";return}
+        h+='<button class="mi'+(it.danger?" danger":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'">'
+          +esc(it.label)+(it.checked?'<span class="chk">✓</span>':"")+"</button>";
+      });
+    }
+    h+="</div>";
+  });
+  return h;
+}
+function bindMine(){
+  document.querySelectorAll("[data-mine-head]").forEach(function(b){
+    b.onclick=function(){
+      if(Date.now()<menuGuardUntil)return;
+      var k=b.dataset.mineHead;mineOpen[k]=!mineOpen[k];render();
+    };
+  });
+  document.querySelectorAll("[data-mine-sec]").forEach(function(b){
+    var sec=mineSections[+b.dataset.mineSec];if(!sec)return;
+    var it=sec.items[+b.dataset.mineIdx];if(!it)return;
+    bindSettingButton(b,it,function(){it.fn()},function(){
+      settingHelpSheet(sec.title,sec.items,{backFn:closeSheet},it);
+    });
+  });
+}
+
 /* ---------- 长短语标题/长内容走动显示 ----------
    单行溢出才走动：开头停顿 2 秒 -> 横向走动到末尾 -> 停顿 2 秒 -> 回到开头循环。
    只变换内层文字，不影响点击复制、分区长按与拖动排序；离屏/切后台暂停。 */
@@ -2643,15 +2725,19 @@ document.addEventListener("visibilitychange",function(){
   });
 });
 /* ---------- render & events ---------- */
-var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签"};
-var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号、表情或分类名",notes:"搜索便签标题或正文"};
+var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签",mine:"我的"};
+var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号、表情或分类名",notes:"搜索便签标题或正文",mine:""};
 function render(){
   $("pageTitle").textContent=TITLES[tab];
   $("help").textContent=HELP[tab];
   $("search").placeholder=PLACE[tab];
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
-  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():renderSymbols();
-  if(tab==="symbols")bindSymbols(); $("fab").style.display=tab==="history"?"":"none";
+  var _mineScrollY=tab==="mine"?window.scrollY:0;
+  $("searchbar").style.display=tab==="mine"?"none":"";
+  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():tab==="mine"?renderMine():renderSymbols();
+  if(tab==="symbols")bindSymbols();
+  if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
+  $("fab").style.display=tab==="history"?"":"none";
   $("topAddBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
   $("histClear").style.display=tab==="history"?"":"none";
   $("histUndo").style.display=tab==="history"?"":"none";
@@ -2680,7 +2766,6 @@ document.querySelectorAll("nav button").forEach(function(b){
   b.onclick=function(){tab=b.dataset.tab;query="";$("search").value="";window.scrollTo(0,0);render()};
 });
 $("helpBtn").onclick=function(){$("help").classList.toggle("open")};
-$("dotsBtn").onclick=dotsMenu;
 $("search").addEventListener("input",function(){query=this.value.trim();render()});
 $("searchClear").onclick=function(){query="";$("search").value="";render()};
 $("fab").onclick=function(){
@@ -3024,7 +3109,7 @@ function persistOrder(container,item){
 })();
 
 /* ---------- 安全锁屏（数字密码 / 指纹解锁） ----------
-   设置入口：嫑酱页 ⋮ 整体设置「安全锁屏」。
+   设置入口：「我的」页整体设置「安全锁屏」。
    密码只存加盐迭代 SHA-256 哈希（独立 localStorage 键，不进备份、不存明文）；
    修改/关闭/指纹开关需先验证原密码；忘记密码无找回，只能清除应用数据。
    打开 App 先锁屏；切后台回来按设置立即或 1 分钟后重新锁定
