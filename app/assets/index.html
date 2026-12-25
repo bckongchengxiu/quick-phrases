@@ -29,6 +29,21 @@ header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;pa
 h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
 .hbtn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
 .hbtn.addBtn{font-weight:700;background:rgba(255,255,255,.34);white-space:nowrap}
+.hbtn.editBtn{white-space:nowrap}
+.hbtn.editBtn.on{background:#fff;color:var(--pri);font-weight:750}
+body.multi-edit{padding-bottom:300px}
+.selCheck{flex:none;width:26px;height:26px;margin-right:10px;border:2px solid var(--line2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;background:var(--card)}
+.selCheck.on{background:var(--pri-grad);border-color:transparent}
+.card.selOn{outline:2px solid var(--pri2);outline-offset:-2px;background:var(--soft2)}
+#selBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:22;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(11,90,100,.22);padding:10px;display:none}
+#selBar.open{display:block}
+.selBarTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.selCount{flex:1;font-size:14.5px;font-weight:700;color:var(--ink)}
+.selBtns{display:flex;flex-wrap:wrap;gap:7px}
+.selBtns button{flex:1 1 21%;border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:999px;padding:9px 4px;font-size:14px;font-weight:650;white-space:nowrap}
+.selBtns button.pri{background:var(--pri-grad);color:#fff;border-color:transparent}
+.selBtns button.danger{color:var(--danger);border-color:#efc4c2}
+.selBtns button:disabled{opacity:.38}
 .dots{background:none;border:0;color:#fff;font-size:22px;padding:2px 8px;line-height:1}
 #help{display:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;line-height:1.65}
 #help.open{display:block}
@@ -329,6 +344,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
   <div class="hrow">
     <h1 id="pageTitle">标题</h1>
     <button class="hbtn addBtn" id="topAddBtn">＋添加</button>
+    <button class="hbtn editBtn" id="topEditBtn" style="display:none">编辑</button>
     <button class="hbtn" id="helpBtn">说明</button>
   </div>
   <div id="help"></div>
@@ -340,6 +356,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <main id="main"></main>
 <button id="toTop" aria-label="回到最顶">↑</button>
 <div id="fabRow"><button class="histFab" id="histUndo" style="display:none">撤销</button><button class="histFab danger" id="histClear" style="display:none">清除</button><button id="fab">＋添加</button></div>
+<div id="selBar"></div>
 <nav>
   <button data-tab="groups" class="on">标题</button>
   <button data-tab="history">历史</button>
@@ -388,18 +405,19 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.14"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=55; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.15"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=56; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "「我的」页参考空间版重排：顶部数量概览（标题/历史/便签/模版）点一下跳到对应页",
-  "设置改分类切换：标题页、历史页、便签页、通用复制、数据与安全、关于，点分类只显示这一类，不再六张卡堆一起",
-  "每项设置带小字说明，一眼看懂干什么；长按看详细使用说明不变",
-  "展开/收起类设置点后自动回标题页看效果，清空历史后自动回历史页；设置项一个不少、勾选状态不变",
-  "App 图标换成 Muse 自己的样子：奶油色小伙伴抱着剪贴板，青绿底",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.13、数据不丢"
+  "标题页、便签页顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式",
+  "编辑模式下点选标题/便签（前面出现圆圈勾选），可全选、反选，底部显示已选数量",
+  "选好后可批量复制、置顶/取消置顶、收藏/取消收藏、睁眼/闭眼、删除（删除前确认）；标题还可批量移动分类",
+  "批量复制：标题复制标题名和下面短语（短语标题：内容），便签复制标题和正文，多条之间空行隔开",
+  "点顶部「完成」、底部「完成」、切换页面或按返回键退出编辑，恢复正常点按；编辑时不展开、不打开、不拖动，避免误触",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.14、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.15","标题页、便签页编辑多选：顶部「＋添加」和「说明」中间新增「编辑」按钮，点它进入多选模式，标题/便签前面出现圆圈勾选，点选多条（编辑时点卡片只勾选、不展开/不打开/不拖动/不触发眼睛和 ⋮），底部操作条显示已选数量，可全选/反选（按当前搜索/分类下看得见的条目）、批量复制（标题复制标题名+下面短语「短语标题：内容」，便签复制标题+正文，多条空行隔开，记入历史）、批量置顶/取消置顶、收藏/取消收藏、睁眼/闭眼（菜单二选一）、批量删除（先确认、写明数量），标题还可批量移动分类（含未分类和新增分类并移入）。点顶部「完成」/底部「完成」/切换页面/返回键退出编辑恢复正常"],
   ["0.0.14","「我的」页参考空间版重排、更好找：顶部数量概览（标题/历史/便签/模版个数）点一下跳到对应页（模版打开模版管理）；全部设置改分类切换——标题页（排序与优先/搜索/分类与模版/展开与收起/分割线样式）、历史页（排序与显示/记录/清理）、便签页（新建/排序方式）、通用复制（一键粘贴/已复制提示/自动滚动/复制最后一条回顶部）、数据与安全（一键全部睁眼/闭眼、导出备份、导入备份、安全锁屏）、关于（使用说明书、自动检测更新、检查更新、手动更新、最近更新、历史版本信息），点分类只显示这一类、当前分类打勾高亮，不再六张折叠卡堆一起找。每项设置带小字说明，长按看详细使用说明和当前状态不变。展开/收起全部、一键展开所有说明/照片点后自动回标题页看效果，清空历史确认后自动回历史页，切页自动回顶部。设置项一个不少、功能/勾选状态/持久化与备份格式不变"],
   ["0.0.13","导入同标题替换选择：合并导入时遇到和自己同标题的内容，导入前先列出同标题数量（标题几个、便签几条，内容完全相同的重复不算），有多条同名逐条确认选择，也可一键「全部同上」统一选择——按备份内容替换我的（整条换成备份的短语/说明/照片/分类，位置不变）、保留我的合并（标题短语并进来去重；便签保留我的、备份另存一条并标「（导入）」）、跳过同标题（不导入这条，其他内容照常合并）。默认保留我的合并，和以前一样安全。眼睛隐私规则保持：我的或备份任一为闭眼，替换或合并后都保持闭眼，替换不会把闭眼隐私睁开。覆盖导入、加密备份解密后合并、设置不覆盖等原有规则不变"],
   ["0.0.12","标题卡片改两排布局：第一排只显示标题（长标题占满整行、不再被眼睛/分类/条数挤成多排）；第二排依次小眼睛、置顶/收藏、分类、条数、展开箭头、⋮（搜索时定位 📍 在条数后）；第二排排列不开时自动逐级缩小（图标/字号/间距变小，分类名最后省略）。第一排标题单行显示、显示不开时左右滚动（停顿 2 秒走动到末尾、停顿 2 秒回开头循环，与短语标题一致，不溢出不走动）。便签卡片同样优化：第一排只显示标题（显示不开同样左右滚动），第二排依次小眼睛、置顶/收藏、字数/时间/语法图片标记、⋮，正文预览在下面。点标题展开、点眼睛切换、长按拖动、⋮ 菜单等操作不变"],
@@ -500,6 +518,7 @@ function normalizeNotes(){
 normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
 var tab="groups", query="", expanded={}, symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
+var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：all=全部，none=未分类，其余为分类 id；搜索时跨全部分类 */
 var noteOpen={}; /* 说明展开状态（本次会话），默认收起：===true 才展开 */
 var photoOpen={}; /* 照片展开状态（本次会话），默认收起：===true 才展开 */
@@ -508,9 +527,9 @@ function resetGroupCollapse(gid){
   g.phrases.forEach(function(p){delete noteOpen[p.id];delete photoOpen[p.id]});
 }
 var HELP={
- groups:"每个标题第二排有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼标题照常使用，只在「只导出睁眼」分享时不带出去；「我的」→「数据与安全」可一键全部睁眼/闭眼。点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」→「标题页」里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」→「标题页」可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」→「标题页」→「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「说明」左边的「＋添加」新建标题，有标题展开时点它会自动收起展开项。",
+ groups:"每个标题第二排有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼标题照常使用，只在「只导出睁眼」分享时不带出去；「我的」→「数据与安全」可一键全部睁眼/闭眼。点标题展开二级菜单；点短语只复制内容（不复制短语标题）。二级菜单里可添加分割线（可带中间文字），样式在「我的」→「标题页」里改。短语可加说明（⋮ 菜单或新增表单里添加，显示在内容下面小字、不参与复制），单击短语标题展开/收起说明；短语可加多张照片（新增表单或 ⋮ 菜单上传，可多选，不参与复制），有照片时双击短语标题展开/收起照片，点缩略图看大图；「管理照片」里长按照片可拖动换位置，大图长按可保存到相册或编辑（旋转/翻转/裁剪）。点开标题后说明和照片默认收起，只显示小标记。同一条短语分区域长按：长按左侧短语标题拖动整条换位置，长按右侧内容（或说明）弹出复制/编辑等菜单（无移动项），长按展开的照片拖动换图片位置；长按标题或分割线拖动排序。点文本后面的 ⋮ 可向上/向下插入单条标题、短语或分割线，分割线 ⋮ 还可复制一条相同分割线，也可修改、置顶或删除。短语标题或内容过长时单行显示，先停顿 2 秒再横向走动到末尾、停顿 2 秒后回到开头循环；照片和说明展开时在同一行显示（照片在左、说明在右，与短语标题左对齐，短语标题/内容一行、照片/说明一行，共 2 行），照片只用数字标记张数；说明可多行编辑、按照片高度范围换行显示。标题可自定义分类：顶部横向条点分类只看该类（全部/各分类/未分类，带计数），点「＋分类」新增/改名/删除/上移下移排序分类；添加标题时可选分类，标题 ⋮ 里可「移动到分类」；删除分类不删标题（变未分类）。搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如打 zs 找张三）；「我的」→「标题页」可勾选模糊搜索（跳字匹配），也可勾选「搜索二级标题内容」，打开后同时匹配短语标题和短语内容；搜到的标题后面点 📍 可退出搜索并居中滑到该条。短语 ⋮ 里可收藏，收藏的排在最前。模版：「我的」→「标题页」→「模版」可新建/编辑/删除模版、套用模版一键生成带全部短语的新标题（可改名选分类），标题 ⋮「套用此模版」可复制整条结构（只留左边短语标题，标题/内容/说明/照片清空自己填）。一键粘贴：「我的」页打开后，连续复制的短语逐条累积、换行拼接，粘贴一次同时粘出多条（符号不累积），顶部累积条可清空，关开关自动清空。展开的二级菜单底部点「＋ 新增快捷短语」添加短语；长按外层标题行拖动换标题位置。顶部「＋添加」新建标题（有标题展开时点它会自动收起展开项）；中间「编辑」进入多选：点选/全选/反选标题，底部可批量复制、置顶、收藏、睁眼/闭眼、移动分类、删除，点「完成」退出。",
  history:"这里保存复制过的内容，点一条即可再复制。底部「清除」点一下直接静默清历史（不弹确认窗也不弹提示），清错了点「撤销」恢复（条目 ⋮ 删除单条不可撤销，退出 App 后撤销也失效）；排序、只看置顶、暂停记录等在「我的」→「历史页」里。",
- notes:"每条便签前面有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼便签照常使用，只在「只导出睁眼」分享时不带出去；「我的」→「数据与安全」可一键全部睁眼/闭眼。便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；「我的」→「便签页」可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜。便签、图片、手绘和语法保存在本地并包含在备份里。",
+ notes:"每条便签前面有小眼睛：点切换睁眼/闭眼（默认睁眼），闭眼便签照常使用，只在「只导出睁眼」分享时不带出去；「我的」→「数据与安全」可一键全部睁眼/闭眼。便签用于储存长文本：点顶部「＋添加」新建便签，填标题和正文（正文可写很长，标题可空、会自动取正文第一行）；点一条便签打开查看/编辑，编辑时显示字数，点空白处或返回会自动保存已填内容。正文工具：手绘（选笔色粗细、橡皮、清空，保存为图片附在便签）、添加图片（相册多选、压缩保存、点缩略图看大图、✕ 删除）、设置语法（纯文本/Markdown 可点预览渲染/代码等宽字体，随便签保存）、转化编码（先选中一段或不选为全文，Base64/URL/Unicode/UTF-8/GBK/大小写互转，结果可替换正文或复制）。长按便签可拖动排序、松手保存顺序（置顶组在最前、收藏组其次，组内按拖动的手动顺序，搜索时不拖动）；「我的」→「便签页」可选排序方式（手动顺序/更新时间/创建时间/标题，置顶收藏始终排前面、组内按所选方式排，拖动会自动切回手动顺序）；点 ⋮ 可打开、复制全文、置顶、收藏、上移/下移或删除。顶部搜索可按标题或正文搜；顶部中间「编辑」进入多选：点选/全选/反选便签，底部可批量复制、置顶、收藏、睁眼/闭眼、删除，点「完成」退出。便签、图片、手绘和语法保存在本地并包含在备份里。",
  mine:"顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页、历史页、便签页、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明。分享不想带隐私：先在「数据与安全」一键全部闭眼、再逐个睁眼要分享的，再选「只导出睁眼」。单击设置项直接操作，长按任意一项看使用说明；展开类设置点后回标题页、清空历史后回历史页。设置改动立即保存，重启和覆盖安装保留。数据只存在本机，卸载会清除，卸载/换手机前先在「数据与安全」全部导出备份。",
  symbols:"符号页上方两个下拉菜单：左边符号菜单选符号分类（符号已去掉显示不出来的罕见符号），右边表情菜单选表情分类（日式汉字/国旗/动物/笑脸等 emoji 与颜文字）；也可搜索符号、表情或分类名。每类先显示一部分，点「展开全部」看全。点击任意符号或表情即可复制，并记入历史。全部设置在「我的」页（标题页/历史页/便签页/通用复制/数据与安全/关于分类切换，长按任意一项可看使用说明）。安全锁屏在「我的」→「数据与安全」里开启：数字密码或指纹解锁，忘记密码无法找回、只能清除应用数据，开启前先导出备份。打开 App 会自动检测 GitHub 最新版（「我的」→「关于」可关），有新版提示后可自动下载安装，也可点手动更新跳转 GitHub 页面自己下载。"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -713,6 +732,7 @@ window.__onBack=function(){
   if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return true}
   if($("photoViewer").classList.contains("open")){closePhotoViewer();return true}
   if(sheetOpen){dismissSheet();return true}
+  if(multiEdit){multiEdit=null;render();return true}
   if(tab!=="groups"){tab="groups";window.scrollTo(0,0);render();return true}
   var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
   if(hasExpanded){expanded={};render();return true}
@@ -1431,14 +1451,18 @@ function setAllEyes(closed,refresh){
     showToast(closed?("已全部闭眼：标题 "+c.g+" 个、便签 "+c.n+" 条"):("已全部睁眼：标题 "+c.g+" 个、便签 "+c.n+" 条"),true);
   },closed?"全部闭眼":"全部睁眼");
 }
-function renderGroups(){
+function visibleGroups(){
   /* 搜索跨全部分类；无搜索词时按当前分类筛选 */
-  var list=sortedGroups().filter(function(g){
+  return sortedGroups().filter(function(g){
     if(query)return groupMatches(g,query);
     if(catFilter==="all")return true;
     if(catFilter==="none")return !g.catId;
     return g.catId===catFilter;
   });
+}
+function renderGroups(){
+  var list=visibleGroups();
+  var editing=multiEdit&&multiEdit.kind==="groups";
   var h=catBarHTML();
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
@@ -1449,17 +1473,17 @@ function renderGroups(){
     return h+'<div class="empty">'+emptyMsg+"</div>";
   }
   list.forEach(function(g){
-    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+'" data-gid="'+g.id+'">';
+    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+'" data-gid="'+g.id+'">';
     /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、分类、条数、（定位）、展开箭头、⋮ */
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
-      +'<div class="gTitleRow"><div class="gname"><span class="marquee"><span class="marqueeInner">'+esc(g.name)+'</span></span></div></div>'
+      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname"><span class="marquee"><span class="marqueeInner">'+esc(g.name)+'</span></span></div></div>'
       +'<div class="gMetaRow">'+eyeIconHTML(g)+(g.pin?'<span class="pin">📌</span>':"")+(g.fav?'<span class="fav">⭐</span>':"")
       +(g.catId&&findCategory(g.catId)?'<span class="catTag">'+esc(findCategory(g.catId).name)+'</span>':"")
       +'<span class="count">'+g.phrases.filter(function(p){return p.type!=="divider"}).length+' 条</span>'
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
       +'<span class="gMetaSpacer"></span><span class="gChev">'+(expanded[g.id]?"▾":"▸")+'</span>'
       +'<button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div></div>';
-    if(expanded[g.id]){
+    if(expanded[g.id]&&!editing){
       h+='<div class="phrases" data-phrases="'+g.id+'">';
       (g.exactOrder?g.phrases.slice():g.phrases.slice().sort(function(a,b){return ((b.fav&&b.type!=="divider")?1:0)-((a.fav&&a.type!=="divider")?1:0)})).forEach(function(p){
         if(p.type==="divider"){
@@ -2563,6 +2587,7 @@ function sortedNotes(){
 }
 function renderNotes(){
   var list=sortedNotes();
+  var editing=multiEdit&&multiEdit.kind==="notes";
   if(!list.length){
     return '<div class="empty">'+(query?"没有搜到便签<br>换个关键词或清空搜索试试":"还没有便签<br>点顶部「＋添加」新建一条，储存长文本")+'</div>';
   }
@@ -2570,8 +2595,8 @@ function renderNotes(){
   list.forEach(function(n){
     var body=String(n.body||"");
     /* 两排：第一排只显示标题；第二排依次眼睛、置顶/收藏、字数/时间/标记、⋮，正文预览在下面 */
-    h+='<div class="card noteCard'+(n.eyeClosed?" eyeClosed":"")+'" data-act="openNote" data-id="'+n.id+'" data-ngroup="'+noteGroupKey(n)+'">'
-      +'<div class="noteHead"><div class="noteTitleRow"><div class="noteTitle"><span class="marquee"><span class="marqueeInner">'+esc(noteTitle(n))+'</span></span></div></div>'
+    h+='<div class="card noteCard'+(n.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[n.id]?" selOn":"")+'" data-act="openNote" data-id="'+n.id+'" data-ngroup="'+noteGroupKey(n)+'">'
+      +'<div class="noteHead"><div class="noteTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[n.id]):"")+'<div class="noteTitle"><span class="marquee"><span class="marqueeInner">'+esc(noteTitle(n))+'</span></span></div></div>'
       +'<div class="noteMetaRow">'+eyeIconHTML(n,"noteEyeToggle",n.id)+(n.pin?'<span class="pin">📌</span>':"")+(n.fav?'<span class="fav">⭐</span>':"")
       +'<span class="noteMetaText">'+body.length+' 字 · '+fmtTime(n.updated||n.created)+'</span>'
       +(n.syntax==="markdown"?'<span class="noteBadge">Markdown</span>':n.syntax==="code"?'<span class="noteBadge">代码</span>':"")
@@ -3018,6 +3043,7 @@ var MANUAL=[
   ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","顶部横条按分类筛选（全部/各分类/未分类），点「＋分类」自定义分类，删分类不删标题。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次（可在「我的」开关）。"],
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在「我的」→「标题页」改。模版在「我的」→「标题页」：套用模版一键生成新标题；标题 ⋮「套用此模版」只留短语标题和分割线、其余清空自己填。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["编辑多选","顶部中间「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
@@ -3027,6 +3053,7 @@ var MANUAL=[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
   ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；「我的」→「数据与安全」可一键全部睁眼/全部闭眼（标题和便签一起，带确认）。"],
   ["正文工具","手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、点大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（选中或全文做 Base64/URL/Unicode/UTF-8/GBK/大小写，结果可替换或复制）。"],
+  ["编辑多选","顶部中间「编辑」进入多选：点选便签，底部可全选/反选、批量复制（标题+正文）、置顶/收藏、睁眼/闭眼、删除（先确认）。编辑时点卡片只勾选不打开，点「完成」退出。"],
   ["排序与菜单","长按便签拖动换位置（置顶组最前、收藏其次、组内手动顺序）；「我的」→「便签页」可选排序方式。⋮ 可打开、复制全文、置顶、收藏、上下移、删除。"] ]},
  {key:"symbols",title:"嫑酱页说明书",desc:"符号和表情，点一下复制",paras:[
   ["这页干什么","上方两个下拉菜单：左边符号菜单选符号分类，右边表情菜单选表情分类（颜文字、日式汉字、国旗、动物、笑脸等）。下拉是单项选择，选一类只显示那一类、当前选中打勾。"],
@@ -3190,6 +3217,156 @@ document.addEventListener("visibilitychange",function(){
     if(document.hidden||box._marqueeVisible===false)a.pause();else a.play();
   });
 });
+
+/* ---------- 编辑多选（标题页 / 便签页） ---------- */
+function selCheckHTML(on){return '<span class="selCheck'+(on?" on":"")+'">'+(on?"✓":"")+"</span>"}
+function multiVisibleItems(){
+  if(!multiEdit)return[];
+  return multiEdit.kind==="groups"?visibleGroups():sortedNotes();
+}
+function multiSelectedItems(){
+  if(!multiEdit)return[];
+  var pool=multiEdit.kind==="groups"?S.groups:(S.notes||[]);
+  return pool.filter(function(x){return multiEdit.selected[x.id]});
+}
+function pruneMultiSelection(){
+  if(!multiEdit)return;
+  var pool=multiEdit.kind==="groups"?S.groups:(S.notes||[]),have={};
+  pool.forEach(function(x){have[x.id]=1});
+  Object.keys(multiEdit.selected).forEach(function(id){if(!have[id])delete multiEdit.selected[id]});
+}
+function enterMultiEdit(kind){
+  multiEdit={kind:kind,selected:{}};
+  if(kind==="groups")expanded={};
+  render();
+  showToast(kind==="groups"?"编辑模式：点选标题，可全选后批量操作":"编辑模式：点选便签，可全选后批量操作",true);
+}
+function exitMultiEdit(){multiEdit=null;render()}
+function toggleMultiSelect(id){
+  if(!multiEdit)return;
+  if(multiEdit.selected[id])delete multiEdit.selected[id];else multiEdit.selected[id]=1;
+  render();
+}
+function multiNeedSel(){
+  var items=multiSelectedItems();
+  if(!items.length){showToast(multiEdit&&multiEdit.kind==="notes"?"先点选几条便签":"先点选几个标题",true);return null}
+  return items;
+}
+function batchCopyText(items){
+  if(multiEdit.kind==="notes"){
+    return items.map(function(n){
+      var b=String(n.body||"");
+      if(n.title&&n.title.trim())return b?(n.title.trim()+"\n"+b):n.title.trim();
+      return b||noteTitle(n);
+    }).join("\n\n");
+  }
+  return items.map(function(g){
+    var lines=[g.name];
+    (g.phrases||[]).forEach(function(p){
+      if(p.type==="divider"){if(p.label)lines.push("—— "+p.label+" ——");return}
+      var text=String(p.text||"");
+      if(p.title&&text)lines.push(p.title+"："+text);
+      else if(text)lines.push(text);
+      else if(p.title)lines.push(p.title+"：");
+    });
+    return lines.join("\n");
+  }).join("\n\n");
+}
+function batchCopy(){
+  var items=multiNeedSel();if(!items)return;
+  var text=batchCopyText(items);
+  if(!text.trim()){showToast("选中的内容是空的，没有可复制的",true);return}
+  writeClipboard(text);addHistory(text);
+  showToast("✓ 已复制 "+items.length+(multiEdit.kind==="notes"?" 条便签":" 个标题"),true);
+}
+function batchToggleFlag(flag,label){
+  var items=multiNeedSel();if(!items)return;
+  var allOn=items.every(function(x){return !!x[flag]});
+  items.forEach(function(x){x[flag]=!allOn;if(multiEdit.kind==="notes")x.order=-Date.now()});
+  if(multiEdit.kind==="groups")S.settings.exactOrder=false;
+  save();render();
+  showToast((allOn?"已取消":"已")+label+" "+items.length+(multiEdit.kind==="notes"?" 条便签":" 个标题"),true);
+}
+function batchEyeSheet(){
+  var items=multiNeedSel();if(!items)return;
+  var unit=multiEdit.kind==="notes"?"条便签":"个标题";
+  menuSheet("眼睛 · 已选 "+items.length+" "+unit,[
+    {label:"👁 全部睁眼（分享导出时包含）",fn:function(){
+      items.forEach(function(x){delete x.eyeClosed});save();render();
+      showToast("已全部睁眼 "+items.length+" "+unit,true)}},
+    {label:"🙈 全部闭眼（分享导出时不带）",fn:function(){
+      items.forEach(function(x){x.eyeClosed=true});save();render();
+      showToast("已全部闭眼 "+items.length+" "+unit,true)}}
+  ]);
+}
+function batchCategorySheet(){
+  var items=multiNeedSel();if(!items||multiEdit.kind!=="groups")return;
+  function applyCat(catId,label){
+    items.forEach(function(g){if(catId)g.catId=catId;else delete g.catId});
+    save();render();showToast("已把 "+items.length+" 个标题移到"+label,true);
+  }
+  var menu=[{label:"未分类",fn:function(){applyCat("","未分类")}}];
+  S.categories.forEach(function(c){
+    menu.push({label:c.name,fn:function(){applyCat(c.id,"分类「"+c.name+"」")}});
+  });
+  menu.push({label:"＋ 新增分类并移入",fn:function(){
+    categorySheet(null,function(nc){applyCat(nc.id,"分类「"+nc.name+"」")});
+  }});
+  menuSheet("移动分类 · 已选 "+items.length+" 个标题",menu);
+}
+function batchDelete(){
+  var items=multiNeedSel();if(!items)return;
+  var isNotes=multiEdit.kind==="notes";
+  var names=items.slice(0,3).map(function(x){return isNotes?noteTitle(x):x.name}).join("、");
+  var msg="删除选中的 "+items.length+(isNotes?" 条便签":" 个标题及其全部短语")+"？\n"+names+(items.length>3?" 等":"")+"\n删了不能恢复。";
+  confirmSheet(msg,function(){
+    var ids={};items.forEach(function(x){ids[x.id]=1});
+    if(isNotes)S.notes=(S.notes||[]).filter(function(n){return !ids[n.id]});
+    else{S.groups=S.groups.filter(function(g){return !ids[g.id]});items.forEach(function(g){delete expanded[g.id]})}
+    multiEdit.selected={};
+    save();render();
+    showToast("已删除 "+items.length+(isNotes?" 条便签":" 个标题"),true);
+  });
+}
+function renderMultiBar(){
+  var bar=$("selBar"),btn=$("topEditBtn");
+  var showBtn=(tab==="groups"||tab==="notes");
+  btn.style.display=showBtn?"":"none";
+  var active=!!(multiEdit&&multiEdit.kind===tab);
+  btn.textContent=active?"完成":"编辑";
+  btn.classList.toggle("on",active);
+  document.body.classList.toggle("multi-edit",active);
+  if(!active){bar.className="";bar.innerHTML="";return}
+  pruneMultiSelection();
+  var visible=multiVisibleItems(),sel=multiSelectedItems();
+  var unit=multiEdit.kind==="notes"?"条便签":"个标题";
+  var dis=sel.length?"":" disabled";
+  bar.className="open";
+  bar.innerHTML='<div class="selBarTop"><div class="selCount">已选 '+sel.length+" / 当前 "+visible.length+" "+unit+'</div></div>'
+    +'<div class="selBtns">'
+    +'<button data-sel="all">全选</button><button data-sel="invert">反选</button>'
+    +'<button data-sel="copy" class="pri"'+dis+'>复制</button>'
+    +'<button data-sel="pin"'+dis+'>置顶</button><button data-sel="fav"'+dis+'>收藏</button>'
+    +'<button data-sel="eye"'+dis+'>眼睛</button>'
+    +(multiEdit.kind==="groups"?'<button data-sel="cat"'+dis+'>分类</button>':"")
+    +'<button data-sel="del" class="danger"'+dis+'>删除</button>'
+    +'<button data-sel="done">完成</button></div>';
+  bar.querySelectorAll("[data-sel]").forEach(function(b){
+    b.onclick=function(){
+      var a=b.dataset.sel;
+      if(a==="all"){visible.forEach(function(x){multiEdit.selected[x.id]=1});render()}
+      else if(a==="invert"){visible.forEach(function(x){
+        if(multiEdit.selected[x.id])delete multiEdit.selected[x.id];else multiEdit.selected[x.id]=1});render()}
+      else if(a==="copy")batchCopy();
+      else if(a==="pin")batchToggleFlag("pin","置顶");
+      else if(a==="fav")batchToggleFlag("fav","收藏");
+      else if(a==="eye")batchEyeSheet();
+      else if(a==="cat")batchCategorySheet();
+      else if(a==="del")batchDelete();
+      else if(a==="done")exitMultiEdit();
+    };
+  });
+}
 /* ---------- render & events ---------- */
 var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签",mine:"我的"};
 var PLACE={groups:"搜索标题（支持拼音）",history:"搜索历史记录",symbols:"搜索符号、表情或分类名",notes:"搜索便签标题或正文",mine:""};
@@ -3205,6 +3382,7 @@ function render(){
   if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
   $("fab").style.display=tab==="history"?"":"none";
   $("topAddBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
+  renderMultiBar();
   $("histClear").style.display=tab==="history"?"":"none";
   $("histUndo").style.display=tab==="history"?"":"none";
   $("histClear").disabled=!S.history.length;
@@ -3230,7 +3408,7 @@ function bindInlinePhotoDrag(){
   });
 }
 document.querySelectorAll("nav button").forEach(function(b){
-  b.onclick=function(){tab=b.dataset.tab;query="";$("search").value="";window.scrollTo(0,0);render()};
+  b.onclick=function(){multiEdit=null;tab=b.dataset.tab;query="";$("search").value="";window.scrollTo(0,0);render()};
 });
 $("helpBtn").onclick=function(){$("help").classList.toggle("open")};
 $("search").addEventListener("input",function(){query=this.value.trim();render()});
@@ -3238,7 +3416,12 @@ $("searchClear").onclick=function(){query="";$("search").value="";render()};
 $("fab").onclick=function(){
   if(tab==="history")addHistorySheet();
 };
+$("topEditBtn").onclick=function(){
+  if(multiEdit&&multiEdit.kind===tab)exitMultiEdit();
+  else enterMultiEdit(tab);
+};
 $("topAddBtn").onclick=function(){
+  if(multiEdit){showToast("编辑模式中，先点「完成」退出再添加",true);return}
   if(tab==="notes"){memoSheet(null);return}
   expanded={};render();addGroupSheet();
 };
@@ -3262,6 +3445,10 @@ var lastTitleTap={pid:null,ts:0,timer:null};
 $("main").addEventListener("click",function(e){
   if(suppressClick){suppressClick=false;return}
   if(photoDragSuppressClick){photoDragSuppressClick=false;return}
+  if(multiEdit&&multiEdit.kind===tab){
+    var card=e.target.closest(multiEdit.kind==="groups"?".groupCard":".noteCard");
+    if(card){toggleMultiSelect(multiEdit.kind==="groups"?card.dataset.gid:card.dataset.id);return}
+  }
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.dataset.act,gid=el.dataset.gid,pid=el.dataset.pid;
   if(act==="pasteClear"){clearPasteAccum();render()}
@@ -3334,6 +3521,7 @@ function phraseLongPressZone(el,target){
   return "drag"; /* 短语标题区与行内空白 */
 }
 function bindDrag(){
+  if(multiEdit)return; /* 编辑多选时不长按拖动，避免误触 */
   document.querySelectorAll(".groupCard > .ghead, .phrase, .noteCard").forEach(function(el){
     el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
     el.addEventListener("touchstart",function(ev){
