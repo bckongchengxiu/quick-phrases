@@ -25,6 +25,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,7 +39,8 @@ import java.util.Set;
  * 悬浮窗：把单条/多条标题展开订到桌面（盖在其他 App 上层）。
  * 内容是点「悬浮到桌面」那一刻的快照（标题名+短语标题/内容/说明/分割线，
  * 不带照片）；标题后来改了，重新悬浮一次刷新。点短语直接复制内容。
- * 面板可拖标题栏移动，标题栏「—」收起成小圆点「短」、「十」打开 App（最大化）、最大化后「✕」关闭悬浮窗，
+ * 面板可拖标题栏移动，标题栏「—」收起成小圆点「短」、「◐」调节透明度（在「十」左边）、
+ * 「十」打开 App（最大化）、最大化后「✕」关闭悬浮窗，
  * 点圆点再展开，✕ 关闭。
  * 需要系统「显示在其他应用上层」权限（SYSTEM_ALERT_WINDOW），
  * 由 MainActivity 引导用户去系统设置开启。
@@ -64,6 +66,7 @@ public class FloatingService extends Service {
     private JSONArray titles = new JSONArray();
     private final Set<Integer> expandedIdx = new HashSet<>();
     private boolean panelMode = true;
+    private int alphaPercent = 100; // 悬浮窗不透明度 20~100%，「◐」滑杆调节并保存
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -217,6 +220,9 @@ public class FloatingService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
+        alphaPercent = Math.max(20, Math.min(100, prefs.getInt("panelAlpha", 100)));
+        // 透明度只作用于展开面板；小圆点保持不透明，免得太淡找不到
+        params.alpha = panelMode ? alphaPercent / 100f : 1f;
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = x;
         params.y = y;
@@ -369,7 +375,41 @@ public class FloatingService extends Service {
         root.setElevation(dp(8));
         root.setClipToOutline(true);
 
-        // 标题栏：拖动把手 +「—」收起成小圆点 /「十」打开 App（最大化）/「✕」关闭悬浮窗，最大化后是关闭，与其它软件顺序统一
+        // 透明度滑杆行：默认隐藏，点标题栏「十」左边的「◐」展开/收起
+        LinearLayout alphaRow = new LinearLayout(this);
+        alphaRow.setOrientation(LinearLayout.HORIZONTAL);
+        alphaRow.setGravity(Gravity.CENTER_VERTICAL);
+        alphaRow.setBackgroundColor(Color.parseColor("#E3F2F4"));
+        alphaRow.setPadding(dp(12), dp(2), dp(12), dp(2));
+        alphaRow.setVisibility(View.GONE);
+        TextView alphaLabel = text("透明度 " + alphaPercent + "%", 12,
+                Color.parseColor("#0B3B44"), true);
+        alphaRow.addView(alphaLabel);
+        SeekBar alphaBar = new SeekBar(this);
+        alphaBar.setMax(80); // 20%~100%，最低 20% 免得淡到找不到窗
+        alphaBar.setProgress(alphaPercent - 20);
+        alphaBar.setContentDescription("调节悬浮窗透明度");
+        alphaBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                alphaPercent = 20 + progress;
+                alphaLabel.setText("透明度 " + alphaPercent + "%");
+                if (params != null && rootView != null) {
+                    params.alpha = alphaPercent / 100f;
+                    try { wm.updateViewLayout(rootView, params); } catch (Exception ignored) {}
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putInt("panelAlpha", alphaPercent).apply();
+            }
+        });
+        alphaRow.addView(alphaBar, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        // 标题栏：拖动把手 +「—」收起 /「◐」调节透明度（十左边）/「十」打开 App（最大化）/「✕」关闭，最大化后是关闭，与其它软件顺序统一
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -382,6 +422,9 @@ public class FloatingService extends Service {
             panelMode = false;
             showWindow();
         }));
+        header.addView(headerButton("◐", "调节透明度", v ->
+                alphaRow.setVisibility(alphaRow.getVisibility() == View.VISIBLE
+                        ? View.GONE : View.VISIBLE)));
         header.addView(headerButton("十", "打开 App", v -> {
             Intent open = new Intent(this, MainActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -390,6 +433,8 @@ public class FloatingService extends Service {
         header.addView(headerButton("✕", "关闭悬浮窗", v -> stopSelf()));
         header.setOnTouchListener(dragListener(null));
         root.addView(header, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(alphaRow, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(this);
@@ -407,7 +452,7 @@ public class FloatingService extends Service {
         footer.setGravity(Gravity.CENTER_VERTICAL);
         footer.setBackgroundColor(Color.parseColor("#E3F2F4"));
         footer.setPadding(dp(12), dp(2), dp(2), dp(2));
-        TextView hint = text("点短语复制 · 拖右下角调节大小", 11,
+        TextView hint = text("点短语复制 · ◐调透明度 · 拖右下角调大小", 11,
                 Color.parseColor("#5E7E87"), false);
         footer.addView(hint, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
