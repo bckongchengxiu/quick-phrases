@@ -99,7 +99,7 @@ main{padding:14px 12px 6px}
 .groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
 /* 分类这一排固定在顶栏下方：滑动列表时不消失，随时看得见当前分类（--headerH 由 JS 按顶栏实测高度同步） */
-.catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--soft2),var(--bg));box-shadow:0 6px 14px -8px rgba(11,90,100,.25)}
+.catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--pageBg,var(--soft2)),var(--pageBg,var(--bg)));box-shadow:0 6px 14px -8px rgba(11,90,100,.25)}
 .catBar::-webkit-scrollbar{display:none}
 /* 名称排序时右侧 ABCD 快速定位字母条：滑动列表时才显示，不滑不显示（停下约1.2秒淡出，
    刚切到名称排序时先亮一下让人知道有它）；总高 390px 且不超过屏高 57%，A–Z 和 # 全部显示。
@@ -242,6 +242,11 @@ textarea{min-height:64px;resize:vertical}
 .mi.danger{color:var(--danger)}
 .miGroup{margin:14px 2px 2px;padding:6px 10px;border-radius:10px;background:var(--soft2);color:var(--pri);font-size:12.5px;font-weight:750;letter-spacing:.04em}
 .miGroup:first-of-type{margin-top:6px}
+.miGroupBtn{display:flex;align-items:center;gap:8px;width:100%;border:0;text-align:left;cursor:pointer;font-family:inherit;min-height:44px}
+.miGroupBtn .miGroupName{flex:1;min-width:0}
+.miGroupBtn .miGroupCount{flex:none;font-weight:400;color:var(--muted);font-size:11.5px}
+.miGroupBtn .miGroupChev{flex:none;color:var(--pri);font-size:14px}
+body.pageBgCustom main>.empty,body.pageBgCustom main>.hint{color:var(--pageOnBg,var(--muted))}
 .menuHint{margin:-6px 2px 8px;font-size:13px;color:var(--muted);line-height:1.6}
 .mi{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .setHelp{font-size:15.5px;line-height:1.85;color:var(--ink);white-space:pre-wrap;word-break:break-word}
@@ -472,16 +477,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.52"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=93; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.53"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=94; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "悬浮窗标题栏顺序改「+」「◐」「十」「—」「✕」：透明度「◐」的左边新增「+」号",
-  "点「+」弹出主程序，点一条标题就加入悬浮窗（已在悬浮窗里的不重复加）；不想加了点横幅「取消」或返回键退出点选",
-  "点「十」弹出主程序后关闭悬浮窗照常；点「+」加一条时不关窗",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.51、数据不丢"
+  "「我的」里所有设置的小标题（悬浮窗、展开置顶、颜色设置等）点一下都能收起，再点展开，收起状态会记住",
+  "「我的」→标题页/历史页/便签页都加入更换背景颜色：标题页改的只对标题页生效，历史页、便签页同理，互不影响",
+  "每页背景色可点常用色、取色器自己选或填色号，有预览，也可恢复默认；设置随全部备份保存",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.52、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.53","「我的」设置小标题点击收起 + 三页各自更换背景色：「我的」里所有设置分类（标题页/历史页/便签页/通用复制/数据与安全/关于）下面的小标题（如悬浮窗、展开置顶、搜索、颜色设置、记录、清理、备份与恢复、使用说明书等）点一下就能收起这一组、再点展开，右边箭头和项数提示状态，收起状态保存、重开 App 还在，设置项本身和长按看说明不变。「我的」→「标题页」「历史页」「便签页」各新增「页面背景」一组更换背景颜色：标题页更换背景颜色只对标题页生效（含模版分类），历史页只对历史页生效（含收藏），便签页只对便签页生效，三页互不影响，嫑酱页和「我的」页保持默认。每页点开有预览，可点常用色、点取色器自己选任意颜色，或直接填色号（如 #E8F1FB，填错会提示），保存后切到那一页立即生效；背景选深色时直接压在背景上的提示文字会自动配浅色；可单独恢复默认背景。只改页面背景显示，不改卡片/标题/短语/便签内容，复制仍是纯文本；三页背景色和收起状态随全部备份保存，旧备份导入没有这几项时用默认"],
   ["0.0.52","悬浮窗「+」再选一条加入：标题栏顺序改「+」「◐」「十」「—」「✕」，透明度「◐」的左边新增「+」号。点「+」弹出主程序并进入点选模式（顶部横幅提示，可搜索/切分类找标题），点一条标题就把这一条展开加入正在运行的悬浮窗、排在已有标题后面，悬浮窗共几个标题会提示；这一条已经在悬浮窗里则不重复加、只提示已在里面；不想加了点横幅「取消」或按返回键退出点选，悬浮窗不动。点「十」弹出主程序后关闭悬浮窗照常（通知栏和「我的」→「标题页」→「关闭悬浮窗」也照常）。「◐」透明度滑杆、「—」收起小圆点、点短语复制、拖标题栏移动、拖右下角调大小、单条/多条标题展开订到桌面都照常"],
   ["0.0.51","悬浮窗「十」的左边能调节透明度：打开悬浮窗后，标题栏在「十」左边加了「◐」按钮，按钮顺序「◐」「十」「—」「✕」。点「◐」在标题栏下面展开透明度滑杆，拖动在 20%~100% 之间调节悬浮窗透明度（最低 20%，免得淡到找不到窗），拖动时立即变淡/变实，松手保存，下次打开悬浮窗还是这个透明度；再点「◐」收起滑杆。收起成小圆点「短」时保持不透明，点圆点再展开恢复调好的透明度。点「十」打开 App 后关闭悬浮窗、点「—」收起、「✕」关闭悬浮窗、点短语复制、拖标题栏移动位置、拖右下角「↘」自由调节窗口大小、单条/多条标题展开订到桌面都照常"],
   ["0.0.50","悬浮窗的打开改成「十」：打开悬浮窗后，标题栏原来的「+」改成「十」，按钮顺序与其它软件统一为「—」「十」「✕」，最大化后是关闭悬浮窗。点「十」打开 App；「—」收起成小圆点「短」、点小圆点再展开，✕ 关闭照常，按钮功能不变。悬浮窗点短语复制（闪一下透明页写剪贴板）、拖标题栏移动位置、拖右下角「↘」自由调节窗口大小、单条/多条标题展开订到桌面都照常"],
@@ -569,7 +575,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual"}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{}}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -3952,6 +3958,110 @@ function openGroupColorPicker(kind,refresh){
   $("gcCancel").onclick=closeSheet;
   preview();
 }
+/* 三页各自的页面背景色（「我的」→标题页/历史页/便签页→页面背景）：
+   每页一个设置键，只对那一页生效；空=默认背景。 */
+var PAGE_BG_DEFS=[
+  {page:"groups",key:"groupsPageBgColor",label:"标题页背景颜色",fallback:"#edf4f4",
+   desc:"只对标题页生效（含模版分类），其它页不变",
+   help:"更换标题页的页面背景颜色，只对标题页生效（含模版分类），历史页、便签页、嫑酱页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #E8F1FB），看预览满意后点「保存颜色」，切回标题页立即生效。\n背景选深色时，直接压在背景上的提示文字会自动配浅色；卡片和卡片内文字仍按原来的颜色显示。想回到默认就点「恢复默认颜色」。\n只改显示，不改标题和短语内容，复制仍是纯文本；设置随全部备份保存。"},
+  {page:"history",key:"historyPageBgColor",label:"历史页背景颜色",fallback:"#edf4f4",
+   desc:"只对历史页生效（含收藏），其它页不变",
+   help:"更换历史页的页面背景颜色，只对历史页生效（收藏和历史两个视图都变），标题页、便签页、嫑酱页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #FFF7D6），看预览满意后点「保存颜色」，切回历史页立即生效。\n背景选深色时，直接压在背景上的提示文字会自动配浅色；卡片和卡片内文字仍按原来的颜色显示。想回到默认就点「恢复默认颜色」。\n只改显示，不改历史和收藏内容，复制仍是纯文本；设置随全部备份保存。"},
+  {page:"notes",key:"notesPageBgColor",label:"便签页背景颜色",fallback:"#edf4f4",
+   desc:"只对便签页生效，其它页不变",
+   help:"更换便签页的页面背景颜色，只对便签页生效，标题页、历史页、嫑酱页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #E6F4EA），看预览满意后点「保存颜色」，切回便签页立即生效。\n这和便签工具栏里的「背景颜色」不一样：工具栏改的是便签卡片/正文的底色，这里改的是整个便签页面的背景。背景选深色时，直接压在背景上的提示文字会自动配浅色。想回到默认就点「恢复默认颜色」。\n只改显示，不改便签内容，复制仍是纯文本；设置随全部备份保存。"}
+];
+function pageBgDef(page){var d=null;PAGE_BG_DEFS.forEach(function(x){if(x.page===page)d=x});return d}
+function pageBgColor(page){var d=pageBgDef(page);return d?validHexColor((S.settings||{})[d.key]):""}
+function applyPageBg(){
+  var c=pageBgColor(tab);
+  if(c){
+    document.body.style.background=c;
+    document.body.classList.add("pageBgCustom");
+    document.documentElement.style.setProperty("--pageBg",c);
+    document.documentElement.style.setProperty("--pageOnBg",colorContrastText(c));
+  }else{
+    document.body.style.background="";
+    document.body.classList.remove("pageBgCustom");
+    document.documentElement.style.removeProperty("--pageBg");
+    document.documentElement.style.removeProperty("--pageOnBg");
+  }
+}
+var PAGE_BG_PRESETS=["#edf4f4","#ffffff","#fff7d6","#e6f4ea","#e8f1fb","#fdeef2","#f3e8fb","#fff1e6","#e0f2f1","#f1f3f4","#dfe9ec","#f7ead9","#173237","#0d181b","#2f3e46","#3d405b","#5d4037","#0b7a86"];
+function pageBgSettingItem(page,refresh){
+  var def=pageBgDef(page),cur=pageBgColor(page);
+  return {label:"更换背景颜色",desc:def.desc+" · 当前 "+(cur?cur.toUpperCase():"默认"),
+    preview:'<span class="colorDot'+(cur?"":" def")+'"'+(cur?' style="background:'+cur+'"':"")+'></span>',
+    help:def.help,fn:function(){openPageBgPicker(page,refresh)}};
+}
+function openPageBgPicker(page,refresh){
+  var def=pageBgDef(page);if(!def)return;
+  var current=pageBgColor(page);
+  var picked=current||def.fallback;
+  var pageName=def.label.replace("背景颜色","");
+  openSheet("<h2>"+esc(def.label)+"</h2>"
+    +'<div class="hint">'+esc(def.desc)+'。点常用色、点下面取色器自己选，或填色号，预览满意后保存。</div>'
+    +'<div class="colorPreview" id="pbPreview">'
+    +'<div class="colorPreviewTitle" id="pbPvTitle">'+esc(pageName)+'背景示例</div>'
+    +'<div class="colorPreviewRow"><div class="colorPreviewText" style="background:var(--card)">卡片还是原来的样子</div></div>'
+    +'<div class="colorPreviewNote" id="pbPvNote">直接压在背景上的提示文字</div></div>'
+    +'<label class="lab">常用颜色</label>'
+    +'<div class="colorSwatches" id="pbSwatches">'
+    +PAGE_BG_PRESETS.map(function(c){return '<button type="button" class="colorSwatch" data-pb-color="'+c+'" style="background:'+c+'" aria-label="颜色 '+c+'"></button>'}).join("")
+    +"</div>"
+    +'<label class="lab">自己选颜色 / 填色号</label>'
+    +'<div class="colorPickRow"><input type="color" id="pbColorInput" value="'+picked+'" aria-label="取色器">'
+    +'<input type="text" id="pbHexInput" maxlength="7" placeholder="#E8F1FB" value="'+picked.toUpperCase()+'"></div>'
+    +'<div class="hint" id="pbHint">当前：'+(current?current.toUpperCase():"默认")+'。色号格式 # 加 6 位，如 #E8F1FB。</div>'
+    +'<div class="btnRow"><button class="btn sec" id="pbDefault">恢复默认颜色</button>'
+    +'<button class="btn sec" id="pbCancel">取消</button>'
+    +'<button class="btn pri" id="pbSave">保存颜色</button></div>');
+  function preview(){
+    var on=colorContrastText(picked);
+    $("pbPreview").style.background=picked;
+    $("pbPvTitle").style.color=on;
+    $("pbPvNote").style.color=on;
+    document.querySelectorAll("#pbSwatches [data-pb-color]").forEach(function(b){
+      b.classList.toggle("on",b.dataset.pbColor===picked);
+    });
+  }
+  function setPicked(v,fromHex){
+    var n=normalizeHexColor(v);
+    if(!n){
+      if(fromHex)$("pbHint").textContent="色号不对：要 # 加 6 位，如 #E8F1FB。";
+      return false;
+    }
+    picked=n;
+    $("pbColorInput").value=picked;
+    if(!fromHex)$("pbHexInput").value=picked.toUpperCase();
+    $("pbHint").textContent="将保存为 "+picked.toUpperCase()+"，点「保存颜色」生效，只对"+pageName+"生效。";
+    preview();
+    return true;
+  }
+  document.querySelectorAll("#pbSwatches [data-pb-color]").forEach(function(b){
+    b.onclick=function(){setPicked(b.dataset.pbColor,false)};
+  });
+  $("pbColorInput").addEventListener("input",function(){setPicked(this.value,false)});
+  $("pbColorInput").addEventListener("change",function(){setPicked(this.value,false)});
+  $("pbHexInput").addEventListener("input",function(){setPicked(this.value,true)});
+  $("pbHexInput").addEventListener("change",function(){
+    if(setPicked(this.value,true))this.value=picked.toUpperCase();
+  });
+  $("pbSave").onclick=function(){
+    if(!setPicked($("pbHexInput").value,true)){
+      showToast("色号不对，要 # 加 6 位，如 #E8F1FB",true);return;
+    }
+    S.settings[def.key]=picked;save();closeSheet();refresh();
+    showToast(def.label+"已保存，只对"+pageName+"生效",true);
+  };
+  $("pbDefault").onclick=function(){
+    S.settings[def.key]="";save();closeSheet();refresh();
+    showToast(def.label+"已恢复默认",true);
+  };
+  $("pbCancel").onclick=closeSheet;
+  preview();
+}
+
 function groupSettingItems(refresh){
     var items=[];
     items.push({group:"悬浮窗"});
@@ -3985,6 +4095,8 @@ function groupSettingItems(refresh){
     items.push({group:"搜索"});
     items.push({label:"搜索二级标题内容（短语标题/内容）",desc:"搜索同时匹配短语标题和内容",help:"打开：顶部搜索除标题名外，还同时匹配短语标题和短语内容，搜到的标题可点 📍 定位。\n关闭：只搜标题名，结果更少更准。拼音/模糊规则同样适用。",checked:S.settings.searchPhrases,keepOpen:true,fn:function(){S.settings.searchPhrases=!S.settings.searchPhrases;save();refresh()}});
     items.push({label:"模糊搜索（跳字/拼音容错）",desc:"可跳字匹配，如「收地」找「收货地址」",help:"打开：搜索可跳字匹配，如输「收地」也能找到「收货地址」，拼音打错/少打也尽量匹配。\n关闭：必须连续对上，结果更精确。",checked:S.settings.fuzzySearch,keepOpen:true,fn:function(){S.settings.fuzzySearch=!S.settings.fuzzySearch;save();refresh()}});
+    items.push({group:"页面背景"});
+    items.push(pageBgSettingItem("groups",refresh));
     items.push({group:"颜色设置"});
     items.push({label:"复制完变色",desc:"勾选后复制过的二级文本变色标记，方便看哪条复制过了",
       help:"勾选：点复制后，这条二级文本变成下面「复制完颜色」（默认橙色，也可自己改色）、加粗并带 ✓，逐条复制时一眼看清哪条复制过了。\n不勾选：复制完不变色，和以前一样。\n标记只在本次打开内保留；关掉勾选会自动清除标记，重开 App 也恢复。只改显示，不改内容。",
@@ -4021,7 +4133,9 @@ function historySettingItems(refresh){
       {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
       {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除/清除历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
-      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}}
+      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}},
+      {group:"页面背景"},
+      pageBgSettingItem("history",refresh)
     ];
 }
 /* 便签显示样式（新建/编辑便签获焦时上层工具栏改字号大小、颜色等）：只改显示不改内容，
@@ -4267,6 +4381,8 @@ function renderNoteToolBar(){
 function noteSettingItems(refresh){
     var nitems=[{group:"说明"}];
     nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「排序▾」里选",help:"置顶的便签最前、收藏的其次、普通的最后；每一组里面按便签页顶部「排序▾」选的排序方式排。\n长按便签可拖动换位置，⋮ 里可置顶/收藏/上移/下移/复制全文/删除。新建便签点便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签时点标题或正文内容框获取焦点后，上层显示的工具栏里；便签列表页工具栏隐藏。长按工具栏约半秒可上下拖动移动位置，松手保存，点工具栏「默认」回到最下边。",fn:function(){refresh()}});
+    nitems.push({group:"页面背景"});
+    nitems.push(pageBgSettingItem("notes",refresh));
     return nitems;
 }
 function commonSettingItems(refresh){
@@ -4315,17 +4431,18 @@ var MANUAL=[
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶/收藏标记，展开置顶期间一级标题长按拖动暂停。"],
   ["悬浮窗","单条或者多条标题可以展开订到桌面：单条点标题 ⋮「悬浮到桌面（单条展开）」，多条点顶部「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
+  ["页面背景颜色","「我的」→「标题页」→「页面背景」→「更换背景颜色」只改标题页的页面背景（含模版分类）；「我的」→「历史页」「便签页」里同样有更换背景颜色，分别只对历史页（含收藏）、便签页生效，三页互不影响，嫑酱页和「我的」页保持默认。每页点开有预览，可点常用色、取色器自己选或填色号，保存后切到那一页生效，也可恢复默认。便签页这个和工具栏里的背景颜色不一样：工具栏改便签卡片/正文底色，这里改整个页面背景。"],
   ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可点「恢复默认颜色」全部恢复。颜色设置里还有「复制完变色」勾选框：勾上后复制过的二级文本变成「复制完颜色」（也可自己改色）、加粗带 ✓，标记只在本次打开内保留，关勾选/清除标记/重开 App 恢复；不勾选复制完不变色。另有「复制完恢复」勾选框：勾上后变色约 3 秒自动恢复原色，不勾选保持标记。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
   ["底部三个按钮","撤销 / 清除 / 添加：清除点一下直接静默清掉（不弹确认、不弹提示），清错了点撤销恢复；但退出 App 后撤销失效。单条 ⋮ 删除不可撤销。添加可手动加一条历史。"],
   ["收藏、历史、排序","历史页顶部按「收藏、历史、排序」排（收藏/历史带数量，当前看的那个高亮）：点「⭐收藏」收藏了的标题集中在这里管理，列表显示标题名、分类和短语条数，点「打开」跳回标题页定位到该标题并展开，点「取消收藏」只移出收藏、标题和短语不删，顶部搜索框在收藏里搜收藏标题，也可全部取消收藏（先确认）；点「历史」回复制历史。在收藏里「排序▾」可选按标题页顺序/名称排序/按最近使用，在历史里是按时间/按字数+只看置顶。收藏标题在标题页：标题 ⋮「⭐ 收藏标题」，或顶部「编辑」多选后批量收藏。返回键在收藏里先回历史列表。"],
-  ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）和只看置顶在顶部「排序▾」下拉里选；暂停记录历史、删历史同时清剪贴板在「我的」→「历史页」里。复制敏感内容前可先暂停记录。"] ]},
+  ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）和只看置顶在顶部「排序▾」下拉里选；暂停记录历史、删历史同时清剪贴板在「我的」→「历史页」里。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页（含收藏）生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
   ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按小眼睛调出（标题和便签一起，带数量确认）。"],
-  ["字号与颜色","便签工具栏平时隐藏，新建或编辑便签时点标题框或正文内容框获取焦点才在编辑页上层显示，失焦或关闭便签就隐藏。长按工具栏任意处约半秒（震一下、描边）可上下拖动移动位置，松手保存、下次还在这个位置；长按不动松手看该按钮说明，点工具栏「默认」恢复默认的同时工具栏回到最下边。工具栏里正常文本该有的功能都有：可改便签字号大小（小/标准/大/特大/超大）、文字颜色、背景颜色、加粗、斜体、下划线、删除线、对齐（左/居中/右/两端）和行距（紧凑/标准/宽松），单项选择、当前选中打勾、带示例预览，点选立即保存生效，也可恢复默认。列表标题/预览和打开便签的标题/正文/Markdown 预览一起变；只改显示，不改便签内容，复制出去仍是纯文本，设置随备份保存。"],
+  ["字号与颜色","便签工具栏平时隐藏，新建或编辑便签时点标题框或正文内容框获取焦点才在编辑页上层显示，失焦或关闭便签就隐藏。长按工具栏任意处约半秒（震一下、描边）可上下拖动移动位置，松手保存、下次还在这个位置；长按不动松手看该按钮说明，点工具栏「默认」恢复默认的同时工具栏回到最下边。工具栏里正常文本该有的功能都有：可改便签字号大小（小/标准/大/特大/超大）、文字颜色、背景颜色、加粗、斜体、下划线、删除线、对齐（左/居中/右/两端）和行距（紧凑/标准/宽松），单项选择、当前选中打勾、带示例预览，点选立即保存生效，也可恢复默认。列表标题/预览和打开便签的标题/正文/Markdown 预览一起变；只改显示，不改便签内容，复制出去仍是纯文本，设置随备份保存。整个便签页的页面背景颜色在「我的」→「便签页」→「页面背景」里换，只对便签页生效，和工具栏里便签卡片/正文的背景颜色是两回事。"],
   ["正文工具","手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、点大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（选中或全文做 Base64/URL/Unicode/UTF-8/GBK/大小写，结果可替换或复制）。"],
   ["编辑多选","顶部「编辑」进入多选：点选便签，底部可全选/反选、批量复制（标题+正文）、置顶/收藏、睁眼/闭眼、删除（先确认）。编辑时点卡片只勾选不打开，点「完成」退出。"],
   ["排序与菜单","长按便签拖动换位置（置顶组最前、收藏其次、组内手动顺序）；排序方式在顶部「排序▾」下拉里选（单选打勾）。⋮ 可打开、复制全文、置顶、收藏、上下移、删除。"] ]},
@@ -4334,7 +4451,7 @@ var MANUAL=[
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（悬浮窗权限与关闭、展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（只剩便签数量和排序说明，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
+  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（悬浮窗权限与关闭、展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页分类排「添加分类」和「分类▾」下拉里）、历史页、便签页（便签数量、排序说明和页面背景，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。设置里的小标题（如悬浮窗、展开置顶、颜色设置）点一下就能收起这一组、再点展开，收起状态会记住。标题页、历史页、便签页分类里都有「页面背景」更换背景颜色，分别只对那一页生效。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
   ["一键睁眼/一键闭眼","不在「我的」里放了：在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
   ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
@@ -4365,9 +4482,9 @@ function refreshMine(){render()} /* render 在「我的」页保留滚动位置 
 function goTab(t){tab=t;query="";var _s=$("search");if(_s)_s.value="";window.scrollTo(0,0);render()}
 function renderMine(){
   mineSections=[
-    {key:"groups",title:"标题页",desc:"悬浮窗 · 展开置顶 · 搜索 · 颜色设置",items:groupSettingItems(refreshMine)},
-    {key:"history",title:"历史页",desc:"记录 · 清理",items:historySettingItems(refreshMine)},
-    {key:"notes",title:"便签页",desc:"便签数量 · 排序说明",items:noteSettingItems(refreshMine)},
+    {key:"groups",title:"标题页",desc:"悬浮窗 · 展开置顶 · 搜索 · 页面背景 · 颜色设置",items:groupSettingItems(refreshMine)},
+    {key:"history",title:"历史页",desc:"记录 · 清理 · 页面背景",items:historySettingItems(refreshMine)},
+    {key:"notes",title:"便签页",desc:"便签数量 · 排序说明 · 页面背景",items:noteSettingItems(refreshMine)},
     {key:"common",title:"通用复制",desc:"一键粘贴 · 已复制提示 · 复制后滚动",items:commonSettingItems(refreshMine)},
     {key:"data",title:"数据与安全",desc:"导出/导入备份 · 安全锁屏",items:dataSettingItems(refreshMine)},
     {key:"about",title:"关于",desc:"使用说明书 · 检查更新 · 版本信息",items:aboutSettingItems(refreshMine)}
@@ -4389,10 +4506,23 @@ function renderMine(){
   h+='<div class="mineCats">'+mineSections.map(function(x){
       return '<button class="mineCat'+(x.key===sec.key?" on":"")+'" data-mine-cat="'+x.key+'">'+esc(x.title)+"</button>";
     }).join("")+"</div>";
-  h+='<div class="mineSecTitle"><b>'+esc(sec.title)+'</b> · '+esc(sec.desc)+'<br>单击直接操作，长按任意一项看使用说明</div>';
+  h+='<div class="mineSecTitle"><b>'+esc(sec.title)+'</b> · '+esc(sec.desc)+'<br>单击直接操作，长按任意一项看使用说明；点小标题可收起/展开这一组</div>';
   h+='<div class="card setCard">';
+  var _collapsed=(S.settings&&S.settings.mineCollapsedGroups&&typeof S.settings.mineCollapsedGroups==="object")?S.settings.mineCollapsedGroups:{};
+  var _groupCollapsed=false;
   sec.items.forEach(function(it,i){
-    if(it.group){h+='<div class="miGroup">'+esc(it.group)+"</div>";return}
+    if(it.group){
+      var _gk=sec.key+"|"+it.group;
+      _groupCollapsed=!!_collapsed[_gk];
+      var _cnt=0;
+      for(var _j=i+1;_j<sec.items.length&&!sec.items[_j].group;_j++)_cnt++;
+      h+='<button type="button" class="miGroup miGroupBtn" data-mine-group="'+esc(_gk)+'" aria-expanded="'+(_groupCollapsed?"false":"true")+'" aria-label="'+esc(it.group)+(_groupCollapsed?"，已收起，点展开":"，点收起")+'">'
+        +'<span class="miGroupName">'+esc(it.group)+'</span>'
+        +(_groupCollapsed?'<span class="miGroupCount">'+_cnt+' 项</span>':"")
+        +'<span class="miGroupChev">'+(_groupCollapsed?"▸":"▾")+"</span></button>";
+      return;
+    }
+    if(_groupCollapsed)return;
     h+='<button class="mi'+(it.danger?" danger":"")+(it.disabled?" setDisabled":"")+'" data-mine-sec="'+si+'" data-mine-idx="'+i+'"'+(it.disabled?' aria-disabled="true"':"")+'>'
       +'<span class="miMain"><span class="miLabel">'+esc(it.label)+"</span>"
       +(it.desc?'<span class="miDesc">'+esc(it.desc)+"</span>":"")+"</span>"
@@ -4415,6 +4545,16 @@ function bindMine(){
     b.onclick=function(){
       if(Date.now()<menuGuardUntil)return;
       mineCat=b.dataset.mineCat;window.scrollTo(0,0);render();
+    };
+  });
+  document.querySelectorAll("[data-mine-group]").forEach(function(b){
+    b.onclick=function(){
+      if(Date.now()<menuGuardUntil)return;
+      if(!S.settings.mineCollapsedGroups||typeof S.settings.mineCollapsedGroups!=="object")S.settings.mineCollapsedGroups={};
+      var k=b.dataset.mineGroup;
+      if(S.settings.mineCollapsedGroups[k])delete S.settings.mineCollapsedGroups[k];
+      else S.settings.mineCollapsedGroups[k]=true;
+      save();render();
     };
   });
   document.querySelectorAll("[data-mine-sec]").forEach(function(b){
@@ -4669,6 +4809,7 @@ function syncHeaderH(){
 }
 function render(){
   persistExpand();
+  applyPageBg(); /* 标题/历史/便签页各自的页面背景色，只对当前页生效 */
   $("search").placeholder=(tab==="history"&&histView==="fav")?"搜索收藏的标题（双击清空）":PLACE[tab];
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
   var _mineScrollY=tab==="mine"?window.scrollY:0;
