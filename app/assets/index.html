@@ -164,6 +164,15 @@ main{padding:14px 12px 6px}
 .tplCard{border-left:4px solid #9aa3ad}
 .tplTag{flex:none;color:#5f6b76;font-size:12px;background:#e9ebee;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .tplPreview{padding:0 14px 12px;color:var(--muted);font-size:13px;line-height:1.55;word-break:break-all}
+.tplSectionTitle{margin:14px 2px 8px;font-size:15px;font-weight:750;color:var(--sub)}
+.tplSectionTitle:first-of-type{margin-top:2px}
+.tplSectionTitle .n{color:var(--muted);font-size:12.5px;font-weight:600;margin-left:4px}
+.remarkTplCard{border-left-color:#b7a6c9}
+.tplTag.remarkTplTag{background:#efeaf6;color:#6d5a86}
+/* 主标题「模板」按钮（0.0.82）：在分类胶囊（如「常用」）后面，长按一级 ⋮ 显示/隐藏，
+   跟随一级备注展开/收起；点它选已保存模板套用。只对主标题生效 */
+.catCountSlot{display:flex;align-items:center;gap:6px}
+.groupTplBtn{flex:none;border:1px solid var(--line2);background:var(--soft2);color:var(--pri);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap}
 .catTag{flex:0 1 auto;min-width:0;max-width:42%;overflow:hidden;text-overflow:ellipsis;color:var(--pri);font-size:12px;background:var(--soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .catRow{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .catRow .nm{flex:1;font-size:16px;font-weight:600;word-break:break-all}
@@ -526,13 +535,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.81"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=122; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.82"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=123; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "主标题「模板」入口 + 备注模板板块（只对主标题生效）：一级标题第二行分类胶囊（如「常用」）后面可显示「模板」两个字——长按一级标题右边的 3 个点（⋮）显示/隐藏它：一级备注展开时「模板」显示、备注收起时「模板」不显示；没有备注时长按 3 个点也能把「模板」显示出来、再长按隐藏，状态会记住。点「模板」可选择已经保存的模板套用：标题模板按原来方式填写套用；备注模板选一个后，在当前主标题下边添加备注，备注标题就是模板的标题，并进入要复制的内容框编辑，内容框不能为空（填好保存才添加，取消不添加；模板有多条就添加多条、每条内容都要填）。模版页分两个板块：以前生成的模板都放在「标题模板」板块，新增「备注模板」板块专门放备注用的模板；模版页顶部的说明文字取消。点模版页上面「＋添加」先选择添加标题模板还是备注模板：选标题模板和原来完全不变；选备注模板没有主标题、没有分类选项，内容里每条是标题（不可留空）+内容框（可以留空），下面的再加一条、删除当前行、取消、保存功能不变。备注模板在模版页点卡片或 ⋮ 可编辑/删除，编辑多选、批量删除、排序、搜索两个板块都管；备注模板随全部备份保存（只导出睁眼分享不带，和标题模板一样），旧备份没有备注模板也能正常导入。二级短语/分割线的 3 个点长按展开/收起备注不变。其它功能不变"
+];
+var UPDATE_NOTES_OLD=[
   "一级备注单行修复：0.0.80 一级标题下备注标题留空时，左边「备注」格被撑成多行高框、整行变高，这版修好——标题留空和填了标题一样，都是灰色小字矮行、单行显示，右边长了走动。一级备注的添加/编辑框也改成单行：说明文字不再写「可换行多行」，内容框是单行输入、不能换行；以前存的一级备注如果带换行，显示时压成一行（换行处变空格），点右边复制照常。二级里的备注仍可换行多行显示，编辑框不变。其它功能不变"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.82","主标题「模板」入口 + 备注模板板块（只对主标题生效）：一级标题第二行分类胶囊（如「常用」）后面可显示「模板」两个字——长按一级标题右边的 3 个点（⋮）显示/隐藏它：一级备注展开时「模板」显示、备注收起时「模板」不显示；没有备注时长按 3 个点也能把「模板」显示出来、再长按隐藏，状态会记住。点「模板」可选择已经保存的模板套用：标题模板按原来方式填写套用；备注模板选一个后，在当前主标题下边添加备注，备注标题就是模板的标题，并进入要复制的内容框编辑，内容框不能为空（填好保存才添加，取消不添加；模板有多条就添加多条、每条内容都要填）。模版页分两个板块：以前生成的模板都放在「标题模板」板块，新增「备注模板」板块专门放备注用的模板；模版页顶部的说明文字取消。点模版页上面「＋添加」先选择添加标题模板还是备注模板：选标题模板和原来完全不变；选备注模板没有主标题、没有分类选项，内容里每条是标题（不可留空）+内容框（可以留空），下面的再加一条、删除当前行、取消、保存功能不变。备注模板在模版页点卡片或 ⋮ 可编辑/删除，编辑多选、批量删除、排序、搜索两个板块都管；备注模板随全部备份保存（只导出睁眼分享不带，和标题模板一样），旧备份没有备注模板也能正常导入。二级短语/分割线的 3 个点长按展开/收起备注不变。其它功能不变"],
   ["0.0.81","一级备注单行修复：0.0.80 一级标题下备注标题留空时，左边「备注」格被撑成多行高框、整行变高，这版修好——标题留空和填了标题一样，都是灰色小字矮行、单行显示，右边长了走动。一级备注的添加/编辑框也改成单行：说明文字不再写「可换行多行」，内容框是单行输入、不能换行；以前存的一级备注如果带换行，显示时压成一行（换行处变空格），点右边复制照常。二级里的备注仍可换行多行显示，编辑框不变。其它功能不变"],
   ["0.0.80","一级标题下备注模式重新改：备注还是可以添加多条，每条改成左边是标题、右边是备注内容、后边的 3 个点也有，整行仍是灰色，字号比普通短语小一点、高度矮一点，一级备注单行显示、右边长了走动显示、复制仍是完整内容。备注标题可以留空，留空时左边灰色显示「备注」；点右边备注只复制备注内容、不复制左边标题，提示「✓ 已复制」、记历史、一键粘贴累积和复制完变色都和普通短语一样，内容为空显示「待填写」、点复制无响应。一级标题 ⋮ 菜单里「添加备注」不再因为已经有备注就变成「编辑备注」，一直可以继续添加多条，备注加在一级标题下边、二级菜单外面，标题收起也看得见；「删除标题」下面新增「删除备注」，点它先弹确认并写明条数，只删除一级标题下边的全部备注，二级里的备注和短语保留。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移一位、下移一位、删除备注；长按左边标题拖动换位置，长按右边备注打开备注菜单。短语/分割线 ⋮ 和长按内容菜单的「添加备注」也一直保留，可在下面连续添加多条；展开后底部「＋备注」照常。二级里的备注同步成同样的左标题、右备注、带 ⋮、可复制灰色矮行，向上插入备注照常。旧备注自动保留、标题先为空；备注仍不算短语条数、模版不生成，打开搜索二级内容可搜备注标题和内容，批量复制带备注，悬浮窗左标题右备注灰色小行、点右边复制，备份/导入按标题+内容保存判重，闭眼标题的备注随整条不进分享导出。长按一级/短语/分割线 ⋮ 展开收起备注和展开▾展开/收起所有备注照常。其它功能不变"],
   ["0.0.79","分类胶囊缩短一半：标题卡第二行「常用」「江苏」这类分类框以前占满眼睛/置顶/收藏与展开三角之间的中间剩余宽度，这版把框的长度去掉一半、左对齐显示，与收藏⭐的间隙和置顶📌/收藏⭐之间的间隙一样；眼睛、置顶📌、收藏⭐、展开三角和一级 3 个点的位置都不变。点分类名看说明、长按跳到对应分类功能不变，分类名实在太长仍省略显示。其它功能不变"],
@@ -649,7 +662,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{}}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],remarkTemplates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{}}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -708,6 +721,14 @@ function toggleRemarksClosed(list){
   render();
   return true;
 }
+/* 主标题「模板」按钮显隐（0.0.82，只对主标题生效）：在分类胶囊后面。
+   有一级备注：备注展开（有可见备注）时显示、全部收起时不显示，跟随长按一级 ⋮ 收展备注；
+   没有一级备注：看 tplBtnOpen，长按一级 ⋮ 显示/隐藏。 */
+function groupTplBtnVisible(g){
+  var gr=normalizeGroupRemarks(g);
+  if(gr.length)return gr.some(function(r){return remarkClosed[r.id]!==true});
+  return tplBtnOpen[g.id]===true;
+}
 /* 分类：旧数据/旧备份没有 categories 时补空数组；标题 catId 指向已删分类时清掉（变未分类）。
    分类数量一致（0.0.77）：每个标题必须只算进一个「选择分类」里看得见的分类或未分类，
    否则各分类数量加起来和「全部」对不上。整理规则：
@@ -751,6 +772,25 @@ function normalizeTemplates(){
   S.templates.forEach(function(t){t.name=String(t.name||"");t.desc=String(t.desc||t.note||t.description||"");t.note=t.desc;if(!Array.isArray(t.phrases))t.phrases=[]}); /* 旧模版主标题可能为空，编辑时补填（现必填）；第一栏说明可留空，desc/note 互通 */
 }
 normalizeTemplates();
+/* 备注模板（0.0.82）：独立数组 remarkTemplates，每条 {id,items:[{title,text}]}；
+   没有主标题、没有分类；每条标题不可留空、内容框可留空。旧数据/旧备份没有时补空数组。 */
+function normalizeRemarkTemplates(){
+  if(!Array.isArray(S.remarkTemplates))S.remarkTemplates=[];
+  S.remarkTemplates=S.remarkTemplates.filter(function(t){return t&&t.id}).map(function(t){
+    var items=(Array.isArray(t.items)?t.items:(Array.isArray(t.phrases)?t.phrases:[]))
+      .filter(function(x){return x&&String(x.title||"").trim()})
+      .map(function(x){return {title:String(x.title||""),text:String(x.text||"")}});
+    return {id:t.id,items:items};
+  }).filter(function(t){return t.items.length});
+  return S.remarkTemplates;
+}
+normalizeRemarkTemplates();
+function remarkTemplateDisplayName(t){
+  var titles=((t&&t.items)||[]).map(function(x){return x.title}).filter(Boolean);
+  return titles.length?titles.join(" · "):"备注模板";
+}
+function findRemarkTemplate(id){return (S.remarkTemplates||[]).filter(function(t){return t.id===id})[0]}
+function templateTotalCount(){return (S.templates?S.templates.length:0)+(S.remarkTemplates?S.remarkTemplates.length:0)}
 /* 便签：旧数据/旧备份没有 notes 时补空数组；企业最近查询字段直接忽略删除 */
 function normalizeNotes(){
   if(!Array.isArray(S.notes))S.notes=[];
@@ -777,14 +817,16 @@ var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：template=固定模版（只放模版），pinned=置顶（只显示已置顶），fav=收藏（只显示已收藏），all=全部（不显示模版），common=常用（分类▾下拉第二条：置顶/收藏＋归入「常用」分类），none=未分类，其余为分类 id；搜索时跨全部分类（模版内只搜模版，置顶/收藏/常用内只搜该视图） */
 var EXPAND_KEY="supercopy_expand_v1";
-var noteOpen={},photoOpen={},remarkClosed={},copiedPhrases={},copiedTimers={}; /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开；备注相反：remarkClosed===true 才收起，默认展开（0.0.74） */
-try{var _ex=JSON.parse(localStorage.getItem(EXPAND_KEY)||"null");if(_ex){noteOpen=_ex.noteOpen||{};photoOpen=_ex.photoOpen||{};remarkClosed=_ex.remarkClosed||{}}}catch(e){}
+var noteOpen={},photoOpen={},remarkClosed={},tplBtnOpen={},copiedPhrases={},copiedTimers={}; /* tplBtnOpen：没有一级备注时主标题「模板」按钮显示状态（0.0.82） */ /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开；备注相反：remarkClosed===true 才收起，默认展开（0.0.74） */
+try{var _ex=JSON.parse(localStorage.getItem(EXPAND_KEY)||"null");if(_ex){noteOpen=_ex.noteOpen||{};photoOpen=_ex.photoOpen||{};remarkClosed=_ex.remarkClosed||{};tplBtnOpen=_ex.tplBtnOpen||{}}}catch(e){}
 var _expandSaved="";
 function persistExpand(){
   /* 清理已不存在的短语 id，避免记录越积越多 */
   var alive={};(S.groups||[]).forEach(function(g){(g.phrases||[]).forEach(function(p){alive[p.id]=1});normalizeGroupRemarks(g).forEach(function(r){alive[r.id]=1})});
   [noteOpen,photoOpen,remarkClosed].forEach(function(m){Object.keys(m).forEach(function(k){if(!alive[k]||m[k]!==true)delete m[k]})});
-  var j=JSON.stringify({noteOpen:noteOpen,photoOpen:photoOpen,remarkClosed:remarkClosed});
+  var galive={};(S.groups||[]).forEach(function(g){galive[g.id]=1});
+  Object.keys(tplBtnOpen).forEach(function(k){if(!galive[k]||tplBtnOpen[k]!==true)delete tplBtnOpen[k]});
+  var j=JSON.stringify({noteOpen:noteOpen,photoOpen:photoOpen,remarkClosed:remarkClosed,tplBtnOpen:tplBtnOpen});
   if(j===_expandSaved)return;_expandSaved=j;
   try{localStorage.setItem(EXPAND_KEY,j)}catch(e){}
 }
@@ -1357,7 +1399,7 @@ function exportDataForScope(scope){
   data.groups.forEach(function(g){if(g.catId)usedCats[g.catId]=1});
   data.categories=(data.categories||[]).filter(function(c){return usedCats[c.id]});
   data.notes=(data.notes||[]).filter(function(n){return !n.eyeClosed});
-  data.templates=[];data.history=[];
+  data.templates=[];data.remarkTemplates=[];data.history=[]; /* 备注模板和标题模板一样，分享导出不带 */
   return data;
 }
 function backupPayloadJson(scope){
@@ -1615,7 +1657,7 @@ function backupCounts(data){
   (data.groups||[]).forEach(function(g){phrases+=(g.phrases||[]).filter(isRealPhrase).length}); /* 分割线/备注不算短语条数 */
   return {groups:(data.groups||[]).length,phrases:phrases,
     categories:Array.isArray(data.categories)?data.categories.length:0,
-    templates:Array.isArray(data.templates)?data.templates.length:0,
+    templates:(Array.isArray(data.templates)?data.templates.length:0)+(Array.isArray(data.remarkTemplates)?data.remarkTemplates.length:0),
     notes:Array.isArray(data.notes)?data.notes.length:0,
     history:(data.history||[]).length};
 }
@@ -1874,6 +1916,16 @@ function mergeImportedData(data,choices){
     }
     S.templates.push(nt);stats.templates++;
   });
+  if(!Array.isArray(S.remarkTemplates))S.remarkTemplates=[];
+  (Array.isArray(data.remarkTemplates)?data.remarkTemplates:[]).forEach(function(t){
+    if(!t)return;
+    var items=(Array.isArray(t.items)?t.items:[]).filter(function(x){return x&&String(x.title||"").trim()})
+      .map(function(x){return {title:String(x.title||""),text:String(x.text||"")}});
+    if(!items.length)return;
+    var sig=JSON.stringify(items);
+    if(S.remarkTemplates.some(function(x){return JSON.stringify(x.items||[])===sig})){stats.skipped++;return}
+    S.remarkTemplates.push({id:uid(),items:items});stats.templates++;
+  });
   (Array.isArray(data.notes)?data.notes:[]).forEach(function(n,nIdx){
     if(!n)return;
     var choice=choices.note[nIdx];
@@ -1940,7 +1992,7 @@ function applyImportedData(data,mode,choices){
       S=data;
     }
     normalizeGroupsData();
-    normalizeCategories();normalizeTemplates();normalizeNotes();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略 */
+    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模版/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
     tab="groups";closeSheet();render();
@@ -2014,7 +2066,7 @@ function catBarHTML(extraStyle){
     dropLabel=findCategory(catFilter).name+"▾";dropOn=true;
   }
   var h='<div class="catBar"'+(extraStyle?' style="'+extraStyle+'"':"")+'>';
-  h+='<button class="catChip tplCat'+(catFilter==="template"?" on":"")+'" data-act="catFilter" data-cat="template">模版<span class="n">'+(S.templates?S.templates.length:0)+"</span></button>";
+  h+='<button class="catChip tplCat'+(catFilter==="template"?" on":"")+'" data-act="catFilter" data-cat="template">模版<span class="n">'+templateTotalCount()+"</span></button>";
   h+='<button class="catChip'+(catFilter==="pinned"?" on":"")+'" data-act="catFilter" data-cat="pinned">置顶<span class="n">'+pinnedCount+"</span></button>";
   h+='<button class="catChip'+(catFilter==="fav"?" on":"")+'" data-act="catFilter" data-cat="fav">收藏<span class="n">'+favCount()+"</span></button>";
   h+='<button class="catChip'+(catFilter==="all"?" on":"")+'" data-act="catFilter" data-cat="all">全部<span class="n">'+S.groups.length+"</span></button>";
@@ -2360,7 +2412,9 @@ function renderGroups(){
       +'<div class="gMetaRow fixedMeta"><span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>'
       +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
       +'<span class="metaSlot favSlot"><button class="metaIconBtn fav'+(g.fav?"":" off")+'" data-act="favInfo" data-gid="'+g.id+'" title="'+(g.fav?"已收藏：短按取消收藏，长按跳到收藏页":"未收藏：短按收藏，长按跳到收藏页")+'" aria-label="'+(g.fav?"已收藏，短按取消收藏，长按跳到收藏页":"未收藏，短按收藏，长按跳到收藏页")+'">⭐</button></span>'
-      +'<span class="metaSlot catCountSlot"><span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span></span>'
+      +'<span class="metaSlot catCountSlot"><span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
+      +((!editing&&!floatingAddPick&&groupTplBtnVisible(g))?'<button class="groupTplBtn" data-act="groupTpl" data-gid="'+g.id+'" title="选择已保存的模板套用（标题模板/备注模板）">模板</button>':"")
+      +'</span>'
       +'<span class="metaSlot chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
@@ -2720,7 +2774,7 @@ function categorySheet(cid,afterCreate){
 }
 function categoryManageSheet(){
   var h="<h2>管理分类</h2>";
-  h+='<div class="catRow"><div class="nm" style="color:#6b7280">模版 <span class="count">'+(S.templates?S.templates.length:0)+' 个模版</span><div class="hint" style="margin:2px 0 0">固定灰色分类，只用来放模版，不可改名/删除，其它标题不能移动到这里</div></div></div>';
+  h+='<div class="catRow"><div class="nm" style="color:#6b7280">模版 <span class="count">'+templateTotalCount()+' 个模版</span><div class="hint" style="margin:2px 0 0">固定灰色分类，只用来放模版，不可改名/删除，其它标题不能移动到这里</div></div></div>';
   if(!S.categories.length)h+='<div class="hint">还没有分类。点下面「＋ 新增分类」自己建，如工作、生活、车辆。建好后添加标题时可选分类，也可在标题 ⋮ 里移动到分类。</div>';
   S.categories.forEach(function(c,i){
     h+='<div class="catRow"><div class="nm">'+esc(c.name)+' <span class="count">'+(String(c.name).trim()==="常用"?commonCount():catCount(c.id))+' 个</span></div>' /* 常用数量与选择分类一致：常用视图实际显示数（0.0.77） */
@@ -2781,27 +2835,178 @@ function visibleTemplates(){
   if(S.settings.tplSort==="name")list=list.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"zh")});
   return list;
 }
+
+/* 备注模板（0.0.82）：模版页「备注模板」板块，没有主标题、没有分类；
+   每条标题不可留空、内容框可留空。主标题点「模板」选它后，在当前主标题下添加备注。 */
+function remarkTemplateMatchesQuery(t,q){
+  if(!q)return true;
+  return (t.items||[]).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)});
+}
+function visibleRemarkTemplates(){
+  var list=(S.remarkTemplates||[]).filter(function(t){return remarkTemplateMatchesQuery(t,query)});
+  if(S.settings.tplSort==="name")list=list.slice().sort(function(a,b){return remarkTemplateDisplayName(a).localeCompare(remarkTemplateDisplayName(b),"zh")});
+  return list;
+}
+function addTemplateKindSheet(returnTo){
+  menuSheet("添加模板",[
+    {label:"标题模板（原来的：有主标题和分类，套用生成标题信息）",fn:function(){templateEditSheet(null,returnTo)}},
+    {label:"备注模板（没有主标题、没有分类，套用到主标题下边作备注）",fn:function(){remarkTemplateEditSheet(null,returnTo)}}
+  ]);
+}
+function remarkTplRowHTML(item){
+  return '<div class="tplRow remarkTplRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题（不可留空）" value="'+esc(item?item.title||"":"")+'">'
+    +'<input type="text" class="cIn" maxlength="20000" placeholder="内容框（可以留空）" value="'+esc(item?item.text||"":"")+'"></div></div>';
+}
+function remarkTemplateEditSheet(tid,returnTo){
+  var t=tid?findRemarkTemplate(tid):null;
+  var rows=t&&t.items.length?t.items.map(remarkTplRowHTML).join(""):remarkTplRowHTML(null);
+  openSheet("<h2>"+(t?"编辑备注模板":"新建备注模板")+"</h2>"
+    +'<label class="lab">备注模板（没有主标题、没有分类；每条左边是标题、不可留空，右边内容框可以留空）</label><div id="remarkTplRows">'+rows+"</div>"
+    +'<div class="hint">套用时在主标题下边添加备注：备注标题就是这里的标题，再进入要复制的内容框编辑，那时内容框不能为空。删除整行：先把光标点进要删那条的标题或内容框，再点「删除当前行」。</div>'
+    +'<div class="triRow"><button class="addPhraseBtn qBtn" id="remarkTplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="remarkTplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
+    +'<div class="btnRow"><button class="btn sec" id="remarkTplCancel">取消</button><button class="btn pri" id="remarkTplSave">保存</button></div>');
+  var lastFocusRow=null;
+  $("remarkTplRows").onfocusin=function(e){
+    var row=e.target&&e.target.closest?e.target.closest(".remarkTplRow"):null;
+    if(row)lastFocusRow=row;
+  };
+  $("remarkTplAddRow").onclick=function(){
+    $("remarkTplRows").insertAdjacentHTML("beforeend",remarkTplRowHTML(null));
+    var rowsNow=$("remarkTplRows").querySelectorAll(".remarkTplRow");
+    var last=rowsNow[rowsNow.length-1];
+    if(last){lastFocusRow=last;var ti=last.querySelector(".tIn");if(ti)ti.focus()}
+  };
+  $("remarkTplDelRow").onclick=function(){
+    if(!lastFocusRow||!document.contains(lastFocusRow)){showToast("先把光标点进要删的标题或内容框",true);return}
+    var row=lastFocusRow;
+    var next=row.nextElementSibling||row.previousElementSibling;
+    row.parentNode.removeChild(row);
+    lastFocusRow=null;
+    showToast("已删除整行",true);
+    if(next&&next.classList.contains("remarkTplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn");if(ti)ti.focus()}
+  };
+  function backFromRemarkTplEdit(){if(returnTo==="manage")templateManageSheet();else{catFilter="template";tab="groups";closeSheet();render()}}
+  $("remarkTplCancel").onclick=backFromRemarkTplEdit;
+  function doSaveRemarkTpl(){
+    var rowEls=$("sheet").querySelectorAll("#remarkTplRows > .remarkTplRow");
+    if(!rowEls.length){showToast("至少要有一条，标题不可留空",true);return false}
+    var items=[];
+    for(var i=0;i<rowEls.length;i++){
+      var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
+      if(!ti.value.trim()){showToast("第 "+(i+1)+" 条标题不可留空",true);ti.focus();return false}
+      items.push({title:ti.value.trim(),text:ci.value.replace(/\s*\n\s*/g," ")});
+    }
+    if(t)t.items=items;
+    else S.remarkTemplates.push({id:uid(),items:items});
+    save();showToast(t?"备注模板已保存":"备注模板已新建，在「备注模板」板块",true);backFromRemarkTplEdit();
+    return true;
+  }
+  $("remarkTplSave").onclick=doSaveRemarkTpl;
+  sheetDismiss=backFromRemarkTplEdit;
+  setTimeout(function(){var ti=$("sheet").querySelector(".remarkTplRow .tIn");if(ti)ti.focus()},50);
+}
+function remarkTemplateCardMenu(tid){
+  var t=findRemarkTemplate(tid);if(!t)return;
+  menuSheet("备注模板 · "+remarkTemplateDisplayName(t),[
+    {label:"编辑备注模板",fn:function(){remarkTemplateEditSheet(tid,"cat")}},
+    {label:"删除备注模板",danger:true,fn:function(){
+      confirmSheet("删除备注模板「"+remarkTemplateDisplayName(t)+"」？已添加的备注不受影响。",function(){
+        S.remarkTemplates=S.remarkTemplates.filter(function(x){return x.id!==tid});
+        save();render();showToast("备注模板已删除",true);
+      });
+    }}
+  ]);
+}
+/* 主标题分类胶囊后面的「模板」（0.0.82，只对主标题生效）：选择已经保存的模板套用。
+   标题模板按原来方式填写套用；备注模板在当前主标题下添加备注。 */
+function openGroupTemplateChooser(gid){
+  var g=findGroup(gid);if(!g)return;
+  var items=[{group:"标题模板"}];
+  if((S.templates||[]).length){
+    S.templates.forEach(function(t){
+      items.push({label:templateDisplayName(t)+"（"+templatePhraseCount(t)+" 条）",fn:function(){useTemplateSheet(t.id,"group")}});
+    });
+  }else items.push({label:"还没有标题模板，点这里新建",fn:function(){templateEditSheet(null,"cat")}});
+  items.push({group:"备注模板"});
+  if((S.remarkTemplates||[]).length){
+    S.remarkTemplates.forEach(function(t){
+      items.push({label:remarkTemplateDisplayName(t)+"（"+t.items.length+" 条）",fn:function(){applyRemarkTemplateSheet(gid,t.id)}});
+    });
+  }else items.push({label:"还没有备注模板，点这里新建",fn:function(){remarkTemplateEditSheet(null,"cat")}});
+  menuSheet("选择模板套用 · "+(g.name||"主标题"),items);
+}
+/* 选了备注模板：在当前主标题下边添加备注，备注标题是模板的标题，
+   进入要复制的内容框编辑，内容框不能为空（每条都要填；取消不添加）。 */
+function applyRemarkTemplateSheet(gid,tid){
+  var g=findGroup(gid),t=findRemarkTemplate(tid);if(!g||!t)return;
+  var rows=t.items.map(function(x){
+    return '<div class="tplRow applyRemarkRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="备注标题" value="'+esc(x.title||"")+'">'
+      +'<input type="text" class="cIn" maxlength="20000" placeholder="要复制的内容（不能为空）" value="'+esc(String(x.text||"").replace(/\s*\n\s*/g," "))+'"></div></div>';
+  }).join("");
+  openSheet("<h2>添加备注 · "+esc(g.name||"主标题")+"</h2>"
+    +'<label class="lab">备注标题是模板的标题；填要复制的内容（右边内容框不能为空，单行）</label><div id="applyRemarkRows">'+rows+"</div>"
+    +'<div class="btnRow"><button class="btn sec" id="applyRemarkCancel">取消</button><button class="btn pri" id="applyRemarkSave">保存备注</button></div>');
+  function doApply(){
+    var rowEls=$("sheet").querySelectorAll("#applyRemarkRows > .applyRemarkRow");
+    var out=[];
+    for(var i=0;i<rowEls.length;i++){
+      var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
+      if(!ti.value.trim()){showToast("第 "+(i+1)+" 条备注标题不能为空",true);ti.focus();return false}
+      if(!ci.value.trim()){showToast("第 "+(i+1)+" 条内容框不能为空，填上要复制的内容",true);ci.focus();return false}
+      out.push({id:uid(),title:ti.value.trim(),text:ci.value.replace(/\s*\n\s*/g," ").replace(/\s+$/,"")});
+    }
+    var list=normalizeGroupRemarks(g);
+    out.forEach(function(r){list.push(r);delete remarkClosed[r.id]});
+    tplBtnOpen[gid]=true; /* 备注展开显示，「模板」继续显示 */
+    save();saveExpandState();closeSheet();render();
+    showToast("已在主标题下添加 "+out.length+" 条备注",true);
+    return true;
+  }
+  $("applyRemarkCancel").onclick=function(){closeSheet();render()};
+  $("applyRemarkSave").onclick=doApply;
+  sheetDismiss=function dismissApply(){if(!doApply())sheetDismiss=dismissApply};
+  setTimeout(function(){
+    var cis=$("sheet").querySelectorAll(".applyRemarkRow .cIn"),target=null;
+    cis.forEach(function(ci){if(!target&&!ci.value.trim())target=ci});
+    (target||cis[0]).focus();
+  },50);
+}
 /* 固定模板：只放模版（「全部」不显示模版）；点模版填写生成信息，模版本身不变可重复使用。
    顶栏横排「＋添加、编辑、删除、排序▾」只对应模版（见 render/openSortMenu/renderMultiBar）；
    模版里的「管理分类」已删，管理分类在「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个）。 */
 function renderTemplateCategory(){
   var editing=multiEdit&&multiEdit.kind==="templates";
   var h=catBarHTML();
-  h+='<div class="hint">固定「模版」分类，只用来放模版。点一个模版填写内容：选其它分类/未分类保存添加信息时要复制的内容不能为空；选模板时要复制的内容可以留空，可添加新的模版或覆盖当前模版。上面「＋添加」新建模版，「编辑」点选模版后改/删，「排序▾」选手动排序（长按拖动）或按名称排序。</div>';
-  var list=visibleTemplates();
-  if(!list.length){
-    return h+'<div class="empty">'+(query?"没有搜到这个模版":"还没有模版<br>点上面「＋添加」新建一个，或在标题 ⋮ 里「套用此模版」存入这里")+'</div>';
+  /* 模版页分两个板块（0.0.82）：以前生成的模板在「标题模板」，备注用的在「备注模板」；顶部说明取消 */
+  var list=visibleTemplates(),rlist=visibleRemarkTemplates();
+  if(!list.length&&!rlist.length){
+    return h+'<div class="empty">'+(query?"没有搜到这个模版":"还没有模版<br>点上面「＋添加」，选择添加标题模板或备注模板；或在标题 ⋮ 里「套用此模版」存入标题模板")+'</div>';
   }
   h+=alphaRailHTML(list,function(t){return t.name});
   var gc=groupColors();
+  h+='<div class="tplSectionTitle">标题模板<span class="n">'+list.length+' 个</span></div>';
+  if(!list.length)h+='<div class="empty" style="padding:14px">还没有标题模板，点上面「＋添加」选择标题模板新建</div>';
   list.forEach(function(t){
     var titles=cleanTemplatePhrases(t.phrases,false).map(function(x){return x.title}).filter(Boolean);
-    h+='<div class="card groupCard tplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
+    h+='<div class="card groupCard tplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'" data-tplkind="title"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
       +'<div class="ghead" data-act="tplUse" data-tid="'+t.id+'">'
       +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[t.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(templateDisplayName(t))+'</span></span></div></div>'
-      +'<div class="gMetaRow"><span class="tplTag">模版</span><span class="count">'+templatePhraseCount(t)+' 条</span>'
+      +'<div class="gMetaRow"><span class="tplTag">标题模板</span><span class="count">'+templatePhraseCount(t)+' 条</span>'
       +'<span class="gMetaSpacer"></span><span class="count">'+(editing?"点选模版":"点选填写 ›")+'</span>'
       +'<button class="menuBtn" data-act="tplMenu" data-tid="'+t.id+'">⋮</button></div></div>'
+      +(titles.length?'<div class="tplPreview"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(titles.join(" · "))+'</div>':"")
+      +'</div>';
+  });
+  h+='<div class="tplSectionTitle">备注模板<span class="n">'+rlist.length+' 个</span></div>';
+  if(!rlist.length)h+='<div class="empty" style="padding:14px">还没有备注模板，点上面「＋添加」选择备注模板新建</div>';
+  rlist.forEach(function(t){
+    var titles=t.items.map(function(x){return x.title}).filter(Boolean);
+    h+='<div class="card groupCard tplCard remarkTplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'" data-tplkind="remark"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
+      +'<div class="ghead" data-act="remarkTplUse" data-tid="'+t.id+'">'
+      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[t.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(remarkTemplateDisplayName(t))+'</span></span></div></div>'
+      +'<div class="gMetaRow"><span class="tplTag remarkTplTag">备注模板</span><span class="count">'+t.items.length+' 条</span>'
+      +'<span class="gMetaSpacer"></span><span class="count">'+(editing?"点选模版":"点选编辑 ›")+'</span>'
+      +'<button class="menuBtn" data-act="remarkTplMenu" data-tid="'+t.id+'">⋮</button></div></div>'
       +(titles.length?'<div class="tplPreview"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(titles.join(" · "))+'</div>':"")
       +'</div>';
   });
@@ -2822,18 +3027,25 @@ function templateCardMenu(tid){
 }
 function templateManageSheet(){
   var h="<h2>模版</h2>";
-  h+='<div class="hint">模版只放在标题页分类行最左边固定灰色「模版」分类里，「全部」不显示模版。点「套用」填写内容：选其它分类/未分类保存添加信息时要复制的内容不能为空；选模板时要复制的内容可以留空，可添加新的模版或覆盖当前模版。</div>';
-  if(!S.templates.length)h+='<div class="hint">还没有模版。点下面「＋ 新建模版」或模版页上面「＋添加」自己建（主标题不能为空、必填，每条只有标题框和内容框，没有说明行、分割线、备注、短语说明框、照片框），或在标题 ⋮ 里「套用此模版」存入模板。</div>';
+  h+='<div class="tplSectionTitle">标题模板<span class="n">'+S.templates.length+' 个</span></div>';
+  if(!S.templates.length)h+='<div class="hint">还没有标题模板。点下面「＋ 添加模板」选择标题模板，或在标题 ⋮ 里「套用此模版」存入。</div>';
   S.templates.forEach(function(t){
     h+='<div class="catRow"><div class="nm">'+esc(templateDisplayName(t))+' <span class="count">'+templatePhraseCount(t)+' 条</span>'+'</div>'
       +'<button data-tplapply="'+t.id+'">套用</button>'
       +'<button data-tpledit="'+t.id+'">编辑</button>'
       +'<button class="danger" data-tpldel="'+t.id+'">删除</button></div>';
   });
-  h+='<button class="addPhraseBtn" id="tplAdd">＋ 新建模版</button>'
+  h+='<div class="tplSectionTitle">备注模板<span class="n">'+(S.remarkTemplates||[]).length+' 个</span></div>';
+  if(!(S.remarkTemplates||[]).length)h+='<div class="hint">还没有备注模板。点下面「＋ 添加模板」选择备注模板（没有主标题、没有分类，标题不可留空、内容框可留空）。</div>';
+  (S.remarkTemplates||[]).forEach(function(t){
+    h+='<div class="catRow"><div class="nm">'+esc(remarkTemplateDisplayName(t))+' <span class="count">'+t.items.length+' 条</span>'+'</div>'
+      +'<button data-rtpledit="'+t.id+'">编辑</button>'
+      +'<button class="danger" data-rtpldel="'+t.id+'">删除</button></div>';
+  });
+  h+='<button class="addPhraseBtn" id="tplAdd">＋ 添加模板</button>'
     +'<div class="btnRow"><button class="btn pri" id="tplDone">完成</button></div>';
   openSheet(h);
-  $("tplAdd").onclick=function(){templateEditSheet(null)};
+  $("tplAdd").onclick=function(){addTemplateKindSheet("manage")};
   $("tplDone").onclick=function(){closeSheet();render()};
   sheetDismiss=function(){closeSheet();render()};
   function bindAttr(attr,fn){$("sheet").querySelectorAll("["+attr+"]").forEach(function(b){b.onclick=function(){fn(b.getAttribute(attr))}})}
@@ -2844,6 +3056,14 @@ function templateManageSheet(){
     confirmSheet("删除模版「"+templateDisplayName(t)+"」？已套用生成的标题不受影响。",function(){
       S.templates=S.templates.filter(function(x){return x.id!==id});
       save();render();showToast("模版已删除",true);templateManageSheet();
+    });
+  });
+  bindAttr("data-rtpledit",function(id){remarkTemplateEditSheet(id,"manage")});
+  bindAttr("data-rtpldel",function(id){
+    var t=findRemarkTemplate(id);if(!t)return;
+    confirmSheet("删除备注模板「"+remarkTemplateDisplayName(t)+"」？已添加的备注不受影响。",function(){
+      S.remarkTemplates=S.remarkTemplates.filter(function(x){return x.id!==id});
+      save();render();showToast("备注模板已删除",true);templateManageSheet();
     });
   });
 }
@@ -2968,7 +3188,7 @@ function useTemplateSheet(tid,returnTo){
     showToast("已删除整行",true);
     if(next&&next.classList.contains("tplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn");if(ti)ti.focus()}
   };
-  function backFromUse(){if(returnTo==="manage")templateManageSheet();else{catFilter="template";tab="groups";closeSheet();render()}}
+  function backFromUse(){if(returnTo==="manage")templateManageSheet();else if(returnTo==="group"){closeSheet();render()}else{catFilter="template";tab="groups";closeSheet();render()}}
   $("tplCancel").onclick=backFromUse;
   /* 选模板：保存按钮改「添加模版」；选其它分类/未分类恢复「保存，添加信息」 */
   function syncTplFillBtn(){
@@ -4852,11 +5072,11 @@ var MANUAL=[
   ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题卡第一行右端是这个标题的子项目条数（如「3 条」），放在对应一级标题 3 个点（⋮）的正上方，和分类下的标题数量分开、免得数差，点条数看共几条短语（分割线/备注不算）。第二行依次是小眼睛、置顶📌、收藏⭐、分类胶囊（只显示分类名，如「江苏」，没分类显示「未分类」）、展开三角、右侧 ⋮：置顶和收藏图标往左边靠紧挨小眼睛，分类胶囊长度缩短一半、左对齐显示、与收藏的间隙和置顶/收藏之间的间隙一样，分类名实在太长才省略，一级 3 个点往右边挪了一点并和三角拉开间距、减少误触，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 3 个点（⋮）菜单里已去掉睁眼/闭眼这一项，切换闭眼点卡片第二行小眼睛即可；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 快捷短语 / ＋ 分割线 / ＋备注」（三个按钮等宽等高、大小一样），或不展开、点一级标题 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条（原「收藏短语」已去掉）。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
-  ["备注","一级标题下备注模式：每条备注左边是标题、右边是备注内容，后边的 3 个点也有，整行是灰色，字号比普通短语小一点、高度矮一点，一级备注单行显示、右边长了走动显示。备注标题可以留空，留空时左边灰色显示「备注」；点右边备注只复制备注内容、不复制左边标题，记历史、一键粘贴累积照常，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单里有「添加备注」，备注加在一级标题的下边、二级菜单外面，不进二级，标题收起时也直接看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单（和长按短语内容菜单）里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部「＋ 分割线」后面也有「＋备注」，短语/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注，二级备注还可向上插入短语/分割线/备注；长按左边标题拖动换位置，长按右边备注打开备注菜单。长按备注上面那个 3 个点（短语/分割线/一级标题的 ⋮）可以展开和收起下面的备注，收起状态会记住、重开 App 还在；标题页顶部「展开▾」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，模版不生成备注。打开「搜索二级标题内容」时可搜到备注标题和内容（一级备注也能搜到）；悬浮窗里备注左标题右内容灰色小行，点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"]
+  ["备注","一级标题下备注模式：每条备注左边是标题、右边是备注内容，后边的 3 个点也有，整行是灰色，字号比普通短语小一点、高度矮一点，一级备注单行显示、右边长了走动显示。备注标题可以留空，留空时左边灰色显示「备注」；点右边备注只复制备注内容、不复制左边标题，记历史、一键粘贴累积照常，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单里有「添加备注」，备注加在一级标题的下边、二级菜单外面，不进二级，标题收起时也直接看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单（和长按短语内容菜单）里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部「＋ 分割线」后面也有「＋备注」，短语/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注，二级备注还可向上插入短语/分割线/备注；长按左边标题拖动换位置，长按右边备注打开备注菜单。长按备注上面那个 3 个点（短语/分割线/一级标题的 ⋮）可以展开和收起下面的备注，收起状态会记住、重开 App 还在；标题页顶部「展开▾」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题分类胶囊（如「常用」）后面可显示「模板」两个字（只对主标题生效）：长按一级标题右边的 3 个点显示/隐藏——一级备注展开时「模板」显示、备注收起时不显示；没有备注时长按 3 个点也能显示出来、再长按隐藏，状态会记住。点「模板」选择已经保存的模板套用：标题模板按原来方式填写；备注模板选一个后在当前主标题下边添加备注，备注标题是模板的标题，并进入要复制的内容框编辑，内容框不能为空（取消不添加）。打开「搜索二级标题内容」时可搜到备注标题和内容（一级备注也能搜到）；悬浮窗里备注左标题右内容灰色小行，点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"]
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题、在「收藏」里只搜已收藏标题，模版里只搜模版），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容/备注标题和内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","分类这一排 5 个等宽按钮：模版、置顶、收藏、全部、分类▾，和上面一排 5 个按钮对齐，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，全部单独一个；「置顶」带已置顶数量，点它只显示已经置顶的标题；「收藏」在原来「全部」的第 3 位、带已收藏数量，点它只显示已收藏标题（就在标题页，不跳历史页），「全部」在原来「常用」的第 4 位（选中高亮，在置顶/收藏里搜索只搜该视图标题，编辑多选全选/反选只作用看得见的置顶/收藏标题，名称排序字母条照常可用；还没有置顶/收藏时有空说明，提示点标题卡第二行灰色📌/⭐，在置顶/收藏里点彩色图标取消后该标题从列表消失；标题 ⋮ 菜单里不再有置顶/收藏开关；收藏视图顶部和置顶一样组合成一行：「已收藏 N 个标题」文字后面跟「全部取消收藏」按钮（先确认，标题保留）；置顶视图顶部显示「已置顶 N 个标题」，后面跟「全部取消置顶」按钮（先确认，标题保留，取消后列表立即更新）；置顶和收藏都不是真分类，分类▾下拉里不列置顶/收藏，添加/编辑/移动/批量分类时也不能选置顶/收藏，不能自建名为「置顶」/「收藏」的分类）。「常用」不在分类行：点「分类▾」打开「选择分类」，里面是双排显示、每行 2 个等宽按钮：「添加分类」永远是第一个、「常用」永远是第二个（新加的分类只排在这两个后面、不会把它们顶下去），其后其它分类、未分类，每个按钮显示名称+数量，分类名太长会省略显示、不撑坏按钮，当前选中的分类高亮带 ✓；「管理分类（改名/删除/排序）」在最下面整行，删分类不删标题；管理分类里每个分类（包括「常用」）只显示名称、个数和上移/下移/改名/删除按钮，不再在「常用」下面挂说明文字；「常用」在选择分类、管理分类、移动分类里显示的数量一致，都是常用视图里实际显示的标题数（置顶/收藏＋归入常用分类）。旧数据/导入备份里若有真实「收藏」「置顶」分类或同名重复分类，打开 App 会自动整理（同名合并、旧收藏分类标题变已收藏、旧置顶分类标题变已置顶并归未分类），保证每个标题都算进一个看得见的分类或未分类、各分类数量加未分类等于全部。点「常用」进入常用视图（置顶/收藏标题＋归入「常用」分类的标题），选中时分类▾按钮显示「常用」高亮。标题 ⋮「移动到分类」和编辑多选「移动分类」也是同样的双排（名称+数量、当前分类高亮），「＋ 新增分类并移入」在最下面整行。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；标题 ⋮ 菜单可上下移、向上插入标题、移动到分类、删除（置顶/收藏走第二行📌⭐图标，菜单里不再放；向下插入标题已去掉）。二级短语/分割线 ⋮ 只保留向上插入短语、向上插入分割线、向上插入备注，向下插入都去掉；备注后面有自己的 ⋮（长按上面那个 ⋮ 展开/收起备注）。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部排序按钮下拉里选（单选打勾，命名按空间版：按最近使用排序/按名称排序/按添加时间排序/手动排序；按钮直接显示当前排序短名，选名称排序显示「名称▾」、选添加时间排序显示「时间▾」、最近使用显示「最近▾」、手动显示「手动▾」）。选「按名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页选「名称排序」也一样，收藏/置顶/常用视图里选名称排序字母条也照常可用。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点放大、点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
-  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。备注在底部「＋ 分割线」后面的「＋备注」添加，左边标题可留空、右边备注可复制（一级单行显示、二级可换行多行，见上面「备注」）。模版只放在分类行最左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个））：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动排序（长按模版拖动换位）或按名称排序（带 ABCD 字母定位，模版按钮固定写「排序▾」）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。备注在底部「＋ 分割线」后面的「＋备注」添加，左边标题可留空、右边备注可复制（一级单行显示、二级可换行多行，见上面「备注」）。模版只放在分类行最左边固定灰色「模版」分类，模版页分两个板块、顶部不再有说明文字：以前生成的模板在「标题模板」板块，备注用的模板在「备注模板」板块。刚创建的标题模板和标题 ⋮「套用此模版」存入的模板只在标题模板板块显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。点模版页上面「＋添加」先选择添加标题模板还是备注模板：选标题模板和原来不变；选备注模板没有主标题、没有分类选项，每条左边标题不可留空、右边内容框可以留空，下面的再加一条、删除当前行、取消、保存照常。备注模板点卡片或 ⋮ 可编辑/删除；主标题点分类胶囊后面的「模板」选备注模板，可在当前主标题下添加备注（见上面「备注」）。编辑多选、批量删除、排序、搜索两个板块都管，拖动排序不跨板块；备注模板随全部备份保存，只导出睁眼分享不带。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个））：「＋添加」先选择新建标题模板还是备注模板（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动排序（长按模版拖动换位）或按名称排序（带 ABCD 字母定位，模版按钮固定写「排序▾」）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
   ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的，在「置顶」/「收藏」视图里只全选/反选看得见的已置顶/已收藏标题）、批量复制（标题名+一级备注+下面短语和二级备注）、置顶/收藏、睁眼/闭眼、移动分类、悬浮（多条标题展开订到桌面）、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注（说明/照片/备注展开和收起分开点；展开会连标题一起展开，收起只收说明/照片/备注、标题保持展开，状态会记住）。最上面可勾选「只对当前分类生效」，并显示当前选的分类（在「置顶」视图时显示置顶、只作用已置顶标题，在「收藏」视图时显示收藏、只作用已收藏标题，在「常用」视图时显示常用）：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶/收藏标记，展开置顶期间一级标题长按拖动暂停。"],
@@ -4933,7 +5153,7 @@ function renderMine(){
     +'<button class="mineStat" data-mine-jump="groups"><b>'+(S.groups?S.groups.length:0)+'</b><span>标题</span></button>'
     +'<button class="mineStat" data-mine-jump="history"><b>'+(S.history?S.history.length:0)+'</b><span>历史</span></button>'
     +'<button class="mineStat" data-mine-jump="notes"><b>'+(S.notes?S.notes.length:0)+'</b><span>便签</span></button>'
-    +'<button class="mineStat" data-mine-jump="templates"><b>'+(S.templates?S.templates.length:0)+'</b><span>模版</span></button>'
+    +'<button class="mineStat" data-mine-jump="templates"><b>'+templateTotalCount()+'</b><span>模版</span></button>'
     +"</div>";
   h+='<div class="mineCats">'+mineSections.map(function(x){
       return '<button class="mineCat'+(x.key===sec.key?" on":"")+'" data-mine-cat="'+x.key+'">'+esc(x.title)+"</button>";
@@ -5076,11 +5296,11 @@ document.addEventListener("visibilitychange",function(){
 function selCheckHTML(on){return '<span class="selCheck'+(on?" on":"")+'">'+(on?"✓":"")+"</span>"}
 function multiPool(){
   if(!multiEdit)return[];
-  return multiEdit.kind==="groups"?S.groups:(multiEdit.kind==="templates"?(S.templates||[]):(S.notes||[]));
+  return multiEdit.kind==="groups"?S.groups:(multiEdit.kind==="templates"?(S.templates||[]).concat(S.remarkTemplates||[]):(S.notes||[]));
 }
 function multiVisibleItems(){
   if(!multiEdit)return[];
-  return multiEdit.kind==="groups"?visibleGroups():(multiEdit.kind==="templates"?visibleTemplates():sortedNotes());
+  return multiEdit.kind==="groups"?visibleGroups():(multiEdit.kind==="templates"?visibleTemplates().concat(visibleRemarkTemplates()):sortedNotes());
 }
 function multiSelectedItems(){
   if(!multiEdit)return[];
@@ -5093,7 +5313,7 @@ function pruneMultiSelection(){
   Object.keys(multiEdit.selected).forEach(function(id){if(!have[id])delete multiEdit.selected[id]});
 }
 function enterMultiEdit(kind,msg){
-  if(kind==="templates"&&!(S.templates||[]).length){showToast("还没有模版，点上面「＋添加」新建",true);return}
+  if(kind==="templates"&&!templateTotalCount()){showToast("还没有模版，点上面「＋添加」新建",true);return}
   multiEdit={kind:kind,selected:{}};
   if(kind==="groups")expanded={};
   render();
@@ -5190,12 +5410,12 @@ function batchFloating(){
 function batchDelete(){
   var items=multiNeedSel();if(!items)return;
   var isNotes=multiEdit.kind==="notes",isTpl=multiEdit.kind==="templates";
-  var names=items.slice(0,3).map(function(x){return isNotes?noteTitle(x):isTpl?templateDisplayName(x):x.name}).join("、");
+  var names=items.slice(0,3).map(function(x){return isNotes?noteTitle(x):isTpl?(findRemarkTemplate(x.id)?remarkTemplateDisplayName(x):templateDisplayName(x)):x.name}).join("、");
   var msg="删除选中的 "+items.length+(isNotes?" 条便签":isTpl?" 个模版（已生成的信息不受影响）":" 个标题及其全部短语")+"？\n"+names+(items.length>3?" 等":"")+"\n删了不能恢复。";
   confirmSheet(msg,function(){
     var ids={};items.forEach(function(x){ids[x.id]=1});
     if(isNotes)S.notes=(S.notes||[]).filter(function(n){return !ids[n.id]});
-    else if(isTpl)S.templates=(S.templates||[]).filter(function(t){return !ids[t.id]});
+    else if(isTpl){S.templates=(S.templates||[]).filter(function(t){return !ids[t.id]});S.remarkTemplates=(S.remarkTemplates||[]).filter(function(t){return !ids[t.id]})} /* 标题模板+备注模板一起删 */
     else{S.groups=S.groups.filter(function(g){return !ids[g.id]});items.forEach(function(g){delete expanded[g.id]})}
     multiEdit.selected={};
     save();render();
@@ -5235,7 +5455,7 @@ function renderMultiBar(){
         if(multiEdit.selected[x.id])delete multiEdit.selected[x.id];else multiEdit.selected[x.id]=1});render()}
       else if(a==="tplEdit"){
         if(sel.length!==1){showToast("选一个模版编辑（已选 "+sel.length+" 个）",true);return}
-        var _tid=sel[0].id;multiEdit=null;templateEditSheet(_tid,"cat");
+        var _tid=sel[0].id,_isRemark=!!findRemarkTemplate(_tid);multiEdit=null;if(_isRemark)remarkTemplateEditSheet(_tid,"cat");else templateEditSheet(_tid,"cat");
       }
       else if(a==="copy")batchCopy();
       else if(a==="pin")batchToggleFlag("pin","置顶");
@@ -5323,7 +5543,7 @@ $("topExpandBtn").onclick=function(){openExpandMenu()};
 $("topTplDelBtn").onclick=function(){
   if(tab!=="groups"||catFilter!=="template")return;
   if(multiEdit&&multiEdit.kind==="templates"&&Object.keys(multiEdit.selected).length){batchDelete();return}
-  if(!(S.templates||[]).length){showToast("还没有模版，点上面「＋添加」新建",true);return}
+  if(!templateTotalCount()){showToast("还没有模版，点上面「＋添加」新建",true);return}
   if(multiEdit&&multiEdit.kind==="templates"){showToast("先点选要删除的模版",true);return}
   enterMultiEdit("templates","点选要删除的模版，再点上面「删除」");
 };
@@ -5345,7 +5565,7 @@ $("topEditBtn").onclick=function(){
 $("topAddBtn").onclick=function(){
   if(multiEdit){showToast("编辑模式中，先点「完成」退出再添加",true);return}
   if(tab==="notes"){memoSheet(null);return}
-  if(tab==="groups"&&catFilter==="template"){templateEditSheet(null,"cat");return}
+  if(tab==="groups"&&catFilter==="template"){addTemplateKindSheet("cat");return}
   expanded={};render();addGroupSheet();
 };
 /* 历史页顶部「清空」（原排序▾位）：点击直接清全部（含置顶），没有确认框、不弹提示；
@@ -5385,7 +5605,9 @@ $("main").addEventListener("click",function(e){
   else if(act==="catFilter"){catFilter=el.dataset.cat;if(multiEdit&&(catFilter==="template")!==(multiEdit.kind==="templates"))multiEdit=null;window.scrollTo(0,0);render()}
   else if(act==="tplUse"){useTemplateSheet(el.dataset.tid,"cat")}
   else if(act==="tplMenu"){e.stopPropagation();templateCardMenu(el.dataset.tid)}
-  else if(act==="tplNew"){templateEditSheet(null,"cat")}
+  else if(act==="tplNew"){addTemplateKindSheet("cat")}
+  else if(act==="remarkTplUse"){remarkTemplateEditSheet(el.dataset.tid,"cat")}
+  else if(act==="remarkTplMenu"){e.stopPropagation();remarkTemplateCardMenu(el.dataset.tid)}
   else if(act==="catManage"){categoryManageSheet()}
   else if(act==="tplManage"){templateManageSheet()}
   else if(act==="catDropdown"){openCategoryDropdown()}
@@ -5413,7 +5635,8 @@ $("main").addEventListener("click",function(e){
     showToast(cc?("分类「"+cc.name+"」，长按跳到这个分类"):"未分类，长按跳到未分类",true);
   }
   else if(act==="countInfo"){e.stopPropagation();showToast("共 "+(el.dataset.count||"0")+" 条短语",true)}
-  else if(act==="toggle"){if(e.target.closest(".menuBtn")||e.target.closest(".eyeBtn"))return;toggleGroupExpand(gid)}
+  else if(act==="groupTpl"){e.stopPropagation();openGroupTemplateChooser(gid)}
+  else if(act==="toggle"){if(e.target.closest(".menuBtn")||e.target.closest(".eyeBtn")||e.target.closest(".groupTplBtn"))return;toggleGroupExpand(gid)}
   else if(act==="eyeToggle"){e.stopPropagation();toggleEye(gid)}
   else if(act==="gmenu"){e.stopPropagation();groupMenu(gid)}
   else if(act==="pmenu"){e.stopPropagation();phraseMenu(gid,pid)}
@@ -5572,13 +5795,24 @@ function bindRemarkMenuLongPress(){
         var list;
         if(btn.dataset.act==="gmenu"){
           list=normalizeGroupRemarks(g);
-          if(!list.length)list=leadingRemarks(g);
+          if(!list.length){
+            /* 没有一级备注（0.0.82）：长按一级 ⋮ 显示/隐藏分类胶囊后面的「模板」，
+               点「模板」选择已保存模板套用。只对主标题生效，二级 ⋮ 长按收展备注不变。 */
+            if(tplBtnOpen[gid]===true)delete tplBtnOpen[gid];else tplBtnOpen[gid]=true;
+            saveExpandState();render();
+            showToast(tplBtnOpen[gid]===true?"已显示「模板」，点它选择模板套用":"已隐藏「模板」",true);
+            return;
+          }
         }else{
           var idx=g.phrases.findIndex(function(x){return x.id===btn.dataset.pid});
           list=idx>=0?remarksBelow(g,idx):[];
         }
         if(!list.length){showToast("这条下面还没有备注；长按 3 个点是展开/收起备注",true);return}
         var allClosed=list.every(function(r){return remarkClosed[r.id]===true});
+        if(btn.dataset.act==="gmenu"){ /* 备注展开→「模板」显示，备注收起→「模板」不显示（0.0.82） */
+          if(allClosed)tplBtnOpen[gid]=true;else delete tplBtnOpen[gid];
+          saveExpandState();
+        }
         toggleRemarksClosed(list);
         showToast(allClosed?"已展开备注":"已收起备注",true);
       },550);
@@ -5666,6 +5900,10 @@ function startDragSession(el,startX,startY,kind){
       if(item.classList.contains("noteCard")){
         if(prev&&prev.dataset.ngroup!==item.dataset.ngroup)prev=null;
         if(next&&next.dataset.ngroup!==item.dataset.ngroup)next=null;
+      }
+      if(item.classList.contains("tplCard")){ /* 标题模板/备注模板不跨板块拖（0.0.82） */
+        if(prev&&prev.dataset.tplkind!==item.dataset.tplkind)prev=null;
+        if(next&&next.dataset.tplkind!==item.dataset.tplkind)next=null;
       }
       if(prev){
         var pr=prev.getBoundingClientRect();
@@ -5772,9 +6010,12 @@ function persistOrder(container,item){
     S.settings.noteSort="manual"; /* 拖动即切回手动顺序，拖完的位置才留得住 */
     save();showToast("顺序已保存",true);
   }else if(item.classList.contains("tplCard")){
-    var tids=Array.prototype.map.call(document.querySelectorAll(".tplCard"),function(n){return n.dataset.tid});
-    if(tids.length===(S.templates||[]).length){
-      S.templates.sort(function(a,b){return tids.indexOf(a.id)-tids.indexOf(b.id)});
+    /* 标题模板/备注模板两个板块各自拖动排序，不跨板块（0.0.82） */
+    var _kind=item.dataset.tplkind==="remark"?"remark":"title";
+    var tids=Array.prototype.map.call(document.querySelectorAll('.tplCard[data-tplkind="'+_kind+'"]'),function(n){return n.dataset.tid});
+    var _arr=_kind==="remark"?(S.remarkTemplates||[]):(S.templates||[]);
+    if(tids.length===_arr.length){
+      _arr.sort(function(a,b){return tids.indexOf(a.id)-tids.indexOf(b.id)});
       S.settings.tplSort="manual"; /* 拖动即切回手动顺序，拖完的位置才留得住 */
     }
   }else if(item.classList.contains("groupRemarkRow")){
@@ -6187,7 +6428,7 @@ function showUpdateNotesSheet(){
 function maybeShowUpdateNotes(){
   if(typeof lockLocked!=="undefined"&&lockLocked)return; /* 锁屏时不弹，解锁后再弹 */
   if(S.settings.seenUpdateVersion===APP_VERSION)return;
-  var hasData=(S.groups&&S.groups.length)||(S.history&&S.history.length)||(S.templates&&S.templates.length)||(S.categories&&S.categories.length);
+  var hasData=(S.groups&&S.groups.length)||(S.history&&S.history.length)||templateTotalCount()||(S.categories&&S.categories.length);
   if(!hasData){S.settings.seenUpdateVersion=APP_VERSION;save();return}
   showUpdateNotesSheet();
 }
