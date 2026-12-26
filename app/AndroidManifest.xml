@@ -54,6 +54,30 @@
             android:exported="false"
             android:grantUriPermissions="true">
         </provider>
+        <!-- 连续复制收集：透明页短暂获焦读剪贴板（无障碍发现复制后拉起） -->
+        <activity
+            android:name=".ClipboardCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:autoRemoveFromRecents="true"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="stateAlwaysHidden"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+        </activity>
+        <!-- 连续复制收集无障碍服务（可选，用户在系统设置手动打开） -->
+        <service
+            android:name=".ClipboardAccessibilityService"
+            android:exported="true"
+            android:label="快捷短语连续复制收集"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/clipboard_accessibility_service" />
+        </service>
         <!-- 悬浮窗前台服务：标题展开盖在桌面/其他 App 上层，点短语复制 -->
         <service
             android:name=".FloatingService"

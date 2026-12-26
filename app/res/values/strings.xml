@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clipboard_accessibility_desc">在别的 App 里连续复制多条时，依次收集到快捷短语的历史页，点「从剪贴板粘贴并保存」可一条条保存。只在你点「复制/剪切」后读取这一条，不读屏幕内容。</string>
+</resources>

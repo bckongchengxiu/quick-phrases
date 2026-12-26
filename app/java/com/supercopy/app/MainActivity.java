@@ -89,6 +89,38 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** 连续复制收集无障碍服务是否已打开。 */
+        @JavascriptInterface
+        public boolean clipboardAccessibilityEnabled() {
+            try {
+                String enabled = android.provider.Settings.Secure.getString(
+                        getContentResolver(),
+                        android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                if (enabled == null) return false;
+                String me = getPackageName() + "/"
+                        + ClipboardAccessibilityService.class.getName();
+                String meShort = getPackageName() + "/.ClipboardAccessibilityService";
+                for (String part : enabled.split(":")) {
+                    if (part.equalsIgnoreCase(me) || part.equalsIgnoreCase(meShort)) return true;
+                }
+            } catch (Exception ignored) {}
+            return false;
+        }
+
+        /** 打开系统无障碍设置，去开启连续复制收集。 */
+        @JavascriptInterface
+        public boolean openAccessibilitySettings() {
+            try {
+                Intent intent = new Intent(
+                        android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         /** 清空最近外部复制队列（清空历史时调用，避免旧复制又被点回来）。 */
         @JavascriptInterface
         public void clearClipboardQueue() {
@@ -1138,6 +1170,13 @@ public class MainActivity extends Activity {
                     null);
             if (suppressRelock) web.postDelayed(() -> suppressRelock = false, 800);
         }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // 获焦后再读一次：onResume 时窗口可能还没真正获焦，读到的是空。
+        if (hasFocus) ClipboardRecent.captureCurrent(this);
     }
 
     @Override

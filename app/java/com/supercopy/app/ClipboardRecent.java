@@ -20,9 +20,10 @@ import org.json.JSONObject;
  * 保留 24 小时。历史页点「从剪贴板粘贴并保存」时，JS 每次从队列里
  * 挑第一条还没保存进历史的保存，多点几次就依次把最近复制的都存进去。
  *
- * 注意 Android 10+ 后台剪贴板限制：App 完全退到后台且没有悬浮窗时，
- * 系统不把外部复制变化交给后台 App，此时只能读到回 App 时的最后一条；
- * 这是系统隐私规则，不是队列失效。自己 App 复制的内容（标签「快捷短语」）
+ * 注意 Android 10+ 后台剪贴板限制：只有获焦的 App 能读，后台服务和
+ * 不获焦的悬浮窗都读不到。连续复制收集靠可选无障碍服务发现「复制」
+ * 后拉透明页短暂获焦逐条收集（0.0.86）；没打开无障碍时，回来只能
+ * 读到最后一条，这是系统隐私规则，不是队列失效。自己 App 复制的内容（标签「快捷短语」）
  * 和系统标记为敏感的内容不进队列。队列只存手机本地，不进备份。
  */
 final class ClipboardRecent {
@@ -56,6 +57,10 @@ final class ClipboardRecent {
             // 一个 ClipData 里有多条文字时逐条收集；倒序入队让第一条排在最前。
             for (int i = clip.getItemCount() - 1; i >= 0; i--) {
                 CharSequence t = clip.getItemAt(i).getText();
+                if (t == null) {
+                    try { t = clip.getItemAt(i).coerceToText(context); }
+                    catch (Exception ignored) {}
+                }
                 if (t != null) enqueue(context, t.toString());
             }
         } catch (Exception ignored) {
