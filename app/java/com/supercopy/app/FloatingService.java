@@ -579,12 +579,12 @@ public class FloatingService extends Service {
                     TextView remTitle = text(remarkTitle.isEmpty() ? "备注" : remarkTitle, 12,
                             Color.parseColor("#5D7A80"), !remarkTitle.isEmpty());
                     remTitle.setGravity(Gravity.CENTER_VERTICAL);
-                    remTitle.setBackground(rounded(Color.parseColor("#E3F2F2"), 9));
+                    remTitle.setBackground(rounded(Color.parseColor("#EEF6F6"), 9)); // 0.0.99：备注左右格只显示一种颜色
                     remTitle.setPadding(dp(7), dp(5), dp(7), dp(5));
                     remTitle.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rtp = new LinearLayout.LayoutParams(
                             dp(76), LinearLayout.LayoutParams.WRAP_CONTENT);
-                    rtp.rightMargin = dp(5);
+                    rtp.rightMargin = 0; // 右框往左加一点盖住左右格之间那条，中间不露第二种色
                     remarkRow.addView(remTitle, rtp);
                     TextView rem = text(remarkText.isEmpty() ? "待填写" : remarkText, 12.5f,
                             remarkText.isEmpty() ? Color.parseColor("#9AB3B9")
