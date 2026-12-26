@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.55（正式版）构建脚本：标题页二级三点小一点（一级保持原大小），字母条上层覆盖不缩短卡片。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.56（正式版）构建脚本：二级行标准比例优化（左格 92px、内容格加宽、三点区 38px 贴右）。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 96 大于 0.0.54 的 95，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.55.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 97 大于 0.0.55 的 96，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.56.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.55.apk}"
+OUT="${1:-快捷短语_0.0.56.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
