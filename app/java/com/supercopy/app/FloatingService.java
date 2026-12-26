@@ -68,6 +68,8 @@ public class FloatingService extends Service {
     private View rootView;
     private WindowManager.LayoutParams params;
     private JSONArray titles = new JSONArray();
+    private int remark1Color = Color.parseColor("#5D7A80"); // 一级备注颜色（0.0.101，主程序快照带入）
+    private int remark2Color = Color.parseColor("#5D7A80"); // 二级备注颜色
     private final Set<Integer> expandedIdx = new HashSet<>();
     private boolean panelMode = true;
     /** 悬浮窗存活期间也收集最近外部复制（系统/厂商权限允许时），供历史页多点依次保存。 */
@@ -117,8 +119,11 @@ public class FloatingService extends Service {
             return START_NOT_STICKY;
         }
         try {
-            titles = new JSONObject(json).optJSONArray("titles");
+            JSONObject root = new JSONObject(json);
+            titles = root.optJSONArray("titles");
             if (titles == null) titles = new JSONArray();
+            remark1Color = parseColorOr(root.optString("remark1Color", ""), Color.parseColor("#5D7A80"));
+            remark2Color = parseColorOr(root.optString("remark2Color", ""), Color.parseColor("#5D7A80"));
         } catch (Exception e) {
             titles = new JSONArray();
         }
@@ -532,6 +537,13 @@ public class FloatingService extends Service {
         }
     }
 
+    private static int parseColorOr(String hex, int fallback) {
+        try {
+            if (hex != null && hex.matches("#[0-9a-fA-F]{6}")) return Color.parseColor(hex);
+        } catch (Exception ignored) {}
+        return fallback;
+    }
+
     private void buildContent(LinearLayout content) {
         content.removeAllViews();
         for (int i = 0; i < titles.length(); i++) {
@@ -584,8 +596,9 @@ public class FloatingService extends Service {
                             LinearLayout.LayoutParams.MATCH_PARENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT);
                     rmp.topMargin = dp(5);
+                    int remColor = "group".equals(p.optString("scope", "")) ? remark1Color : remark2Color;
                     TextView remTitle = text(remarkTitle.isEmpty() ? "备注" : remarkTitle, 12,
-                            Color.parseColor("#5D7A80"), !remarkTitle.isEmpty());
+                            remColor, !remarkTitle.isEmpty());
                     remTitle.setGravity(Gravity.CENTER_VERTICAL);
                     remTitle.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 9, 0, 0, 9)); // 0.0.100：左格右角直角，与右格拼成一个整体，中间不露缝
                     remTitle.setPadding(dp(7), dp(5), dp(7), dp(5));
@@ -595,8 +608,7 @@ public class FloatingService extends Service {
                     rtp.rightMargin = 0; // 左右格无间隔拼接，中间没有缝可露
                     remarkRow.addView(remTitle, rtp);
                     TextView rem = text(remarkText.isEmpty() ? "待填写" : remarkText, 12.5f,
-                            remarkText.isEmpty() ? Color.parseColor("#9AB3B9")
-                                    : Color.parseColor("#5D7A80"), false);
+                            remarkText.isEmpty() ? Color.parseColor("#9AB3B9") : remColor, false);
                     rem.setGravity(Gravity.CENTER_VERTICAL);
                     if ("group".equals(p.optString("scope", ""))) {
                         // 一级备注单行显示，长了省略；点右边仍复制完整内容

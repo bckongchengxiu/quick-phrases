@@ -313,6 +313,10 @@ public class MainActivity extends Activity {
                 titles.put(one);
                 JSONObject payload = new JSONObject();
                 payload.put("titles", titles);
+                // 一级/二级备注颜色随新快照带入，合并后悬浮窗备注颜色不丢（0.0.101）
+                JSONObject incoming = new JSONObject(json);
+                payload.put("remark1Color", incoming.optString("remark1Color", ""));
+                payload.put("remark2Color", incoming.optString("remark2Color", ""));
                 String merged = payload.toString();
                 Intent intent = new Intent(MainActivity.this, FloatingService.class);
                 intent.setAction(FloatingService.ACTION_SHOW);
