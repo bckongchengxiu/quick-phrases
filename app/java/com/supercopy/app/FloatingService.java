@@ -18,6 +18,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.IBinder;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -37,7 +38,7 @@ import java.util.Set;
 
 /**
  * 悬浮窗：把单条/多条标题展开订到桌面（盖在其他 App 上层）。
- * 内容是点「悬浮到桌面」那一刻的快照（标题名+短语标题/内容/说明/分割线，
+ * 内容是点「悬浮到桌面」那一刻的快照（标题名+短语标题/内容/说明/分割线/备注标题和内容，
  * 不带照片）；标题后来改了，重新悬浮一次刷新。点短语直接复制内容。
  * 面板可拖标题栏移动，标题栏「+」弹出主程序再选一条标题加入悬浮窗（在透明度「◐」左边）、
  * 「◐」调节透明度、「十」打开 App 后关闭悬浮窗、
@@ -549,16 +550,51 @@ public class FloatingService extends Service {
                 JSONObject p = phrases.optJSONObject(j);
                 if (p == null) continue;
                 if ("remark".equals(p.optString("type", ""))) {
-                    // 备注：无标题、不可复制、换行多行显示
-                    TextView rem = text(p.optString("text", ""), 13,
-                            Color.parseColor("#5D7A80"), false);
-                    rem.setBackground(rounded(Color.parseColor("#EEF6F6"), 10));
-                    rem.setPadding(dp(10), dp(8), dp(10), dp(8));
+                    // 备注（0.0.80）：左边标题（可留空）、右边备注内容，灰色小字矮行；点右边只复制备注内容
+                    final String remarkText = p.optString("text", "");
+                    String remarkTitle = p.optString("title", "");
+                    LinearLayout remarkRow = new LinearLayout(this);
+                    remarkRow.setOrientation(LinearLayout.HORIZONTAL);
+                    remarkRow.setGravity(Gravity.CENTER_VERTICAL);
                     LinearLayout.LayoutParams rmp = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT);
-                    rmp.topMargin = dp(6);
-                    content.addView(rem, rmp);
+                    rmp.topMargin = dp(5);
+                    TextView remTitle = text(remarkTitle.isEmpty() ? "备注" : remarkTitle, 12,
+                            Color.parseColor("#5D7A80"), !remarkTitle.isEmpty());
+                    remTitle.setGravity(Gravity.CENTER_VERTICAL);
+                    remTitle.setBackground(rounded(Color.parseColor("#E3F2F2"), 9));
+                    remTitle.setPadding(dp(7), dp(5), dp(7), dp(5));
+                    remTitle.setMinHeight(dp(34));
+                    LinearLayout.LayoutParams rtp = new LinearLayout.LayoutParams(
+                            dp(76), LinearLayout.LayoutParams.WRAP_CONTENT);
+                    rtp.rightMargin = dp(5);
+                    remarkRow.addView(remTitle, rtp);
+                    TextView rem = text(remarkText.isEmpty() ? "待填写" : remarkText, 12.5f,
+                            remarkText.isEmpty() ? Color.parseColor("#9AB3B9")
+                                    : Color.parseColor("#5D7A80"), false);
+                    rem.setGravity(Gravity.CENTER_VERTICAL);
+                    if ("group".equals(p.optString("scope", ""))) {
+                        // 一级备注单行显示，长了省略；点右边仍复制完整内容
+                        rem.setSingleLine(true);
+                        rem.setEllipsize(TextUtils.TruncateAt.END);
+                        remTitle.setSingleLine(true);
+                        remTitle.setEllipsize(TextUtils.TruncateAt.END);
+                    }
+                    rem.setBackground(rounded(Color.parseColor("#EEF6F6"), 9));
+                    rem.setPadding(dp(8), dp(5), dp(8), dp(5));
+                    rem.setMinHeight(dp(34));
+                    LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
+                            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                    remarkRow.addView(rem, rbp);
+                    rem.setOnClickListener(v -> {
+                        if (remarkText.trim().isEmpty()) return;
+                        rem.setBackground(rounded(Color.parseColor("#C9E9EC"), 9));
+                        rem.postDelayed(() ->
+                                rem.setBackground(rounded(Color.parseColor("#EEF6F6"), 9)), 650);
+                        copyViaActivity(remarkText);
+                    });
+                    content.addView(remarkRow, rmp);
                     continue;
                 }
                 if ("divider".equals(p.optString("type", ""))) {
