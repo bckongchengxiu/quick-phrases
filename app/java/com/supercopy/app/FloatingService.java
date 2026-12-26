@@ -496,7 +496,11 @@ public class FloatingService extends Service {
             try {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(ClipData.newPlainText("快捷短语", copyText));
-                Toast.makeText(this, "✓ 已复制", Toast.LENGTH_SHORT).show();
+                Toast toast = Toast.makeText(this, "✓ 已复制", Toast.LENGTH_SHORT);
+                toast.show();
+                // 「已复制」停留缩短一半（约 0.5 秒）
+                new android.os.Handler(android.os.Looper.getMainLooper())
+                        .postDelayed(toast::cancel, 500);
             } catch (Exception ignored) {
                 Toast.makeText(this, "复制失败，请打开 App 复制", Toast.LENGTH_SHORT).show();
             }

@@ -72,8 +72,12 @@ public class CopyActivity extends Activity {
             }
         } catch (Exception ignored) {}
         try {
-            Toast.makeText(this, ok ? "✓ 已复制" : "复制失败，请打开 App 复制",
-                    Toast.LENGTH_SHORT).show();
+            Toast toast = Toast.makeText(this, ok ? "✓ 已复制" : "复制失败，请打开 App 复制",
+                    Toast.LENGTH_SHORT);
+            toast.show();
+            // 「已复制」停留缩短一半（约 0.5 秒）；失败提示不缩短。
+            // 用独立 Handler，finish/onDestroy 清理实例 handler 不会取消它。
+            if (ok) new Handler(Looper.getMainLooper()).postDelayed(toast::cancel, 500);
         } catch (Exception ignored) {}
         finishQuietly();
     }
