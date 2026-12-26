@@ -15,6 +15,9 @@ import android.content.Intent;
 import android.content.ClipboardManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Process;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.view.View;
@@ -58,6 +61,7 @@ public class MainActivity extends Activity {
     private boolean pendingFloatingAddPick;
     private boolean pageLoaded;
     private boolean biometricShowing;
+    private boolean exiting;
     private android.os.CancellationSignal biometricCancel;
 
     public class Bridge {
@@ -274,9 +278,13 @@ public class MainActivity extends Activity {
             }
         }
 
+        /**
+         * 确认退出后关闭后台：停掉悬浮窗前台服务、把任务从最近任务里移除，
+         * 稍等数据落盘后结束进程，避免只 finish 后还留在后台/最近任务。
+         */
         @JavascriptInterface
         public void exitApp() {
-            runOnUiThread(() -> finish());
+            closeAppAndBackground();
         }
 
         @JavascriptInterface
@@ -1102,13 +1110,37 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 关闭 App 并清后台：悬浮窗、最近任务和进程一起关掉。 */
+    private void closeAppAndBackground() {
+        runOnUiThread(() -> {
+            if (exiting) return;
+            exiting = true;
+            try {
+                if (biometricCancel != null) biometricCancel.cancel();
+            } catch (Exception ignored) {}
+            try {
+                stopService(new Intent(MainActivity.this, FloatingService.class));
+            } catch (Exception ignored) {}
+            try {
+                finishAndRemoveTask();
+            } catch (Exception ignored) {
+                try { finish(); } catch (Exception ignored2) {}
+            }
+            // 留一点时间让 WebView/localStorage 与服务停止收尾，再结束进程清后台。
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try { Process.killProcess(Process.myPid()); } catch (Exception ignored) {}
+                System.exit(0);
+            }, 500);
+        });
+    }
+
     @Override
     public void onBackPressed() {
         web.evaluateJavascript(
             "(window.__onBack && window.__onBack()) ? 'handled' : 'exit'",
             value -> {
                 if (value == null || !value.contains("handled")) {
-                    finish();
+                    closeAppAndBackground();
                 }
             });
     }
