@@ -638,7 +638,7 @@ public class FloatingService extends Service {
                     TextView div = text(label.isEmpty() ? "————" : "—— " + label + " ——",
                             12, Color.parseColor("#7A9299"), false);
                     div.setGravity(Gravity.CENTER);
-                    div.setPadding(dp(6), dp(7), dp(6), dp(7));
+                    div.setPadding(dp(6), dp(2), dp(6), dp(2)); // 0.0.104：分割线上下留的空间减少
                     content.addView(div);
                     continue;
                 }
