@@ -515,10 +515,17 @@ public class FloatingService extends Service {
             final int idx = i;
             JSONArray phrases = g.optJSONArray("phrases");
             int count = phrases == null ? 0 : phrases.length();
+            int realCount = 0; // 分割线/备注不算短语条数
+            for (int j = 0; j < count; j++) {
+                JSONObject pp = phrases.optJSONObject(j);
+                if (pp == null) continue;
+                String tt = pp.optString("type", "");
+                if (!"divider".equals(tt) && !"remark".equals(tt)) realCount++;
+            }
             boolean open = expandedIdx.contains(idx);
 
             TextView head = text((open ? "▾ " : "▸ ") + g.optString("name", "标题")
-                    + "  · " + count + " 条", 15, Color.parseColor("#0B3B44"), true);
+                    + "  · " + realCount + " 条", 15, Color.parseColor("#0B3B44"), true);
             head.setBackground(rounded(Color.parseColor("#E3F2F4"), 10));
             head.setPadding(dp(10), dp(9), dp(10), dp(9));
             LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(
@@ -541,6 +548,19 @@ public class FloatingService extends Service {
             for (int j = 0; j < count; j++) {
                 JSONObject p = phrases.optJSONObject(j);
                 if (p == null) continue;
+                if ("remark".equals(p.optString("type", ""))) {
+                    // 备注：无标题、不可复制、换行多行显示
+                    TextView rem = text(p.optString("text", ""), 13,
+                            Color.parseColor("#5D7A80"), false);
+                    rem.setBackground(rounded(Color.parseColor("#EEF6F6"), 10));
+                    rem.setPadding(dp(10), dp(8), dp(10), dp(8));
+                    LinearLayout.LayoutParams rmp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT);
+                    rmp.topMargin = dp(6);
+                    content.addView(rem, rmp);
+                    continue;
+                }
                 if ("divider".equals(p.optString("type", ""))) {
                     String label = p.optString("label", "");
                     TextView div = text(label.isEmpty() ? "————" : "—— " + label + " ——",
