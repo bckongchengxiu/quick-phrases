@@ -63,6 +63,9 @@ public class MainActivity extends Activity {
     private boolean biometricShowing;
     private boolean exiting;
     private android.os.CancellationSignal biometricCancel;
+    /** 最近外部复制队列监听（0.0.85）：系统允许时收集连续复制，历史页多点依次保存。 */
+    private ClipboardManager clipboardManager;
+    private ClipboardManager.OnPrimaryClipChangedListener clipboardListener;
 
     public class Bridge {
         @JavascriptInterface
@@ -74,6 +77,22 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return false;
             }
+        }
+
+        /** 最近外部复制队列（最新在前、已去重）的 JSON 数组；点一次保存一条。 */
+        @JavascriptInterface
+        public String pasteQueue() {
+            try {
+                return ClipboardRecent.queueJson(MainActivity.this);
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        /** 清空最近外部复制队列（清空历史时调用，避免旧复制又被点回来）。 */
+        @JavascriptInterface
+        public void clearClipboardQueue() {
+            ClipboardRecent.clear(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -1023,6 +1042,15 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
+        // 收集最近外部复制：App 存活/前台时监听剪贴板变化进队列（见 ClipboardRecent）。
+        try {
+            clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboardListener = () -> ClipboardRecent.captureCurrent(MainActivity.this);
+            if (clipboardManager != null) {
+                clipboardManager.addPrimaryClipChangedListener(clipboardListener);
+            }
+        } catch (Exception ignored) {}
+        ClipboardRecent.captureCurrent(this);
         handleFloatingAddIntent(getIntent());
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -1099,6 +1127,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // 从外部 App 回来时先把当前剪贴板（最后复制的一条）收进队列。
+        ClipboardRecent.captureCurrent(this);
         notifyUpdatePermissionResume();
         notifyFloatingPermissionResume();
         notifyFloatingAddPick();
@@ -1108,6 +1138,16 @@ public class MainActivity extends Activity {
                     null);
             if (suppressRelock) web.postDelayed(() -> suppressRelock = false, 800);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            if (clipboardManager != null && clipboardListener != null) {
+                clipboardManager.removePrimaryClipChangedListener(clipboardListener);
+            }
+        } catch (Exception ignored) {}
+        super.onDestroy();
     }
 
     /** 关闭 App 并清后台：悬浮窗、最近任务和进程一起关掉。 */

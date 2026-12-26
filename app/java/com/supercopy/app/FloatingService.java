@@ -70,6 +70,9 @@ public class FloatingService extends Service {
     private JSONArray titles = new JSONArray();
     private final Set<Integer> expandedIdx = new HashSet<>();
     private boolean panelMode = true;
+    /** 悬浮窗存活期间也收集最近外部复制（系统/厂商权限允许时），供历史页多点依次保存。 */
+    private ClipboardManager clipboardManager;
+    private ClipboardManager.OnPrimaryClipChangedListener clipboardListener;
     private int alphaPercent = 100; // 悬浮窗不透明度 20~100%，「◐」滑杆调节并保存
 
     @Override
@@ -81,6 +84,14 @@ public class FloatingService extends Service {
     public void onCreate() {
         super.onCreate();
         wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+        try {
+            clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboardListener = () -> ClipboardRecent.captureCurrent(FloatingService.this);
+            if (clipboardManager != null) {
+                clipboardManager.addPrimaryClipChangedListener(clipboardListener);
+            }
+        } catch (Exception ignored) {}
+        ClipboardRecent.captureCurrent(this);
     }
 
     @Override
@@ -127,6 +138,11 @@ public class FloatingService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        try {
+            if (clipboardManager != null && clipboardListener != null) {
+                clipboardManager.removePrimaryClipChangedListener(clipboardListener);
+            }
+        } catch (Exception ignored) {}
         removeWindow();
         super.onDestroy();
     }

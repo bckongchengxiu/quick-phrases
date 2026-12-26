@@ -477,7 +477,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
     <button class="hbtn editBtn" id="topEditBtn" style="display:none">编辑</button>
     <button class="hbtn tplDelBtn" id="topTplDelBtn" style="display:none">删除</button>
     <button class="hbtn histBtn" id="topHistBtn" style="display:none">历史</button>
-    <button class="hbtn histPasteBtn" id="topHistPasteBtn" style="display:none" title="先在别处复制，再点这里保存到历史">📋 从剪贴板粘贴并保存</button>
+    <button class="hbtn histPasteBtn" id="topHistPasteBtn" style="display:none" title="先在别处复制，再点这里保存到历史；连续复制多条时多点几次依次保存">📋 从剪贴板粘贴并保存</button>
     <button class="hbtn sortBtn" id="topSortBtn" style="display:none">排序▾</button>
     <button class="hbtn histClearBtn" id="topHistClearBtn" style="display:none">清空</button>
     <button class="hbtn dividerBtn" id="topDividerBtn" style="display:none">分割线▾</button>
@@ -538,16 +538,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.84"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=125; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.85"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=126; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "主标题点「模板」只显示通用模板，不再显示标题模板；原来的备注模板更名为通用模板。通用模板编辑时有「备注 / 子项」单选框、必须选一个：选备注和上一版备注模板一样，点此模板直接在当前主标题下边生成备注并返回主标题；选子项时点此模板不再生成备注，而是展开这个主标题，把模板每条生成添加为二级标题（左边短语标题、右边要复制的内容，内容留空显示「待填写」），并定位到这个主标题。以前保存的备注模板自动算备注类，不用重做；模版页两个板块改为「标题模板」和「通用模板」，通用模板卡片上标明备注还是子项。通用模板随全部备份保存、只导出睁眼分享不带，旧备份也能导入。其它功能不变"
+  "历史页「从剪贴板粘贴并保存」进化成多点依次保存：以前在外部连续复制 5 条，回来点一次/多次都只读到最后一条，前面的被系统剪贴板覆盖了。现在 App 会把系统允许读到的最近外部复制收集成一个本地队列（自动去重、最多 20 条、保留 24 小时，自己在快捷短语里复制的不算、系统标记敏感的也不收集）。回来点一次保存最新一条，再点一次依次保存上一条，相同内容已经在历史里会自动跳过，并提示还剩几条可继续点；都保存完再点会提示没有新的了，不再重复保存最后一条。注意安卓 10 以后系统隐私限制：快捷短语完全退到后台、悬浮窗也没开时，外部连续复制的前几条系统不交给后台 App，回来只能拿到最后一条；想连续收集，先把悬浮窗订在桌面再去外部连续复制，手机系统设置里有「读取剪贴板」开关的也给快捷短语打开，系统允许时就能多点依次保存。清空历史会同时清掉这个最近复制队列。其它功能不变"
 ];
 var UPDATE_NOTES_OLD=[
-  "修复主标题 3 个点没反应 + 备注模板点选直接生成备注：0.0.82 长按主标题右边的 3 个点（⋮）时，显示/隐藏「模板」和展开/收起一级备注的代码里调用了一个不存在的保存函数，长按就出错、看起来没反应（有备注时收展备注、没备注时显示/隐藏「模板」都受影响）；这版修好，短按 3 个点打开菜单、长按显示/隐藏「模板」或展开/收起备注都恢复正常，状态照常记住。点主标题分类胶囊后面的「模板」，选择的是备注模板时，点模板空白处不再进入编辑模式，而是直接按模板的标题和内容在当前主标题下边生成备注，并返回主标题列表、定位到这个主标题；模板有多条就生成多条，内容框在模板里留空的生成后显示「待填写」，之后点备注自己的 3 个点可编辑填上。标题模板仍按原来方式填写套用，模版页里备注模板点卡片编辑模板本身不变。其它功能不变"
+  "主标题点「模板」只显示通用模板，不再显示标题模板；原来的备注模板更名为通用模板。通用模板编辑时有「备注 / 子项」单选框、必须选一个：选备注和上一版备注模板一样，点此模板直接在当前主标题下边生成备注并返回主标题；选子项时点此模板不再生成备注，而是展开这个主标题，把模板每条生成添加为二级标题（左边短语标题、右边要复制的内容，内容留空显示「待填写」），并定位到这个主标题。以前保存的备注模板自动算备注类，不用重做；模版页两个板块改为「标题模板」和「通用模板」，通用模板卡片上标明备注还是子项。通用模板随全部备份保存、只导出睁眼分享不带，旧备份也能导入。其它功能不变"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.85","历史页「从剪贴板粘贴并保存」进化成多点依次保存：以前在外部连续复制 5 条，回来点一次/多次都只读到最后一条，前面的被系统剪贴板覆盖了。现在 App 会把系统允许读到的最近外部复制收集成一个本地队列（自动去重、最多 20 条、保留 24 小时，自己在快捷短语里复制的不算、系统标记敏感的也不收集）。回来点一次保存最新一条，再点一次依次保存上一条，相同内容已经在历史里会自动跳过，并提示还剩几条可继续点；都保存完再点会提示没有新的了，不再重复保存最后一条。注意安卓 10 以后系统隐私限制：快捷短语完全退到后台、悬浮窗也没开时，外部连续复制的前几条系统不交给后台 App，回来只能拿到最后一条；想连续收集，先把悬浮窗订在桌面再去外部连续复制，手机系统设置里有「读取剪贴板」开关的也给快捷短语打开，系统允许时就能多点依次保存。清空历史会同时清掉这个最近复制队列。其它功能不变"],
   ["0.0.84","主标题点「模板」只显示通用模板，不再显示标题模板；原来的备注模板更名为通用模板。通用模板编辑时有「备注 / 子项」单选框、必须选一个：选备注和上一版备注模板一样，点此模板直接在当前主标题下边生成备注并返回主标题；选子项时点此模板不再生成备注，而是展开这个主标题，把模板每条生成添加为二级标题（左边短语标题、右边要复制的内容，内容留空显示「待填写」），并定位到这个主标题。以前保存的备注模板自动算备注类，不用重做；模版页两个板块改为「标题模板」和「通用模板」，通用模板卡片上标明备注还是子项。通用模板随全部备份保存、只导出睁眼分享不带，旧备份也能导入。其它功能不变"],
   ["0.0.83","修复主标题 3 个点没反应 + 备注模板点选直接生成备注：0.0.82 长按主标题右边的 3 个点（⋮）时，显示/隐藏「模板」和展开/收起一级备注的代码里调用了一个不存在的保存函数，长按就出错、看起来没反应（有备注时收展备注、没备注时显示/隐藏「模板」都受影响）；这版修好，短按 3 个点打开菜单、长按显示/隐藏「模板」或展开/收起备注都恢复正常，状态照常记住。点主标题分类胶囊后面的「模板」，选择的是备注模板时，点模板空白处不再进入编辑模式，而是直接按模板的标题和内容在当前主标题下边生成备注，并返回主标题列表、定位到这个主标题；模板有多条就生成多条，内容框在模板里留空的生成后显示「待填写」，之后点备注自己的 3 个点可编辑填上。标题模板仍按原来方式填写套用，模版页里备注模板点卡片编辑模板本身不变。其它功能不变"],
   ["0.0.82","主标题「模板」入口 + 备注模板板块（只对主标题生效）：一级标题第二行分类胶囊（如「常用」）后面可显示「模板」两个字——长按一级标题右边的 3 个点（⋮）显示/隐藏它：一级备注展开时「模板」显示、备注收起时「模板」不显示；没有备注时长按 3 个点也能把「模板」显示出来、再长按隐藏，状态会记住。点「模板」可选择已经保存的模板套用：标题模板按原来方式填写套用；备注模板选一个后，在当前主标题下边添加备注，备注标题就是模板的标题，并进入要复制的内容框编辑，内容框不能为空（填好保存才添加，取消不添加；模板有多条就添加多条、每条内容都要填）。模版页分两个板块：以前生成的模板都放在「标题模板」板块，新增「备注模板」板块专门放备注用的模板；模版页顶部的说明文字取消。点模版页上面「＋添加」先选择添加标题模板还是备注模板：选标题模板和原来完全不变；选备注模板没有主标题、没有分类选项，内容里每条是标题（不可留空）+内容框（可以留空），下面的再加一条、删除当前行、取消、保存功能不变。备注模板在模版页点卡片或 ⋮ 可编辑/删除，编辑多选、批量删除、排序、搜索两个板块都管；备注模板随全部备份保存（只导出睁眼分享不带，和标题模板一样），旧备份没有备注模板也能正常导入。二级短语/分割线的 3 个点长按展开/收起备注不变。其它功能不变"],
@@ -971,24 +972,49 @@ function addHistory(text,force){
   if(S.history.length>500)S.history=S.history.slice(0,500);
   return save();
 }
-/* 历史页「从剪贴板粘贴并保存」（同空间版）：在别处复制后回来点按钮，
-   把剪贴板文字手动存进历史。手动保存不受「暂停记录历史」影响。 */
+/* 历史页「从剪贴板粘贴并保存」进化（0.0.85）：外部连续复制多条时，
+   原生层把系统允许读到的最近外部复制收集成队列（去重、最新在前）。
+   点一次保存队列里第一条还没进历史的，再点依次保存上一条；
+   已在历史里的自动跳过，都保存完提示没有新的，不再重复最后一条。
+   手动保存不受「暂停记录历史」影响。 */
+function clearClipboardQueue(){
+  try{if(window.Android&&Android.clearClipboardQueue)Android.clearClipboardQueue()}catch(e){}
+}
 function saveClipboardToHistory(){
-  function handle(text){
-    text=text==null?"":String(text);
-    if(!text.trim()){showToast("剪贴板是空的，先在别处复制再回来点",true);return}
-    if(text.length>20000){showToast("剪贴板内容太长（超过2万字），没有保存",true);return}
-    if(!addHistory(text,true))return; /* 保存失败时 save() 已提示 */
+  function inHistory(text){
+    for(var i=0;i<S.history.length;i++)if(S.history[i].text===text)return true;
+    return false;
+  }
+  function handleQueue(list){
+    var seen={},queue=[];
+    (list||[]).forEach(function(t){
+      t=t==null?"":String(t);
+      if(!t.trim()||seen[t])return;
+      seen[t]=1;queue.push(t);
+    });
+    if(!queue.length){showToast("剪贴板是空的，先在别处复制再回来点",true);return}
+    var chosen=null;
+    for(var i=0;i<queue.length;i++){if(!inHistory(queue[i])){chosen=queue[i];break}}
+    if(chosen==null){showToast("最近复制的都保存过了，没有新的了",true);return}
+    if(chosen.length>20000){showToast("剪贴板内容太长（超过2万字），没有保存",true);return}
+    if(!addHistory(chosen,true))return; /* 保存失败时 save() 已提示 */
+    var remain=0;
+    queue.forEach(function(t){if(t.length<=20000&&!inHistory(t))remain++});
     query="";if($("search"))$("search").value="";
     render();window.scrollTo(0,0);
     try{if(window.Android&&Android.vibrate)Android.vibrate(30)}catch(e){}
-    showToast("已保存到历史",true);
+    showToast(remain?("已保存到历史，还剩 "+remain+" 条最近复制，继续点依次保存"):"已保存到历史",true);
   }
   try{
-    if(window.Android&&Android.paste){handle(Android.paste());return}
+    if(window.Android&&Android.pasteQueue){
+      var parsed=JSON.parse(Android.pasteQueue()||"[]");
+      handleQueue(Array.isArray(parsed)?parsed:[]);
+      return;
+    }
+    if(window.Android&&Android.paste){handleQueue([Android.paste()]);return}
   }catch(e){}
   if(navigator.clipboard&&navigator.clipboard.readText){
-    navigator.clipboard.readText().then(handle,function(){showToast("读不到剪贴板，先在别处复制再回来点",true)});
+    navigator.clipboard.readText().then(function(t){handleQueue([t])},function(){showToast("读不到剪贴板，先在别处复制再回来点",true)});
   }else showToast("读不到剪贴板，先在别处复制再回来点",true);
 }
 /* ---------- photo picking ----------
@@ -4784,7 +4810,7 @@ function historySettingItems(refresh){
       {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再自动记入历史（适合复制敏感内容）。已有历史不删。历史页点「从剪贴板粘贴并保存」是手动保存，不受这个开关影响、照常保存。\n关闭：恢复自动记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
       {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除单条历史、点历史页顶部「清空」、或在这里清空历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
-      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清错了不能撤销。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}},
+      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清错了不能撤销。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});clearClipboardQueue();maybeClearClipboard();save();goTab("history")})}},
       {group:"页面背景"},
       pageBgSettingItem("history",refresh)
     ];
@@ -5089,7 +5115,7 @@ var MANUAL=[
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
   ["顶部清空（没有确认框）","历史页顶部一排三个按钮：「历史（数量）」「📋 从剪贴板粘贴并保存」「清空」（「清空」占原来「排序▾」的位置，粘贴保存按钮在中间占宽一点）。点「清空」直接清掉全部历史，置顶的也清，没有确认框、不弹提示，清错了不能撤销，点之前想清楚；没有历史时「清空」变淡点不了。底部原来的撤销/清除/＋添加三个按钮已删除。单条 ⋮ 删除仍先确认、不可撤销。"],
-  ["从剪贴板粘贴并保存","在别处（微信、浏览器等）复制一段文字，回到历史页点顶部和「历史」「清空」同一排的橙色按钮「📋 从剪贴板粘贴并保存」，剪贴板里的文字就保存进历史最前，之后点这条就能再复制。剪贴板是空的会提示先在别处复制；相同内容已在历史里时不重复添加、只更新到最前，置顶保留；超过2万字不保存。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
+  ["从剪贴板粘贴并保存（多点依次保存）","在别处（微信、浏览器等）复制文字，回到历史页点顶部和「历史」「清空」同一排的橙色按钮「📋 从剪贴板粘贴并保存」，保存进历史最前，之后点这条就能再复制。外部连续复制多条时，App 会把系统允许读到的最近复制收集成队列（去重、最多20条、保留24小时，自己在 App 里复制的不算）：点一次保存最新一条，再点依次保存上一条，相同内容已在历史里自动跳过，并提示还剩几条；都保存完提示没有新的。安卓10以后系统限制后台读剪贴板：App 完全退后台、悬浮窗也没开时，连续复制的前几条系统不给后台 App，回来只能拿到最后一条；想连续收集先把悬浮窗订在桌面再去外部复制，系统设置里有「读取剪贴板」开关的给快捷短语打开。剪贴板是空的会提示先在别处复制；超过2万字不保存；清空历史会同时清掉最近复制队列。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
   ["历史列表（收藏在标题页）","点底部「历史」看复制历史列表，顶部搜索搜历史。历史固定按复制时间新到旧排（置顶的在最前），不再有排序入口，以前选过按字数/只看置顶的也恢复全部显示、按时间排。历史页没有收藏入口：收藏在标题页分类行第 3 位「收藏」（带数量），点它只显示已收藏标题，收藏视图顶部和置顶一样组合成一行：「已收藏 N 个标题」后面跟「全部取消收藏」（先确认）；置顶视图顶部显示已置顶数量，后面跟「全部取消置顶」（先确认）；收藏标题在标题页：点标题卡第二行灰色⭐，或顶部「编辑」多选后批量收藏（标题 ⋮ 菜单里不再有置顶/收藏开关），标题卡第二行所有标题都显示📌⭐：灰色是未置顶/未收藏，点一下置顶/收藏变彩色，彩色点一下取消；长按📌跳置顶页、长按⭐跳收藏页（灰色长按也跳）。"],
   ["置顶与设置","条目 ⋮ 可置顶/删除。暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
@@ -5575,7 +5601,7 @@ $("topAddBtn").onclick=function(){
 $("topHistClearBtn").onclick=function(){
   if(tab!=="history"||!S.history.length)return;
   histUndoSnapshot=JSON.parse(JSON.stringify(S.history));
-  S.history=[];maybeClearClipboard();save();render();
+  S.history=[];clearClipboardQueue();maybeClearClipboard();save();render();
 };
 $("toTop").onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
 window.addEventListener("scroll",function(){
