@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.91（正式版）构建脚本：单条显示无上方提示行，左滑/返回键回全部时收起当前主标题。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.91（正式版）构建脚本：单条显示无上方提示行、上排「全部」变「单条」，左滑/点单条/返回键回全部时收起当前主标题。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
 # 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 132 大于 0.0.90 的 131，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.91.apk。
 set -euo pipefail
