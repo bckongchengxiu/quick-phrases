@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.92（正式版）构建脚本：编辑多选新增「查看」选看多条，上排「全部」变「选看」；点选看/单条收起返回，单条左滑返回不收起。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.93（正式版）构建脚本：修复跨分类选看，不同分类选中的标题点「查看」一起显示。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 133 大于 0.0.91 的 132，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.92.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 134 大于 0.0.92 的 133，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.93.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.92.apk}"
+OUT="${1:-快捷短语_0.0.93.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
