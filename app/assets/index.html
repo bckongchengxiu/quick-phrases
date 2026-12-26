@@ -538,16 +538,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.85"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=126; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.86"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=127; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "历史页「从剪贴板粘贴并保存」支持连续保存：在其它 App 连续复制多条后，回到历史页多点几次，就会按最近复制的顺序一条条保存，重复的自动跳过，并提示还剩几条。提示：安卓限制后台读取剪贴板，先打开悬浮窗再去连续复制，收集会更完整。另外，添加模板等说明改得更直白，新用户更容易看懂。"
+  "修复重命名标题的提示：主标题必填，不能留空；清空时不能保存。"
 ];
 var UPDATE_NOTES_OLD=[
-  "主标题旁的「模板」只显示通用模板。通用模板可选加到备注或子项：选备注直接加在标题下面，选子项加到展开的短语里。"
+  "历史页「从剪贴板粘贴并保存」支持连续保存：在其它 App 连续复制多条后，回到历史页多点几次，就会按最近复制的顺序一条条保存，重复的自动跳过，并提示还剩几条。提示：安卓限制后台读取剪贴板，先打开悬浮窗再去连续复制，收集会更完整。另外，添加模板等说明改得更直白，新用户更容易看懂。"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.86","修复重命名标题的提示：主标题必填，不能留空；清空时不能保存。"],
   ["0.0.85","历史页「从剪贴板粘贴并保存」支持连续保存：在其它 App 连续复制多条后，回到历史页多点几次，就会按最近复制的顺序一条条保存，重复的自动跳过，并提示还剩几条。提示：安卓限制后台读取剪贴板，先打开悬浮窗再去连续复制，收集会更完整。另外，添加模板等说明改得更直白，新用户更容易看懂。"],
   ["0.0.84","主标题旁的「模板」只显示通用模板。通用模板可选加到备注或子项：选备注直接加在标题下面，选子项加到展开的短语里。"],
   ["0.0.83","修复主标题 ⋮ 长按没反应的问题；从主标题选择通用模板时，点一下直接添加，不再进入编辑。"],
@@ -1877,7 +1878,7 @@ function mergeImportedData(data,choices){
     return "ph\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.note||"")+"\u0001"+photos.join("\u0002");
   }
   (data.groups||[]).forEach(function(g,gIdx){
-    if(!g||typeof g.name!=="string")return; /* 主标题可留空，空主标题也导入 */
+    if(!g||typeof g.name!=="string")return; /* 旧备份里已有空主标题仍导入，避免丢数据；重命名时必须补填 */
     var choice=choices.group[gIdx];
     var catId=g.catId&&catMap[g.catId]?catMap[g.catId]:null;
     var ex=null;
@@ -2525,7 +2526,7 @@ function locateGroup(gid){
 }
 function addGroupSheet(insertAt,insertLabel){
   openSheet("<h2>"+(insertAt==null?"添加标题":insertLabel)+"</h2>"
-    +'<label class="lab">标题（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
+    +'<label class="lab">主标题（必填，搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="主标题不能为空，如：收货地址 / 公司名">'
     +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",catFilter==="common"?(commonCategory()?commonCategory().id:""):(catFilter!=="all"&&catFilter!=="none"&&catFilter!=="template"&&catFilter!=="pinned"&&catFilter!=="fav")?catFilter:"")
     +'<label class="lab">关联的快捷短语（短语标题在左、内容在右，复制时不复制短语标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
@@ -2533,7 +2534,7 @@ function addGroupSheet(insertAt,insertLabel){
   $("gAddRow").onclick=function(){$("gRows").insertAdjacentHTML("beforeend",phraseRowHTML("",""))};
   $("gCancel").onclick=closeSheet;
   function doSaveGroup(){
-    var name=$("gName").value.trim();if(!name){showToast("请先填标题",true);return false}
+    var name=$("gName").value.trim();if(!name){showToast("主标题不能为空",true);$("gName").focus();return false}
     var rows=$("sheet").querySelectorAll(".phraseRow"),phrases=[];
     rows.forEach(function(r){var t=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;if(t||c.trim())phrases.push({id:uid(),title:t,text:c,pin:false})});
     var catId=$("gCat")?$("gCat").value:"";
@@ -2740,11 +2741,11 @@ function editPhraseSheet(gid,pid){
 }
 function renameGroupSheet(gid){
   var g=findGroup(gid);
-  openSheet('<h2>重命名标题</h2><label class="lab">主标题（可留空）</label><input type="text" id="rn" maxlength="100" placeholder="主标题可留空" value="'+esc(g.name||"")+'">'
+  openSheet('<h2>重命名标题</h2><label class="lab">主标题（必填）</label><input type="text" id="rn" maxlength="100" placeholder="主标题不能为空" value="'+esc(g.name||"")+'">'
     +'<label class="lab">分类</label>'+categorySelectHTML("rnCat",g.catId||"")
     +'<div class="btnRow"><button class="btn sec" id="rnCancel">取消</button><button class="btn pri" id="rnSave">保存</button></div>');
   $("rnCancel").onclick=closeSheet;
-  function doRename(){var v=$("rn").value.trim();g.name=v; /* 主标题可留空 */var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();locateGroup(gid);return true}
+  function doRename(){var v=$("rn").value.trim();if(!v){showToast("主标题不能为空",true);$("rn").focus();return false}g.name=v; /* 主标题必填，不能留空 */var cv=$("rnCat").value;if(cv)g.catId=cv;else delete g.catId;save();closeSheet();locateGroup(gid);return true}
   $("rnSave").onclick=doRename;
   sheetDismiss=function dismissRename(){if(!doRename())sheetDismiss=dismissRename};
 }
@@ -5099,7 +5100,7 @@ var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题卡第一行右端是这个标题的子项目条数（如「3 条」），放在对应一级标题 3 个点（⋮）的正上方，和分类下的标题数量分开、免得数差，点条数看共几条短语（分割线/备注不算）。第二行依次是小眼睛、置顶📌、收藏⭐、分类胶囊（只显示分类名，如「江苏」，没分类显示「未分类」）、展开三角、右侧 ⋮：置顶和收藏图标往左边靠紧挨小眼睛，分类胶囊长度缩短一半、左对齐显示、与收藏的间隙和置顶/收藏之间的间隙一样，分类名实在太长才省略，一级 3 个点往右边挪了一点并和三角拉开间距、减少误触，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题仍可展开、复制、排序，只是在「只导出睁眼」分享时整条不带出去。切换闭眼点卡片第二行小眼睛；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
-  ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 快捷短语 / ＋ 分割线 / ＋备注」（三个按钮等宽等高、大小一样），或不展开、点一级标题 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条（原「收藏短语」已去掉）。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
+  ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 快捷短语 / ＋ 分割线 / ＋备注」（三个按钮等宽等高、大小一样），或不展开、点一级标题 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条（原「收藏短语」已去掉）。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。重命名时主标题必填、不能留空，清空时不能保存。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动。备注标题可以留空，留空时左边灰色显示「备注」；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单（和长按短语内容菜单）里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部「＋ 分割线」后面也有「＋备注」，短语/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注，二级备注还可向上插入短语/分割线/备注；长按左边标题拖动换位置，长按右边备注打开备注菜单。长按备注上面那个 3 个点（短语/分割线/一级标题的 ⋮）可以展开和收起下面的备注，收起状态会记住、重开 App 还在；标题页顶部「展开▾」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题分类胶囊（如「常用」）后面可显示「模板」两个字（只对主标题生效）：长按一级标题右边的 3 个点显示/隐藏——一级备注展开时「模板」显示、备注收起时不显示；没有备注时长按 3 个点也能显示出来、再长按隐藏，状态会记住。点「模板」只显示通用模板、不显示标题模板：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到备注标题和内容（一级备注也能搜到）；悬浮窗里备注左标题右内容灰色小行，点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"]
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题、在「收藏」里只搜已收藏标题，模板里只搜模板），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容/备注标题和内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],

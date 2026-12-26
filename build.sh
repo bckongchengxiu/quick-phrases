@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.85（正式版）构建脚本：剪贴板粘贴保存进化为多点去重依次保存最近复制。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.86（正式版）构建脚本：修复重命名标题提示，主标题必填、不能留空。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 126 大于 0.0.84 的 125，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.85.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 127 大于 0.0.85 的 126，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.86.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.85.apk}"
+OUT="${1:-快捷短语_0.0.86.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
