@@ -1,12 +1,21 @@
-# 快捷短语 0.0.78（Android APK，正式版）
+# 快捷短语 0.0.79（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.78 的 versionCode 为 119（大于 0.0.77 的 118），
+包名（com.supercopy.app）与签名不变，0.0.79 的 versionCode 为 120（大于 0.0.78 的 119），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
-本地交付 APK 文件名：快捷短语_0.0.78.apk（中文名带版本号）。
+本地交付 APK 文件名：快捷短语_0.0.79.apk（中文名带版本号）。
+
+0.0.79 分类胶囊缩短一半：
+标题卡第二行「常用」「江苏」这类
+分类框以前占满中间剩余宽度，
+这版长度去掉一半、左对齐显示，
+眼睛/置顶/收藏和展开三角/3 个点
+位置不变；点分类看说明、长按
+跳分类功能不变，分类名太长仍
+省略。其它功能不变。
 
 0.0.78 条数移到 3 个点上面 +
 一级 3 个点往右挪：标题卡上
