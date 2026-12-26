@@ -259,9 +259,15 @@ main{padding:14px 12px 6px}
 .divLine{flex:1;height:0}
 .divLabel{flex:none;font-size:13px;color:var(--sub);padding:2px 12px;white-space:nowrap;background:var(--soft2);border-radius:999px}
 .empty{text-align:center;color:var(--muted);padding:52px 20px;line-height:1.8}
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:999px;display:flex;z-index:20;box-shadow:0 10px 30px rgba(11,90,100,.18);padding:5px}
-nav button{flex:1;background:none;border:0;padding:9px 0;font-size:14.5px;color:var(--muted);border-radius:999px}
-nav button.on{color:#fff;font-weight:700;background:var(--pri-grad);box-shadow:0 4px 12px rgba(10,122,134,.35)}
+/* 底部导航 01 伸缩标签（0.0.89）：选中变长显示图标+文字，未选只显示图标 */
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:999px;display:flex;gap:4px;z-index:20;box-shadow:0 10px 30px rgba(11,90,100,.18);padding:5px}
+nav button{flex:1 1 0;min-width:0;background:none;border:0;padding:8px 0;font-size:14.5px;color:var(--muted);border-radius:999px;display:flex;align-items:center;justify-content:center;transition:flex .38s cubic-bezier(.3,.9,.3,1),background .25s ease,color .25s ease,box-shadow .25s ease}
+nav button .navIco{display:flex;flex:none}
+nav button .navIco svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button .navLab{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .38s cubic-bezier(.3,.9,.3,1),opacity .22s ease,margin-left .38s cubic-bezier(.3,.9,.3,1)}
+nav button.on{flex:2.15 1 0;color:#fff;font-weight:700;background:var(--pri-grad);box-shadow:0 4px 12px rgba(10,122,134,.35)}
+nav button.on .navLab{max-width:58px;opacity:1;margin-left:6px}
+@media (prefers-reduced-motion:reduce){nav button,nav button .navLab{transition:none}}
 #toTop{position:fixed;right:26px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(11,90,100,.2);display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(16,42,47,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
 .sheetWrap{position:fixed;inset:0;background:rgba(10,30,35,.5);backdrop-filter:blur(2px);z-index:40;display:none;align-items:flex-end;overscroll-behavior:contain}
@@ -401,7 +407,7 @@ button{min-height:40px}
 .menuBtn{min-width:52px;min-height:52px;padding:8px}
 .addPhraseBtn{min-height:48px;padding:13px 12px}
 .triRow .addPhraseBtn{padding:13px 6px}
-nav button{min-height:46px;padding:11px 0;font-size:14.5px;white-space:nowrap}
+nav button{min-height:50px;padding:8px 0;font-size:14.5px;white-space:nowrap}
 .btn{min-height:52px;padding:14px 16px}
 .mi{min-height:46px;padding:12px 8px}
 .seg button{min-height:40px;padding:9px 16px;font-size:14.5px}
@@ -488,12 +494,12 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <button id="toTop" aria-label="回到最顶">↑</button>
 <div id="selBar"></div>
 <div id="noteToolBar" aria-label="便签工具栏"></div>
-<nav>
-  <button data-tab="groups" class="on">标题</button>
-  <button data-tab="history">历史</button>
-  <button data-tab="notes">便签</button>
-  <button data-tab="symbols">嫑酱</button>
-  <button data-tab="mine">我的</button>
+<nav aria-label="底部导航">
+  <button data-tab="groups" class="on" aria-label="标题"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="navLab">标题</span></button>
+  <button data-tab="history" aria-label="历史"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="navLab">历史</span></button>
+  <button data-tab="notes" aria-label="便签"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="navLab">便签</span></button>
+  <button data-tab="symbols" aria-label="嫑酱"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14.4c.9 1.2 2.1 1.8 3.4 1.8s2.5-.6 3.4-1.8"/><circle cx="9" cy="9.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15" cy="9.6" r="1.05" fill="currentColor" stroke="none"/></svg></span><span class="navLab">嫑酱</span></button>
+  <button data-tab="mine" aria-label="我的"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c1.2-3.1 3.9-4.7 7.2-4.7s6 1.6 7.2 4.7"/></svg></span><span class="navLab">我的</span></button>
 </nav>
 <div id="alphaBubble"></div>
 <div id="toast">✓ 已复制</div>
@@ -538,16 +544,17 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.88"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=129; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.89"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=130; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "修复导出时模板和历史没有带上的问题：「只导出睁眼」现在会带上模板和历史，闭眼标题和闭眼便签仍不带。"
+  "底部导航换成伸缩标签样式：选中的一页变长、显示图标和文字，其余只显示图标，当前在哪一页更清楚。「只导出睁眼」不再带历史，模板照常带，闭眼标题和便签仍不带。"
 ];
 var UPDATE_NOTES_OLD=[
-  "修复点「我的」还显示上一页内容的问题：从标题、历史、便签、嫑酱切到「我的」，都会正常显示设置页。"
+  "修复导出时模板没有带上的问题：「只导出睁眼」会带上模板，闭眼标题和闭眼便签仍不带。"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.89","底部导航换成伸缩标签样式：选中的一页变长、显示图标和文字，其余只显示图标，当前在哪一页更清楚。「只导出睁眼」不再带历史，模板照常带，闭眼标题和便签仍不带。"],
   ["0.0.88","修复导出时模板和历史没有带上的问题：「只导出睁眼」现在会带上模板和历史，闭眼标题和闭眼便签仍不带。"],
   ["0.0.87","修复点「我的」还显示上一页内容的问题：从标题、历史、便签、嫑酱切到「我的」，都会正常显示设置页。"],
   ["0.0.86","修复重命名标题的提示：主标题必填，不能留空；清空时不能保存。连续复制收集改好：在「我的」→「历史页」打开「连续复制收集」并按提示开启无障碍后，在别的 App 连续复制多条会依次收集，回到历史页多点「从剪贴板粘贴并保存」一条条保存；没打开时安卓只给最后一条。"],
@@ -1429,8 +1436,8 @@ window.addEventListener("scroll",function(){
 },{passive:true});
 /* ---------- 导出备份 / 导入恢复 ---------- */
 /* 导出范围：all=全部导出（含闭眼标题/便签、历史、模板，自己备份）；
-   open=只导出睁眼（分享用）：含睁眼标题（短语/说明/照片/所用分类）、睁眼便签、
-   模板和历史；只有闭眼标题/便签整条不进文件。 */
+   open=只导出睁眼（分享用）：含睁眼标题（短语/说明/照片/所用分类）、睁眼便签和模板；
+   闭眼标题/便签整条不进文件，历史也不进文件（0.0.89 起）。 */
 function exportDataForScope(scope){
   var data=JSON.parse(JSON.stringify(S));
   if(scope!=="open")return data;
@@ -1439,6 +1446,7 @@ function exportDataForScope(scope){
   data.groups.forEach(function(g){if(g.catId)usedCats[g.catId]=1});
   data.categories=(data.categories||[]).filter(function(c){return usedCats[c.id]});
   data.notes=(data.notes||[]).filter(function(n){return !n.eyeClosed});
+  data.history=[];
   return data;
 }
 function backupPayloadJson(scope){
@@ -1570,7 +1578,7 @@ function exportBackup(){
     +'<button class="btn pri" id="expOpen">👁 只导出睁眼（分享用，不带闭眼隐私）</button>'
     +'<button class="btn sec" id="expAll">全部导出（含闭眼，自己备份/换手机）</button>'
     +'<button class="btn sec" id="expCancel">取消</button></div>'
-    +"<p>只导出睁眼：含睁眼标题（短语/说明/照片）、睁眼便签、模板和历史；闭眼的整条不进文件。全部导出则什么都包含。</p>");
+    +"<p>只导出睁眼：含睁眼标题（短语/说明/照片）、睁眼便签和模板；闭眼的整条不进文件，历史也不带。全部导出则什么都包含。</p>");
   sheetDismiss=closeSheet;
   $("expCancel").onclick=closeSheet;
   $("expOpen").onclick=function(){exportFormatSheet("open")};
@@ -1579,7 +1587,7 @@ function exportBackup(){
 function exportFormatSheet(scope){
   var openOnly=scope==="open";
   openSheet("<h2>"+(openOnly?"只导出睁眼":"全部导出")+"</h2>"
-    +"<p>"+(openOnly?"这份文件含睁眼标题、睁眼便签、模板和历史，只不带闭眼标题和闭眼便签。朋友导入时选「合并导入」不会覆盖他自己的内容。分享前请确认模板和历史里没有不想发出的内容。":"这份文件包含全部内容（含闭眼标题/便签、历史、模板），自己备份/换手机用，不要随便发给别人。")+"</p>"
+    +"<p>"+(openOnly?"这份文件含睁眼标题、睁眼便签和模板，不带闭眼标题、闭眼便签和历史。朋友导入时选「合并导入」不会覆盖他自己的内容。分享前请确认模板里没有不想发出的内容。":"这份文件包含全部内容（含闭眼标题/便签、历史、模板），自己备份/换手机用，不要随便发给别人。")+"</p>"
     +"<p>普通导出是明文 JSON；加密导出要设密码，文件用 AES-GCM 加密，导入时输密码解密。</p>"
     +'<div class="btnRow" style="flex-direction:column">'
     +'<button class="btn sec" id="expPlain">普通导出</button>'
@@ -1593,7 +1601,7 @@ function exportFormatSheet(scope){
 function encryptedExportSheet(scope){
   var openOnly=scope==="open";
   openSheet("<h2>加密导出备份"+(openOnly?"（只含睁眼）":"（全部）")+"</h2>"
-    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。"+(openOnly?"这份含睁眼标题/便签、模板和历史，闭眼标题/便签不进文件。":"这份包含全部内容（含闭眼标题/便签）。")+"</p>"
+    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。"+(openOnly?"这份含睁眼标题/便签和模板，闭眼标题/便签和历史不进文件。":"这份包含全部内容（含闭眼标题/便签）。")+"</p>"
     +"<p style=\"color:var(--danger);font-weight:650\">⚠ 密码忘了无法恢复，这份加密备份就打不开了，请牢记密码。</p>"
     +'<label class="lab">加密密码</label><input type="password" id="encPw1" autocomplete="new-password" placeholder="至少 6 位">'
     +'<label class="lab">再次输入密码</label><input type="password" id="encPw2" autocomplete="new-password" placeholder="再输一遍确认">'
@@ -1618,7 +1626,7 @@ window.__onExportDone=function(ok){
   if(!ok){showToast("已取消导出，备份没有保存",true);return}
   if(!info){showResultSheet("✅ 导出完成","备份已保存。");return}
   showResultSheet("✅ 导出完成",
-    (info.scope==="open"?"只导出睁眼（分享用，闭眼标题/便签没带，模板和历史已带）":"全部导出（含闭眼标题/便签）")
+    (info.scope==="open"?"只导出睁眼（分享用，闭眼标题/便签和历史没带，模板已带）":"全部导出（含闭眼标题/便签）")
     +(info.encrypted?"，已加密":"")
     +"。<br>文件里有："+exportCountsText(info.counts)
     +"。<br>文件名："+esc(info.name));
@@ -5083,7 +5091,7 @@ function commonSettingItems(refresh){
 function dataSettingItems(refresh){
     var items=[];
     items.push({group:"备份与恢复"});
-    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：含睁眼标题（短语/说明/照片）、睁眼便签、模板和历史，闭眼的整条不进文件。\n全部导出：含闭眼标题/便签、历史、模板，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼仍可正常使用。",fn:function(){exportBackup()}});
+    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：含睁眼标题（短语/说明/照片）、睁眼便签和模板，闭眼的整条不进文件，历史也不带。\n全部导出：含闭眼标题/便签、历史、模板，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼仍可正常使用。",fn:function(){exportBackup()}});
     items.push({label:"导入备份（合并或覆盖）",desc:"朋友分享的选合并；同标题逐条确认",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，以前导出的备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",desc:"数字密码或指纹解锁，忘记无法找回",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
@@ -5136,9 +5144,9 @@ var MANUAL=[
   ["复制与搜索","点任意符号/表情即可复制并记入历史；顶部可搜索符号、表情或分类名。每类先显示一部分，点展开全部看全。嫑酱页复制不参与一键粘贴累积。"],
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
-  ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模板），点一下跳到对应页。全部设置按分类切换：标题页（悬浮窗权限与关闭、展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个））、历史页、便签页（便签数量、排序说明和页面背景，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。设置里的小标题（如悬浮窗、展开置顶、颜色设置）点一下就能收起这一组、再点展开，收起状态会记住。标题页、历史页、便签页分类里都有「页面背景」更换背景颜色，分别只对那一页生效。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
+  ["这页干什么","底部导航是伸缩标签样式：选中的一页变长、显示图标和文字，其余四页只显示图标，点图标切换页面。第五页「我的」顶部是数量概览（标题/历史/便签/模板），点一下跳到对应页。全部设置按分类切换：标题页（悬浮窗权限与关闭、展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个））、历史页、便签页（便签数量、排序说明和页面背景，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。设置里的小标题（如悬浮窗、展开置顶、颜色设置）点一下就能收起这一组、再点展开，收起状态会记住。标题页、历史页、便签页分类里都有「页面背景」更换背景颜色，分别只对那一页生效。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
   ["一键睁眼/一键闭眼","在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
-  ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，含睁眼标题/便签、模板和历史，只不带闭眼标题/便签）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
+  ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，含睁眼标题/便签和模板，不带闭眼标题/便签和历史）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、你的设置不会被改动，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，以前导出的备份也能导入。"],
   ["安全锁屏","「数据与安全」里开启：4-6 位数字密码或指纹解锁，切后台回来可设立即/1 分钟后重锁。忘记密码无法找回、只能清除应用数据，开启前先导出备份。锁屏密码不进备份。"],
   ["更新与版本","打开 App 自动检测 GitHub 最新版（可关），有新版可自动下载（进度条）、下载完弹系统安装确认；也可点检查更新立即查、手动更新跳 GitHub 下载。最近更新和历史版本信息也在这里。安装新版会保留数据；不要用旧版安装包覆盖新版，安卓不允许这样降级。"],
