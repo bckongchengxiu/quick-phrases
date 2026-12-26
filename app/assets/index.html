@@ -27,7 +27,8 @@ button:active{transform:scale(.97)}
 header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;padding:16px 16px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 22px rgba(10,107,124,.35)}
 .hrow{display:flex;align-items:center;gap:6px;margin-top:12px}
 header.noSearch .hrow{margin-top:0}
-.hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn,.hbtn.histBtn,.hbtn.tplDelBtn{white-space:nowrap}
+.hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn,.hbtn.histBtn,.hbtn.histClearBtn,.hbtn.tplDelBtn{white-space:nowrap}
+.hbtn.histClearBtn:disabled{opacity:.45}
 .hrow .hbtn{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px}
 h1{font-size:20px;margin:0;flex:1;min-width:0;white-space:nowrap;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.15)}
 .hbtn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
@@ -219,11 +220,6 @@ main{padding:14px 12px 6px}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:999px;display:flex;z-index:20;box-shadow:0 10px 30px rgba(11,90,100,.18);padding:5px}
 nav button{flex:1;background:none;border:0;padding:9px 0;font-size:14.5px;color:var(--muted);border-radius:999px}
 nav button.on{color:#fff;font-weight:700;background:var(--pri-grad);box-shadow:0 4px 12px rgba(10,122,134,.35)}
-#fabRow{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;display:flex;gap:10px;align-items:center}
-#fab{background:var(--pri-grad);color:#fff;border:0;border-radius:999px;padding:15px 22px;font-size:16px;font-weight:700;box-shadow:0 8px 22px rgba(10,122,134,.45)}
-.histFab{background:var(--card);color:var(--pri);border:1px solid var(--line);border-radius:999px;padding:14px 18px;font-size:15px;font-weight:700;box-shadow:0 8px 22px rgba(11,90,100,.2)}
-.histFab.danger{color:#c0392b}
-.histFab:disabled{opacity:.4;box-shadow:none}
 #toTop{position:fixed;right:26px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(11,90,100,.2);display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(16,42,47,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
 .sheetWrap{position:fixed;inset:0;background:rgba(10,30,35,.5);backdrop-filter:blur(2px);z-index:40;display:none;align-items:flex-end;overscroll-behavior:contain}
@@ -353,8 +349,6 @@ button{min-height:40px}
 .addPhraseBtn{min-height:48px;padding:13px 12px}
 .triRow .addPhraseBtn{padding:13px 6px}
 nav button{min-height:46px;padding:11px 0;font-size:14.5px;white-space:nowrap}
-#fab{min-height:50px;padding:14px 24px}
-.histFab{min-height:50px;padding:14px 20px}
 .btn{min-height:52px;padding:14px 16px}
 .mi{min-height:46px;padding:12px 8px}
 .seg button{min-height:40px;padding:9px 16px;font-size:14.5px}
@@ -431,13 +425,13 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
     <button class="hbtn tplDelBtn" id="topTplDelBtn" style="display:none">删除</button>
     <button class="hbtn histBtn" id="topHistBtn" style="display:none">历史</button>
     <button class="hbtn sortBtn" id="topSortBtn" style="display:none">排序▾</button>
+    <button class="hbtn histClearBtn" id="topHistClearBtn" style="display:none">清空</button>
     <button class="hbtn dividerBtn" id="topDividerBtn" style="display:none">分割线▾</button>
     <button class="hbtn expandBtn" id="topExpandBtn" style="display:none">展开▾</button>
   </div>
 </header>
 <main id="main"></main>
 <button id="toTop" aria-label="回到最顶">↑</button>
-<div id="fabRow"><button class="histFab" id="histUndo" style="display:none">撤销</button><button class="histFab danger" id="histClear" style="display:none">清除</button><button id="fab">＋添加</button></div>
 <div id="selBar"></div>
 <div id="noteToolBar" aria-label="便签工具栏"></div>
 <nav>
@@ -490,18 +484,18 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.58"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=99; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.59"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=100; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "标题页分类行改成模版、置顶、收藏、全部、分类▾五个等宽按钮，和上面一排五个按钮对齐：「收藏」占原来「全部」的第 3 位、「全部」占原来「常用」的第 4 位，「常用」从分类行移走",
-  "「常用」移进「分类▾」下拉，固定在「添加分类」正下方第二条（添加分类仍第一条、常用第二条，后加的新分类不会顶掉这两条，其后其它分类/未分类/管理分类照常）；点下拉里的常用进入常用视图（置顶/收藏标题＋归入「常用」分类的标题），选中时分类▾按钮显示「常用」高亮",
-  "「收藏」带已收藏数量，点它只显示已收藏标题、可直接展开复制（就在标题页，不跳历史页）；在收藏里搜索只搜收藏标题，展开▾「只对当前分类生效」显示收藏，编辑多选全选/反选只作用看得见的收藏标题，名称排序字母条照常可用；还没有收藏时有空说明、提示去标题 ⋮ 菜单收藏，长按⭐取消收藏后该标题立即从收藏列表消失。收藏只是分类行按钮、不是真分类：分类▾下拉里不列收藏，添加/编辑/移动/批量分类选项里不出现收藏，也不能自建名为「收藏」的分类",
-  "历史页顶部去掉「收藏」入口，只剩「历史（数量）」和「排序▾」两个等宽按钮，点底部「历史」默认看历史列表，历史列表/撤销/清除/添加照常；「全部取消收藏」移到标题页收藏视图顶部（只在收藏视图显示，点后先确认，标题和短语都保留），单个取消收藏长按⭐或标题 ⋮ 照常",
-  "在收藏/置顶视图添加标题不会预选分类、不会自动收藏/置顶，保存后切到它所属分类定位；编辑已收藏标题保存后留在收藏视图。长按分类徽标：常用跳常用视图（分类▾显示常用），收藏跳收藏视图",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.57、数据不丢"
+  "历史页底部「撤销 / 清除 / ＋添加」三个按钮删除，底部不再有按钮挡列表，也不能再手动添加历史",
+  "历史页顶部原来「排序▾」的位置换成「清空」：顶部只剩「历史（数量）」和「清空」两个等宽按钮，点「清空」直接清掉全部历史（置顶的也清），没有确认框、不弹提示，清错了不能撤销，点之前想清楚；没有历史时「清空」变淡点不了",
+  "历史页排序去掉：不再有按时间/按字数/只看置顶入口，历史固定按复制时间新到旧排（置顶的在最前）；以前选过按字数或只看置顶的，升级后也恢复全部显示、按时间排",
+  "单条历史 ⋮ 复制/置顶/删除照常（删除仍先确认）；「我的」→「历史页」的暂停记录、删历史同时清剪贴板、清空历史（保留置顶，先确认）照常，勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.58、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.59","历史页底部三按钮删除 + 排序位换「清空」直接清：历史页底部「撤销 / 清除 / ＋添加」三个按钮整行删除，底部不再有按钮挡列表，也不能再手动添加历史。历史页顶部原来「排序▾」的位置换成「清空」，顶部只剩「历史（数量）」和「清空」两个等宽按钮；点「清空」直接清掉全部历史（置顶的也清），没有确认框、不弹提示（沿用原「清除」的静默语义），清错了不能撤销——撤销按钮已删，点之前想清楚；没有历史时「清空」变淡点不了。历史页排序功能随之去掉：不再有按时间/按字数/只看置顶入口，历史固定按复制时间新到旧排（置顶的在最前）；以前选过按字数排序或只看置顶的，升级后也恢复全部显示、按时间排，不会卡在旧设置里。单条历史 ⋮ 复制/置顶/删除照常（删除仍先确认、不可撤销）；「我的」→「历史页」的暂停记录历史、删除历史记录时同时清空剪贴板、清空历史（保留置顶）照常——设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时，点顶部「清空」也会一并清剪贴板。标题页/便签页/模版的排序▾不受影响"],
   ["0.0.58","分类行改模版/置顶/收藏/全部/分类▾ + 常用进分类下拉第二条 + 收藏移标题页、历史页去收藏：标题页分类行改为模版、置顶、收藏、全部、分类▾五个等宽按钮，和上面一排「＋添加、编辑、排序▾、分割线▾、展开▾」五个按钮对齐（模版分类时上面是添加、编辑、删除、排序四个按钮，分类行仍五个等宽）；「收藏」占原来「全部」的第 3 位、「全部」占原来「常用」的第 4 位，「常用」从分类行移走，移进「分类▾」下拉并固定在「添加分类」正下方第二条（添加分类仍第一条、常用第二条，后加的新分类只排在它们后面、绝不顶掉这两条，其后其它分类/未分类/管理分类保留），点下拉里的常用进入常用视图（置顶/收藏标题＋归入「常用」分类的标题，原常用逻辑不变），选中时分类▾按钮显示「常用」高亮（和选其它分类一致）。「收藏」按钮带已收藏数量（如「收藏 3」）、选中高亮，只显示已收藏标题并可直接展开复制（标题页内视图，不跳历史页）；收藏视图内搜索只搜收藏标题，展开▾「只对当前分类生效」在收藏视图显示「收藏」、只作用已收藏标题（常用视图显示「常用」），编辑多选全选/反选只作用看得见的收藏标题，名称排序的字母条在收藏视图照常可用；还没有收藏时显示空说明、提示去标题 ⋮ 菜单点「⭐ 收藏标题」，长按⭐取消收藏（或 ⋮ 菜单/编辑多选取消）后该标题立即从收藏列表消失。收藏是虚拟视图不是真分类：分类▾下拉不列收藏，添加/编辑/移动/批量分类选项不出现收藏，新建/改名分类成「收藏」会被拦下（模版/置顶等保留名规则保持，常用仍可归入）。历史页顶部去掉「收藏」入口，只剩「历史（数量）」和「排序▾」两个等宽按钮，点底部「历史」默认历史列表，历史列表/撤销/清除/添加不变；历史页原来的收藏管理不丢：「全部取消收藏」放到标题页收藏视图顶部小按钮（仅收藏视图显示、带确认，标题和短语保留），单个取消收藏靠长按⭐/标题 ⋮。在收藏/置顶视图添加标题不预选分类、不自动收藏/置顶，保存后切到它所属分类定位（与置顶视图原规则一致）；编辑已收藏标题保存后留在收藏视图。长按分类徽标跳转：常用跳常用视图（分类▾显示常用），收藏跳收藏视图，其它分类/未分类照常。模版/置顶/全部/其它分类原逻辑不变"],
   ["0.0.57","分类行加「置顶」按钮 + 标题卡第二行优化：标题页分类行在「模版」后面加「置顶」按钮，变成模版、置顶、全部、常用、分类▾五个等宽按钮，和上面一排「＋添加、编辑、排序▾、分割线▾、展开▾」五个按钮对齐（模版分类时上面是添加、编辑、删除、排序四个按钮，分类行仍五个等宽，窄屏字号自动收一点不挤坏）；点「置顶」只显示已经置顶的标题并带数量（如「置顶 2」）、选中高亮，在置顶视图里搜索只搜置顶标题，展开▾「只对当前分类生效」在置顶视图只作用置顶标题，编辑多选全选/反选只作用看得见的置顶标题，名称排序的字母条在置顶视图照常可用；还没有置顶标题时显示空说明、提示去标题 ⋮ 菜单点「📌 置顶」，在置顶视图里取消置顶（⋮ 菜单、编辑多选或长按📌）后该标题立即从列表消失；点分类▾选其它分类时「置顶」不高亮、照常可点回置顶视图，添加分类仍在分类▾下拉第一条，置顶不进分类▾下拉、也不能把标题归入/移动到置顶（添加/编辑/移动分类选项里同样不出现置顶）。标题卡第二行优化：小眼睛往右挪一点点、完整显示不被裁，短按切换睁眼/闭眼、长按一键睁眼/闭眼照常。眼睛、置顶、收藏、分类、条数改固定槽位并拉宽间距，置顶📌和收藏⭐距离拉开；没置顶或没收藏时对应位置空着预留、不显示图标，分类不再跑到小眼睛旁边，条数位置也固定（没分类的显示「未分类」占位）；排不开时第二行自动缩小照常，展开置顶标记和搜索定位📍排在条数后面。点（短按）置顶图标显示说明、长按置顶取消置顶并提示，点收藏图标显示说明、长按收藏取消收藏并提示（未置顶/未收藏时槽位为空，置顶/收藏仍走 ⋮ 菜单或编辑多选）。点分类徽标（如「常用」）显示说明，长按分类跳到对应分类（清搜索、定位高亮这条标题，未分类跳未分类）。点第一行标题名字复制标题名字（提示「✓ 已复制」、记历史、一键粘贴累积照常，长名字走动显示不变，长按名字仍拖动排序）；点卡片空白处（第二行空白、箭头等）展开/收起，点眼睛/置顶/收藏/分类/条数/⋮ 各走各的不误触发展开，条数点一下提示共几条短语。编辑多选和悬浮窗点选时点卡片仍只勾选/加入，这些新点按长按不触发。展开/收起小三角（▸/▾）字号和点按区改大一点、更好点，展开/收起功能不变"],
   ["0.0.56","二级行比例优化（按标准比例，不按手画红框的粗略尺寸）：展开标题后的二级短语行左格由 104px 收窄到 92px（左右内边距 9px→7px，照片/说明小标记字号 11px→10.5px、间距收紧），够放 3 字短语标题和第二行「照片 N▸ 说明▸」完整显示不换行；行间隔 8px→6px、展开区左右内边距 10px→8px、内容格内边距收紧，中间要复制的内容格 flex 占剩余大头明显加宽、一行能看更多字；右边「⋮」三点区由 44px 收窄到 38px 宽贴右（字号保持 22px、高度 44px 点按仍好点，负右边距减少右侧空白），分割线三点同步收窄。一级标题三点保持 28px/52px，便签、历史、模版三点不变；长标题/长内容走动显示、单击说明双击照片、长按拖动/菜单、点内容复制、空内容无响应照常"],
@@ -655,7 +649,7 @@ function normalizeNotes(){
 }
 normalizeNotes();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-var tab="groups", query="", expanded={}, /* 历史页顶部只剩历史（计数）/排序▾；收藏在标题页分类行 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
+var tab="groups", query="", expanded={}, /* 历史页顶部只剩历史（计数）/清空；收藏在标题页分类行，历史不再有排序入口 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
 var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：template=固定模版（只放模版），pinned=置顶（只显示已置顶），fav=收藏（只显示已收藏），all=全部（不显示模版），common=常用（分类▾下拉第二条：置顶/收藏＋归入「常用」分类），none=未分类，其余为分类 id；搜索时跨全部分类（模版内只搜模版，置顶/收藏/常用内只搜该视图） */
@@ -680,7 +674,7 @@ function showToast(msg,force){
   var t=$("toast");t.textContent=msg;t.style.display="block";
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},1000);
 }
-var histUndoSnapshot=null; /* 历史清除撤销快照：只存内存会话，退出 App 后不可撤销 */
+var histUndoSnapshot=null; /* 历史清空快照：只存内存会话；撤销按钮已删（0.0.59），快照保留原逻辑但无入口可达 */
 var pasteAccum=[]; /* 一键粘贴累积（仅本次会话，关闭开关/点清空即清） */
 function writeClipboard(text){
   var ok=false;
@@ -3288,9 +3282,10 @@ function fmtTime(ts){var d=new Date(ts),now=new Date();var p=function(n){return 
   if(d.toDateString()===now.toDateString())return "今天 "+hm;
   return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm}
 function renderHistory(){
-  var list=S.history.filter(function(h){return(!query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0)&&(!S.settings.onlyPin||h.pin)});
-  if(S.settings.historySort==="len")list=list.slice().sort(function(a,b){return b.text.length-a.text.length});
-  else list=list.slice().sort(function(a,b){return b.ts-a.ts});
+  /* 0.0.59 起历史页无排序入口：固定按复制时间新到旧、置顶最前，全部显示
+     （旧设置 historySort/onlyPin 不再读取，选过按字数/只看置顶也恢复全部按时间排） */
+  var list=S.history.filter(function(h){return !query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0});
+  list=list.slice().sort(function(a,b){return b.ts-a.ts});
   list.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});
   if(!list.length)return '<div class="empty">还没有复制历史<br>复制任意短语后会自动记录在这里</div>';
   var h="";
@@ -3312,17 +3307,6 @@ function historyMenu(id){
 /* 收藏标题列表：收藏视图在标题页（分类行「收藏」），这里只供「全部取消收藏」取数 */
 function favoriteGroups(){
   return sortedGroups().filter(function(g){return !!g.fav});
-}
-function addHistorySheet(){
-  openSheet('<h2>添加历史</h2><label class="lab">文本内容</label><textarea id="ahText" maxlength="20000" placeholder="粘贴或输入文本"></textarea>'
-    +'<div class="btnRow"><button class="btn sec" id="ahPaste">从剪贴板粘贴</button><button class="btn pri" id="ahSave">保存</button></div>');
-  $("ahPaste").onclick=function(){
-    var t="";try{if(window.Android&&Android.paste)t=Android.paste()}catch(e){}
-    if(t)$("ahText").value=t;else showToast("剪贴板为空，请长按手动粘贴",true);
-  };
-  function doSaveHistory(){var v=$("ahText").value;if(!v.trim()){closeSheet();return}var old=S.settings.pauseHistory;S.settings.pauseHistory=false;addHistory(v);S.settings.pauseHistory=old;save();closeSheet();render()}
-  $("ahSave").onclick=doSaveHistory;
-  sheetDismiss=doSaveHistory;
 }
 /* ---------- symbols ---------- */
 function symRange(a,b){var out="";for(var c=a;c<=b;c++)out+=String.fromCodePoint(c);return out}
@@ -3845,17 +3829,7 @@ function openSortMenu(){
       fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();openSortMenu()}});
     items.push({label:"收藏优先",help:"打开：收藏的标题排在普通标题前面（在置顶之后）。\n关闭：收藏星标保留，但不再靠前。",checked:S.settings.favFirst!==false,keepOpen:true,
       fn:function(){S.settings.favFirst=!(S.settings.favFirst!==false);S.settings.exactOrder=false;save();render();openSortMenu()}});
-  }else if(tab==="history"){
-    title="历史排序";
-    items.push({group:"排序方式（单选）"});
-    items.push({label:"按时间排序",help:"最近复制的排在最前面。",checked:S.settings.historySort==="time",
-      fn:function(){S.settings.historySort="time";save();render();showToast("历史排序已更新",true)}});
-    items.push({label:"按字数排序",help:"按内容字数排列，长内容与短内容分开看。",checked:S.settings.historySort==="len",
-      fn:function(){S.settings.historySort="len";save();render();showToast("历史排序已更新",true)}});
-    items.push({group:"显示"});
-    items.push({label:"只看置顶",help:"打开：历史页只显示置顶的历史。\n关闭：显示全部历史。",checked:S.settings.onlyPin,keepOpen:true,
-      fn:function(){S.settings.onlyPin=!S.settings.onlyPin;save();render();openSortMenu()}});
-  }else if(tab==="notes"){
+  }else if(tab==="notes"){ /* 历史页无排序入口（0.0.59 排序位换「清空」），不进这里 */
     title="便签排序";
     var noteSorts=[["manual","手动顺序（长按拖动）","便签按长按拖动排好的顺序显示。置顶组最前、收藏组其次，组内手动顺序优先；不跨组拖，搜索时不拖。"],
       ["updated","按更新时间（新到旧）","最近编辑过的便签排在前面。置顶/收藏仍在前面，组内按更新时间排。"],
@@ -4257,8 +4231,8 @@ function historySettingItems(refresh){
       {group:"记录"},
       {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
-      {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除/清除历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
-      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留。\n历史页下方「清除」可点「撤销」恢复刚清掉的；退出 App 后撤销失效。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}},
+      {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除单条历史、点历史页顶部「清空」、或在这里清空历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
+      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清错了不能撤销。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}},
       {group:"页面背景"},
       pageBgSettingItem("history",refresh)
     ];
@@ -4561,9 +4535,9 @@ var MANUAL=[
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
-  ["底部三个按钮","撤销 / 清除 / 添加：清除点一下直接静默清掉（不弹确认、不弹提示），清错了点撤销恢复；但退出 App 后撤销失效。单条 ⋮ 删除不可撤销。添加可手动加一条历史。"],
-  ["历史、排序（收藏在标题页）","历史页顶部只有「历史（数量）」和「排序▾」两个等宽按钮，点底部「历史」默认看复制历史列表，顶部搜索搜历史，「排序▾」可选按时间/按字数+只看置顶。历史页不再有收藏入口：收藏在标题页分类行第 3 位「收藏」（带数量），点它只显示已收藏标题、可直接展开复制，收藏视图顶部有「全部取消收藏」（先确认）；收藏标题在标题页：标题 ⋮「⭐ 收藏标题」，或顶部「编辑」多选后批量收藏，标题卡第二行长按⭐取消收藏、长按📌取消置顶。"],
-  ["置顶与设置","条目 ⋮ 可置顶/删除。排序（按时间/字数）和只看置顶在顶部「排序▾」下拉里选；暂停记录历史、删历史同时清剪贴板在「我的」→「历史页」里。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
+  ["顶部清空（没有确认框）","历史页顶部只有「历史（数量）」和「清空」两个等宽按钮（「清空」占原来「排序▾」的位置）。点「清空」直接清掉全部历史，置顶的也清，没有确认框、不弹提示，清错了不能撤销，点之前想清楚；没有历史时「清空」变淡点不了。底部原来的撤销/清除/＋添加三个按钮已删除，也不能再手动添加历史。单条 ⋮ 删除仍先确认、不可撤销。"],
+  ["历史列表（收藏在标题页）","点底部「历史」看复制历史列表，顶部搜索搜历史。历史固定按复制时间新到旧排（置顶的在最前），不再有排序入口，以前选过按字数/只看置顶的也恢复全部显示、按时间排。历史页没有收藏入口：收藏在标题页分类行第 3 位「收藏」（带数量），点它只显示已收藏标题、可直接展开复制，收藏视图顶部有「全部取消收藏」（先确认）；收藏标题在标题页：标题 ⋮「⭐ 收藏标题」，或顶部「编辑」多选后批量收藏，标题卡第二行长按⭐取消收藏、长按📌取消置顶。"],
+  ["置顶与设置","条目 ⋮ 可置顶/删除。暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
   ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按小眼睛调出（标题和便签一起，带数量确认）。"],
@@ -4940,28 +4914,25 @@ function render(){
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
   $("topHeader").classList.toggle("noSearch",tab==="mine");
-  /* 历史页顶部只剩历史（计数）/排序▾两个等宽按钮，收藏已移标题页分类行 */
+  /* 历史页顶部只剩历史（计数）/清空两个等宽按钮（清空占原排序▾位），收藏在标题页分类行 */
   $("topHistBtn").style.display=tab==="history"?"":"none";
   $("topHistBtn").textContent="历史"+(S.history.length?" "+S.history.length:"");
   $("topHistBtn").classList.toggle("on",tab==="history");
-  $("topSortBtn").style.display=(tab==="groups"||tab==="history"||tab==="notes")?"":"none";
+  $("topSortBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
+  $("topHistClearBtn").style.display=tab==="history"?"":"none";
+  $("topHistClearBtn").disabled=!S.history.length;
   $("topDividerBtn").style.display=((tab==="groups"&&catFilter!=="template")||tab==="notes")?"":"none";
   $("topExpandBtn").style.display=(tab==="groups"&&catFilter!=="template")?"":"none";
   $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():tab==="mine"?renderMine():renderSymbols();
   if(tab==="symbols")bindSymbols();
   if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
   renderNoteToolBar(); /* 便签工具栏平时隐藏，仅新建/编辑内容框获焦时上层显示 */
-  $("fab").style.display=tab==="history"?"":"none";
   /* 模版页顶栏横排「＋添加、编辑、删除、排序▾」只对应模版功能；
      模版里的「管理分类」已删（管理分类在「分类▾」下拉里，添加分类第一条、常用第二条） */
   var _tplView=(tab==="groups"&&catFilter==="template");
   $("topAddBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
   $("topTplDelBtn").style.display=_tplView?"":"none";
   renderMultiBar();
-  $("histClear").style.display=tab==="history"?"":"none";
-  $("histUndo").style.display=tab==="history"?"":"none";
-  $("histClear").disabled=!S.history.length;
-  $("histUndo").disabled=!histUndoSnapshot;
   syncHeaderH();
   fitMetaRows();
   bindAlphaRail(); /* 名称排序时绑定右侧 ABCD 字母条（其它情况只清 body 标记） */
@@ -5010,9 +4981,6 @@ $("search").addEventListener("click",function(){
   if(now-lastSearchTap<380){lastSearchTap=0;clearSearchBox()}
   else lastSearchTap=now;
 });
-$("fab").onclick=function(){
-  if(tab==="history")addHistorySheet();
-};
 $("topEditBtn").onclick=function(){
   var kind=(tab==="groups"&&catFilter==="template")?"templates":tab;
   if(multiEdit&&multiEdit.kind===kind)exitMultiEdit();
@@ -5024,16 +4992,12 @@ $("topAddBtn").onclick=function(){
   if(tab==="groups"&&catFilter==="template"){templateEditSheet(null,"cat");return}
   expanded={};render();addGroupSheet();
 };
-$("histClear").onclick=function(){
-  if(!S.history.length)return;
+/* 历史页顶部「清空」（原排序▾位）：点击直接清全部（含置顶），没有确认框、不弹提示；
+   沿用原底部「清除」语义，快照保留但撤销按钮已删、不可达；删历史同时清剪贴板设置照常生效 */
+$("topHistClearBtn").onclick=function(){
+  if(tab!=="history"||!S.history.length)return;
   histUndoSnapshot=JSON.parse(JSON.stringify(S.history));
-  S.history=[];maybeClearClipboard();save();render(); /* 静默清除，不弹提示，撤销按钮仍可用 */
-};
-$("histUndo").onclick=function(){
-  if(!histUndoSnapshot)return;
-  var have={};S.history.forEach(function(h){have[h.id]=1});
-  S.history=histUndoSnapshot.filter(function(h){return !have[h.id]}).concat(S.history);
-  histUndoSnapshot=null;save();render();showToast("历史已恢复",true);
+  S.history=[];maybeClearClipboard();save();render();
 };
 $("toTop").onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
 window.addEventListener("scroll",function(){

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.58（正式版）构建脚本：分类行改模版/置顶/收藏/全部/分类▾（5 个等宽与上面对齐，收藏占原全部第 3 位、全部占原常用第 4 位）+ 常用移进分类▾下拉固定第二条（添加分类第一条）+ 收藏移标题页、历史页去收藏（只剩历史/排序，全部取消收藏在收藏视图顶部）。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.59（正式版）构建脚本：历史页底部撤销/清除/＋添加三按钮删除 + 顶部原排序▾位换「清空」（点击直接清全部含置顶、没有确认框不弹提示、不可撤销）+ 历史排序去掉（固定时间新到旧、置顶最前，旧按字数/只看置顶设置不再读取）。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 99 大于 0.0.57 的 98，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.58.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 100 大于 0.0.58 的 99，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.59.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.58.apk}"
+OUT="${1:-快捷短语_0.0.59.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
