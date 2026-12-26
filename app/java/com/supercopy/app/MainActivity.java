@@ -185,7 +185,8 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * 把单条/多条标题展开订到桌面（悬浮窗）。json 为标题快照。
+         * 把单条/多条标题展开订到桌面（悬浮窗）。json 为标题快照，整窗替换：
+         * 只显示这次选中的标题，没选中的和之前悬浮的旧标题不再显示（0.0.76）。
          * 返回 ok / need_permission（还没开上层显示权限）/ fail。
          */
         @JavascriptInterface
@@ -971,6 +972,8 @@ public class MainActivity extends Activity {
         win.setNavigationBarColor(Color.parseColor(night ? "#0D181B" : "#EDF4F4"));
         win.getDecorView().setSystemUiVisibility(0);
         web = new WebView(this);
+        // 滑到最底部就停住：关掉 WebView 越界回弹，展开标题滑到三按钮处不能继续滑（0.0.76）
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

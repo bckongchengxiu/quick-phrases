@@ -95,7 +95,14 @@ public class FloatingService extends Service {
         } catch (Exception ignored) {}
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         String json = intent == null ? null : intent.getStringExtra(EXTRA_JSON);
-        if (json != null && !json.isEmpty()) {
+        boolean hasNewPayload = intent != null && intent.hasExtra(EXTRA_JSON);
+        if (hasNewPayload) {
+            // 整窗替换（0.0.76）：这次选了几条就只显示这几条并全部展开，
+            // 没选中的标题和之前悬浮的旧标题不再显示；新内容为空/无效也不回退旧内容。
+            if (json == null || json.isEmpty()) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
             prefs.edit().putString("payload", json).apply();
         } else {
             json = prefs.getString("payload", "");
@@ -440,6 +447,8 @@ public class FloatingService extends Service {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(this);
+        // 滑到最后一条就是最底部，停住不能继续滑（关掉越界回弹/光晕，0.0.76）
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(8), dp(8), dp(8), dp(8));

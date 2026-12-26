@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="116"
-    android:versionName="0.0.75">
+    android:versionCode="117"
+    android:versionName="0.0.76">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 自动检测更新：查 GitHub Releases 最新版并下载 APK -->
