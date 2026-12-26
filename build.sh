@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.63（正式版）构建脚本：收藏视图顶部改成和置顶一样组合成一行（「⭐ 已收藏 N 个标题」文字后跟「全部取消收藏」按钮，不再上下两行；确认框/标题保留不变）。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.64（正式版）构建脚本：标题卡第二行分类与条数合并成一条胶囊「分类 · N 条」，置顶/收藏图标往左靠、展开三角往右靠，挤出的身位给合并胶囊。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 104 大于 0.0.62 的 103，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.63.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 105 大于 0.0.63 的 104，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.64.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.63.apk}"
+OUT="${1:-快捷短语_0.0.64.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"

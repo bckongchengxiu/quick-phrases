@@ -70,22 +70,33 @@ main{padding:14px 12px 6px}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
 .gTitleRow{display:flex;align-items:center;min-width:0}
 .gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
-/* 标题卡第二行六项均分（0.0.62）：眼睛/置顶/收藏/分类/条数/展开三角六个槽位
-   flex:1 1 0 等宽、各自居中，六项中心距相等、间隙平均分配；右侧 ⋮ 固定宽不计入六个。
-   所有标题都显示📌⭐（未置顶/未收藏灰色 .off，点一下置顶/收藏变彩色；彩色点一下取消）。
-   分类胶囊在槽内居中、长名省略；条数胶囊居中且完整显示（不省略）。 */
-.gMetaRow.fixedMeta{gap:0}
+/* 标题卡第二行（0.0.64）：分类与条数两个胶囊合并成一条「分类 · N 条」；
+   置顶📌/收藏⭐往左边靠一个身位（紧挨眼睛成左簇，不再等宽槽居中），
+   展开三角往右边靠一个身位（紧挨右侧 ⋮），两边挤出来的身位全给中间合并胶囊
+   （flex:1 占满剩余宽，分类名尽量完整显示、实在太长才省略，条数完整不省略）。
+   所有标题都显示📌⭐（未置顶/未收藏灰色 .off，点一下置顶/收藏变彩色；彩色点一下取消）。 */
+.gMetaRow.fixedMeta{gap:2px}
 .metaEq,.metaSlot{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}
+.gMetaRow.fixedMeta .eyeSlot{flex:none;width:40px}
+.gMetaRow.fixedMeta .pinSlot,.gMetaRow.fixedMeta .favSlot{flex:none;width:36px}
+.gMetaRow.fixedMeta .catCountSlot{flex:1 1 auto;min-width:0;padding:0 4px}
+.gMetaRow.fixedMeta .chevSlot{flex:none;width:40px}
 .gMetaRow.fixedMeta .eyeBtn{margin:0}
 .metaIconBtn{background:none;border:0;width:34px;height:44px;padding:0;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .metaIconBtn.off{filter:grayscale(1);opacity:.42} /* 未置顶/未收藏：灰色图标，点一下变彩色 */
-.gMetaRow.fixedMeta .catTag{flex:none;width:auto;max-width:100%;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gMetaRow.fixedMeta .count{flex:none;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px;white-space:nowrap}
+/* 合并胶囊：一个底色一条，里面分类名 + · + 条数；点分类看说明/长按跳分类，点条数看条数说明，功能不变 */
+.catCountTag{display:flex;align-items:center;justify-content:center;width:100%;max-width:100%;box-sizing:border-box;background:var(--soft);border-radius:999px;padding:0 6px;min-height:28px;overflow:hidden}
+.gMetaRow.fixedMeta .catTag{flex:0 1 auto;min-width:0;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 2px;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catCountSep{flex:none;color:var(--muted);font-size:12px;padding:0 1px}
+.gMetaRow.fixedMeta .count{flex:none;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 2px;min-height:28px;white-space:nowrap}
 .gMetaSpacer{flex:1;min-width:0}
 /* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
 .gMetaRow,.noteMetaRow{flex-wrap:nowrap;overflow:hidden}
 .noteMetaRow.compact{gap:5px}
-.gMetaRow.fixedMeta.compact{gap:0} /* compact 只缩小图标/字号，六槽仍等宽均分 */
+.gMetaRow.fixedMeta.compact{gap:1px} /* compact 只缩小图标/字号，左簇/合并胶囊/三角布局不变 */
+.gMetaRow.fixedMeta.compact .eyeSlot{width:32px}
+.gMetaRow.fixedMeta.compact .pinSlot,.gMetaRow.fixedMeta.compact .favSlot{width:32px}
+.gMetaRow.fixedMeta.compact .chevSlot{width:36px}
 .gMetaRow.compact .metaIconBtn{width:32px;font-size:15px}
 .gMetaRow.compact .expandPinTag{font-size:11px;padding:2px 6px}
 .gMetaRow.compact .eyeBtn,.noteMetaRow.compact .eyeBtn{width:32px;height:40px;padding:4px 2px}
@@ -97,7 +108,10 @@ main{padding:14px 12px 6px}
 .noteMetaRow.compact{font-size:11.5px}
 .noteMetaRow.compact .noteBadge{font-size:10.5px;padding:1px 6px;margin-left:0}
 .noteMetaRow.xcompact{gap:3px}
-.gMetaRow.fixedMeta.xcompact{gap:0} /* xcompact 同样六槽等宽均分 */
+.gMetaRow.fixedMeta.xcompact{gap:0} /* xcompact 同样左簇/合并胶囊/三角布局 */
+.gMetaRow.fixedMeta.xcompact .eyeSlot{width:28px}
+.gMetaRow.fixedMeta.xcompact .pinSlot,.gMetaRow.fixedMeta.xcompact .favSlot{width:28px}
+.gMetaRow.fixedMeta.xcompact .chevSlot{width:32px}
 .gMetaRow.xcompact .metaIconBtn{width:28px;font-size:14px}
 .gMetaRow.xcompact .expandPinTag{font-size:10.5px;padding:2px 5px}
 .gMetaRow.xcompact .gChev{width:32px}.gMetaRow.xcompact .gChev svg{width:17px;height:17px}
@@ -496,15 +510,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.63"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=104; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.64"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=105; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "收藏页顶部改成和置顶页一样组合成一行：「⭐ 已收藏 N 个标题」文字后面直接跟「全部取消收藏」按钮，不再上下分开两行（原来计数一行、「全部取消收藏」单独整行一行）。点「全部取消收藏」照常先弹确认框写明数量，确认后只取消收藏、标题和短语保留；单个取消收藏仍点标题卡第二行彩色⭐",
-  "置顶页顶部不变：「📌 已置顶 N 个标题」后面跟「全部取消置顶」，同样先确认。编辑多选和悬浮窗点选时这两行顶部按钮仍不显示，免得误触",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.62、数据不丢"
+  "标题卡第二行分类和条数合并成一条：原来分类一个胶囊（如「江…」长名被省略）、条数一个胶囊（如「3 条」）分开两个，现在合并成一个胶囊「分类 · N 条」显示。置顶📌和收藏⭐图标往左边靠一个身位（紧挨小眼睛），展开三角往右边靠一个身位（紧挨右边三点），两边挤出来的身位都给中间合并的这个胶囊，分类名能显示更全、不容易被省略",
+  "点按功能不变：点合并胶囊里的分类名看说明、长按跳到对应分类，点条数看共几条短语；📌⭐点一下置顶/收藏、彩色点一下取消、长按跳置顶/收藏页，小眼睛、三角/空白展开收起、点标题名复制都照常",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.63、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.64","标题卡第二行分类与条数合并成一条：原来第二行分类是一个胶囊、条数是另一个胶囊（如分类「江浙沪」在等宽槽里被省略成「江…」，旁边单独一个「3 条」），这版把这两条合并成一条、一个胶囊里显示「分类 · N 条」。置顶📌图标和收藏⭐图标往左边靠一个身位（不再等宽槽居中，紧挨小眼睛成一簇），展开/收起三角图标往右边靠一个身位（紧挨右侧 ⋮ 三点），两边挤出来的身位都给中间合并的这个胶囊——合并胶囊占满中间剩余宽度，分类名尽量完整显示、实在太长才省略，条数完整显示不省略。点按功能全部不变：点合并胶囊里的分类名看说明、长按分类跳到对应分类并定位这条，点条数提示共几条短语；所有标题仍都显示📌⭐，灰色点一下置顶/收藏变彩色、彩色点一下取消、长按📌跳置顶页长按⭐跳收藏页；小眼睛点切换睁眼/闭眼、长按一键睁眼/闭眼，三角或第二行空白展开/收起，点第一行标题名字复制，编辑多选/悬浮点选时点卡片仍只勾选/加入。窄屏自动 compact/xcompact 缩小图标字号，左簇/合并胶囊/三角的布局不变；展开置顶标记和搜索定位📍仍排在三角后、⋮ 前。其它功能不变"],
   ["0.0.63","收藏顶部改成和置顶一样组合成一行：收藏视图顶部原来「⭐ 已收藏 N 个标题」计数一行、「全部取消收藏」单独整行按钮一行，上下没在一起；现在改成和置顶视图一样组合起来——同一行左边「⭐ 已收藏 N 个标题」文字、右边跟「全部取消收藏」按钮（按钮大小、位置与置顶的「全部取消置顶」一致）。点「全部取消收藏」照常先弹确认框写明数量，确认后只取消收藏、标题和短语保留，收藏列表立即更新；单个取消收藏仍点标题卡第二行彩色⭐。置顶视图顶部「📌 已置顶 N 个标题」+「全部取消置顶」不变。编辑多选和悬浮窗点选时收藏/置顶这两行顶部按钮仍不显示。其它功能不变"],
   ["0.0.62","标题⋮菜单去闭眼项 + 第二行六项间隙平均分：一级标题 3 个点（⋮）菜单里去掉睁眼/闭眼这一项，菜单里不再重复放眼睛开关（和 0.0.61 去掉菜单里置顶/收藏开关一个道理）；标题卡第二行小眼睛保留原样，点一下仍可切换睁眼/闭眼，闭眼仍是隐私、只导出睁眼分享时仍整条不带闭眼标题，长按小眼睛一键睁眼/闭眼（标题和便签一起）、编辑多选批量眼睛、便签小眼睛全部保持原功能不变。标题卡第二行六个信息（眼睛、置顶📌、收藏⭐、分类、条数、展开三角）横向平均分：六个槽位 flex 等宽、各自居中，六项中心距相等、间隙平均分配，分类/条数胶囊在各自槽内居中；右侧 ⋮ 固定宽度排在六槽之后、不计入六个、不挤坏。展开/收起三角改 SVG 并放大到与眼睛/📌/⭐视觉大小一致（约 22px），点按区 40×44 不小于其它图标。窄屏/长分类名时第二行自动 compact/xcompact 缩小图标字号但仍六槽均分，分类名省略、条数完整显示。点按行为不变：眼睛点切换/长按一键、📌⭐点切换/长按跳置顶收藏页、分类短按说明长按跳转、条数说明、三角/空白展开收起、点标题名复制"],
   ["0.0.61","展开菜单去「一键」+ 说明/照片收起单独成项 + 收藏/置顶顶部整理：标题页「展开▾」菜单里说明/照片去掉「一键」两个字，并把收起也加上——原来说明、照片各只有一项、全部展开后才变成收起，现在固定四项依次排：「展开所有说明」「收起所有说明」「展开所有照片」「收起所有照片」，展开和收起分开点。展开所有说明/展开所有照片照常展开对应范围的标题并露出所有说明/照片；收起所有说明/收起所有照片只收起说明/照片、标题保持展开。四项都遵守菜单最上面「只对当前分类生效」勾选（勾选只作用当前分类/置顶/收藏/常用等当前视图，不勾选对所有分类生效），说明/照片展开状态照常记住、重开 App 恢复。收藏视图顶部去掉「可直接展开复制」这句话，只留「⭐ 已收藏 N 个标题」；「全部取消收藏」单独弄成一行整行按钮（不再挤在计数文字右边），点它先确认写明数量，标题和短语保留。置顶视图顶部新增一行：「📌 已置顶 N 个标题」文字后面跟「全部取消置顶」按钮，点它先确认写明数量，取消后置顶列表立即更新（全部取消后显示还没有置顶的空说明），标题和短语保留；单个取消置顶仍可长按📌/标题 ⋮/编辑多选。编辑多选和悬浮窗点选时这两行顶部按钮不显示，免得误触。标题卡第二行📌/⭐点按改法：所有标题固定槽位都显示📌⭐，未置顶/未收藏时图标是灰色，短按（点击）灰色📌就置顶、灰色⭐就收藏并变彩色，已置顶/已收藏的彩色📌/⭐短按取消；长按📌跳到置顶页、长按⭐跳到收藏页并定位高亮这条（灰色图标长按也跳对应页），取代此前的短按看说明、长按取消和没置顶/没收藏不显示图标；短按取消后在置顶/收藏视图里该标题立即从列表消失，标题和短语保留，编辑多选/悬浮窗点选时点卡片仍只勾选/加入、不触发取消或跳转。标题 ⋮（三个点）菜单里的置顶/收藏开关（「📌 置顶/取消置顶」「⭐ 收藏标题/取消收藏」）整项去掉，有第二行图标快捷方法就不再菜单里重复放；编辑多选批量置顶/收藏保留，短语/便签/历史各自 ⋮ 里的置顶/收藏不变。向下插入都取消：一级标题 ⋮ 去掉「向下插入标题」，二级短语和分割线 ⋮ 去掉「向下插入短语」「向下插入分割线」，只保留向上插入标题/短语/分割线"],
@@ -2195,19 +2210,18 @@ function renderGroups(){
   list.forEach(function(g){
     h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排只显示标题（点名字复制标题名字，点名字外空白展开/收起）；
-       第二排六项均分依次眼睛、置顶、收藏、分类、条数、展开三角（等宽槽居中、间隙平均），
-       右侧 ⋮ 固定宽不计入六个；展开置顶标记/搜索定位📍排在三角后、⋮ 前（偶发，不占六槽）。
-       所有标题都显示📌⭐（未置顶/未收藏灰色 off、已置顶/已收藏彩色） */
+       第二排依次眼睛、置顶、收藏、分类·条数合并胶囊、展开三角、⋮（0.0.64）：
+       置顶/收藏往左靠紧挨眼睛，三角往右靠紧挨 ⋮，挤出的身位给中间合并胶囊 flex:1；
+       展开置顶标记/搜索定位📍排在三角后、⋮ 前。所有标题都显示📌⭐（灰/彩同前） */
     var _cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId):null;
     var _cnt=g.phrases.filter(function(p){return p.type!=="divider"}).length;
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
       +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname" data-act="copyGroupName" data-gid="'+g.id+'" title="点名字复制标题名字"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div></div>'
-      +'<div class="gMetaRow fixedMeta"><span class="metaEq eyeSlot">'+eyeIconHTML(g)+'</span>'
+      +'<div class="gMetaRow fixedMeta"><span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>'
       +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
       +'<span class="metaSlot favSlot"><button class="metaIconBtn fav'+(g.fav?"":" off")+'" data-act="favInfo" data-gid="'+g.id+'" title="'+(g.fav?"已收藏：短按取消收藏，长按跳到收藏页":"未收藏：短按收藏，长按跳到收藏页")+'" aria-label="'+(g.fav?"已收藏，短按取消收藏，长按跳到收藏页":"未收藏，短按收藏，长按跳到收藏页")+'">⭐</button></span>'
-      +'<span class="metaEq catSlot"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
-      +'<span class="metaEq countSlot"><button class="count" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点看条数说明">'+_cnt+' 条</button></span>'
-      +'<span class="metaEq chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
+      +'<span class="metaSlot catCountSlot"><span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button><span class="catCountSep">·</span><button class="count" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点看条数说明">'+_cnt+' 条</button></span></span>'
+      +'<span class="metaSlot chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
       +'<button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div></div>';
@@ -4558,7 +4572,7 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。标题卡第二行六个信息横向平均分：小眼睛、置顶📌、收藏⭐、分类、条数、展开三角六项等宽槽位、各自居中，六项之间的间隙平均分配，右侧 ⋮ 固定宽度排在六项之后（没分类显示「未分类」，长分类名省略、条数完整，窄屏自动缩小但仍均分）。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条；点条数看共几条短语；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。标题卡第二行依次是小眼睛、置顶📌、收藏⭐、分类与条数合并成的一条胶囊（「分类 · N 条」，没分类显示「未分类」）、展开三角、右侧 ⋮：置顶和收藏图标往左边靠紧挨小眼睛，三角往右边靠紧挨三点，挤出来的身位都给中间合并胶囊，分类名能显示更全、实在太长才省略、条数完整，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点合并胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；点胶囊里的条数看共几条短语；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 3 个点（⋮）菜单里已去掉睁眼/闭眼这一项，切换闭眼点卡片第二行小眼睛即可；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
@@ -4750,7 +4764,7 @@ function fitMetaRows(){
     var fixed=row.classList.contains("fixedMeta");
     function over(){
       if(fixed){
-        /* 六槽均分：窄屏先 compact 再 xcompact（只缩图标/字号，槽位仍等宽）；
+        /* 左簇+合并胶囊+三角：窄屏先 compact 再 xcompact（只缩图标/字号）；
            分类长名省略是设计如此不触发，条数被挤/行太窄才缩小，保证条数完整 */
         var cnt=row.querySelector(".count");
         if(cnt&&cnt.scrollWidth>cnt.clientWidth+1)return true;
