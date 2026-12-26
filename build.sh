@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.83（正式版）构建脚本：修复主标题 3 个点长按没反应，备注模板点选直接生成备注返回主标题。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.84（正式版）构建脚本：主标题点模板只显示通用模板，通用模板备注/子项单选必选。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 124 大于 0.0.82 的 123，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.83.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 125 大于 0.0.83 的 124，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.84.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.83.apk}"
+OUT="${1:-快捷短语_0.0.84.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
