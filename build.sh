@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.57（正式版）构建脚本：标题卡第二行固定槽位（眼睛右移完整显示、置顶/收藏拉开并预留空槽、分类/条数定宽，点说明/长按取消或跳分类，点名字复制、点空白展开）。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.57（正式版）构建脚本：分类行模版后加「置顶」按钮（5 个等宽与上面对齐、只显示已置顶标题）+ 标题卡第二行固定槽位（眼睛右移完整显示、置顶/收藏拉开并预留空槽、分类/条数定宽，点说明/长按取消或跳分类，点名字复制、点空白展开）。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 98 大于 0.0.56 的 97，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.57.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 98 大于 0.0.56 的 97，可覆盖安装保数据；本次置顶按钮为同版本 0.0.57/versionCode 98 补充重做，已装上一版 0.0.57 的同 versionCode 覆盖在部分机型可能提示已安装同版本）。APK 文件名中文命名带版本号：快捷短语_0.0.57.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"

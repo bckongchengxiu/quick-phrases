@@ -140,6 +140,8 @@ main{padding:14px 12px 6px}
 .catChip{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 2px;font-size:13px;box-shadow:var(--shadow-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
 .catChip .n{opacity:.75;font-size:11px;margin-left:2px}
+/* 分类行 5 个等宽（模版/置顶/全部/常用/分类▾）与上面 5 个按钮同边距同间距对齐；窄屏只缩字号不挤坏 */
+@media (max-width:360px){.catChip{font-size:12.5px;padding:8px 1px}.catChip .n{font-size:10.5px;margin-left:1px}}
 .catChip.tplCat{background:#e9ebee;color:#6b7280;border-color:#d3d8de}
 .catChip.tplCat.on{background:#6b7280;color:#fff;border-color:#6b7280;box-shadow:0 4px 12px rgba(107,114,128,.35)}
 .tplCard{border-left:4px solid #9aa3ad}
@@ -498,6 +500,7 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.0.57"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=98; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "分类行「模版」后面加「置顶」按钮：分类行变成模版、置顶、全部、常用、分类▾五个等宽，和上面一排五个按钮对齐；点「置顶」只显示已经置顶的标题（带数量），在置顶里搜索只搜置顶标题，没有置顶时会提示去标题 ⋮ 菜单置顶，取消置顶后该标题从置顶列表消失；置顶只是分类行按钮、不是真分类，分类▾下拉和添加/编辑/移动分类选项里不出现置顶",
   "标题卡第二行固定槽位：小眼睛往右一点完整显示，置顶和收藏拉开距离；没置顶/没收藏时位置空着预留，分类和条数不再往左跑挨着小眼睛",
   "点置顶📌/收藏⭐看说明，长按置顶取消置顶、长按收藏取消收藏；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条标题",
   "点第一行标题名字复制标题名字；展开/收起小三角改大一点、更好点，点卡片空白处展开/收起，点眼睛、置顶、收藏、分类、条数各走各的、不误触发展开（条数点看共几条）",
@@ -505,7 +508,7 @@ var UPDATE_NOTES=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.57","标题卡第二行优化：小眼睛往右挪一点点、完整显示不被裁，短按切换睁眼/闭眼、长按一键睁眼/闭眼照常。眼睛、置顶、收藏、分类、条数改固定槽位并拉宽间距，置顶📌和收藏⭐距离拉开；没置顶或没收藏时对应位置空着预留、不显示图标，分类不再跑到小眼睛旁边，条数位置也固定（没分类的显示「未分类」占位）；排不开时第二行自动缩小照常，展开置顶标记和搜索定位📍排在条数后面。点（短按）置顶图标显示说明、长按置顶取消置顶并提示，点收藏图标显示说明、长按收藏取消收藏并提示（未置顶/未收藏时槽位为空，置顶/收藏仍走 ⋮ 菜单或编辑多选）。点分类徽标（如「常用」）显示说明，长按分类跳到对应分类（清搜索、定位高亮这条标题，未分类跳未分类）。点第一行标题名字复制标题名字（提示「✓ 已复制」、记历史、一键粘贴累积照常，长名字走动显示不变，长按名字仍拖动排序）；点卡片空白处（第二行空白、箭头等）展开/收起，点眼睛/置顶/收藏/分类/条数/⋮ 各走各的不误触发展开，条数点一下提示共几条短语。编辑多选和悬浮窗点选时点卡片仍只勾选/加入，这些新点按长按不触发。展开/收起小三角（▸/▾）字号和点按区改大一点、更好点，展开/收起功能不变"],
+  ["0.0.57","分类行加「置顶」按钮 + 标题卡第二行优化：标题页分类行在「模版」后面加「置顶」按钮，变成模版、置顶、全部、常用、分类▾五个等宽按钮，和上面一排「＋添加、编辑、排序▾、分割线▾、展开▾」五个按钮对齐（模版分类时上面是添加、编辑、删除、排序四个按钮，分类行仍五个等宽，窄屏字号自动收一点不挤坏）；点「置顶」只显示已经置顶的标题并带数量（如「置顶 2」）、选中高亮，在置顶视图里搜索只搜置顶标题，展开▾「只对当前分类生效」在置顶视图只作用置顶标题，编辑多选全选/反选只作用看得见的置顶标题，名称排序的字母条在置顶视图照常可用；还没有置顶标题时显示空说明、提示去标题 ⋮ 菜单点「📌 置顶」，在置顶视图里取消置顶（⋮ 菜单、编辑多选或长按📌）后该标题立即从列表消失；点分类▾选其它分类时「置顶」不高亮、照常可点回置顶视图，添加分类仍在分类▾下拉第一条，置顶不进分类▾下拉、也不能把标题归入/移动到置顶（添加/编辑/移动分类选项里同样不出现置顶）。标题卡第二行优化：小眼睛往右挪一点点、完整显示不被裁，短按切换睁眼/闭眼、长按一键睁眼/闭眼照常。眼睛、置顶、收藏、分类、条数改固定槽位并拉宽间距，置顶📌和收藏⭐距离拉开；没置顶或没收藏时对应位置空着预留、不显示图标，分类不再跑到小眼睛旁边，条数位置也固定（没分类的显示「未分类」占位）；排不开时第二行自动缩小照常，展开置顶标记和搜索定位📍排在条数后面。点（短按）置顶图标显示说明、长按置顶取消置顶并提示，点收藏图标显示说明、长按收藏取消收藏并提示（未置顶/未收藏时槽位为空，置顶/收藏仍走 ⋮ 菜单或编辑多选）。点分类徽标（如「常用」）显示说明，长按分类跳到对应分类（清搜索、定位高亮这条标题，未分类跳未分类）。点第一行标题名字复制标题名字（提示「✓ 已复制」、记历史、一键粘贴累积照常，长名字走动显示不变，长按名字仍拖动排序）；点卡片空白处（第二行空白、箭头等）展开/收起，点眼睛/置顶/收藏/分类/条数/⋮ 各走各的不误触发展开，条数点一下提示共几条短语。编辑多选和悬浮窗点选时点卡片仍只勾选/加入，这些新点按长按不触发。展开/收起小三角（▸/▾）字号和点按区改大一点、更好点，展开/收起功能不变"],
   ["0.0.56","二级行比例优化（按标准比例，不按手画红框的粗略尺寸）：展开标题后的二级短语行左格由 104px 收窄到 92px（左右内边距 9px→7px，照片/说明小标记字号 11px→10.5px、间距收紧），够放 3 字短语标题和第二行「照片 N▸ 说明▸」完整显示不换行；行间隔 8px→6px、展开区左右内边距 10px→8px、内容格内边距收紧，中间要复制的内容格 flex 占剩余大头明显加宽、一行能看更多字；右边「⋮」三点区由 44px 收窄到 38px 宽贴右（字号保持 22px、高度 44px 点按仍好点，负右边距减少右侧空白），分割线三点同步收窄。一级标题三点保持 28px/52px，便签、历史、模版三点不变；长标题/长内容走动显示、单击说明双击照片、长按拖动/菜单、点内容复制、空内容无响应照常"],
   ["0.0.55","标题页二级三点小一点：展开标题后的二级短语行（和分割线）右边「⋮」三点字号由 28px 调小到 22px、点按范围由 52px 收为 44px，视觉小一点、仍好点，不容易误触旁边的复制内容；一级标题右边的三点保持 28px/52px 原大小好点，便签、历史、模版三点不变。名称排序的 ABCD 字母条核查无回归：照常固定在右侧上层（z-index:30）覆盖显示，列表不给它让右边距，不缩短主标题/卡片长度，滑动时显示、不滑不显示、滑动定位、大字母提示、当前首字母高亮照常"],
   ["0.0.54","修复添加分类返回误弹管理分类 + 添加分类移到分类下拉第一条：以前在标题页点「添加分类」打开新增分类、没点保存/取消就手势返回时，收起输入法后再返回会弹出「管理分类」。这版修好：从分类下拉第一条「添加分类」打开的输入框，返回直接关闭回到标题页、不再弹管理分类（已填好有效分类名时按关闭保存的规则保存，空着返回直接关闭，点「取消」仍不保存；从管理分类里进的新增/改名，返回回到管理分类）。「添加分类」从分类行移进「分类▾」下拉里面，并且永远固定在下拉第一条显示，后期加入的新分类只排在它后面、绝不把「添加分类」顶下去；下拉里其它分类、未分类、管理分类照常。标题页分类行剩下模版、全部、常用、分类▾四个等宽按钮，固定在顶部照常"],
@@ -660,7 +663,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catc
 var tab="groups", query="", expanded={}, histView="history", /* 历史页顶部顺序：收藏、历史、排序；histView=fav 看收藏标题，=history 看复制历史 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
 var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
-var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模版），all=全部（不显示模版），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模版） */
+var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模版），all=全部（不显示模版），common=常用（无同名分类时为置顶/收藏），pinned=置顶（只显示已置顶标题），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模版，常用/置顶内只搜该视图） */
 var EXPAND_KEY="supercopy_expand_v1";
 var noteOpen={},photoOpen={},copiedPhrases={},copiedTimers={}; /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开 */
 try{var _ex=JSON.parse(localStorage.getItem(EXPAND_KEY)||"null");if(_ex){noteOpen=_ex.noteOpen||{};photoOpen=_ex.photoOpen||{}}}catch(e){}
@@ -1827,22 +1830,26 @@ function catCount(id){return S.groups.filter(function(g){return id==="none"?!g.c
 function commonCategory(){
   return (S.categories||[]).filter(function(c){return String(c.name).trim()==="常用"})[0]||null;
 }
-/* 分类这一排 4 个等宽按钮：模版、全部、常用、分类▾下拉。
+/* 分类这一排 5 个等宽按钮：模版、置顶、全部、常用、分类▾下拉，与上面一排 5 个按钮
+   同边距（16px）同间距（6px）同 flex:1 等宽对齐；模版分类时上面 4 个按钮，分类行仍 5 个等宽。
    模版=固定灰色分类只放模版；常用=名为「常用」的分类（没有时显示置顶/收藏的常用标题）；
+   置顶=只显示已经置顶的标题（虚拟视图，不是真实分类，不进分类▾下拉，添加/编辑/移动/批量分类选项里也不出现，不能把标题归入置顶）；
    全部拉出来单独一个；「添加分类」在分类下拉里、永远固定第一条，新分类只排在它后面；
    下拉里还有其它分类/未分类/管理分类。 */
 function catBarHTML(extraStyle){
-  if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="all"&&catFilter!=="none"&&!findCategory(catFilter))catFilter="all";
+  if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="pinned"&&catFilter!=="all"&&catFilter!=="none"&&!findCategory(catFilter))catFilter="all";
   var common=commonCategory();
   var commonFilter=common?common.id:"common";
   var commonCount=common?catCount(common.id):S.groups.filter(function(g){return g.pin||g.fav}).length;
+  var pinnedCount=S.groups.filter(function(g){return g.pin}).length;
   var dropLabel="分类▾",dropOn=false;
   if(catFilter==="none"){dropLabel="未分类▾";dropOn=true}
-  else if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="all"&&catFilter!==commonFilter&&findCategory(catFilter)){
+  else if(catFilter!=="template"&&catFilter!=="common"&&catFilter!=="pinned"&&catFilter!=="all"&&catFilter!==commonFilter&&findCategory(catFilter)){
     dropLabel=findCategory(catFilter).name+"▾";dropOn=true;
   }
   var h='<div class="catBar"'+(extraStyle?' style="'+extraStyle+'"':"")+'>';
   h+='<button class="catChip tplCat'+(catFilter==="template"?" on":"")+'" data-act="catFilter" data-cat="template">模版<span class="n">'+(S.templates?S.templates.length:0)+"</span></button>";
+  h+='<button class="catChip'+(catFilter==="pinned"?" on":"")+'" data-act="catFilter" data-cat="pinned">置顶<span class="n">'+pinnedCount+"</span></button>";
   h+='<button class="catChip'+(catFilter==="all"?" on":"")+'" data-act="catFilter" data-cat="all">全部<span class="n">'+S.groups.length+"</span></button>";
   h+='<button class="catChip'+(catFilter===commonFilter?" on":"")+'" data-act="catFilter" data-cat="'+commonFilter+'">常用<span class="n">'+commonCount+"</span></button>";
   h+='<button class="catChip'+(dropOn?" on":"")+'" data-act="catDropdown">'+esc(dropLabel)+"</button></div>";
@@ -2094,7 +2101,8 @@ function toggleGroupExpand(gid){
 function visibleGroups(){
   if(catFilter==="template")return []; /* 模板只显示模版，不显示标题 */
   var list;
-  if(catFilter==="common")list=sortedGroups().filter(function(g){return (g.pin||g.fav)&&(!query||groupMatches(g,query))}); /* 常用：置顶/收藏 */
+  if(catFilter==="common")list=sortedGroups().filter(function(g){return (g.pin||g.fav)&&(!query||groupMatches(g,query))}); /* 常用：置顶/收藏，搜索只在常用内 */
+  else if(catFilter==="pinned")list=sortedGroups().filter(function(g){return g.pin&&(!query||groupMatches(g,query))}); /* 置顶：只显示已置顶，搜索只在置顶内；取消置顶后 render 即消失 */
   else list=sortedGroups().filter(function(g){
     /* 搜索跨全部分类（不含模版）；无搜索词时按当前分类筛选 */
     if(query)return groupMatches(g,query);
@@ -2119,8 +2127,9 @@ function renderGroups(){
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   if(!list.length){
-    var emptyMsg=query?"没有搜到这个标题（已跨全部分类搜索）"
+    var emptyMsg=query?(catFilter==="pinned"?"没有搜到这个标题（只在已置顶标题里搜）":catFilter==="common"?"没有搜到这个标题（只在常用标题里搜）":"没有搜到这个标题（已跨全部分类搜索）")
       :(catFilter==="all"?"还没有标题<br>点顶部「＋添加」新建一个"
+      :catFilter==="pinned"?"还没有置顶的标题<br>在标题 ⋮ 菜单里点「📌 置顶」，置顶的标题会显示在这里"
       :"这个分类下还没有标题<br>添加时选这个分类，或在标题 ⋮ 里移动到分类");
     return h+'<div class="empty">'+emptyMsg+"</div>";
   }
@@ -2185,7 +2194,8 @@ function locateGroup(gid){
   var g=findGroup(gid);if(!g)return;
   if(expandPinOn()&&expanded[gid])expandPinId=gid; /* 定位打开的标题同样展开置顶 */
   query="";var si=$("search");if(si)si.value="";
-  if(catFilter!=="all"&&catFilter!==(g.catId||"none"))catFilter=g.catId||"all";
+  if(catFilter==="pinned"&&g.pin){/* 已置顶标题定位时留在置顶视图 */}
+  else if(catFilter!=="all"&&catFilter!==(g.catId||"none"))catFilter=g.catId||"all";
   tab="groups";render();
   requestAnimationFrame(function(){requestAnimationFrame(function(){
     var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');if(!card)return;
@@ -2196,7 +2206,7 @@ function locateGroup(gid){
 function addGroupSheet(insertAt,insertLabel){
   openSheet("<h2>"+(insertAt==null?"添加标题":insertLabel)+"</h2>"
     +'<label class="lab">标题（搜索按这个搜）</label><input type="text" id="gName" maxlength="100" placeholder="如：收货地址 / 公司名">'
-    +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",(catFilter!=="all"&&catFilter!=="none"&&catFilter!=="template"&&catFilter!=="common")?catFilter:"")
+    +'<label class="lab">分类（可不选；点「＋分类」可自定义分类）</label>'+categorySelectHTML("gCat",(catFilter!=="all"&&catFilter!=="none"&&catFilter!=="template"&&catFilter!=="common"&&catFilter!=="pinned")?catFilter:"")
     +'<label class="lab">关联的快捷短语（短语标题在左、内容在右，复制时不复制短语标题）</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
     +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>');
@@ -2407,6 +2417,7 @@ function categorySheet(cid,afterCreate){
   function doSaveCat(){
     var v=$("catName").value.trim();if(!v){showToast("分类名称不能为空",true);return false}
     if(v==="模版"||v==="模板"){showToast("「模版」是固定分类，只放模版，不能自建",true);return false}
+    if(v==="置顶"){showToast("「置顶」是分类行按钮，只显示已置顶标题，不是分类，不能自建",true);return false}
     var dup=S.categories.filter(function(x){return x.name===v&&(!c||x.id!==c.id)})[0];
     if(dup){showToast("已有同名分类",true);return false}
     if(c)c.name=v;else{var nc={id:uid(),name:v};S.categories.push(nc);catFilter=nc.id;if(afterCreate)afterCreate(nc)}
@@ -3908,9 +3919,9 @@ function openDividerMenu(){
 function openExpandMenu(){
     var items=[];
     items.push({group:"展开与收起"});
-    var _curCatName=catFilter==="template"?"模版":(catFilter==="common"?"常用":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部"))));
+    var _curCatName=catFilter==="template"?"模版":(catFilter==="common"?"常用":(catFilter==="pinned"?"置顶":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")))));
     var _scopeOnly=!!S.settings.expandCurrentCatOnly;
-    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return !!(g.pin||g.fav);if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
+    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return !!(g.pin||g.fav);if(catFilter==="pinned")return !!g.pin;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
     var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
     items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，和以前一样。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
     items.push({label:"展开全部主标题",desc:"只展开"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"的主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，保持原样、不再过问。标题很多时页面会变长。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){expanded[g.id]=true});render();showToast("已展开"+_scopeName+"主标题",true)}});
@@ -4547,11 +4558,11 @@ var MANUAL=[
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
-  ["搜索与定位","顶部搜索按标题搜、跨全部分类，支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
-  ["分类、排序、拖动","分类这一排 4 个等宽按钮：模版、全部、常用、分类▾，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示置顶/收藏），全部单独一个。点「分类▾」打开下拉，「添加分类」永远在下拉第一条（新加的分类只排在它后面、不会把它顶下去），点它新建分类；下拉里还有其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。选「名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页和收藏里选「名称排序」也一样。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点放大、点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
-  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在「全部」左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在「分类▾」下拉里（添加分类也在下拉第一条））：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动顺序（长按模版拖动换位）或名称排序（带 ABCD 字母定位）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
-  ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、悬浮（多条标题展开订到桌面）、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
-  ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
+  ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题，模版里只搜模版），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
+  ["分类、排序、拖动","分类这一排 5 个等宽按钮：模版、置顶、全部、常用、分类▾，和上面一排 5 个按钮对齐，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，常用是名为「常用」的分类（没有时显示置顶/收藏），全部单独一个；「置顶」在模版后面、带已置顶数量，点它只显示已经置顶的标题（选中高亮，在置顶里搜索只搜置顶标题，编辑多选全选/反选只作用看得见的置顶标题，名称排序字母条照常可用；还没有置顶时有空说明，提示去标题 ⋮ 菜单点「📌 置顶」，在置顶里取消置顶后该标题从列表消失；点分类▾选其它分类时置顶不高亮、照常可点回来；置顶不是真分类，分类▾下拉里不列置顶，添加/编辑/移动分类时也不能选置顶）。点「分类▾」打开下拉，「添加分类」永远在下拉第一条（新加的分类只排在它后面、不会把它顶下去），点它新建分类；下拉里还有其它分类/未分类/管理分类，删分类不删标题。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；⋮ 菜单可置顶、收藏、上下移、向上/向下插入、移动到分类、删除。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。选「名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页和收藏里选「名称排序」也一样。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点放大、点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
+  ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在分类行最左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在「分类▾」下拉里（添加分类也在下拉第一条））：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动顺序（长按模版拖动换位）或名称排序（带 ABCD 字母定位）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的，在「置顶」视图里只全选/反选看得见的已置顶标题）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、悬浮（多条标题展开订到桌面）、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
+  ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、一键展开/收起所有说明、一键展开/收起所有照片。最上面可勾选「只对当前分类生效」，并显示当前选的分类（在「置顶」视图时显示置顶、只作用已置顶标题）：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶/收藏标记，展开置顶期间一级标题长按拖动暂停。"],
   ["悬浮窗","单条或者多条标题可以展开订到桌面：单条点标题 ⋮「悬浮到桌面（单条展开）」，多条点顶部「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
   ["页面背景颜色","「我的」→「标题页」→「页面背景」→「更换背景颜色」只改标题页的页面背景（含模版分类）；「我的」→「历史页」「便签页」里同样有更换背景颜色，分别只对历史页（含收藏）、便签页生效，三页互不影响，嫑酱页和「我的」页保持默认。每页点开有预览，可点常用色、取色器自己选或填色号，保存后切到那一页生效，也可恢复默认。便签页这个和工具栏里的背景颜色不一样：工具栏改便签卡片/正文底色，这里改整个页面背景。"],
