@@ -5138,8 +5138,8 @@ $("main").addEventListener("click",function(e){
   else if(act==="addDivider"){dividerSheet(gid,null)}
   else if(act==="copySymbol"){doCopy(el.dataset.sym,null,{noAccum:true})} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
   else if(act==="hmenu"){e.stopPropagation();historyMenu(el.dataset.id)}
-  else if(act==="favOffAll"){var favs=favoriteGroups();confirmSheet("把 "+favs.length+" 个标题全部取消收藏？标题和短语都保留，只是不再收藏。",function(){favs.forEach(function(g){g.fav=false});S.settings.exactOrder=false;save();render();showToast("已全部取消收藏，标题保留",true)})}
-  else if(act==="pinOffAll"){var pins=pinnedGroups();confirmSheet("把 "+pins.length+" 个标题全部取消置顶？标题和短语都保留，只是不再置顶。",function(){pins.forEach(function(g){g.pin=false});S.settings.exactOrder=false;save();render();showToast("已全部取消置顶，标题保留",true)})}
+  else if(act==="favOffAll"){var favs=favoriteGroups();confirmSheet("把 "+favs.length+" 个标题全部取消收藏？标题和短语都保留，只是不再收藏。",function(){favs.forEach(function(g){g.fav=false});S.settings.exactOrder=false;save();render();showToast("已全部取消收藏，标题保留",true)},"全部取消收藏")}
+  else if(act==="pinOffAll"){var pins=pinnedGroups();confirmSheet("把 "+pins.length+" 个标题全部取消置顶？标题和短语都保留，只是不再置顶。",function(){pins.forEach(function(g){g.pin=false});S.settings.exactOrder=false;save();render();showToast("已全部取消置顶，标题保留",true)},"全部取消置顶")}
 });
 /* ---------- long-press drag reorder (with resistance) ----------
    NOTE: use touch events, not pointer events. Without touch-action:none the
