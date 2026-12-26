@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.77（正式版）构建脚本：回退到 0.0.75（撤掉 0.0.76 滑到底部停住/悬浮窗多条只显示选中的）+ 修复分类数量不一致（同名分类合并、旧收藏/置顶分类整理、常用数量各处一致）。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.77（正式版）构建脚本：回退到 0.0.75（撤掉 0.0.76 滑到底部停住/悬浮窗多条只显示选中的）+ 修复分类数量不一致（同名分类合并、旧收藏/置顶分类整理、常用数量各处一致）。允许降级安装：功能回退但 versionCode 118 高于 0.0.76 的 117、同签名，可直接覆盖 0.0.76 降级保数据。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
 # 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 118 大于 0.0.76 的 117，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.77.apk。
 set -euo pipefail
