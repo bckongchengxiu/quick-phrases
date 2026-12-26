@@ -195,6 +195,14 @@ public class FloatingService extends Service {
         return d;
     }
 
+    // 四个角分别设圆角（左上/右上/右下/左下）：备注左右格相邻角用 0，拼成一个整体不露缝（0.0.100）
+    private GradientDrawable roundedCorners(int color, int tl, int tr, int br, int bl) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadii(new float[]{dp(tl), dp(tl), dp(tr), dp(tr), dp(br), dp(br), dp(bl), dp(bl)});
+        return d;
+    }
+
     private void removeWindow() {
         if (rootView != null && wm != null) {
             try { wm.removeView(rootView); } catch (Exception ignored) {}
@@ -579,12 +587,12 @@ public class FloatingService extends Service {
                     TextView remTitle = text(remarkTitle.isEmpty() ? "备注" : remarkTitle, 12,
                             Color.parseColor("#5D7A80"), !remarkTitle.isEmpty());
                     remTitle.setGravity(Gravity.CENTER_VERTICAL);
-                    remTitle.setBackground(rounded(Color.parseColor("#EEF6F6"), 9)); // 0.0.99：备注左右格只显示一种颜色
+                    remTitle.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 9, 0, 0, 9)); // 0.0.100：左格右角直角，与右格拼成一个整体，中间不露缝
                     remTitle.setPadding(dp(7), dp(5), dp(7), dp(5));
                     remTitle.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rtp = new LinearLayout.LayoutParams(
                             dp(76), LinearLayout.LayoutParams.WRAP_CONTENT);
-                    rtp.rightMargin = 0; // 右框往左加一点盖住左右格之间那条，中间不露第二种色
+                    rtp.rightMargin = 0; // 左右格无间隔拼接，中间没有缝可露
                     remarkRow.addView(remTitle, rtp);
                     TextView rem = text(remarkText.isEmpty() ? "待填写" : remarkText, 12.5f,
                             remarkText.isEmpty() ? Color.parseColor("#9AB3B9")
@@ -597,7 +605,7 @@ public class FloatingService extends Service {
                         remTitle.setSingleLine(true);
                         remTitle.setEllipsize(TextUtils.TruncateAt.END);
                     }
-                    rem.setBackground(rounded(Color.parseColor("#EEF6F6"), 9));
+                    rem.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0));
                     rem.setPadding(dp(8), dp(5), dp(8), dp(5));
                     rem.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
@@ -605,9 +613,9 @@ public class FloatingService extends Service {
                     remarkRow.addView(rem, rbp);
                     rem.setOnClickListener(v -> {
                         if (remarkText.trim().isEmpty()) return;
-                        rem.setBackground(rounded(Color.parseColor("#C9E9EC"), 9));
+                        rem.setBackground(roundedCorners(Color.parseColor("#C9E9EC"), 0, 9, 9, 0));
                         rem.postDelayed(() ->
-                                rem.setBackground(rounded(Color.parseColor("#EEF6F6"), 9)), 650);
+                                rem.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0)), 650);
                         copyViaActivity(remarkText);
                     });
                     content.addView(remarkRow, rmp);
