@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.96（正式版）构建脚本：再修复长按条数显隐二级 3 个点后要点两次才收起（不用先滑动）。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.97（正式版）构建脚本：标题编辑多选底部按钮顺序调整（全选/反选/取消/完成，眼睛/置顶/收藏/分类，复制/删除/查看/悬浮）+ 底部光点 UI。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 137 大于 0.0.95 的 136，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.96.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 138 大于 0.0.96 的 137，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.97.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.96.apk}"
+OUT="${1:-快捷短语_0.0.97.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
