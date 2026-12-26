@@ -75,17 +75,16 @@ main{padding:14px 12px 6px}
    第二行胶囊只剩分类名。置顶📌/收藏⭐往左边靠紧挨眼睛成左簇，展开三角靠右，
    一级 ⋮ 再往右边挪一点并与三角拉开间距，减少误触。
    所有标题都显示📌⭐（未置顶/未收藏灰色 .off，点一下置顶/收藏变彩色；彩色点一下取消）。 */
-.gMetaRow.fixedMeta{gap:2px}
+.gMetaRow.fixedMeta{gap:0;justify-content:space-between} /* 0.0.103：最左小眼睛、最右三角（显示 3 个点时最右是 3 个点）不动，中间 5 个（置顶/收藏/分类/备注/模板）或 6 个（再加三角）间隙平均分 */
 .metaEq,.metaSlot{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}
 .gMetaRow.fixedMeta .eyeSlot{flex:none;width:40px}
 .gMetaRow.fixedMeta .pinSlot,.gMetaRow.fixedMeta .favSlot{flex:none;width:36px}
-.gMetaRow.fixedMeta .catCountSlot{flex:1 1 auto;min-width:0;padding:0 4px 0 11px} /* 0.0.79：胶囊左对齐，与收藏⭐的间隙和置顶📌/收藏⭐之间的间隙一样 */
 .gMetaRow.fixedMeta .chevSlot{flex:none;width:40px}
 .gMetaRow.fixedMeta .eyeBtn{margin:0}
 .metaIconBtn{background:none;border:0;width:34px;height:44px;padding:0;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .metaIconBtn.off{filter:grayscale(1);opacity:.42} /* 未置顶/未收藏：灰色图标，点一下变彩色 */
 /* 分类胶囊（0.0.78 起只放分类名，条数移到 ⋮ 上方；0.0.79 长度去掉一半左对齐）：点分类看说明/长按跳分类 */
-.catCountTag{display:flex;align-items:center;justify-content:center;width:25%;max-width:25%;flex:none; /* 0.0.102：分类框再缩短一半（中间槽的四分之一），右边放「备注」按钮 */box-sizing:border-box;background:var(--soft);border-radius:999px;padding:0 6px;min-height:28px;overflow:hidden}
+.catCountTag{display:flex;align-items:center;justify-content:center;width:auto;min-width:46px;max-width:76px;flex:0 1 auto; /* 0.0.103：分类框按名字自然宽度参与中间等距分布，长名才省略，显示 3 个点时「常用」不再被挤成省略 */box-sizing:border-box;background:var(--soft);border-radius:999px;padding:0 10px;min-height:28px;overflow:hidden}
 .gMetaRow.fixedMeta .catTag{flex:0 1 auto;min-width:0;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 0;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .groupCard.hideSecondaryDots .phrases .menuBtn{display:none} /* 0.0.96：长按条数触发后先只隐藏当前卡片二级 3 个点，不整页重绘，松手才重绘，避免手指下的按钮被换掉丢焦点 */
 .gCountTop{flex:none;width:52px;margin-right:-14px;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;color:var(--muted);font-size:12.5px;line-height:1.2;padding:2px 0;min-height:24px;height:24px;white-space:nowrap} /* 条数在 ⋮ 正上方：与 ⋮ 同宽(52px)同右移(-14px)对齐 */
@@ -93,7 +92,7 @@ main{padding:14px 12px 6px}
 /* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
 .gMetaRow,.noteMetaRow{flex-wrap:nowrap;overflow:hidden}
 .noteMetaRow.compact{gap:5px}
-.gMetaRow.fixedMeta.compact{gap:1px} /* compact 只缩小图标/字号，左簇/分类胶囊/三角布局不变 */
+.gMetaRow.fixedMeta.compact{gap:0} /* compact 只缩小图标/字号，两端不动、中间间隙仍平均分 */
 .gMetaRow.fixedMeta.compact .eyeSlot{width:32px}
 .gMetaRow.fixedMeta.compact .pinSlot,.gMetaRow.fixedMeta.compact .favSlot{width:32px}
 .gMetaRow.fixedMeta.compact .chevSlot{width:36px}
@@ -108,7 +107,7 @@ main{padding:14px 12px 6px}
 .noteMetaRow.compact{font-size:11.5px}
 .noteMetaRow.compact .noteBadge{font-size:10.5px;padding:1px 6px;margin-left:0}
 .noteMetaRow.xcompact{gap:3px}
-.gMetaRow.fixedMeta.xcompact{gap:0} /* xcompact 同样左簇/分类胶囊/三角布局 */
+.gMetaRow.fixedMeta.xcompact{gap:0} /* xcompact 同样两端不动、中间间隙平均分 */
 .gMetaRow.fixedMeta.xcompact .eyeSlot{width:28px}
 .gMetaRow.fixedMeta.xcompact .pinSlot,.gMetaRow.fixedMeta.xcompact .favSlot{width:28px}
 .gMetaRow.fixedMeta.xcompact .chevSlot{width:32px}
@@ -126,7 +125,7 @@ main{padding:14px 12px 6px}
 .gChev{flex:none;color:var(--sub);width:40px;height:44px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 .gChev svg{width:22px;height:22px;display:block}
 .gMetaRow .menuBtn{margin-right:-8px}
-.gMetaRow .menuBtn[data-act="gmenu"]{margin-left:6px;margin-right:-14px} /* 0.0.78：一级 ⋮ 再往右挪一点、与三角拉开，减少误触；条数 .gCountTop 与它同宽同右移对齐在正上方 */
+.gMetaRow .menuBtn[data-act="gmenu"]{margin-left:0;margin-right:-14px} /* 0.0.103：一级 ⋮ 在最右边不动（右移不变），与三角的间隙和其它中间间隙一起平均分；条数 .gCountTop 与它同宽同右移对齐在正上方 */
 .ghead:active{background:var(--card2)}
 .gname{flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.4;white-space:nowrap;overflow:hidden}
 .eyeBtn{flex:none;background:none;border:0;width:40px;height:44px;padding:6px 4px;color:var(--pri);border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -175,7 +174,6 @@ main{padding:14px 12px 6px}
 .generalTplKindRow input{width:20px;height:20px;accent-color:var(--pri);flex:none}
 /* 主标题「备注」/「模板」按钮（0.0.82/0.0.102）：在分类框（如「常用」）后面，
    点「备注」显示/隐藏一级备注，长按一级 ⋮ 显示/隐藏「模板」；点「模板」选已保存模板套用。只对主标题生效 */
-.catCountSlot{display:flex;align-items:center;gap:6px}
 .groupRemarkBtn{flex:none;border:1px solid var(--line2);background:var(--soft2);color:var(--sub);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap} /* 0.0.102：分类框右边的「备注」按钮，点它显示/隐藏一级备注 */
 .groupRemarkBtn.on{color:var(--pri);border-color:var(--pri)}
 .groupTplBtn{flex:none;border:1px solid var(--line2);background:var(--soft2);color:var(--pri);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -560,17 +558,18 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.102"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=143; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.103"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=144; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "标题卡第二行排版调整：最左边的小眼睛和最右边的展开三角（显示 3 个点时是 3 个点）不动，中间的置顶、收藏、分类框、「备注」和「模板」间隙平均分；显示 3 个点时中间多一个展开三角，同样平均分。"
+];
+var UPDATE_NOTES_OLD=[
   "标题卡上的分类框再缩短一半，右边新增「备注」按钮：点「备注」显示或隐藏这个标题下面的备注；长按一级 3 个点不再显示/隐藏备注，改为显示或隐藏「模板」。",
   "单条显示时左滑返回全部，当前主标题会一起收起；上排按钮变成「单条」时会提示「单条信息」，变回「全部」时会提示「全部信息」。"
 ];
-var UPDATE_NOTES_OLD=[
-  "「我的」→「标题页」→「颜色设置」新增「一级备注颜色」和「二级备注颜色」：备注的文字、虚线框和中间分隔线一起按选的颜色显示，一级和二级可以分开改；备注中间的分隔线也不再上下冒出虚线框。"
-];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.103","标题卡第二行排版调整：最左边的小眼睛和最右边的展开三角（显示 3 个点时是 3 个点）不动，中间的置顶、收藏、分类框、「备注」和「模板」间隙平均分；显示 3 个点时中间多一个展开三角，同样平均分。"],
   ["0.0.102","标题卡上的分类框再缩短一半，右边新增「备注」按钮：点「备注」显示或隐藏这个标题下面的备注；长按一级 3 个点不再显示/隐藏备注，改为显示或隐藏「模板」。单条显示时左滑返回全部，当前主标题会一起收起；上排按钮变成「单条」时提示「单条信息」，变回「全部」时提示「全部信息」。"],
   ["0.0.101","「我的」→「标题页」→「颜色设置」新增「一级备注颜色」和「二级备注颜色」：备注的文字、虚线框和中间分隔线一起按选的颜色显示，一级和二级可以分开改；备注中间的分隔线也不再上下冒出虚线框。"],
   ["0.0.100","修复一级和二级备注左右格中间露缝的问题：左右格拼成一个整体，中间没有间隔、交界处不再露背景色，整行只显示一种颜色，换页面或卡片背景后仍是一种颜色。"],
@@ -2686,8 +2685,8 @@ function renderGroups(){
     h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排标题（点名字复制标题名字，点名字外空白展开/收起）+ 右端条数「N 条」，
        条数在对应一级 ⋮ 的正上方（0.0.78，与 ⋮ 同宽同右移对齐），和分类标题数量分开免得数差；0.0.90 起展开时才显示条数、收起时隐藏，3 个点平时隐藏、左滑主标题才显示；
-       第二排依次眼睛、置顶、收藏、分类胶囊（只剩分类名）、展开三角、⋮：
-       置顶/收藏往左靠紧挨眼睛，分类胶囊占中间槽一半宽左对齐，一级 ⋮ 往右挪并与三角拉开减少误触；
+       第二排依次眼睛、置顶、收藏、分类胶囊（只剩分类名）、备注、模板、展开三角、⋮：
+       最左眼睛、最右三角（显示 ⋮ 时最右是 ⋮）不动，中间 5 个/6 个间隙平均分（0.0.103）；
        展开置顶标记/搜索定位📍排在三角后、⋮ 前。所有标题都显示📌⭐（灰/彩同前） */
     var _cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId):null;
     var _cnt=g.phrases.filter(isRealPhrase).length; /* 分割线/备注不算条数 */
@@ -2696,10 +2695,9 @@ function renderGroups(){
       +'<div class="gMetaRow fixedMeta"><span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>'
       +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
       +'<span class="metaSlot favSlot"><button class="metaIconBtn fav'+(g.fav?"":" off")+'" data-act="favInfo" data-gid="'+g.id+'" title="'+(g.fav?"已收藏：短按取消收藏，长按跳到收藏页":"未收藏：短按收藏，长按跳到收藏页")+'" aria-label="'+(g.fav?"已收藏，短按取消收藏，长按跳到收藏页":"未收藏，短按收藏，长按跳到收藏页")+'">⭐</button></span>'
-      +'<span class="metaSlot catCountSlot"><span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
+      +'<span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
       +((!editing&&!floatingAddPick)?'<button class="groupRemarkBtn'+(normalizeGroupRemarks(g).some(function(r){return remarkClosed[r.id]!==true})?" on":"")+'" data-act="groupRemark" data-gid="'+g.id+'" title="点显示或隐藏这个标题的备注">备注</button>':"")
       +((!editing&&!floatingAddPick&&groupTplBtnVisible(g))?'<button class="groupTplBtn" data-act="groupTpl" data-gid="'+g.id+'" title="选择已保存的通用模板套用">模板</button>':"")
-      +'</span>'
       +'<span class="metaSlot chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
@@ -5386,7 +5384,7 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题展开时第一行右端显示子项目条数（如「3 条」），收起时不显示条数；条数放在对应一级标题 3 个点（⋮）的正上方，和分类下的标题数量分开、免得数差，点条数看共几条短语（分割线/备注不算），长按条数可显示或隐藏这个标题下二级短语、分割线和二级备注的 3 个点，每个标题单独记住、重开 App 恢复；长按条数后不用先滑动，点主标题空白处一次即可收起；顶部「展开▾」里还有「展开全部二级点」「隐藏全部二级点」「展开全部一级点」「隐藏全部一级点」，一次显示或隐藏全部二级/一级 3 个点，遵守「只对当前分类生效」勾选。主标题的 3 个点平时隐藏：在主标题上左滑显示这条的 3 个点，3 个点显示时右滑只收回这一条；3 个点隐藏时右滑，只显示当前这一条主标题并展开它、其它主标题隐藏，单条显示时上排「全部」变成「单条」并提示「单条信息」，左滑、点「单条」或按返回键返回显示全部并提示「全部信息」，返回时当前主标题自动收起。左右滑在标题卡上滑即可，点按钮、照片条上不触发，上下滑屏和长按拖动排序不受影响。第二行依次是小眼睛、置顶📌、收藏⭐、分类框（只显示分类名，如「江苏」，没分类显示「未分类」）、「备注」按钮、展开三角、右侧 ⋮：置顶和收藏图标往左边靠紧挨小眼睛，分类框再缩短一半、左对齐显示，右边是「备注」按钮，点「备注」显示或隐藏这个标题下面的备注，分类名实在太长才省略，一级 3 个点往右边挪了一点并和三角拉开间距、减少误触，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题展开时第一行右端显示子项目条数（如「3 条」），收起时不显示条数；条数放在对应一级标题 3 个点（⋮）的正上方，和分类下的标题数量分开、免得数差，点条数看共几条短语（分割线/备注不算），长按条数可显示或隐藏这个标题下二级短语、分割线和二级备注的 3 个点，每个标题单独记住、重开 App 恢复；长按条数后不用先滑动，点主标题空白处一次即可收起；顶部「展开▾」里还有「展开全部二级点」「隐藏全部二级点」「展开全部一级点」「隐藏全部一级点」，一次显示或隐藏全部二级/一级 3 个点，遵守「只对当前分类生效」勾选。主标题的 3 个点平时隐藏：在主标题上左滑显示这条的 3 个点，3 个点显示时右滑只收回这一条；3 个点隐藏时右滑，只显示当前这一条主标题并展开它、其它主标题隐藏，单条显示时上排「全部」变成「单条」并提示「单条信息」，左滑、点「单条」或按返回键返回显示全部并提示「全部信息」，返回时当前主标题自动收起。左右滑在标题卡上滑即可，点按钮、照片条上不触发，上下滑屏和长按拖动排序不受影响。第二行依次是小眼睛、置顶📌、收藏⭐、分类框（只显示分类名，如「江苏」，没分类显示「未分类」）、「备注」按钮、展开三角、右侧 ⋮：小眼睛在最左边、展开三角（显示 3 个点时是 3 个点）在最右边不动，中间的置顶、收藏、分类框、「备注」和「模板」（显示 3 个点时还有展开三角）间隙平均分；分类框右边是「备注」按钮，点「备注」显示或隐藏这个标题下面的备注，分类名实在太长才省略，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题仍可展开、复制、排序，只是在「只导出睁眼」分享时整条不带出去。切换闭眼点卡片第二行小眼睛；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 快捷短语 / ＋ 分割线 / ＋备注」（三个按钮等宽等高、大小一样），或不展开、左滑主标题显示 3 个点后点 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条（原「收藏短语」已去掉）。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。重命名时主标题必填、不能留空，清空时不能保存。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注都是左边标题、右边内容的虚线圆角格，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空时左边灰色显示「备注」；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单（和长按短语内容菜单）里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部「＋ 分割线」后面也有「＋备注」，短语/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随长按条数一起隐藏，一级备注的 ⋮ 不受影响），二级备注还可向上插入短语/分割线/备注；长按左边标题拖动换位置，长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏；二级备注长按它上面那条短语/分割线的 3 个点展开和收起；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「展开▾」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题分类框和「备注」按钮后面可显示「模板」两个字（只对主标题生效）：先左滑显示 3 个点、再长按一级标题右边的 3 个点显示/隐藏，状态会记住；没长按设置过时，一级备注展开时「模板」显示、备注收起时不显示。点「模板」只显示通用模板、不显示标题模板：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到备注标题和内容（一级备注也能搜到）；悬浮窗里备注左标题右内容灰色小行，点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
