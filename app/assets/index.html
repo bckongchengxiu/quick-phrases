@@ -70,7 +70,7 @@ main{padding:14px 12px 6px}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
 .gTitleRow{display:flex;align-items:center;min-width:0}
 .gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
-/* 标题卡第二行（0.0.64）：分类与条数两个胶囊合并成一条「分类 · N 条」；
+/* 标题卡第二行（0.0.64）：分类与条数两个胶囊合并成一条「分类 N 条」（0.0.73 去掉中间「·」、只加一个空格）；
    置顶📌/收藏⭐往左边靠一个身位（紧挨眼睛成左簇，不再等宽槽居中），
    展开三角往右边靠一个身位（紧挨右侧 ⋮），两边挤出来的身位全给中间合并胶囊
    （flex:1 占满剩余宽，分类名尽量完整显示、实在太长才省略，条数完整不省略）。
@@ -84,11 +84,11 @@ main{padding:14px 12px 6px}
 .gMetaRow.fixedMeta .eyeBtn{margin:0}
 .metaIconBtn{background:none;border:0;width:34px;height:44px;padding:0;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .metaIconBtn.off{filter:grayscale(1);opacity:.42} /* 未置顶/未收藏：灰色图标，点一下变彩色 */
-/* 合并胶囊：一个底色一条，里面分类名 + · + 条数；点分类看说明/长按跳分类，点条数看条数说明，功能不变 */
+/* 合并胶囊：一个底色一条，里面分类名 + 一个空格 + 条数（0.0.73 去掉「·」）；点分类看说明/长按跳分类，点条数看条数说明，功能不变 */
 .catCountTag{display:flex;align-items:center;justify-content:center;width:100%;max-width:100%;box-sizing:border-box;background:var(--soft);border-radius:999px;padding:0 6px;min-height:28px;overflow:hidden}
-.gMetaRow.fixedMeta .catTag{flex:0 1 auto;min-width:0;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 2px;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.catCountSep{flex:none;color:var(--muted);font-size:12px;padding:0 1px}
-.gMetaRow.fixedMeta .count{flex:none;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 2px;min-height:28px;white-space:nowrap}
+.gMetaRow.fixedMeta .catTag{flex:0 1 auto;min-width:0;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 0;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catCountSep{flex:none;color:var(--muted);font-size:12px;padding:0;white-space:pre} /* 0.0.73：分类与条数中间只留一个空格 */
+.gMetaRow.fixedMeta .count{flex:none;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 0;min-height:28px;white-space:nowrap}
 .gMetaSpacer{flex:1;min-width:0}
 /* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
 .gMetaRow,.noteMetaRow{flex-wrap:nowrap;overflow:hidden}
@@ -102,7 +102,7 @@ main{padding:14px 12px 6px}
 .gMetaRow.compact .eyeBtn,.noteMetaRow.compact .eyeBtn{width:32px;height:40px;padding:4px 2px}
 .gMetaRow.compact .eyeBtn svg,.noteMetaRow.compact .eyeBtn svg{width:20px;height:20px}
 .gMetaRow.compact .menuBtn,.noteMetaRow.compact .menuBtn{min-width:48px;min-height:48px;padding:4px;font-size:25px}
-.gMetaRow.compact .catTag,.gMetaRow.compact .count{font-size:11px;padding:2px 6px}
+.gMetaRow.compact .catTag,.gMetaRow.compact .count{font-size:11px;padding:2px 0}
 .noteMetaRow.compact .pin,.noteMetaRow.compact .fav{font-size:12px}
 .gMetaRow.compact .gChev{width:36px}.gMetaRow.compact .gChev svg{width:19px;height:19px}
 .noteMetaRow.compact{font-size:11.5px}
@@ -118,8 +118,8 @@ main{padding:14px 12px 6px}
 .gMetaRow.xcompact .eyeBtn,.noteMetaRow.xcompact .eyeBtn{width:28px}
 .gMetaRow.xcompact .eyeBtn svg,.noteMetaRow.xcompact .eyeBtn svg{width:18px;height:18px}
 .gMetaRow.xcompact .menuBtn,.noteMetaRow.xcompact .menuBtn{min-width:44px;min-height:44px;font-size:23px}
-.gMetaRow.xcompact .catTag{font-size:10.5px;padding:2px 5px}
-.gMetaRow.xcompact .count{font-size:10.5px;padding:2px 5px}
+.gMetaRow.xcompact .catTag{font-size:10.5px;padding:2px 0}
+.gMetaRow.xcompact .count{font-size:10.5px;padding:2px 0}
 .noteMetaRow.xcompact{font-size:11px}
 /* 展开/收起三角（0.0.62）：SVG 三角与眼睛(24px)/📌⭐视觉大小一致，点按区 40x44 不小于其它图标；
    点它或第二行空白处展开/收起 */
@@ -225,7 +225,7 @@ main{padding:14px 12px 6px}
 .addPhraseBtn{width:100%;border:1.5px dashed var(--pri2);color:var(--pri);background:var(--card);border-radius:12px;padding:12px;font-size:15px;font-weight:600}
 .addPhraseBtn:active{background:var(--soft)}
 .addRow{display:flex;gap:8px}
-/* 二级菜单底部三按钮等大（0.0.70）：新增快捷短语/分割线/备注 flex 等宽、等高 */
+/* 二级菜单底部三按钮等大（0.0.70，0.0.73 第一个去掉「新增」）：快捷短语/分割线/备注 flex 等宽、等高 */
 .addRow .addPhraseBtn{flex:1 1 0;width:auto;min-width:0;padding:12px 2px;white-space:nowrap;font-size:14px}
 .addRow .addDivBtn{border-style:solid;border-color:var(--line2);color:var(--sub)}
 /* 备注（0.0.69）：不需要标题、不可复制、允许换行多行显示的独立条目 */
@@ -518,15 +518,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.72"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=113; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.73"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=114; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "短语菜单「收藏短语」去掉，改成「添加备注」：点短语 ⋮（或长按内容）选「添加备注」，备注加在这条短语下面；短语不再收藏、不再带⭐排最前（标题收藏⭐不变）",
-  "一级标题 ⋮「添加备注」改到一级标题下边添加：备注显示在标题卡下边、二级菜单外面，不进二级，标题收起时也看得见，不用展开",
-  "备注规则不变（不需要标题、不可复制、可换行多行、长按编辑、点击不做功能、不算条数）；签名不变、versionCode 递增，可直接覆盖安装 0.0.71、数据不丢"
+  "二级菜单底部第一个按钮去掉「新增」两个字：「＋ 新增快捷短语」改成「＋ 快捷短语」，和「＋ 分割线」「＋备注」三个按钮大小一样，点它新增短语功能不变",
+  "标题卡第二行分类胶囊去掉中间的「·」：原来「常用 · 21 条」，现在分类和条数中间只加一个空格连接，显示「常用 21 条」；点分类看说明/长按跳分类、点条数看条数不变",
+  "只是文字改法，其它功能不变；签名不变、versionCode 递增，可直接覆盖安装 0.0.72、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.73","按钮和胶囊文字改法：展开标题后二级菜单底部第一个按钮去掉「新增」两个字，由「＋ 新增快捷短语」改成「＋ 快捷短语」，仍和「＋ 分割线」「＋备注」三个按钮等宽等高、大小一样，点它新增快捷短语、连续添加、完成保存等功能全部不变。标题卡第二行分类与条数合并胶囊去掉中间的「·」，分类和条数中间只加一个空格连接，如原来「常用 · 21 条」现在显示「常用 21 条」（没分类显示「未分类 N 条」）；点胶囊里的分类名看说明、长按跳到对应分类，点条数看共几条短语，功能不变，分类名太长仍省略、条数完整。其它功能不变"],
   ["0.0.72","短语收藏去掉改添加备注 + 一级备注加在一级下边：短语 ⋮ 菜单（和长按内容菜单）里的「⭐ 收藏短语/取消收藏」整项去掉，改成「添加备注」，点它写备注，备注加在这条短语下面（二级菜单里、紧跟这条短语）；短语收藏功能随之去掉——以前收藏过的短语不再带⭐标记、不再排在最前，短语顺序按原有顺序/拖动/上移下移走，标题卡第二行⭐收藏标题和收藏视图不变。一级标题 ⋮「添加备注」改位置：0.0.71 是加到二级菜单最后并自动展开，这版按要求在一级标题的下边添加、不进二级——备注显示在标题卡下边、二级菜单外面，标题收起时也直接看得见，不用展开；可加多条一级备注，每条 ⋮ 可编辑/复制一条/上移/下移/删除，长按备注可编辑做修改、点击不做功能。备注规则不变：不需要填标题，只写内容，点回车换行、可多行显示，不可复制、不记历史、不进一键粘贴、不算短语条数，批量复制不带备注；展开后底部「＋备注」和短语/分割线 ⋮「向上插入备注」照常（那是二级里的备注）。一级备注随全部/分享导出和合并/覆盖导入保存（闭眼标题的备注随整条不进分享文件，合并按备注文字判重），搜索二级内容可搜到一级备注文字，悬浮窗里一级备注显示在标题下面、点它不复制。其它功能不变"],
   ["0.0.71","一级标题 3 个点也能加备注：点一级标题右边的 ⋮（三个点）菜单，新增「添加备注」一项，不用先展开标题、不用滑到底部点「＋备注」，在菜单里就能给这个标题加备注。备注加到这个标题二级菜单的最后一条，保存后这个标题自动展开、备注直接看得见（取消/空着返回不添加、也不展开）。备注本身规则和 0.0.69 一样：不需要填标题，只写备注内容，点回车换行、可多行显示；长按备注可直接编辑做修改、点击不做功能（改完保存/返回自动保存，清空返回不删原备注，删除仍走 ⋮ 先确认）、不可复制、不记历史、不进一键粘贴，也不算短语条数；备注 ⋮ 可编辑/复制一条/向上插入/上移下移/删除，上移/下移走 ⋮（长按已改为编辑，不再长按拖动备注）；备份/导入照常带备注，闭眼标题的备注随整条不进分享导出。展开标题后底部「＋ 新增快捷短语 / ＋ 分割线 / ＋备注」三按钮照常保留、大小一样。其它功能不变"],
   ["0.0.70","二级菜单底部三个按钮大小一样：展开标题后底部一排「＋ 新增快捷短语」「＋ 分割线」「＋备注」原来第一个宽、后面两个窄，这版改成三个等宽等高并排（flex 等分剩余宽度、高度一致，字号略收防挤、文字完整显示）。只是按钮大小对齐，功能全部不变：点「＋ 新增快捷短语」新增短语、点「＋ 分割线」加分割线、点「＋备注」加备注（无标题、不可复制、可换行多行）照常。其它功能不变"],
@@ -2273,7 +2274,7 @@ function renderGroups(){
   list.forEach(function(g){
     h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排只显示标题（点名字复制标题名字，点名字外空白展开/收起）；
-       第二排依次眼睛、置顶、收藏、分类·条数合并胶囊、展开三角、⋮（0.0.64）：
+       第二排依次眼睛、置顶、收藏、分类 条数合并胶囊（中间一个空格，0.0.73 去「·」）、展开三角、⋮（0.0.64）：
        置顶/收藏往左靠紧挨眼睛，三角往右靠紧挨 ⋮，挤出的身位给中间合并胶囊 flex:1；
        展开置顶标记/搜索定位📍排在三角后、⋮ 前。所有标题都显示📌⭐（灰/彩同前） */
     var _cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId):null;
@@ -2283,7 +2284,7 @@ function renderGroups(){
       +'<div class="gMetaRow fixedMeta"><span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>'
       +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
       +'<span class="metaSlot favSlot"><button class="metaIconBtn fav'+(g.fav?"":" off")+'" data-act="favInfo" data-gid="'+g.id+'" title="'+(g.fav?"已收藏：短按取消收藏，长按跳到收藏页":"未收藏：短按收藏，长按跳到收藏页")+'" aria-label="'+(g.fav?"已收藏，短按取消收藏，长按跳到收藏页":"未收藏，短按收藏，长按跳到收藏页")+'">⭐</button></span>'
-      +'<span class="metaSlot catCountSlot"><span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button><span class="catCountSep">·</span><button class="count" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点看条数说明">'+_cnt+' 条</button></span></span>'
+      +'<span class="metaSlot catCountSlot"><span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button><span class="catCountSep"> </span><button class="count" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点看条数说明">'+_cnt+' 条</button></span></span>'
       +'<span class="metaSlot chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
@@ -2329,7 +2330,7 @@ function renderGroups(){
             +"</div>":"")
           +"</div>";
       });
-      h+='<div class="addRow"><button class="addPhraseBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 新增快捷短语</button>'
+      h+='<div class="addRow"><button class="addPhraseBtn" data-act="addPhrase" data-gid="'+g.id+'">＋ 快捷短语</button>'
         +'<button class="addPhraseBtn addDivBtn" data-act="addDivider" data-gid="'+g.id+'">＋ 分割线</button>'
         +'<button class="addPhraseBtn addDivBtn" data-act="addRemark" data-gid="'+g.id+'">＋备注</button></div>';
       h+="</div>";
@@ -4724,9 +4725,9 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题卡第二行依次是小眼睛、置顶📌、收藏⭐、分类与条数合并成的一条胶囊（「分类 · N 条」，没分类显示「未分类」）、展开三角、右侧 ⋮：置顶和收藏图标往左边靠紧挨小眼睛，三角往右边靠紧挨三点，挤出来的身位都给中间合并胶囊，分类名能显示更全、实在太长才省略、条数完整，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点合并胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；点胶囊里的条数看共几条短语；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题卡第二行依次是小眼睛、置顶📌、收藏⭐、分类与条数合并成的一条胶囊（「分类 N 条」，没分类显示「未分类」）、展开三角、右侧 ⋮：置顶和收藏图标往左边靠紧挨小眼睛，三角往右边靠紧挨三点，挤出来的身位都给中间合并胶囊，分类名能显示更全、实在太长才省略、条数完整，窄屏自动缩小图标字号。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点合并胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；点胶囊里的条数看共几条短语；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 3 个点（⋮）菜单里已去掉睁眼/闭眼这一项，切换闭眼点卡片第二行小眼睛即可；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
-  ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线 / ＋备注」（三个按钮等宽等高、大小一样），或不展开、点一级标题 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见）；短语 ⋮ 菜单也有「添加备注」，加在这条短语下面（原「收藏短语」已去掉）。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
+  ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 快捷短语 / ＋ 分割线 / ＋备注」（三个按钮等宽等高、大小一样），或不展开、点一级标题 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见）；短语 ⋮ 菜单也有「添加备注」，加在这条短语下面（原「收藏短语」已去掉）。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["备注","一级标题右边的 ⋮（三个点）菜单里有「添加备注」，备注加在一级标题的下边、二级菜单外面，不进二级，标题收起时也直接看得见，可加多条，每条 ⋮ 可编辑/复制一条/上移/下移/删除。短语 ⋮ 菜单（和长按内容菜单）里原「收藏短语」已去掉、改成「添加备注」，备注加在这条短语下面；短语不再收藏、不再带⭐排最前（标题⭐收藏不变）。展开标题后底部「＋ 分割线」后面也有「＋备注」，短语/分割线 ⋮ 也可向上插入备注（这些是二级里的备注）。备注不需要填标题，只写备注内容，点回车换行、可多行显示；点击不做功能、长按可编辑做修改、不可复制、不记历史、不进一键粘贴，也不算短语条数，批量复制不带备注，模版不生成备注。二级备注 ⋮ 可编辑备注、复制一条备注、向上插入短语/分割线/备注、上移/下移、删除备注，换位置走 ⋮ 上移/下移（长按已改为编辑）。打开「搜索二级标题内容」时可搜到备注文字（一级备注也能搜到）；悬浮窗里一级备注显示在标题下面、二级备注多行显示，点它不复制；备份/导入照常带备注，闭眼标题的备注随整条不进分享导出。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题、在「收藏」里只搜已收藏标题，模版里只搜模版），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容/备注文字）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
