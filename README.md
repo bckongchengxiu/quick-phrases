@@ -1,12 +1,14 @@
-# 快捷短语 0.0.93（Android APK，正式版）
+# 快捷短语 0.0.94（Android APK，正式版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.0.93 的 versionCode 为 134（大于 0.0.92 的 133），
+包名（com.supercopy.app）与签名不变，0.0.94 的 versionCode 为 135（大于 0.0.93 的 134），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
-本地交付 APK 文件名：快捷短语_0.0.93.apk（中文名带版本号）。
+本地交付 APK 文件名：快捷短语_0.0.94.apk（中文名带版本号）。
+
+0.0.94 长按主标题展开后的条数，可显示或隐藏这个标题下二级短语、分割线和备注的 3 个点；每个标题单独记住、重开 App 恢复，短按条数仍看共几条。一级备注自己的 3 个点不受影响。
 
 0.0.93 修复跨分类选看：编辑多选时在不同分类里选中的标题，点「查看」会一起显示并展开，上排「选看」数量与已选一致；同分类选看不变。
 
