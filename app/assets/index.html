@@ -290,6 +290,7 @@ body.pageBgCustom main>.empty,body.pageBgCustom main>.hint{color:var(--pageOnBg,
 .hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
 .dragging{position:relative;z-index:15;box-shadow:0 14px 30px rgba(11,60,70,.3);opacity:.97;touch-action:none;will-change:transform;border-radius:14px}
 body.drag-lock{overscroll-behavior:none}
+.hrow .hbtn.histPasteBtn{flex:2.3 1 0;background:linear-gradient(135deg,#f59e0b,#f97316);border-color:rgba(255,255,255,.45);color:#fff;font-weight:750;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(249,115,22,.4)}
 .histText{flex:1;word-break:break-all;white-space:pre-wrap;font-size:15px;cursor:pointer}
 .meta{color:var(--muted);font-size:12px;margin-top:4px}
 .symMenus{display:flex;gap:10px;margin:4px 0 10px}
@@ -450,6 +451,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
     <button class="hbtn editBtn" id="topEditBtn" style="display:none">编辑</button>
     <button class="hbtn tplDelBtn" id="topTplDelBtn" style="display:none">删除</button>
     <button class="hbtn histBtn" id="topHistBtn" style="display:none">历史</button>
+    <button class="hbtn histPasteBtn" id="topHistPasteBtn" style="display:none" title="先在别处复制，再点这里保存到历史">📋 从剪贴板粘贴并保存</button>
     <button class="hbtn sortBtn" id="topSortBtn" style="display:none">排序▾</button>
     <button class="hbtn histClearBtn" id="topHistClearBtn" style="display:none">清空</button>
     <button class="hbtn dividerBtn" id="topDividerBtn" style="display:none">分割线▾</button>
@@ -510,15 +512,16 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.67"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=108; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.68"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=109; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "「✓ 已复制」提示停留时间缩短一半：复制后底部提示原来停留约 1 秒，现在约 0.5 秒就消失，连续复制不挡列表；悬浮窗点短语复制的「✓ 已复制」也一并缩短",
-  "只是提示停留变短，复制本身、记历史、一键粘贴累积、复制后滚动都不变；其它提示（如已添加、已保存）停留时间不变",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.66、数据不丢"
+  "历史页新增「从剪贴板粘贴并保存」（和空间版一样）：在别处复制一段文字，回到历史页点顶部「历史/清空」同一排中间的橙色按钮，就把剪贴板内容保存到历史最前，之后点这条就能再复制",
+  "剪贴板是空的会提示先在别处复制；已经在历史里的相同内容不重复添加，只更新到最前；置顶状态保留",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.67、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.68","历史页新增「从剪贴板粘贴并保存」，和空间版同步：按钮放在和「历史」「清空」同一排：顶部一排依次是「历史（数量）」「📋 从剪贴板粘贴并保存」（橙色、占宽一点）「清空」。在微信、浏览器等别处复制一段文字，回到 App 历史页点这个按钮，剪贴板里的文字就保存进历史、排在最前（置顶的仍在置顶区最前），之后点这条历史就能再复制，⋮ 置顶/删除照常。剪贴板是空的（或只有空格）点它会提示先在别处复制、不会存空条；相同内容已经在历史里时不重复添加，只把那条更新时间并移到最前，置顶状态保留；超过 2 万字的超长内容不保存并提示。保存时会自动清掉历史页搜索框，免得新存的这条被搜索挡住看不见。「暂停记录历史」只管复制时自动记录，点这个按钮是手动保存、照常保存。历史页顶部清空（无确认、连置顶一起清）、单条删除、复制自动记历史全部不变"],
   ["0.0.67","「✓ 已复制」提示停留时间缩短一半：点短语内容、点标题名字、符号表情等复制后，底部「✓ 已复制」原来停留约 1 秒，现在约 0.5 秒就消失，连续快速复制时提示不挡列表、跟手更利索；批量复制的「✓ 已复制 N 个标题/条便签」和复制一条分割线的提示同样缩短一半。悬浮窗点短语复制弹出的「✓ 已复制」也一并缩短。只是提示停留变短：复制内容、记历史、一键粘贴累积、复制完变色、复制后自动滚动全部不变；「已添加」「已保存」等其它提示停留时间不变，空内容点复制仍无响应。「我的」→「通用复制」→「「已复制」提示」开关照常，关掉仍不弹提示。其它功能不变"],
   ["0.0.66","标题排序命名按空间版：标题页顶部排序按钮不再一直写「排序▾」，改成和空间版一样直接显示当前排序的短名——在排序菜单里点「按名称排序」，按钮就显示「名称▾」；点「按添加时间排序」显示「时间▾」；按最近使用显示「最近▾」；手动排序显示「手动▾」。排序菜单里的命名和顺序也按空间版排：依次「按最近使用排序」「按名称排序」「按添加时间排序」「手动排序」，当前选中的打勾，点选后按钮文字立即跟着变、提示也写明切换到哪种排序。便签页顶部排序按钮同样显示当前短名：手动排序显示「手动▾」、按更新时间排序显示「更新▾」、按创建时间排序显示「创建▾」、按名称排序显示「名称▾」，菜单命名同步。模版页横排按钮仍是「排序▾」（和空间版一样固定写排序），菜单里改称「手动排序」「按名称排序」。只是命名和按钮显示对齐空间版，排序规则全部不变：名称排序的 ABCD 字母条、置顶优先/收藏优先开关、长按拖动切手动、便签拖动切手动都照常，当前已选的排序升级后保留、按钮直接显示对应短名。其它功能不变"],
   ["0.0.65","管理分类里「常用」下面那句说明去掉：以前标题页点「分类▾」→「管理分类」，「常用」这一行名称下面多一句「固定在「分类▾」下拉第二条（添加分类下面），置顶/收藏标题也显示在常用里」，这句话在名称格里被挤成竖条、把「常用」这一行撑得老高。这版把这句话整句去掉，「常用」和其它分类一样只显示名称、个数（如「常用 3 个」）和上移/下移/改名/删除四个按钮，一行排好、不再占一大块地方。功能全部不变：「常用」仍固定在「分类▾」下拉第二条（添加分类下面），点它仍进入常用视图（置顶/收藏标题＋归入「常用」分类的标题），选中时分类▾按钮显示「常用」高亮；管理分类里上移/下移/改名/删除照常，删分类不删标题、里面标题变未分类，模版固定行照常。其它功能不变"],
@@ -820,14 +823,34 @@ function addGroupToFloating(g){
     showToast("加入悬浮窗失败，再点一次试试",true);
   }
 }
-function addHistory(text){
-  if(S.settings.pauseHistory||!text)return;
+function addHistory(text,force){
+  if((S.settings.pauseHistory&&!force)||!text)return false;
   var ex=null;
   for(var i=0;i<S.history.length;i++)if(S.history[i].text===text)ex=S.history[i];
   if(ex){ex.ts=Date.now();S.history.splice(S.history.indexOf(ex),1);S.history.unshift(ex)}
   else S.history.unshift({id:uid(),text:text,pin:false,ts:Date.now()});
   if(S.history.length>500)S.history=S.history.slice(0,500);
-  save();
+  return save();
+}
+/* 历史页「从剪贴板粘贴并保存」（同空间版）：在别处复制后回来点按钮，
+   把剪贴板文字手动存进历史。手动保存不受「暂停记录历史」影响。 */
+function saveClipboardToHistory(){
+  function handle(text){
+    text=text==null?"":String(text);
+    if(!text.trim()){showToast("剪贴板是空的，先在别处复制再回来点",true);return}
+    if(text.length>20000){showToast("剪贴板内容太长（超过2万字），没有保存",true);return}
+    if(!addHistory(text,true))return; /* 保存失败时 save() 已提示 */
+    query="";if($("search"))$("search").value="";
+    render();window.scrollTo(0,0);
+    try{if(window.Android&&Android.vibrate)Android.vibrate(30)}catch(e){}
+    showToast("已保存到历史",true);
+  }
+  try{
+    if(window.Android&&Android.paste){handle(Android.paste());return}
+  }catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(handle,function(){showToast("读不到剪贴板，先在别处复制再回来点",true)});
+  }else showToast("读不到剪贴板，先在别处复制再回来点",true);
 }
 /* ---------- photo picking ----------
    选图后压缩（最长边 1024、JPEG 约 0.8）再以 base64 存本地，避免 localStorage 爆掉。 */
@@ -3334,8 +3357,8 @@ function renderHistory(){
   var list=S.history.filter(function(h){return !query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0});
   list=list.slice().sort(function(a,b){return b.ts-a.ts});
   list.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});
-  if(!list.length)return '<div class="empty">还没有复制历史<br>复制任意短语后会自动记录在这里</div>';
   var h="";
+  if(!list.length)return '<div class="empty">'+(query?"没有搜到这条历史":"还没有复制历史<br>复制任意短语后会自动记录在这里<br>也可以先在别处复制，再点上面「从剪贴板粘贴并保存」")+'</div>';
   list.forEach(function(it){
     h+='<div class="card"><div class="ghead" style="flex-direction:row;align-items:flex-start;gap:8px;padding:15px 14px">'+(it.pin?'<span class="pin">📌</span>':"")
       +'<div class="histText" data-act="copyHist" data-id="'+it.id+'">'+esc(it.text)+'<div class="meta">'+it.text.length+" 字 · "+fmtTime(it.ts)+"</div></div>"
@@ -4291,7 +4314,7 @@ function groupSettingItems(refresh){
 function historySettingItems(refresh){
     return [
       {group:"记录"},
-      {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再记入历史（适合复制敏感内容）。已有历史不删。\n关闭：恢复记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
+      {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再自动记入历史（适合复制敏感内容）。已有历史不删。历史页点「从剪贴板粘贴并保存」是手动保存，不受这个开关影响、照常保存。\n关闭：恢复自动记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
       {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除单条历史、点历史页顶部「清空」、或在这里清空历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
       {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清错了不能撤销。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});maybeClearClipboard();save();goTab("history")})}},
@@ -4597,7 +4620,8 @@ var MANUAL=[
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
-  ["顶部清空（没有确认框）","历史页顶部只有「历史（数量）」和「清空」两个等宽按钮（「清空」占原来「排序▾」的位置）。点「清空」直接清掉全部历史，置顶的也清，没有确认框、不弹提示，清错了不能撤销，点之前想清楚；没有历史时「清空」变淡点不了。底部原来的撤销/清除/＋添加三个按钮已删除，也不能再手动添加历史。单条 ⋮ 删除仍先确认、不可撤销。"],
+  ["顶部清空（没有确认框）","历史页顶部一排三个按钮：「历史（数量）」「📋 从剪贴板粘贴并保存」「清空」（「清空」占原来「排序▾」的位置，粘贴保存按钮在中间占宽一点）。点「清空」直接清掉全部历史，置顶的也清，没有确认框、不弹提示，清错了不能撤销，点之前想清楚；没有历史时「清空」变淡点不了。底部原来的撤销/清除/＋添加三个按钮已删除。单条 ⋮ 删除仍先确认、不可撤销。"],
+  ["从剪贴板粘贴并保存","在别处（微信、浏览器等）复制一段文字，回到历史页点顶部和「历史」「清空」同一排的橙色按钮「📋 从剪贴板粘贴并保存」，剪贴板里的文字就保存进历史最前，之后点这条就能再复制。剪贴板是空的会提示先在别处复制；相同内容已在历史里时不重复添加、只更新到最前，置顶保留；超过2万字不保存。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
   ["历史列表（收藏在标题页）","点底部「历史」看复制历史列表，顶部搜索搜历史。历史固定按复制时间新到旧排（置顶的在最前），不再有排序入口，以前选过按字数/只看置顶的也恢复全部显示、按时间排。历史页没有收藏入口：收藏在标题页分类行第 3 位「收藏」（带数量），点它只显示已收藏标题，收藏视图顶部和置顶一样组合成一行：「已收藏 N 个标题」后面跟「全部取消收藏」（先确认）；置顶视图顶部显示已置顶数量，后面跟「全部取消置顶」（先确认）；收藏标题在标题页：点标题卡第二行灰色⭐，或顶部「编辑」多选后批量收藏（标题 ⋮ 菜单里不再有置顶/收藏开关），标题卡第二行所有标题都显示📌⭐：灰色是未置顶/未收藏，点一下置顶/收藏变彩色，彩色点一下取消；长按📌跳置顶页、长按⭐跳收藏页（灰色长按也跳）。"],
   ["置顶与设置","条目 ⋮ 可置顶/删除。暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
@@ -4986,13 +5010,14 @@ function render(){
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
   $("topHeader").classList.toggle("noSearch",tab==="mine");
-  /* 历史页顶部只剩历史（计数）/清空两个等宽按钮（清空占原排序▾位），收藏在标题页分类行 */
+  /* 历史页顶部一排：历史（计数）/从剪贴板粘贴并保存/清空（清空占原排序▾位），收藏在标题页分类行 */
   $("topHistBtn").style.display=tab==="history"?"":"none";
   $("topHistBtn").textContent="历史"+(S.history.length?" "+S.history.length:"");
   $("topHistBtn").classList.toggle("on",tab==="history");
   $("topSortBtn").style.display=(tab==="groups"||tab==="notes")?"":"none";
   $("topSortBtn").textContent=sortShortLabel()+"▾"; /* 按空间版：按钮显示当前排序短名，模版页固定「排序▾」 */
   $("topSortBtn").setAttribute("aria-label",(tab==="notes"?"便签排序方式":(catFilter==="template"?"模版排序方式":"标题排序方式"))+"：当前"+sortShortLabel()+"，点开选择排序方式");
+  $("topHistPasteBtn").style.display=tab==="history"?"":"none";
   $("topHistClearBtn").style.display=tab==="history"?"":"none";
   $("topHistClearBtn").disabled=!S.history.length;
   $("topDividerBtn").style.display=((tab==="groups"&&catFilter!=="template")||tab==="notes")?"":"none";
@@ -5036,6 +5061,7 @@ document.querySelectorAll("nav button").forEach(function(b){
 });
 $("topDividerBtn").onclick=function(){openDividerMenu()};
 $("topHistBtn").onclick=function(){window.scrollTo(0,0)};
+$("topHistPasteBtn").onclick=function(){saveClipboardToHistory()};
 $("topSortBtn").onclick=function(){openSortMenu()};
 $("topExpandBtn").onclick=function(){openExpandMenu()};
 $("topTplDelBtn").onclick=function(){
