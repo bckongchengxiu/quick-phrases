@@ -68,29 +68,29 @@ main{padding:14px 12px 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
 .gTitleRow{display:flex;align-items:center;min-width:0}
-.gMetaRow{display:flex;align-items:center;gap:9px;min-height:44px}
+.gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
 /* 0.0.57 标题卡第二行固定槽位：眼睛往右一点完整显示；置顶/收藏槽固定宽，没置顶/没收藏空着占位，
    分类、条数位置不随置顶/收藏有无左右跑；置顶与收藏拉开距离 */
 .gMetaRow .eyeBtn{margin-left:-2px}
-.metaSlot{flex:none;width:30px;height:44px;display:flex;align-items:center;justify-content:center}
+.metaSlot{flex:none;width:29px;height:44px;display:flex;align-items:center;justify-content:center}
 .metaIconBtn{background:none;border:0;width:34px;height:44px;padding:0;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.gMetaRow.fixedMeta .catTag{flex:none;width:64px;max-width:64px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px}
-.gMetaRow.fixedMeta .count{flex:none;width:52px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 4px;min-height:28px}
+.gMetaRow.fixedMeta .catTag{flex:none;width:62px;max-width:62px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px}
+.gMetaRow.fixedMeta .count{flex:none;width:50px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 4px;min-height:28px}
 .gMetaSpacer{flex:1;min-width:0}
 /* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
 .gMetaRow,.noteMetaRow{flex-wrap:nowrap;overflow:hidden}
-.gMetaRow.compact,.noteMetaRow.compact{gap:6px}
-.gMetaRow.compact .metaSlot{width:28px}
+.gMetaRow.compact,.noteMetaRow.compact{gap:5px}
+.gMetaRow.compact .metaSlot{width:27px}
 .gMetaRow.compact .metaIconBtn{width:32px;font-size:15px}
-.gMetaRow.fixedMeta.compact .catTag{width:58px;max-width:58px}
-.gMetaRow.fixedMeta.compact .count{width:48px}
+.gMetaRow.fixedMeta.compact .catTag{width:56px;max-width:56px}
+.gMetaRow.fixedMeta.compact .count{width:46px}
 .gMetaRow.compact .expandPinTag{font-size:11px;padding:2px 6px}
 .gMetaRow.compact .eyeBtn,.noteMetaRow.compact .eyeBtn{width:32px;height:40px;padding:4px 2px}
 .gMetaRow.compact .eyeBtn svg,.noteMetaRow.compact .eyeBtn svg{width:20px;height:20px}
 .gMetaRow.compact .menuBtn,.noteMetaRow.compact .menuBtn{min-width:48px;min-height:48px;padding:4px;font-size:25px}
 .gMetaRow.compact .catTag,.gMetaRow.compact .count{font-size:11px;padding:2px 6px}
 .noteMetaRow.compact .pin,.noteMetaRow.compact .fav{font-size:12px}
-.gMetaRow.compact .gChev{font-size:13px}
+.gMetaRow.compact .gChev{font-size:18px;padding:8px 4px}
 .noteMetaRow.compact{font-size:11.5px}
 .noteMetaRow.compact .noteBadge{font-size:10.5px;padding:1px 6px;margin-left:0}
 .gMetaRow.xcompact,.noteMetaRow.xcompact{gap:3px}
@@ -99,13 +99,15 @@ main{padding:14px 12px 6px}
 .gMetaRow.fixedMeta.xcompact .catTag{width:50px;max-width:50px}
 .gMetaRow.fixedMeta.xcompact .count{width:44px}
 .gMetaRow.xcompact .expandPinTag{font-size:10.5px;padding:2px 5px}
+.gMetaRow.xcompact .gChev{font-size:16px;padding:6px 3px}
 .gMetaRow.xcompact .eyeBtn,.noteMetaRow.xcompact .eyeBtn{width:28px}
 .gMetaRow.xcompact .eyeBtn svg,.noteMetaRow.xcompact .eyeBtn svg{width:18px;height:18px}
 .gMetaRow.xcompact .menuBtn,.noteMetaRow.xcompact .menuBtn{min-width:44px;min-height:44px;font-size:23px}
 .gMetaRow.xcompact .catTag{max-width:26%;font-size:10.5px;padding:2px 5px}
 .gMetaRow.xcompact .count{font-size:10.5px;padding:2px 5px}
 .noteMetaRow.xcompact{font-size:11px}
-.gChev{flex:none;color:var(--sub);font-size:15px}
+/* 展开/收起小三角改大一点、点按区加大好点（点它或空白处展开/收起） */
+.gChev{flex:none;color:var(--sub);font-size:20px;line-height:1;padding:10px 5px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 .gMetaRow .menuBtn{margin-right:-8px}
 .ghead:active{background:var(--card2)}
 .gname{flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.4;white-space:nowrap;overflow:hidden}
@@ -498,12 +500,12 @@ var APP_VERSION_CODE=98; /* 与 AndroidManifest versionCode 一致，更新判�
 var UPDATE_NOTES=[
   "标题卡第二行固定槽位：小眼睛往右一点完整显示，置顶和收藏拉开距离；没置顶/没收藏时位置空着预留，分类和条数不再往左跑挨着小眼睛",
   "点置顶📌/收藏⭐看说明，长按置顶取消置顶、长按收藏取消收藏；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条标题",
-  "点第一行标题名字复制标题名字；点卡片空白处展开/收起，点眼睛、置顶、收藏、分类、条数各走各的、不误触发展开（条数点看共几条）",
+  "点第一行标题名字复制标题名字；展开/收起小三角改大一点、更好点，点卡片空白处展开/收起，点眼睛、置顶、收藏、分类、条数各走各的、不误触发展开（条数点看共几条）",
   "签名不变、versionCode 递增，可直接覆盖安装 0.0.56、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.57","标题卡第二行优化：小眼睛往右挪一点点、完整显示不被裁，短按切换睁眼/闭眼、长按一键睁眼/闭眼照常。眼睛、置顶、收藏、分类、条数改固定槽位并拉宽间距，置顶📌和收藏⭐距离拉开；没置顶或没收藏时对应位置空着预留、不显示图标，分类不再跑到小眼睛旁边，条数位置也固定（没分类的显示「未分类」占位）；排不开时第二行自动缩小照常，展开置顶标记和搜索定位📍排在条数后面。点（短按）置顶图标显示说明、长按置顶取消置顶并提示，点收藏图标显示说明、长按收藏取消收藏并提示（未置顶/未收藏时槽位为空，置顶/收藏仍走 ⋮ 菜单或编辑多选）。点分类徽标（如「常用」）显示说明，长按分类跳到对应分类（清搜索、定位高亮这条标题，未分类跳未分类）。点第一行标题名字复制标题名字（提示「✓ 已复制」、记历史、一键粘贴累积照常，长名字走动显示不变，长按名字仍拖动排序）；点卡片空白处（第二行空白、箭头等）展开/收起，点眼睛/置顶/收藏/分类/条数/⋮ 各走各的不误触发展开，条数点一下提示共几条短语。编辑多选和悬浮窗点选时点卡片仍只勾选/加入，这些新点按长按不触发"],
+  ["0.0.57","标题卡第二行优化：小眼睛往右挪一点点、完整显示不被裁，短按切换睁眼/闭眼、长按一键睁眼/闭眼照常。眼睛、置顶、收藏、分类、条数改固定槽位并拉宽间距，置顶📌和收藏⭐距离拉开；没置顶或没收藏时对应位置空着预留、不显示图标，分类不再跑到小眼睛旁边，条数位置也固定（没分类的显示「未分类」占位）；排不开时第二行自动缩小照常，展开置顶标记和搜索定位📍排在条数后面。点（短按）置顶图标显示说明、长按置顶取消置顶并提示，点收藏图标显示说明、长按收藏取消收藏并提示（未置顶/未收藏时槽位为空，置顶/收藏仍走 ⋮ 菜单或编辑多选）。点分类徽标（如「常用」）显示说明，长按分类跳到对应分类（清搜索、定位高亮这条标题，未分类跳未分类）。点第一行标题名字复制标题名字（提示「✓ 已复制」、记历史、一键粘贴累积照常，长名字走动显示不变，长按名字仍拖动排序）；点卡片空白处（第二行空白、箭头等）展开/收起，点眼睛/置顶/收藏/分类/条数/⋮ 各走各的不误触发展开，条数点一下提示共几条短语。编辑多选和悬浮窗点选时点卡片仍只勾选/加入，这些新点按长按不触发。展开/收起小三角（▸/▾）字号和点按区改大一点、更好点，展开/收起功能不变"],
   ["0.0.56","二级行比例优化（按标准比例，不按手画红框的粗略尺寸）：展开标题后的二级短语行左格由 104px 收窄到 92px（左右内边距 9px→7px，照片/说明小标记字号 11px→10.5px、间距收紧），够放 3 字短语标题和第二行「照片 N▸ 说明▸」完整显示不换行；行间隔 8px→6px、展开区左右内边距 10px→8px、内容格内边距收紧，中间要复制的内容格 flex 占剩余大头明显加宽、一行能看更多字；右边「⋮」三点区由 44px 收窄到 38px 宽贴右（字号保持 22px、高度 44px 点按仍好点，负右边距减少右侧空白），分割线三点同步收窄。一级标题三点保持 28px/52px，便签、历史、模版三点不变；长标题/长内容走动显示、单击说明双击照片、长按拖动/菜单、点内容复制、空内容无响应照常"],
   ["0.0.55","标题页二级三点小一点：展开标题后的二级短语行（和分割线）右边「⋮」三点字号由 28px 调小到 22px、点按范围由 52px 收为 44px，视觉小一点、仍好点，不容易误触旁边的复制内容；一级标题右边的三点保持 28px/52px 原大小好点，便签、历史、模版三点不变。名称排序的 ABCD 字母条核查无回归：照常固定在右侧上层（z-index:30）覆盖显示，列表不给它让右边距，不缩短主标题/卡片长度，滑动时显示、不滑不显示、滑动定位、大字母提示、当前首字母高亮照常"],
   ["0.0.54","修复添加分类返回误弹管理分类 + 添加分类移到分类下拉第一条：以前在标题页点「添加分类」打开新增分类、没点保存/取消就手势返回时，收起输入法后再返回会弹出「管理分类」。这版修好：从分类下拉第一条「添加分类」打开的输入框，返回直接关闭回到标题页、不再弹管理分类（已填好有效分类名时按关闭保存的规则保存，空着返回直接关闭，点「取消」仍不保存；从管理分类里进的新增/改名，返回回到管理分类）。「添加分类」从分类行移进「分类▾」下拉里面，并且永远固定在下拉第一条显示，后期加入的新分类只排在它后面、绝不把「添加分类」顶下去；下拉里其它分类、未分类、管理分类照常。标题页分类行剩下模版、全部、常用、分类▾四个等宽按钮，固定在顶部照常"],
@@ -4541,7 +4543,7 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。标题卡第二行是固定槽位：小眼睛、置顶、收藏、分类、条数位置固定、间距拉宽，没置顶/没收藏时位置空着预留（不显示图标，分类不往左跑挨小眼睛，没分类显示「未分类」）；点置顶📌/收藏⭐看说明，长按置顶取消置顶、长按收藏取消收藏；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条；点条数看共几条短语。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。标题卡第二行是固定槽位：小眼睛、置顶、收藏、分类、条数位置固定、间距拉宽，没置顶/没收藏时位置空着预留（不显示图标，分类不往左跑挨小眼睛，没分类显示「未分类」）；点置顶📌/收藏⭐看说明，长按置顶取消置顶、长按收藏取消收藏；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条；点条数看共几条短语，右边展开/收起小三角改大一点更好点。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
