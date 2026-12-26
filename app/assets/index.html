@@ -70,54 +70,53 @@ main{padding:14px 12px 6px}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
 .gTitleRow{display:flex;align-items:center;min-width:0}
 .gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
-/* 标题卡第二行固定槽位：眼睛往右一点完整显示；置顶/收藏槽固定宽，所有标题都显示📌⭐
-   （0.0.61：未置顶/未收藏灰色 .off，点一下置顶/收藏变彩色；已置顶/已收藏彩色点一下取消），
-   分类、条数位置不左右跑；置顶与收藏拉开距离 */
-.gMetaRow .eyeBtn{margin-left:-2px}
-.metaSlot{flex:none;width:29px;height:44px;display:flex;align-items:center;justify-content:center}
+/* 标题卡第二行六项均分（0.0.62）：眼睛/置顶/收藏/分类/条数/展开三角六个槽位
+   flex:1 1 0 等宽、各自居中，六项中心距相等、间隙平均分配；右侧 ⋮ 固定宽不计入六个。
+   所有标题都显示📌⭐（未置顶/未收藏灰色 .off，点一下置顶/收藏变彩色；彩色点一下取消）。
+   分类胶囊在槽内居中、长名省略；条数胶囊居中且完整显示（不省略）。 */
+.gMetaRow.fixedMeta{gap:0}
+.metaEq,.metaSlot{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}
+.gMetaRow.fixedMeta .eyeBtn{margin:0}
 .metaIconBtn{background:none;border:0;width:34px;height:44px;padding:0;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .metaIconBtn.off{filter:grayscale(1);opacity:.42} /* 未置顶/未收藏：灰色图标，点一下变彩色 */
-.gMetaRow.fixedMeta .catTag{flex:none;width:62px;max-width:62px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px}
-.gMetaRow.fixedMeta .count{flex:none;width:50px;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 4px;min-height:28px}
+.gMetaRow.fixedMeta .catTag{flex:none;width:auto;max-width:100%;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gMetaRow.fixedMeta .count{flex:none;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;font-family:inherit;padding:5px 6px;min-height:28px;white-space:nowrap}
 .gMetaSpacer{flex:1;min-width:0}
 /* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
 .gMetaRow,.noteMetaRow{flex-wrap:nowrap;overflow:hidden}
-.gMetaRow.compact,.noteMetaRow.compact{gap:5px}
-.gMetaRow.compact .metaSlot{width:27px}
+.noteMetaRow.compact{gap:5px}
+.gMetaRow.fixedMeta.compact{gap:0} /* compact 只缩小图标/字号，六槽仍等宽均分 */
 .gMetaRow.compact .metaIconBtn{width:32px;font-size:15px}
-.gMetaRow.fixedMeta.compact .catTag{width:56px;max-width:56px}
-.gMetaRow.fixedMeta.compact .count{width:46px}
 .gMetaRow.compact .expandPinTag{font-size:11px;padding:2px 6px}
 .gMetaRow.compact .eyeBtn,.noteMetaRow.compact .eyeBtn{width:32px;height:40px;padding:4px 2px}
 .gMetaRow.compact .eyeBtn svg,.noteMetaRow.compact .eyeBtn svg{width:20px;height:20px}
 .gMetaRow.compact .menuBtn,.noteMetaRow.compact .menuBtn{min-width:48px;min-height:48px;padding:4px;font-size:25px}
 .gMetaRow.compact .catTag,.gMetaRow.compact .count{font-size:11px;padding:2px 6px}
 .noteMetaRow.compact .pin,.noteMetaRow.compact .fav{font-size:12px}
-.gMetaRow.compact .gChev{font-size:18px;padding:8px 4px}
+.gMetaRow.compact .gChev{width:36px}.gMetaRow.compact .gChev svg{width:19px;height:19px}
 .noteMetaRow.compact{font-size:11.5px}
 .noteMetaRow.compact .noteBadge{font-size:10.5px;padding:1px 6px;margin-left:0}
-.gMetaRow.xcompact,.noteMetaRow.xcompact{gap:3px}
-.gMetaRow.xcompact .metaSlot{width:24px}
+.noteMetaRow.xcompact{gap:3px}
+.gMetaRow.fixedMeta.xcompact{gap:0} /* xcompact 同样六槽等宽均分 */
 .gMetaRow.xcompact .metaIconBtn{width:28px;font-size:14px}
-.gMetaRow.fixedMeta.xcompact .catTag{width:50px;max-width:50px}
-.gMetaRow.fixedMeta.xcompact .count{width:44px}
 .gMetaRow.xcompact .expandPinTag{font-size:10.5px;padding:2px 5px}
-.gMetaRow.xcompact .gChev{font-size:16px;padding:6px 3px}
+.gMetaRow.xcompact .gChev{width:32px}.gMetaRow.xcompact .gChev svg{width:17px;height:17px}
 .gMetaRow.xcompact .eyeBtn,.noteMetaRow.xcompact .eyeBtn{width:28px}
 .gMetaRow.xcompact .eyeBtn svg,.noteMetaRow.xcompact .eyeBtn svg{width:18px;height:18px}
 .gMetaRow.xcompact .menuBtn,.noteMetaRow.xcompact .menuBtn{min-width:44px;min-height:44px;font-size:23px}
-.gMetaRow.xcompact .catTag{max-width:26%;font-size:10.5px;padding:2px 5px}
+.gMetaRow.xcompact .catTag{font-size:10.5px;padding:2px 5px}
 .gMetaRow.xcompact .count{font-size:10.5px;padding:2px 5px}
 .noteMetaRow.xcompact{font-size:11px}
-/* 展开/收起小三角改大一点、点按区加大好点（点它或空白处展开/收起） */
-.gChev{flex:none;color:var(--sub);font-size:20px;line-height:1;padding:10px 5px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+/* 展开/收起三角（0.0.62）：SVG 三角与眼睛(24px)/📌⭐视觉大小一致，点按区 40x44 不小于其它图标；
+   点它或第二行空白处展开/收起 */
+.gChev{flex:none;color:var(--sub);width:40px;height:44px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.gChev svg{width:22px;height:22px;display:block}
 .gMetaRow .menuBtn{margin-right:-8px}
 .ghead:active{background:var(--card2)}
 .gname{flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.4;white-space:nowrap;overflow:hidden}
 .eyeBtn{flex:none;background:none;border:0;width:40px;height:44px;padding:6px 4px;color:var(--pri);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .eyeBtn svg{width:24px;height:24px;display:block}
 .eyeBtn.closed{color:var(--muted)}
-.groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
 /* 分类这一排固定在顶栏下方：滑动列表时不消失，随时看得见当前分类（--headerH 由 JS 按顶栏实测高度同步） */
 .catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--pageBg,var(--soft2)),var(--pageBg,var(--bg)));box-shadow:0 6px 14px -8px rgba(11,90,100,.25)}
@@ -496,19 +495,18 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.61"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=102; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.62"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=103; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "展开▾菜单说明/照片去掉「一键」两个字，并把收起也加上：现在依次是「展开所有说明」「收起所有说明」「展开所有照片」「收起所有照片」四项，展开和收起分开点，不再是同一项来回变",
-  "展开所有说明/照片照常展开对应标题并露出说明/照片，收起所有说明/照片只收起说明/照片、标题保持展开；四项都遵守上面「只对当前分类生效」勾选，说明/照片展开状态照常记住",
-  "收藏视图顶部去掉「可直接展开复制」这句话，只留已收藏数量；「全部取消收藏」单独弄成一行整行按钮，点它先确认，标题和短语保留",
-  "置顶视图顶部加上「已置顶 N 个标题」文字，后面跟「全部取消置顶」按钮，点它先确认，取消后置顶列表立即更新，标题和短语保留",
-  "标题卡第二行📌/⭐改点按：所有标题都显示📌⭐，未置顶/未收藏是灰色、点一下就置顶/收藏变彩色，已置顶/已收藏彩色点一下取消；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳）；标题 ⋮ 菜单里的置顶/收藏（取消置顶/取消收藏）去掉，有图标快捷不用再进菜单",
-  "向下插入都去掉：一级标题 ⋮ 去掉「向下插入标题」，二级短语/分割线 ⋮ 去掉「向下插入短语」「向下插入分割线」，只保留向上插入",
-  "签名不变、versionCode 递增，可直接覆盖安装 0.0.60、数据不丢"
+  "一级标题去掉闭眼：标题卡第二行小眼睛恒显示睁眼，点它不再变闭眼（会提示标题已无闭眼），标题 ⋮ 菜单里的闭眼/睁眼一项也去掉；以前点成闭眼的标题现在也按睁眼正常显示、不再半透明。分享导出包含全部标题（以前闭眼的标题也带出去，分享前请检查标题内容）。底层以前存的眼睛标记没有清掉、数据没被批量改写，只是标题不再按闭眼显示和排除分享",
+  "便签的小眼睛不变：便签仍可点切换睁眼/闭眼，闭眼便签在分享导出时仍整条不带出去。长按标题小眼睛的一键菜单改为只对便签一键睁眼/一键闭眼（标题不受影响、恒睁眼）；标题页编辑多选底部去掉「眼睛」批量按钮（标题无闭眼可批量），便签编辑多选的批量眼睛保留",
+  "标题卡第二行六个信息横向平均分：眼睛、置顶📌、收藏⭐、分类、条数、展开三角六项等宽槽位、各自居中，六项之间的间隙平均分配（中心距相等）；右侧 ⋮ 固定宽度排在六项之后、不计入六个。展开/收起三角放大到和眼睛、📌、⭐一样大小，点按区不小于其它图标。窄屏时自动缩小一档但仍均分，长分类名省略显示、条数完整显示",
+  "第二行点按不变：📌⭐灰色点一下置顶/收藏变彩色、彩色点一下取消，长按📌跳置顶页、长按⭐跳收藏页；分类点看说明、长按跳分类；条数点看说明；三角或空白处展开/收起；点标题名字复制照常",
+  "签名不变、versionCode 递增，可直接覆盖安装 0.0.61、数据不丢"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.62","一级标题去闭眼 + 第二行六项间隙平均分：标题卡第二行小眼睛恒显示睁眼、不能再点成闭眼，短按只提示「一级标题已去掉闭眼」不改数据，标题 ⋮ 菜单去掉闭眼/睁眼一项；以前已闭眼的标题也按睁眼正常显示（不再半透明），分享导出按睁眼包含全部标题（以前闭眼的标题也带出去，分享前请检查），底层已存的眼睛标记不清除、不批量改写数据、保留可逆。便签眼睛/闭眼隐私不变：便签仍可切换，闭眼便签分享导出仍整条排除。长按标题小眼睛的一键菜单改为只对便签一键睁眼/一键闭眼（文案和计数只算便签，并说明标题恒睁眼、分享导出包含全部标题），标题页编辑多选去掉批量「眼睛」按钮（标题无闭眼可批量），便签编辑多选批量睁眼/闭眼保留；使用说明书、导出提示同步说明。标题卡第二行六个信息（眼睛、置顶📌、收藏⭐、分类、条数、展开三角）横向平均分：六个槽位 flex 等宽、各自居中，六项中心距相等、间隙平均分配，分类/条数胶囊在各自槽内居中；右侧 ⋮ 固定宽度排在六槽之后、不计入六个、不挤坏。展开/收起三角改 SVG 并放大到与眼睛/📌/⭐视觉大小一致（约 22px），点按区 40×44 不小于其它图标。窄屏/长分类名时第二行自动 compact/xcompact 缩小图标字号但仍六槽均分，分类名省略、条数完整显示。点按行为不变：📌⭐点切换/长按跳置顶收藏页、分类短按说明长按跳转、条数说明、三角/空白展开收起、点标题名复制"],
   ["0.0.61","展开菜单去「一键」+ 说明/照片收起单独成项 + 收藏/置顶顶部整理：标题页「展开▾」菜单里说明/照片去掉「一键」两个字，并把收起也加上——原来说明、照片各只有一项、全部展开后才变成收起，现在固定四项依次排：「展开所有说明」「收起所有说明」「展开所有照片」「收起所有照片」，展开和收起分开点。展开所有说明/展开所有照片照常展开对应范围的标题并露出所有说明/照片；收起所有说明/收起所有照片只收起说明/照片、标题保持展开。四项都遵守菜单最上面「只对当前分类生效」勾选（勾选只作用当前分类/置顶/收藏/常用等当前视图，不勾选对所有分类生效），说明/照片展开状态照常记住、重开 App 恢复。收藏视图顶部去掉「可直接展开复制」这句话，只留「⭐ 已收藏 N 个标题」；「全部取消收藏」单独弄成一行整行按钮（不再挤在计数文字右边），点它先确认写明数量，标题和短语保留。置顶视图顶部新增一行：「📌 已置顶 N 个标题」文字后面跟「全部取消置顶」按钮，点它先确认写明数量，取消后置顶列表立即更新（全部取消后显示还没有置顶的空说明），标题和短语保留；单个取消置顶仍可长按📌/标题 ⋮/编辑多选。编辑多选和悬浮窗点选时这两行顶部按钮不显示，免得误触。标题卡第二行📌/⭐点按改法：所有标题固定槽位都显示📌⭐，未置顶/未收藏时图标是灰色，短按（点击）灰色📌就置顶、灰色⭐就收藏并变彩色，已置顶/已收藏的彩色📌/⭐短按取消；长按📌跳到置顶页、长按⭐跳到收藏页并定位高亮这条（灰色图标长按也跳对应页），取代此前的短按看说明、长按取消和没置顶/没收藏不显示图标；短按取消后在置顶/收藏视图里该标题立即从列表消失，标题和短语保留，编辑多选/悬浮窗点选时点卡片仍只勾选/加入、不触发取消或跳转。标题 ⋮（三个点）菜单里的置顶/收藏开关（「📌 置顶/取消置顶」「⭐ 收藏标题/取消收藏」）整项去掉，有第二行图标快捷方法就不再菜单里重复放；编辑多选批量置顶/收藏保留，短语/便签/历史各自 ⋮ 里的置顶/收藏不变。向下插入都取消：一级标题 ⋮ 去掉「向下插入标题」，二级短语和分割线 ⋮ 去掉「向下插入短语」「向下插入分割线」，只保留向上插入标题/短语/分割线"],
   ["0.0.60","选择分类双排显示：标题页点「分类▾」打开的「选择分类」由单列列表改成每行 2 个等宽按钮（网格排下去，一屏看更多、少滑屏）。顺序不变——「添加分类」仍第一个、「常用（数量）」仍第二个，其后其它分类、未分类照旧，每个按钮显示名称+数量（如「常用（3）」），分类名太长时省略显示、不溢出不撑坏按钮，当前选中的分类高亮并带 ✓，点选切换分类功能不变；「管理分类（改名/删除/排序）」保留在网格最下面整行，点它照常新增/改名/删除/排序分类、删分类不删标题。共用同一选择组件的其它选择分类场景一并双排：标题 ⋮「移动到分类」和编辑多选「移动分类」也改成每行 2 个，名称后面带数量（未分类/各分类现有标题数），当前所属分类高亮带 ✓，点选移动照常，「＋ 新增分类并移入」保留在最下面整行。添加/编辑标题、填写模版里的分类下拉框（原生 select）不变，其它菜单（排序/展开/分割线样式/⋮ 菜单等）仍单列不变"],
   ["0.0.59","历史页底部三按钮删除 + 排序位换「清空」直接清：历史页底部「撤销 / 清除 / ＋添加」三个按钮整行删除，底部不再有按钮挡列表，也不能再手动添加历史。历史页顶部原来「排序▾」的位置换成「清空」，顶部只剩「历史（数量）」和「清空」两个等宽按钮；点「清空」直接清掉全部历史（置顶的也清），没有确认框、不弹提示（沿用原「清除」的静默语义），清错了不能撤销——撤销按钮已删，点之前想清楚；没有历史时「清空」变淡点不了。历史页排序功能随之去掉：不再有按时间/按字数/只看置顶入口，历史固定按复制时间新到旧排（置顶的在最前）；以前选过按字数排序或只看置顶的，升级后也恢复全部显示、按时间排，不会卡在旧设置里。单条历史 ⋮ 复制/置顶/删除照常（删除仍先确认、不可撤销）；「我的」→「历史页」的暂停记录历史、删除历史记录时同时清空剪贴板、清空历史（保留置顶）照常——设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时，点顶部「清空」也会一并清剪贴板。标题页/便签页/模版的排序▾不受影响"],
@@ -747,7 +745,7 @@ function showFloatingPayload(payload,count){
   }
   if(r==="need_permission"){
     pendingFloatingPayload=payload;
-    confirmSheet("悬浮窗需要系统权限「显示在其他应用上层」，这样标题才能展开盖在桌面上。\n\n点「去开启」到系统设置，打开「快捷短语」的开关，返回后会自动把选中的 "+count+" 个标题展开订到桌面。\n\n注意：悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。",function(){
+    confirmSheet("悬浮窗需要系统权限「显示在其他应用上层」，这样标题才能展开盖在桌面上。\n\n点「去开启」到系统设置，打开「快捷短语」的开关，返回后会自动把选中的 "+count+" 个标题展开订到桌面。\n\n注意：悬浮内容在桌面上看得见，敏感标题不要订。",function(){
       var opened=false;
       try{if(window.Android&&Android.openFloatingPermission)opened=Android.openFloatingPermission()}catch(e){}
       if(!opened){pendingFloatingPayload=null;showToast("没能打开系统设置，请到手机设置里允许「显示在其他应用上层」",true)}
@@ -1216,13 +1214,14 @@ window.addEventListener("scroll",function(){
   });
 },{passive:true});
 /* ---------- 导出备份 / 导入恢复 ---------- */
-/* 导出范围：all=全部导出（含闭眼标题/便签、历史、模版，自己备份）；
-   open=只导出睁眼（分享用）：只含睁眼标题（短语/说明/照片/所用分类）和睁眼便签，
-   闭眼标题/便签整条不进文件；历史/模版没有眼睛标记、可能含隐私，一并排除。 */
+/* 导出范围：all=全部导出（含闭眼便签、历史、模版，自己备份）；
+   open=分享导出（0.0.62 起一级标题无闭眼）：包含全部标题（短语/说明/照片/所用分类，
+   以前闭眼的标题也带出去）和睁眼便签，闭眼便签整条不进文件；
+   历史/模版没有眼睛标记、可能含隐私，一并排除。标题旧眼睛标记原样保留在数据里、不清除。 */
 function exportDataForScope(scope){
   var data=JSON.parse(JSON.stringify(S));
   if(scope!=="open")return data;
-  data.groups=(data.groups||[]).filter(function(g){return !g.eyeClosed});
+  data.groups=data.groups||[]; /* 标题恒睁眼：分享导出包含全部标题，不按旧 eyeClosed 标记排除 */
   var usedCats={};
   data.groups.forEach(function(g){if(g.catId)usedCats[g.catId]=1});
   data.categories=(data.categories||[]).filter(function(c){return usedCats[c.id]});
@@ -1349,17 +1348,15 @@ function decryptBackupText(rawEnv,password,cb){
     .catch(function(){cb(null)});
 }
 function exportBackup(){
-  var closed=S.groups.filter(function(g){return g.eyeClosed}).length;
-  var open=S.groups.length-closed;
   var noteClosed=(S.notes||[]).filter(function(n){return n.eyeClosed}).length;
   var noteOpen=(S.notes||[]).length-noteClosed;
   openSheet("<h2>导出备份</h2>"
-    +"<p>先选导出范围。小眼睛：标题睁眼 "+open+" 个、闭眼 "+closed+" 个；便签睁眼 "+noteOpen+" 条、闭眼 "+noteClosed+" 条（点眼睛可切换，闭眼照常使用）。</p>"
+    +"<p>先选导出范围。一级标题已无闭眼、恒睁眼（共 "+S.groups.length+" 个，分享导出包含全部标题）；便签睁眼 "+noteOpen+" 条、闭眼 "+noteClosed+" 条（便签点眼睛可切换，闭眼照常使用、分享时不带）。</p>"
     +'<div class="btnRow" style="flex-direction:column">'
-    +'<button class="btn pri" id="expOpen">👁 只导出睁眼（分享用，不带闭眼隐私）</button>'
-    +'<button class="btn sec" id="expAll">全部导出（含闭眼，自己备份/换手机）</button>'
+    +'<button class="btn pri" id="expOpen">👁 分享导出（全部标题 + 睁眼便签）</button>'
+    +'<button class="btn sec" id="expAll">全部导出（含闭眼便签，自己备份/换手机）</button>'
     +'<button class="btn sec" id="expCancel">取消</button></div>'
-    +"<p>只导出睁眼：只含睁眼标题（短语/说明/照片）和睁眼便签；闭眼的整条不进文件。历史、模版没有眼睛标记、可能含隐私，也不带。全部导出则什么都包含。</p>");
+    +"<p>分享导出：包含全部标题（短语/说明/照片，以前闭眼的标题也带出去，分享前请检查）和睁眼便签；闭眼便签整条不进文件。历史、模版没有眼睛标记、可能含隐私，也不带。全部导出则什么都包含。</p>");
   sheetDismiss=closeSheet;
   $("expCancel").onclick=closeSheet;
   $("expOpen").onclick=function(){exportFormatSheet("open")};
@@ -1367,8 +1364,8 @@ function exportBackup(){
 }
 function exportFormatSheet(scope){
   var openOnly=scope==="open";
-  openSheet("<h2>"+(openOnly?"只导出睁眼":"全部导出")+"</h2>"
-    +"<p>"+(openOnly?"这份文件只含睁眼标题和睁眼便签，闭眼的、历史、模版都不带，可以放心分享。朋友导入时选「合并导入」不会覆盖他自己的内容。":"这份文件包含全部内容（含闭眼标题/便签、历史、模版），自己备份/换手机用，不要随便发给别人。")+"</p>"
+  openSheet("<h2>"+(openOnly?"分享导出":"全部导出")+"</h2>"
+    +"<p>"+(openOnly?"这份文件包含全部标题（标题已无闭眼）和睁眼便签，闭眼便签、历史、模版都不带。标题内容都会带出去，分享前请检查。朋友导入时选「合并导入」不会覆盖他自己的内容。":"这份文件包含全部内容（含闭眼便签、历史、模版），自己备份/换手机用，不要随便发给别人。")+"</p>"
     +"<p>普通导出是明文 JSON；加密导出要设密码，文件用 AES-GCM 加密，导入时输密码解密。</p>"
     +'<div class="btnRow" style="flex-direction:column">'
     +'<button class="btn sec" id="expPlain">普通导出</button>'
@@ -1376,13 +1373,13 @@ function exportFormatSheet(scope){
     +'<button class="btn sec" id="expBack">返回选范围</button></div>');
   sheetDismiss=closeSheet;
   $("expBack").onclick=exportBackup;
-  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(scope),openOnly?"快捷短语分享-只含睁眼":"快捷短语备份",scope,false)};
+  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(scope),openOnly?"快捷短语分享-全部标题":"快捷短语备份",scope,false)};
   $("expEnc").onclick=function(){encryptedExportSheet(scope)};
 }
 function encryptedExportSheet(scope){
   var openOnly=scope==="open";
-  openSheet("<h2>加密导出备份"+(openOnly?"（只含睁眼）":"（全部）")+"</h2>"
-    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。"+(openOnly?"这份只含睁眼标题/便签，闭眼隐私不进文件。":"这份包含全部内容（含闭眼标题/便签）。")+"</p>"
+  openSheet("<h2>加密导出备份"+(openOnly?"（分享：全部标题）":"（全部）")+"</h2>"
+    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。"+(openOnly?"这份包含全部标题和睁眼便签，闭眼便签不进文件。":"这份包含全部内容（含闭眼便签）。")+"</p>"
     +"<p style=\"color:var(--danger);font-weight:650\">⚠ 密码忘了无法恢复，这份加密备份就打不开了，请牢记密码。</p>"
     +'<label class="lab">加密密码</label><input type="password" id="encPw1" autocomplete="new-password" placeholder="至少 6 位">'
     +'<label class="lab">再次输入密码</label><input type="password" id="encPw2" autocomplete="new-password" placeholder="再输一遍确认">'
@@ -1398,7 +1395,7 @@ function encryptedExportSheet(scope){
     closeSheet();showToast("正在加密备份…",true);
     encryptBackupText(backupPayloadJson(scope),p1,function(env){
       if(!env){showResultSheet("导出失败","加密没有成功，备份没有导出。请重试。");return}
-      doExportFile(env,openOnly?"快捷短语加密分享-只含睁眼":"快捷短语加密备份",scope,true);
+      doExportFile(env,openOnly?"快捷短语加密分享-全部标题":"快捷短语加密备份",scope,true);
     });
   };
 }
@@ -1407,7 +1404,7 @@ window.__onExportDone=function(ok){
   if(!ok){showToast("已取消导出，备份没有保存",true);return}
   if(!info){showResultSheet("✅ 导出完成","备份已保存。");return}
   showResultSheet("✅ 导出完成",
-    (info.scope==="open"?"只导出睁眼（分享用，闭眼隐私、历史、模版没带）":"全部导出（含闭眼标题/便签）")
+    (info.scope==="open"?"分享导出（包含全部标题和睁眼便签，闭眼便签、历史、模版没带）":"全部导出（含闭眼便签）")
     +(info.encrypted?"，已加密":"")
     +"。<br>文件里有："+exportCountsText(info.counts)
     +"。<br>文件名："+esc(info.name));
@@ -1586,7 +1583,7 @@ function chooseMergeConflicts(data,conflicts){
     +'<button class="btn sec" id="impAllReplace">全部同上：按备份替换</button>'
     +'<button class="btn sec" id="impAllMerge">全部同上：保留我的合并</button>'
     +'<button class="btn sec" id="impAllSkip">全部同上：跳过同标题</button></div>'
-    +"<p>眼睛隐私：我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开。</p>";
+    +"<p>眼睛隐私：便签我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开；标题已无闭眼、恒睁眼显示，旧眼睛标记只保留在数据里。</p>";
   var nameTotals={};
   conflicts.forEach(function(x){var k=x.kind+"\u0001"+x.name;nameTotals[k]=(nameTotals[k]||0)+1});
   var nameSeen={};
@@ -1597,7 +1594,7 @@ function chooseMergeConflicts(data,conflicts){
     h+='<label class="lab">'+(isGroup?"标题":"便签")+"「"+esc(x.name)+"」"+dupTag
       +(isGroup?("（我的 "+x.mine+" 条短语 · 备份 "+x.backup+" 条短语）")
                :("（我的正文 "+x.mine+" 字 · 备份正文 "+x.backup+" 字）"))
-      +((x.mineEye||x.backupEye)?" · 有闭眼，导入后保持闭眼":"")+"</label>"
+      +((x.mineEye||x.backupEye)?(x.kind==="note"?" · 有闭眼，导入后保持闭眼":" · 有旧闭眼标记（标题恒睁眼显示）"):"")+"</label>"
       +'<select class="impChoice" id="impChoice'+i+'" data-kind="'+x.kind+'" data-index="'+x.index+'">'
       +'<option value="replace">按备份内容替换我的</option>'
       +'<option value="merge" selected>'+(isGroup?"保留我的，备份短语合并进来":"保留我的，备份另存一条")+"</option>"
@@ -1693,7 +1690,7 @@ function mergeImportedData(data,choices){
       if(keepCreated)ng.created=keepCreated;
       if(catId)ng.catId=catId;else delete ng.catId;
       ng.phrases=incoming.map(function(p){var np=cloneJson(p);np.id=uid();if(np.type!=="divider")phrasePhotos(np);return np});
-      if(wasClosed||g.eyeClosed)ng.eyeClosed=true;else delete ng.eyeClosed; /* 任一闭眼保持闭眼 */
+      if(wasClosed||g.eyeClosed)ng.eyeClosed=true;else delete ng.eyeClosed; /* 标题旧标记保留（恒睁眼显示，不影响分享导出） */
       S.groups[S.groups.indexOf(ex)]=ng;
       stats.replaced++;stats.phrases+=ng.phrases.length;
       return;
@@ -1705,7 +1702,7 @@ function mergeImportedData(data,choices){
       S.groups.push(ng);stats.groups++;stats.phrases+=ng.phrases.length;
       return;
     }
-    ex.pin=!!ex.pin||!!g.pin;ex.fav=!!ex.fav||!!g.fav;if(g.eyeClosed)ex.eyeClosed=true; /* 任一为闭眼就保持闭眼，保护隐私 */
+    ex.pin=!!ex.pin||!!g.pin;ex.fav=!!ex.fav||!!g.fav;if(g.eyeClosed)ex.eyeClosed=true; /* 标题旧标记保留（恒睁眼显示） */
     if((g.lastUsed||0)>(ex.lastUsed||0))ex.lastUsed=g.lastUsed;
     var seen={};
     (ex.phrases||[]).forEach(function(p){seen[phraseKey(p)]=1});
@@ -1911,23 +1908,24 @@ function tplFillCategorySelectHTML(){
   return h+"</select>";
 }
 function eyeIconHTML(g,act,id){
-  var closed=!!g.eyeClosed;act=act||"eyeToggle";id=id||g.id;
+  act=act||"eyeToggle";id=id||g.id;
+  var isTitle=act==="eyeToggle"; /* 一级标题已去闭眼：恒睁眼显示，不看旧 eyeClosed 标记（标记保留不清除） */
+  var closed=isTitle?false:!!g.eyeClosed;
   var svg=closed
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5 3.5 5.5 5 9 5s6.5-1.5 9-5c-2.5-3.5-5.5-5-9-5S5.5 8.5 3 12z" opacity=".45"/><path d="M4 4l16 16"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-3.5 5.5-5 9-5s6.5 1.5 9 5c-2.5 3.5-5.5 5-9 5s-6.5-1.5-9-5z"/><circle cx="12" cy="12" r="3"/></svg>';
-  return '<button class="eyeBtn'+(closed?" closed":"")+'" data-act="'+act+'" data-gid="'+id+'" data-id="'+id+'" title="'+(closed?"闭眼：分享导出时不带这一条，点切换为睁眼":"睁眼：分享导出时包含这一条，点切换为闭眼")+'" aria-label="'+(closed?"闭眼，点切换为睁眼":"睁眼，点切换为闭眼")+(act==="eyeToggle"?"，长按调出一键睁眼/一键闭眼":"")+'">'+svg+'</button>';
+  if(isTitle)return '<button class="eyeBtn" data-act="'+act+'" data-gid="'+id+'" data-id="'+id+'" title="睁眼：一级标题已去掉闭眼，分享导出包含全部标题；长按调出便签一键睁眼/一键闭眼" aria-label="睁眼，一级标题已无闭眼，长按调出便签一键睁眼/一键闭眼">'+svg+'</button>';
+  return '<button class="eyeBtn'+(closed?" closed":"")+'" data-act="'+act+'" data-gid="'+id+'" data-id="'+id+'" title="'+(closed?"闭眼：分享导出时不带这一条，点切换为睁眼":"睁眼：分享导出时包含这一条，点切换为闭眼")+'" aria-label="'+(closed?"闭眼，点切换为睁眼":"睁眼，点切换为闭眼")+'">'+svg+'</button>';
 }
 function toggleEye(gid){
-  var g=findGroup(gid);if(!g)return;
-  if(g.eyeClosed)delete g.eyeClosed;else g.eyeClosed=true;
-  save();render();
-  showToast(g.eyeClosed?"已闭眼：只导出睁眼时不带这一条":"已睁眼：分享导出时会包含这一条",true);
+  /* 一级标题已去闭眼（0.0.62）：短按只提示，不切换、不改底层旧标记 */
+  showToast("一级标题已去掉闭眼：恒睁眼，分享导出包含全部标题（便签仍可闭眼）",true);
 }
 function toggleNoteEye(id){
   var n=findNote(id);if(!n)return;
   if(n.eyeClosed)delete n.eyeClosed;else n.eyeClosed=true;
   save();render();
-  showToast(n.eyeClosed?"已闭眼：只导出睁眼时不带这条便签":"已睁眼：分享导出时会包含这条便签",true);
+  showToast(n.eyeClosed?"已闭眼：分享导出时不带这条便签":"已睁眼：分享导出时会包含这条便签",true);
 }
 function eyeCounts(){
   var g=S.groups||[],n=S.notes||[];
@@ -1936,27 +1934,27 @@ function eyeCounts(){
     nClosed:n.filter(function(x){return x.eyeClosed}).length};
 }
 function setAllEyes(closed,refresh){
+  /* 一键只对便签（0.0.62）：标题恒睁眼、不参与一键，旧标记不批量改写 */
   var c=eyeCounts();
-  if(!c.g&&!c.n){showToast("还没有标题和便签",true);return}
+  if(!c.n){showToast("还没有便签（标题已无闭眼、恒睁眼）",true);return}
   var msg=closed
-    ? "把全部标题和便签都闭眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n闭眼后照常展开、复制、使用，只是「只导出睁眼」分享时都不带出去；之后可逐个点小眼睛睁眼要分享的。"
-    : "把全部标题和便签都睁眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题和便签，隐私内容也会带出去，分享前请再检查。";
+    ? "把全部便签都闭眼？便签 "+c.n+" 条（现在闭眼 "+c.nClosed+" 条）。\n闭眼便签照常使用，只是分享导出时不带出去；之后可逐个点小眼睛睁眼要分享的。\n一级标题已无闭眼、恒睁眼，分享导出仍包含全部标题，不受一键闭眼影响。"
+    : "把全部便签都睁眼？便签 "+c.n+" 条（现在闭眼 "+c.nClosed+" 条）。\n⚠ 睁眼后分享导出会包含全部标题和全部便签，隐私内容也会带出去，分享前请再检查。";
   confirmSheet(msg,function(){
-    (S.groups||[]).forEach(function(g){if(closed)g.eyeClosed=true;else delete g.eyeClosed});
     (S.notes||[]).forEach(function(n){if(closed)n.eyeClosed=true;else delete n.eyeClosed});
     save();if(refresh)refresh();else render();
-    showToast(closed?("已一键闭眼：标题 "+c.g+" 个、便签 "+c.n+" 条"):("已一键睁眼：标题 "+c.g+" 个、便签 "+c.n+" 条"),true);
-  },closed?"一键闭眼":"一键睁眼");
+    showToast(closed?("已一键闭眼便签 "+c.n+" 条（标题恒睁眼）"):("已一键睁眼便签 "+c.n+" 条"),true);
+  },closed?"一键闭眼便签":"一键睁眼便签");
 }
 /* 标题页长按小眼睛调出一键菜单（原「我的」→数据与安全的小眼睛一键整组已删） */
 function openAllEyesMenu(){
   var c=eyeCounts();
-  menuSheet("小眼睛",[
-    {label:"👁 一键睁眼（标题 "+c.g+" 个 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(false)}},
-    {label:"🙈 一键闭眼（标题 "+c.g+" 个 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(true)}}
+  menuSheet("小眼睛（标题已无闭眼，一键只对便签）",[
+    {label:"👁 一键睁眼便签（"+c.n+" 条）",fn:function(){setAllEyes(false)}},
+    {label:"🙈 一键闭眼便签（"+c.n+" 条）",fn:function(){setAllEyes(true)}}
   ]);
 }
-/* 只绑标题页标题的小眼睛（便签页不绑）；短按切换不变，长按约550ms调出一键菜单，
+/* 只绑标题页标题的小眼睛（便签页不绑）；短按只提示标题已无闭眼，长按约550ms调出便签一键菜单，
    移动超10px取消（正常滑屏），松手抑制 click 不误触切换这一条 */
 function bindEyeLongPress(){
   if(tab!=="groups"||catFilter==="template"||multiEdit)return;
@@ -2196,22 +2194,23 @@ function renderGroups(){
   h+=alphaRailHTML(list,function(g){return g.name});
   var gc=groupColors();
   list.forEach(function(g){
-    h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
+    h+='<div class="card groupCard'+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排只显示标题（点名字复制标题名字，点名字外空白展开/收起）；
-       第二排固定槽位依次眼睛、置顶槽、收藏槽、分类、条数、（展开置顶/定位）、展开箭头、⋮；
-       所有标题都显示📌⭐（未置顶/未收藏灰色 off、已置顶/已收藏彩色），分类/条数位置固定不往左跑 */
+       第二排六项均分依次眼睛、置顶、收藏、分类、条数、展开三角（等宽槽居中、间隙平均），
+       右侧 ⋮ 固定宽不计入六个；展开置顶标记/搜索定位📍排在三角后、⋮ 前（偶发，不占六槽）。
+       所有标题都显示📌⭐（未置顶/未收藏灰色 off、已置顶/已收藏彩色）；标题眼睛恒睁眼 */
     var _cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId):null;
     var _cnt=g.phrases.filter(function(p){return p.type!=="divider"}).length;
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
-      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname" data-act="copyGroupName" data-gid="'+g.id+'" title="点名字复制标题名字"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div></div>'
-      +'<div class="gMetaRow fixedMeta">'+eyeIconHTML(g)
+      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname" data-act="copyGroupName" data-gid="'+g.id+'" title="点名字复制标题名字"'+(gc.title?' style="color:'+gc.title+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div></div>'
+      +'<div class="gMetaRow fixedMeta"><span class="metaEq eyeSlot">'+eyeIconHTML(g)+'</span>'
       +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
       +'<span class="metaSlot favSlot"><button class="metaIconBtn fav'+(g.fav?"":" off")+'" data-act="favInfo" data-gid="'+g.id+'" title="'+(g.fav?"已收藏：短按取消收藏，长按跳到收藏页":"未收藏：短按收藏，长按跳到收藏页")+'" aria-label="'+(g.fav?"已收藏，短按取消收藏，长按跳到收藏页":"未收藏，短按收藏，长按跳到收藏页")+'">⭐</button></span>'
-      +'<button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button>'
-      +'<button class="count" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点看条数说明">'+_cnt+' 条</button>'
+      +'<span class="metaEq catSlot"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
+      +'<span class="metaEq countSlot"><button class="count" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点看条数说明">'+_cnt+' 条</button></span>'
+      +'<span class="metaEq chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
-      +'<span class="gMetaSpacer"></span><span class="gChev">'+(expanded[g.id]?"▾":"▸")+'</span>'
       +'<button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'">⋮</button></div></div>';
     if(expanded[g.id]&&!editing){
       h+='<div class="phrases" data-phrases="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
@@ -2826,7 +2825,6 @@ function groupMenu(gid){
   menuSheet(g.name,[
     {label:"复制标题",fn:function(){doCopy(g.name)}},
     {label:"🪟 悬浮到桌面（单条展开）",fn:function(){showFloatingForGroups([g])}},
-    {label:g.eyeClosed?"👁 睁眼（分享导出时包含）":"🙈 闭眼（分享导出时不带）",fn:function(){toggleEye(gid)}},
     {label:"重命名",fn:function(){renameGroupSheet(gid)}},
     {label:"移动到分类"+(g.catId&&findCategory(g.catId)?"（当前："+findCategory(g.catId).name+"）":"（当前：未分类）"),fn:function(){moveGroupCategorySheet(gid)}},
     {label:"套用此模版",fn:function(){applyThisTemplateSheet(gid)}},
@@ -3978,7 +3976,7 @@ function groupColors(){
 var GROUP_COLOR_DEFS=[
   {kind:"title",key:"groupTitleColor",label:"一级标题颜色",fallback:"#173237",
    desc:"标题页每条一级标题文字的颜色",
-   help:"改标题页每条一级标题文字的颜色（模版名称也一起变）。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86），预览满意后点「保存颜色」。\n闭眼标题仍会半透明显示，方便区分隐私。只改显示，不改标题内容。"},
+   help:"改标题页每条一级标题文字的颜色（模版名称也一起变）。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #0B7A86），预览满意后点「保存颜色」。\n一级标题已无闭眼、恒睁眼显示。只改显示，不改标题内容。"},
   {kind:"phraseTitle",key:"groupPhraseTitleBgColor",key2:"phraseTitleBg",label:"二级标题颜色",fallback:"#0b7a86",
    desc:"展开后左边二级标题格的颜色",
    help:"改展开后左边二级标题格的背景颜色，格内文字会自动配深色或白色，保证看得清。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n没有二级标题的空位仍是浅色提示。只改显示，不改二级标题。"},
@@ -4206,7 +4204,7 @@ function groupSettingItems(refresh){
     var items=[];
     items.push({group:"悬浮窗"});
     items.push({label:"悬浮窗权限（显示在其他应用上层）",desc:floatingPermissionOn()?"已允许，可把标题展开订到桌面":"未允许，点这里去系统设置开启",
-      help:"悬浮窗把单条或者多条标题展开订到桌面，盖在桌面和其它 App 上层，点短语直接复制。\n单条：标题 ⋮「悬浮到桌面（单条展开）」。多条：标题页顶部「编辑」多选几个标题，点底部「悬浮」。\n第一次要允许系统权限「显示在其他应用上层」：点这一项去系统设置打开开关，返回后自动打开刚才选的标题。\n悬浮窗里拖标题栏移动位置，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节悬浮窗透明度并保存（小圆点保持不透明），点「十」打开 App 并关闭悬浮窗，点「✕」关闭悬浮窗，点标题头收起/展开单个。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面，这是为了绕开系统对后台写剪贴板的拦截。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新；悬浮复制不记入历史。\n注意：悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订，开了安全锁屏也挡不住悬浮窗。",
+      help:"悬浮窗把单条或者多条标题展开订到桌面，盖在桌面和其它 App 上层，点短语直接复制。\n单条：标题 ⋮「悬浮到桌面（单条展开）」。多条：标题页顶部「编辑」多选几个标题，点底部「悬浮」。\n第一次要允许系统权限「显示在其他应用上层」：点这一项去系统设置打开开关，返回后自动打开刚才选的标题。\n悬浮窗里拖标题栏移动位置，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节悬浮窗透明度并保存（小圆点保持不透明），点「十」打开 App 并关闭悬浮窗，点「✕」关闭悬浮窗，点标题头收起/展开单个。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面，这是为了绕开系统对后台写剪贴板的拦截。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新；悬浮复制不记入历史。\n注意：悬浮内容在桌面上看得见，敏感标题不要订，开了安全锁屏也挡不住悬浮窗。",
       fn:function(){
         if(floatingPermissionOn()){showToast("悬浮窗权限已允许：标题 ⋮ 或编辑多选点「悬浮」",true);refresh();return}
         confirmSheet("去系统设置允许「显示在其他应用上层」？\n\n打开开关后返回 App，再点标题 ⋮「悬浮到桌面」，或编辑多选点「悬浮」。",function(){
@@ -4540,8 +4538,8 @@ function commonSettingItems(refresh){
 function dataSettingItems(refresh){
     var items=[];
     items.push({group:"备份与恢复"});
-    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：只含睁眼标题（短语/说明/照片）和睁眼便签，闭眼的整条不进文件；历史/模版没眼睛标记、可能含隐私，也不带。\n全部导出：含闭眼标题/便签、历史、模版，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼照常使用。",fn:function(){exportBackup()}});
-    items.push({label:"导入备份（合并或覆盖）",desc:"朋友分享的选合并；同标题逐条确认",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
+    items.push({label:"导出备份（全部 / 分享导出）",desc:"分享选分享导出（全部标题）；自己备份选全部导出",help:"先选范围：\n👁 分享导出：包含全部标题（短语/说明/照片，一级标题已无闭眼、恒睁眼）和睁眼便签，闭眼便签整条不进文件；历史/模版没眼睛标记、可能含隐私，也不带。标题内容都会带出去，分享前请检查。\n全部导出：含闭眼便签、历史、模版，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。便签前面的小眼睛点一下切换睁眼/闭眼，闭眼照常使用；标题小眼睛恒睁眼、点它只提示。",fn:function(){exportBackup()}});
+    items.push({label:"导入备份（合并或覆盖）",desc:"朋友分享的选合并；同标题逐条确认",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，便签任一闭眼导入后保持闭眼，标题恒睁眼显示。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，旧版本备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",desc:"数字密码或指纹解锁，忘记无法找回",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
     return items;
@@ -4560,17 +4558,17 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。标题卡第二行是固定槽位：小眼睛、置顶、收藏、分类、条数位置固定、间距拉宽，所有标题都显示📌⭐（分类不往左跑挨小眼睛，没分类显示「未分类」）：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条；点条数看共几条短语，右边展开/收起小三角改大一点更好点。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
-  ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），点一下切换睁眼/闭眼，默认睁眼。闭眼标题照常展开、复制、排序使用，只是在「只导出睁眼」分享时整条不带出去。标题 ⋮ 菜单里也能切换；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
+  ["这页干什么","标题页是主页面：一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（记历史、一键粘贴累积照常），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」。标题卡第二行六个信息横向平均分：小眼睛、置顶📌、收藏⭐、分类、条数、展开三角六项等宽槽位、各自居中，六项之间的间隙平均分配，右侧 ⋮ 固定宽度排在六项之后（没分类显示「未分类」，长分类名省略、条数完整，窄屏自动缩小但仍均分）。所有标题都显示📌⭐：未置顶/未收藏时📌⭐是灰色，点一下灰色📌就置顶、灰色⭐就收藏并变彩色；已置顶/已收藏的彩色📌/⭐点一下取消变回灰色；长按📌跳到置顶页、长按⭐跳到收藏页（灰色长按也跳，跳转后定位高亮这条）；点分类（如「常用」）看说明，长按分类跳到对应分类并定位这条；点条数看共几条短语；展开/收起三角已放大到和眼睛、📌、⭐一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["小眼睛（标题已无闭眼）","每个标题第二排有小眼睛，恒显示睁眼、不能点成闭眼（点一下只提示标题已无闭眼，标题 ⋮ 菜单里也没有闭眼一项）。以前点成闭眼的标题也按睁眼正常显示，分享导出包含全部标题、以前闭眼的标题也带出去，分享前请检查标题内容；底层旧眼睛标记保留不清除。闭眼隐私只剩便签：长按标题小眼睛调出「一键睁眼便签」「一键闭眼便签」，只对便签生效、带数量确认，标题不受影响。"],
   ["添加与保存","点顶部「＋添加」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋ 新增快捷短语 / ＋ 分割线」。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：单击左边短语标题展开/收起说明，双击展开/收起照片，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。说明和照片同行显示，照片在左、说明在右。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题、在「收藏」里只搜已收藏标题，模版里只搜模版），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","分类这一排 5 个等宽按钮：模版、置顶、收藏、全部、分类▾，和上面一排 5 个按钮对齐，这一排固定在顶部、滑动列表时不消失。模版是固定灰色分类只放模版，全部单独一个；「置顶」带已置顶数量，点它只显示已经置顶的标题；「收藏」在原来「全部」的第 3 位、带已收藏数量，点它只显示已收藏标题（就在标题页，不跳历史页），「全部」在原来「常用」的第 4 位（选中高亮，在置顶/收藏里搜索只搜该视图标题，编辑多选全选/反选只作用看得见的置顶/收藏标题，名称排序字母条照常可用；还没有置顶/收藏时有空说明，提示点标题卡第二行灰色📌/⭐，在置顶/收藏里点彩色图标取消后该标题从列表消失；标题 ⋮ 菜单里不再有置顶/收藏开关；收藏视图顶部显示已收藏数量、「全部取消收藏」单独一行整行按钮（先确认，标题保留）；置顶视图顶部显示「已置顶 N 个标题」，后面跟「全部取消置顶」按钮（先确认，标题保留，取消后列表立即更新）；置顶和收藏都不是真分类，分类▾下拉里不列置顶/收藏，添加/编辑/移动/批量分类时也不能选置顶/收藏，不能自建名为「置顶」/「收藏」的分类）。「常用」不在分类行：点「分类▾」打开「选择分类」，里面是双排显示、每行 2 个等宽按钮：「添加分类」永远是第一个、「常用」永远是第二个（新加的分类只排在这两个后面、不会把它们顶下去），其后其它分类、未分类，每个按钮显示名称+数量，分类名太长会省略显示、不撑坏按钮，当前选中的分类高亮带 ✓；「管理分类（改名/删除/排序）」在最下面整行，删分类不删标题。点「常用」进入常用视图（置顶/收藏标题＋归入「常用」分类的标题），选中时分类▾按钮显示「常用」高亮。标题 ⋮「移动到分类」和编辑多选「移动分类」也是同样的双排（名称+数量、当前分类高亮），「＋ 新增分类并移入」在最下面整行。「全部」不显示模版，其它标题不能移动到模板。长按标题或短语左边拖动换位置；标题 ⋮ 菜单可上下移、向上插入标题、移动到分类、删除（置顶/收藏走第二行📌⭐图标，菜单里不再放；向下插入标题已去掉）。二级短语/分割线 ⋮ 只保留向上插入短语、向上插入分割线，向下插入都去掉。置顶最前、收藏其次。排序方式和置顶/收藏优先在顶部「排序▾」下拉里选（单选打勾）。选「名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页选「名称排序」也一样，收藏/置顶/常用视图里选名称排序字母条也照常可用。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点放大、点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
   ["分割线、模版、一键粘贴","分割线用来分组，可带中间文字，点它不复制，⋮ 可复制一条/插入/编辑，样式在标题页/便签页顶部「分割线▾」下拉里改。模版只放在分类行最左边固定灰色「模版」分类：刚创建的模版和标题 ⋮「套用此模版」存入的模版只在模板显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。在模板点选模版填写，主标题可编辑，填写和编辑模版都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），按钮改「添加模版」，点后选择添加新的（另存新模版）还是覆盖当前模版；没选模板时「保存，添加信息」照常显示，保存后在标题页添加信息并定位，模版本身恢复原样，但要复制的内容不能留空（用的时候不能复制空信息）。模版 ⋮ 可编辑模版本身/删除模版。模版页顶栏横排是「＋添加、编辑、删除、排序▾」，只对应模版功能（模版里的「管理分类」已删，管理分类在「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个））：「＋添加」新建模版（下面不再有重复的「＋ 新建模版」）；「编辑」进入点选模版模式，选一个点底部「编辑」改模版本身，可全选/反选；「删除」删掉点选的模版（没点选时先进入点选，可多选批量删，先确认）；「排序▾」选手动顺序（长按模版拖动换位）或名称排序（带 ABCD 字母定位）。点模版卡片填写生成信息照常。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
-  ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的，在「置顶」/「收藏」视图里只全选/反选看得见的已置顶/已收藏标题）、批量复制（标题名+下面短语）、置顶/收藏、睁眼/闭眼、移动分类、悬浮（多条标题展开订到桌面）、删除（先确认）。编辑时点卡片只勾选不展开，点「完成」退出。"],
+  ["编辑多选","顶部「编辑」进入多选：点选标题（前面圆圈打勾），底部可全选/反选（按当前搜索/分类看得见的，在「置顶」/「收藏」视图里只全选/反选看得见的已置顶/已收藏标题）、批量复制（标题名+下面短语）、置顶/收藏、移动分类、悬浮（多条标题展开订到桌面）、删除（先确认）；标题已无闭眼，多选底部没有批量「眼睛」按钮。编辑时点卡片只勾选不展开，点「完成」退出。"],
   ["展开与收起范围","标题页顶部「展开▾」下拉：展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片（说明/照片展开和收起分开点；展开会连标题一起展开，收起只收说明/照片、标题保持展开，状态会记住）。最上面可勾选「只对当前分类生效」，并显示当前选的分类（在「置顶」视图时显示置顶、只作用已置顶标题，在「收藏」视图时显示收藏、只作用已收藏标题，在「常用」视图时显示常用）：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶/收藏标记，展开置顶期间一级标题长按拖动暂停。"],
-  ["悬浮窗","单条或者多条标题可以展开订到桌面：单条点标题 ⋮「悬浮到桌面（单条展开）」，多条点顶部「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
+  ["悬浮窗","单条或者多条标题可以展开订到桌面：单条点标题 ⋮「悬浮到桌面（单条展开）」，多条点顶部「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感标题不要订。"],
   ["页面背景颜色","「我的」→「标题页」→「页面背景」→「更换背景颜色」只改标题页的页面背景（含模版分类）；「我的」→「历史页」「便签页」里同样有更换背景颜色，分别只对历史页、便签页生效，三页互不影响，嫑酱页和「我的」页保持默认。每页点开有预览，可点常用色、取色器自己选或填色号，保存后切到那一页生效，也可恢复默认。便签页这个和工具栏里的背景颜色不一样：工具栏改便签卡片/正文底色，这里改整个页面背景。"],
   ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可点「恢复默认颜色」全部恢复。颜色设置里还有「复制完变色」勾选框：勾上后复制过的二级文本变成「复制完颜色」（也可自己改色）、加粗带 ✓，标记只在本次打开内保留，关勾选/清除标记/重开 App 恢复；不勾选复制完不变色。另有「复制完恢复」勾选框：勾上后变色约 3 秒自动恢复原色，不勾选保持标记。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
@@ -4581,7 +4579,7 @@ var MANUAL=[
   ["置顶与设置","条目 ⋮ 可置顶/删除。暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：点顶部「＋添加」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
-  ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按小眼睛调出（标题和便签一起，带数量确认）。"],
+  ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签照常使用，只在分享导出时不带出去（标题已无闭眼、分享导出包含全部标题）。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼便签在标题页长按标题小眼睛调出（只对便签，带数量确认）。"],
   ["字号与颜色","便签工具栏平时隐藏，新建或编辑便签时点标题框或正文内容框获取焦点才在编辑页上层显示，失焦或关闭便签就隐藏。长按工具栏任意处约半秒（震一下、描边）可上下拖动移动位置，松手保存、下次还在这个位置；长按不动松手看该按钮说明，点工具栏「默认」恢复默认的同时工具栏回到最下边。工具栏里正常文本该有的功能都有：可改便签字号大小（小/标准/大/特大/超大）、文字颜色、背景颜色、加粗、斜体、下划线、删除线、对齐（左/居中/右/两端）和行距（紧凑/标准/宽松），单项选择、当前选中打勾、带示例预览，点选立即保存生效，也可恢复默认。列表标题/预览和打开便签的标题/正文/Markdown 预览一起变；只改显示，不改便签内容，复制出去仍是纯文本，设置随备份保存。整个便签页的页面背景颜色在「我的」→「便签页」→「页面背景」里换，只对便签页生效，和工具栏里便签卡片/正文的背景颜色是两回事。"],
   ["正文工具","手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、点大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（选中或全文做 Base64/URL/Unicode/UTF-8/GBK/大小写，结果可替换或复制）。"],
   ["编辑多选","顶部「编辑」进入多选：点选便签，底部可全选/反选、批量复制（标题+正文）、置顶/收藏、睁眼/闭眼、删除（先确认）。编辑时点卡片只勾选不打开，点「完成」退出。"],
@@ -4592,9 +4590,9 @@ var MANUAL=[
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
   ["这页干什么","第五页「我的」顶部是数量概览（标题/历史/便签/模版），点一下跳到对应页。全部设置按分类切换：标题页（悬浮窗权限与关闭、展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/卡片背景颜色都可以自己改，管理分类在标题页「分类▾」打开的双排「选择分类」最下面整行（添加分类第一个、常用第二个））、历史页、便签页（便签数量、排序说明和页面背景，新建便签在便签页顶部「＋添加」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。设置里的小标题（如悬浮窗、展开置顶、颜色设置）点一下就能收起这一组、再点展开，收起状态会记住。标题页、历史页、便签页分类里都有「页面背景」更换背景颜色，分别只对那一页生效。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页/便签页顶部「分割线▾」下拉里改，两页各自独立、只对当前页生效。"],
-  ["一键睁眼/一键闭眼","不在「我的」里放了：在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
-  ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，只含睁眼标题/便签，闭眼隐私、历史、模版不带）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
-  ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，旧备份也能导入。"],
+  ["一键睁眼/一键闭眼（只对便签）","不在「我的」里放了：在标题页长按标题第二排的小眼睛，调出「一键睁眼便签」「一键闭眼便签」，只切换便签、显示便签数量、点后先确认。一级标题已无闭眼、恒睁眼，短按标题小眼睛只提示，一键闭眼也不会让标题从分享导出里排除；先一键闭眼便签、再逐个睁眼要分享的便签最稳妥，标题分享前另行检查。"],
+  ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：分享导出（包含全部标题和睁眼便签，闭眼便签、历史、模版不带；标题已无闭眼，内容都会带出去，分享前请检查）或全部导出（含闭眼便签，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
+  ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、设置不覆盖，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；便签任一闭眼导入后保持闭眼，标题恒睁眼显示。加密备份先输密码解密，旧备份也能导入。"],
   ["安全锁屏","「数据与安全」里开启：4-6 位数字密码或指纹解锁，切后台回来可设立即/1 分钟后重锁。忘记密码无法找回、只能清除应用数据，开启前先导出备份。锁屏密码不进备份。"],
   ["更新与版本","打开 App 自动检测 GitHub 最新版（可关），有新版可自动下载（进度条）、下载完弹系统安装确认；也可点检查更新立即查、手动更新跳 GitHub 下载。最近更新和历史版本信息也在这里。"],
   ["数据存哪","数据只存在本机，不自动同步空间版；覆盖安装同签名版本数据保留，卸载会清除全部数据，卸载/换手机前先全部导出备份。"] ]}
@@ -4749,13 +4747,23 @@ function setupMarquees(){
 function fitMetaRows(){
   document.querySelectorAll(".gMetaRow,.noteMetaRow").forEach(function(row){
     row.classList.remove("compact","xcompact");
+    var fixed=row.classList.contains("fixedMeta");
     function over(){
+      if(fixed){
+        /* 六槽均分：窄屏先 compact 再 xcompact（只缩图标/字号，槽位仍等宽）；
+           分类长名省略是设计如此不触发，条数被挤/行太窄才缩小，保证条数完整 */
+        var cnt=row.querySelector(".count");
+        if(cnt&&cnt.scrollWidth>cnt.clientWidth+1)return true;
+        if(cnt&&cnt.parentNode&&cnt.offsetWidth>cnt.parentNode.clientWidth+1)return true;
+        return row.clientWidth<340;
+      }
       if(row.scrollWidth>row.clientWidth+1)return true;
-      var t=row.classList.contains("fixedMeta")?null:row.querySelector(".catTag,.noteMetaText"); /* 固定槽位分类定宽省略是设计如此，不因此缩小整行 */
+      var t=row.querySelector(".catTag,.noteMetaText");
       return !!(t&&t.scrollWidth>t.clientWidth+1);
     }
     if(over())row.classList.add("compact");
-    if(over())row.classList.add("xcompact");
+    if(fixed){if(row.clientWidth<292)row.classList.add("xcompact")}
+    else if(over())row.classList.add("xcompact");
   });
 }
 function scheduleMarquees(){
@@ -4848,7 +4856,8 @@ function batchToggleFlag(flag,label){
 }
 function batchEyeSheet(){
   var items=multiNeedSel();if(!items)return;
-  var unit=multiEdit.kind==="notes"?"条便签":"个标题";
+  if(multiEdit.kind!=="notes"){showToast("一级标题已去掉闭眼，没有批量眼睛（便签仍可批量睁眼/闭眼）",true);return}
+  var unit="条便签";
   menuSheet("眼睛 · 已选 "+items.length+" "+unit,[
     {label:"👁 全部睁眼（分享导出时包含）",fn:function(){
       items.forEach(function(x){delete x.eyeClosed});save();render();
@@ -4913,7 +4922,7 @@ function renderMultiBar(){
       ?'<button data-sel="tplEdit" class="pri"'+dis+'>编辑</button>'
       :'<button data-sel="copy" class="pri"'+dis+'>复制</button>'
       +'<button data-sel="pin"'+dis+'>置顶</button><button data-sel="fav"'+dis+'>收藏</button>'
-      +'<button data-sel="eye"'+dis+'>眼睛</button>'
+      +(multiEdit.kind==="notes"?'<button data-sel="eye"'+dis+'>眼睛</button>':"") /* 标题已无闭眼：多选不放批量眼睛；便签保留 */
       +(multiEdit.kind==="groups"?'<button data-sel="cat"'+dis+'>分类</button><button data-sel="float"'+dis+'>悬浮</button>':""))
     +'<button data-sel="del" class="danger"'+dis+'>删除</button>'
     +'<button data-sel="done">完成</button></div>';
@@ -4978,7 +4987,7 @@ function render(){
   fitMetaRows();
   bindAlphaRail(); /* 名称排序时绑定右侧 ABCD 字母条（其它情况只清 body 标记） */
   bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
-  bindEyeLongPress(); /* 标题页长按小眼睛调出一键睁眼/一键闭眼 */
+  bindEyeLongPress(); /* 标题页长按小眼睛调出便签一键睁眼/一键闭眼（标题恒睁眼） */
   bindMetaLongPress(); /* 第二行长按📌跳置顶页、长按⭐跳收藏页（灰色也跳）、长按分类跳转；短按📌/⭐切换 */
   bindInlinePhotoDrag();
   scheduleMarquees();

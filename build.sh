@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.61（正式版）构建脚本：展开菜单说明/照片去「一键」并加收起所有说明/收起所有照片（展开/收起各单独一项）；收藏视图去掉「可直接展开复制」、「全部取消收藏」单独一行；置顶视图顶部加已置顶数量+全部取消置顶；所有标题显示📌⭐（灰色未置顶/未收藏点一下变彩色、彩色点一下取消），长按跳置顶/收藏页；标题⋮菜单去掉置顶/收藏开关；向下插入都去掉只留向上插入。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.62（正式版）构建脚本：一级标题去掉闭眼（眼睛恒睁眼、短按只提示、⋮ 去闭眼项、分享导出包含全部标题，旧标记保留不清除；便签闭眼不变，一键/批量眼睛只对便签）；标题卡第二行六项（眼睛/置顶/收藏/分类/条数/三角）等宽槽位居中、间隙平均分，三角放大到与眼睛/📌/⭐同大小，右侧 ⋮ 固定宽不计入六个，窄屏 compact 缩小仍均分。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 102 大于 0.0.60 的 101，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.61.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 103 大于 0.0.61 的 102，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.62.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.61.apk}"
+OUT="${1:-快捷短语_0.0.62.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
