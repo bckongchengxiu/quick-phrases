@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.113（正式版）构建脚本：查找替换两框中间加互换上下箭头。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.114（正式版）构建脚本：主标题没有一级备注时备注按钮显示灰色「无」。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 154 大于 0.0.112 的 153，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.113.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 155 大于 0.0.113 的 154，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.114.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.113.apk}"
+OUT="${1:-快捷短语_0.0.114.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
