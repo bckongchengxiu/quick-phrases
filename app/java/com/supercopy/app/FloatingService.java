@@ -585,10 +585,50 @@ public class FloatingService extends Service {
             for (int j = 0; j < count; j++) {
                 JSONObject p = phrases.optJSONObject(j);
                 if (p == null) continue;
+                if ("free".equals(p.optString("type", ""))) {
+                    // 自由标题（0.0.118）：左边眼睛状态、右边一整行内容；眼睛闭上点不动（只管复制，不是隐私）
+                    final String freeText = p.optString("text", "");
+                    final boolean eyeClosed = p.optBoolean("eyeClosed", false);
+                    LinearLayout freeRow = new LinearLayout(this);
+                    freeRow.setOrientation(LinearLayout.HORIZONTAL);
+                    freeRow.setGravity(Gravity.CENTER_VERTICAL);
+                    freeRow.setPadding(dp(10), dp(8), dp(10), dp(8));
+                    freeRow.setBackground(rounded(Color.parseColor("#F6FAFA"), 10));
+                    LinearLayout.LayoutParams frp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT);
+                    frp.topMargin = dp(6);
+                    TextView eye = text(eyeClosed ? "🙈" : "👁", 15,
+                            eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#0A7C8C"), false);
+                    eye.setPadding(0, 0, dp(8), 0);
+                    freeRow.addView(eye);
+                    TextView freeBody = text(freeText,
+                            15, eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#173237"), false);
+                    freeBody.setSingleLine(true);
+                    freeBody.setEllipsize(TextUtils.TruncateAt.END);
+                    freeRow.addView(freeBody, new LinearLayout.LayoutParams(
+                            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                    freeRow.setClickable(true);
+                    for (int k = 0; k < freeRow.getChildCount(); k++) {
+                        freeRow.getChildAt(k).setClickable(false);
+                    }
+                    freeRow.setOnClickListener(v -> {
+                        if (eyeClosed || freeText.trim().isEmpty()) return; // 眼睛闭上点不动
+                        freeRow.setBackground(rounded(Color.parseColor("#C9E9EC"), 10));
+                        freeRow.postDelayed(() ->
+                                freeRow.setBackground(rounded(Color.parseColor("#F6FAFA"), 10)), 650);
+                        copyViaActivity(freeText);
+                    });
+                    content.addView(freeRow, frp);
+                    continue;
+                }
                 if ("remark".equals(p.optString("type", ""))) {
                     // 备注（0.0.80）：左边标题（可留空）、右边备注内容，灰色小字矮行；点右边只复制备注内容
+                    // 0.0.118：hideTitle 不生成左边标题框；noCopy 关闭复制点不动
                     final String remarkText = p.optString("text", "");
                     String remarkTitle = p.optString("title", "");
+                    final boolean hideTitle = p.optBoolean("hideTitle", false);
+                    final boolean noCopy = p.optBoolean("noCopy", false);
                     LinearLayout remarkRow = new LinearLayout(this);
                     remarkRow.setOrientation(LinearLayout.HORIZONTAL);
                     remarkRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -606,7 +646,7 @@ public class FloatingService extends Service {
                     LinearLayout.LayoutParams rtp = new LinearLayout.LayoutParams(
                             dp(76), LinearLayout.LayoutParams.WRAP_CONTENT);
                     rtp.rightMargin = 0; // 左右格无间隔拼接，中间没有缝可露
-                    remarkRow.addView(remTitle, rtp);
+                    if (!hideTitle) remarkRow.addView(remTitle, rtp);
                     TextView rem = text(remarkText.isEmpty() ? "待填写" : remarkText, 12.5f,
                             remarkText.isEmpty() ? Color.parseColor("#9AB3B9") : remColor, false);
                     rem.setGravity(Gravity.CENTER_VERTICAL);
@@ -617,17 +657,22 @@ public class FloatingService extends Service {
                         remTitle.setSingleLine(true);
                         remTitle.setEllipsize(TextUtils.TruncateAt.END);
                     }
-                    rem.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0));
+                    rem.setBackground(hideTitle
+                            ? rounded(Color.parseColor("#EEF6F6"), 9)
+                            : roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0));
                     rem.setPadding(dp(8), dp(5), dp(8), dp(5));
                     rem.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
                             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
                     remarkRow.addView(rem, rbp);
                     rem.setOnClickListener(v -> {
-                        if (remarkText.trim().isEmpty()) return;
-                        rem.setBackground(roundedCorners(Color.parseColor("#C9E9EC"), 0, 9, 9, 0));
-                        rem.postDelayed(() ->
-                                rem.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0)), 650);
+                        if (noCopy || remarkText.trim().isEmpty()) return; // 关闭复制点不动
+                        rem.setBackground(hideTitle
+                                ? rounded(Color.parseColor("#C9E9EC"), 9)
+                                : roundedCorners(Color.parseColor("#C9E9EC"), 0, 9, 9, 0));
+                        rem.postDelayed(() -> rem.setBackground(hideTitle
+                                ? rounded(Color.parseColor("#EEF6F6"), 9)
+                                : roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0)), 650);
                         copyViaActivity(remarkText);
                     });
                     content.addView(remarkRow, rmp);
