@@ -544,6 +544,45 @@ public class FloatingService extends Service {
         return fallback;
     }
 
+    /** 0.1.23 双层内容：按编辑框上下顺序，点层复制该层，长按合并一行。 */
+    private void addDualLayers(LinearLayout parent, JSONObject p, String copyText) {
+        String explain = p.optString("explain", p.optString("note", ""));
+        boolean bottom = "bottom".equals(p.optString("explainPos", ""));
+        boolean explainCopy = p.optBoolean("explainCopy", false);
+        String merged = explain.isEmpty() ? copyText
+                : (bottom ? copyText + " " + explain : explain + " " + copyText);
+        TextView body = text(copyText.isEmpty() ? "待填写" : copyText, 15,
+                copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"), false);
+        body.setSingleLine(true);
+        body.setEllipsize(TextUtils.TruncateAt.END);
+        TextView exp = explain.isEmpty() ? null
+                : text(explain, 12, Color.parseColor("#8A97AD"), false);
+        if (exp != null) { exp.setSingleLine(true); exp.setEllipsize(TextUtils.TruncateAt.END); }
+        if (exp != null && !bottom) parent.addView(exp);
+        parent.addView(body);
+        if (exp != null && bottom) parent.addView(exp);
+        body.setOnClickListener(v -> {
+            if (copyText.trim().isEmpty()) return;
+            copyViaActivity(copyText);
+        });
+        body.setOnLongClickListener(v -> {
+            if (merged.trim().isEmpty()) return true;
+            copyViaActivity(merged);
+            return true;
+        });
+        if (exp != null) {
+            exp.setOnClickListener(v -> {
+                if (!explainCopy || explain.trim().isEmpty()) return;
+                copyViaActivity(explain);
+            });
+            exp.setOnLongClickListener(v -> {
+                if (merged.trim().isEmpty()) return true;
+                copyViaActivity(merged);
+                return true;
+            });
+        }
+    }
+
     private void buildContent(LinearLayout content) {
         content.removeAllViews();
         for (int i = 0; i < titles.length(); i++) {
@@ -602,23 +641,11 @@ public class FloatingService extends Service {
                             eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#0F766E"), false);
                     eye.setPadding(0, 0, dp(8), 0);
                     freeRow.addView(eye);
-                    TextView freeBody = text(freeText,
-                            15, eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"), false);
-                    freeBody.setSingleLine(true);
-                    freeBody.setEllipsize(TextUtils.TruncateAt.END);
-                    freeRow.addView(freeBody, new LinearLayout.LayoutParams(
+                    LinearLayout freeLayers = new LinearLayout(this);
+                    freeLayers.setOrientation(LinearLayout.VERTICAL);
+                    addDualLayers(freeLayers, p, freeText);
+                    freeRow.addView(freeLayers, new LinearLayout.LayoutParams(
                             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                    freeRow.setClickable(true);
-                    for (int k = 0; k < freeRow.getChildCount(); k++) {
-                        freeRow.getChildAt(k).setClickable(false);
-                    }
-                    freeRow.setOnClickListener(v -> {
-                        if (eyeClosed || freeText.trim().isEmpty()) return; // 眼睛闭上点不动
-                        freeRow.setBackground(rounded(Color.parseColor("#99F6E4"), 10));
-                        freeRow.postDelayed(() ->
-                                freeRow.setBackground(rounded(Color.parseColor("#F5F7FC"), 10)), 650);
-                        copyViaActivity(freeText);
-                    });
                     content.addView(freeRow, frp);
                     continue;
                 }
@@ -699,26 +726,7 @@ public class FloatingService extends Service {
                 if (!title.isEmpty()) {
                     row.addView(text(title, 12, Color.parseColor("#0F766E"), true));
                 }
-                TextView body = text(copyText.isEmpty() ? "待填写" : copyText, 15,
-                        copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"),
-                        false);
-                row.addView(body);
-                String note = p.optString("note", "");
-                if (!note.isEmpty()) {
-                    row.addView(text(note, 12, Color.parseColor("#8A97AD"), false));
-                }
-                row.setClickable(true);
-                for (int k = 0; k < row.getChildCount(); k++) {
-                    row.getChildAt(k).setClickable(false); // 整行可点，子文字不抢点击
-                }
-                row.setOnClickListener(v -> {
-                    if (copyText.trim().isEmpty()) return; // 空内容点复制无响应，和 App 内一致
-                    // 点击闪一下，让人知道点中了（复制提示由 CopyActivity 弹）
-                    row.setBackground(rounded(Color.parseColor("#99F6E4"), 10));
-                    row.postDelayed(() ->
-                            row.setBackground(rounded(Color.parseColor("#F5F7FC"), 10)), 650);
-                    copyViaActivity(copyText);
-                });
+                addDualLayers(row, p, copyText);
                 content.addView(row, rp);
             }
         }
