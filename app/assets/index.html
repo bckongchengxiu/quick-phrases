@@ -735,9 +735,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.32"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=202; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.33"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=203; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "照片和备注同时展开时，隐藏备注的更多按钮；照片和说明同时展开时，隐藏说明的更多按钮。新建标题模板和通用模板时，每条可选择单内容或双内容，双内容可填解释、选解释在上/在下和解释复制，解释可留空；套用模板生成的条目保留双层内容，解释为空显示「待填写」。",
   "照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。",
   "一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。",
   "一级备注、二级备注都改成无边框：去掉虚线框和背景框，文字大小和占位不变；能复制时仍是白色编辑框，一眼能分清能不能复制。一级备注贴合主标题，上下留适中间隙。",
@@ -771,6 +772,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.33","照片和备注同时展开时，隐藏备注的更多按钮；照片和说明同时展开时，隐藏说明的更多按钮。新建标题模板和通用模板时，每条可选择单内容或双内容，双内容可填解释、选解释在上/在下和解释复制，解释可留空；套用模板生成的条目保留双层内容，解释为空显示「待填写」。"],
   ["0.1.32","照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。"],
   ["0.1.31","一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。"],
   ["0.1.30","一级备注、二级备注都改成无边框：去掉虚线框和背景框，文字大小和占位不变；能复制时仍是白色编辑框，一眼能分清能不能复制。一级备注贴合主标题，上下留适中间隙。"],
@@ -1036,7 +1038,7 @@ function normalizeGroupsData(){
         if(typeof p.note==="string"&&p.note.trim()&&!p.shuoming.some(function(x){return x.text===p.note.trim()}))p.shuoming.push({text:p.note.trim(),copy:false});
         delete p.note;delete p.notePos;delete p.noteCopy;
         if(typeof p.explain!=="string")p.explain="";
-        if(!p.explain){delete p.explainPos;delete p.explainCopy}
+        if(!p.explain&&!p.explainOpen){delete p.explainPos;delete p.explainCopy}
       }
     });
   });
@@ -1575,10 +1577,10 @@ function floatingPayload(groups){
       }
       if(p.type==="free"||p.hideTitle){
         if(p.eyeClosed||!String(p.text||"").trim())return;
-        _fp.push({type:"free",text:p.text||"",eyeClosed:false,explain:p.explain||"",explainPos:p.explainPos||"",explainCopy:!!p.explainCopy});return;
+        _fp.push({type:"free",text:p.text||"",eyeClosed:false,explain:p.explain||"",explainOpen:!!p.explainOpen,explainPos:p.explainPos||"",explainCopy:!!p.explainCopy});return;
       }
       if(!String(p.text||"").trim())return;
-      _fp.push({title:p.title||"",text:p.text||"",explain:p.explain||"",explainPos:p.explainPos||"",explainCopy:!!p.explainCopy}); /* 0.1.23 悬浮窗双层按编辑框上下顺序 */
+      _fp.push({title:p.title||"",text:p.text||"",explain:p.explain||"",explainOpen:!!p.explainOpen,explainPos:p.explainPos||"",explainCopy:!!p.explainCopy}); /* 0.1.23 悬浮窗双层按编辑框上下顺序 */
     });
     return {id:g.id,name:g.name,phrases:_fp};
   })});
@@ -3232,8 +3234,9 @@ function visibleGroups(){
    p.notePos="bottom" 时解释在下；p.noteCopy 打开时说明层点一下复制说明，关时不复制。
    noteOpen===false（收起所有说明）时说明层不显示，内容恢复单层。 */
 function dualNoteHTML(gid,p){
-  if(!p.explain)return "";
-  return '<div class="dualLayer dualNote'+(p.explainCopy?" copyable":"")+'"'+(p.explainCopy?' data-act="copyNote" data-gid="'+gid+'" data-pid="'+p.id+'"':"")+' title="'+(p.explainCopy?"解释层：点复制解释，长按合并复制两层":"解释层：不复制，在 ⋮ 菜单可打开解释复制")+'"><span class="marquee"><span class="marqueeInner">'+esc(p.explain)+"</span></span></div>";
+  if(!p.explain&&!p.explainOpen)return "";
+  var canCopy=!!(p.explainCopy&&p.explain);
+  return '<div class="dualLayer dualNote'+(canCopy?" copyable":"")+'"'+(canCopy?' data-act="copyNote" data-gid="'+gid+'" data-pid="'+p.id+'"':"")+' title="'+(p.explain?(canCopy?"解释层：点复制解释，长按合并复制两层":"解释层：不复制，在 ⋮ 菜单可打开解释复制"):"解释待填写")+'"><span class="marquee"><span class="marqueeInner">'+esc(p.explain||"待填写")+"</span></span></div>";
 }
 function shuomingListHTML(gid,p,free,cls,hideMenu){
   var list=Array.isArray(p.shuoming)?p.shuoming:[];
@@ -3256,7 +3259,7 @@ function metaRowHTML(gid,p,free,remarks,hideDots,gc){
   var titled=shownAll.filter(function(r){return !r.hideTitle}); /* 有标题的二级备注单独一行，不参与同排（0.1.32） */
   var shown=shownAll.filter(function(r){return !!r.hideTitle});
   var remOpen=shown.length>0;
-  var titledHTML=titled.length?'<div class="metaRemarks full multi titledRemarks">'+titled.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots,free,"multi")}).join("")+"</div>":"";
+  var titledHTML=titled.length?'<div class="metaRemarks full multi titledRemarks">'+titled.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots||phOpen,free,"multi")}).join("")+"</div>":""; /* 0.1.33 照片与备注同时展开隐藏备注更多 */
   var ph=phOpen?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(photoSrc(src))+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"";
   var indentCls=free?"indentFree":"indent";
   function remHTML(cls,layout,hideBoth){return '<div class="metaRemarks '+cls+'">'+shown.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots||hideBoth,free,layout)}).join("")+"</div>"} /* 0.1.28 说明备注同时展开隐藏两者更多 */
@@ -3265,9 +3268,9 @@ function metaRowHTML(gid,p,free,remarks,hideDots,gc){
   if(noteIsOpen&&remOpen)
     return '<div class="metaSide">'+remHTML("side","single",true)+shuomingListHTML(gid,p,free,"noteSide",true)+"</div>"+titledHTML;
   if(phOpen&&noteIsOpen)
-    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteClamp2")+"</div>"+titledHTML;
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteClamp2",true)+"</div>"+titledHTML; /* 0.1.33 照片与说明同时展开隐藏说明更多 */
   if(phOpen&&remOpen)
-    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+remHTML(indentCls+" clamp2","clamp2")+"</div>"+titledHTML;
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+remHTML(indentCls+" clamp2","clamp2",true)+"</div>"+titledHTML; /* 0.1.33 照片与备注同时展开隐藏备注更多 */
   if(noteIsOpen)return shuomingListHTML(gid,p,free,"noteMulti")+titledHTML;
   if(remOpen)return remHTML("full multi","multi")+titledHTML;
   if(phOpen)return '<div class="metaRow onlyPhotoRow">'+ph+"</div>"+titledHTML;
@@ -4197,12 +4200,12 @@ function templateDesc(t){return String((t&&(t.desc||t.note||t.description))||"")
 /* 生成/保存模板短语时只留标题框+内容框：不生成分割线、备注、说明框、照片框 */
 function cleanTemplatePhrases(phrases,clearText){
   return (phrases||[]).filter(function(p){return isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle}) /* 自定义条目没有标题格，不进模板 */
-    .map(function(p){return {title:p.title||"",text:clearText?"":(p.text||"")}});
+    .map(function(p){var o={title:p.title||"",text:clearText?"":(p.text||""),explain:p.explain||""};if(p.explainOpen||p.explain){o.explainOpen=true;if(p.explainPos==="bottom")o.explainPos="bottom";if(p.explainCopy)o.explainCopy=true}return o});
 }
 function templateMatchesQuery(t,q){
   if(!q)return true;
   if(nameMatches(t.name||"",q)||nameMatches(templateDesc(t),q))return true;
-  return cleanTemplatePhrases(t.phrases,false).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)});
+  return cleanTemplatePhrases(t.phrases,false).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)||nameMatches(x.explain||"",q)});
 }
 function visibleTemplates(){
   var list=(S.templates||[]).filter(function(t){return templateMatchesQuery(t,query)});
@@ -4214,7 +4217,7 @@ function visibleTemplates(){
    每条标题不可留空、内容框可留空；用途单选必选：备注=主标题下生成备注，子项=展开主标题生成二级标题。 */
 function remarkTemplateMatchesQuery(t,q){
   if(!q)return true;
-  return (t.items||[]).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)});
+  return (t.items||[]).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)||nameMatches(x.explain||"",q)});
 }
 function visibleRemarkTemplates(){
   var list=(S.remarkTemplates||[]).filter(function(t){return remarkTemplateMatchesQuery(t,query)});
@@ -4227,9 +4230,47 @@ function addTemplateKindSheet(returnTo){
     {label:"通用模板",desc:"适合常用小项：选备注或子项，点一下加到主标题下面",fn:function(){remarkTemplateEditSheet(null,returnTo)}}
   ]);
 }
+
+/* 模板双层内容（0.1.33）：新建/编辑/填写模板每条可选单内容或双内容，解释可留空，空解释也保留双层选择 */
+function tplExplainOpen(item){return !!(item&&(item.explainOpen||item.explain))}
+function tplExplainHTML(item){
+  var open=tplExplainOpen(item),pos=item&&item.explainPos==="bottom"?"bottom":"",copy=!!(item&&item.explainCopy);
+  return '<div class="segRow"><button type="button" data-tplcontent="single"'+(open?"":' class="on"')+'>单内容</button><button type="button" data-tplcontent="double"'+(open?' class="on"':"")+'>双内容</button></div>'
+    +'<div class="tplExplainWrap"'+(open?"":' style="display:none"')+'><label class="lab">解释（可留空）</label>'
+    +'<div class="segRow"><button type="button" data-tplexplainpos=""'+(pos==="bottom"?"":' class="on"')+'>解释在上</button><button type="button" data-tplexplainpos="bottom"'+(pos==="bottom"?' class="on"':"")+'>解释在下</button></div>'
+    +'<div class="segRow"><button type="button" data-tplexplaincopy="0"'+(copy?"":' class="on"')+'>解释不复制</button><button type="button" data-tplexplaincopy="1"'+(copy?' class="on"':"")+'>解释可复制</button></div>'
+    +'<textarea class="eIn" maxlength="5000" placeholder="解释（可留空）">'+esc(item?item.explain||"":"")+'</textarea></div>';
+}
+function tplRowAttrs(item){
+  return ' data-explain-open="'+(tplExplainOpen(item)?"1":"0")+'" data-explain-pos="'+(item&&item.explainPos==="bottom"?"bottom":"")+'" data-explain-copy="'+(item&&item.explainCopy?"1":"0")+'"';
+}
+function bindTplExplainRows(rootId){
+  var root=$(rootId);if(!root||root._tplExplainBound)return;root._tplExplainBound=true;
+  root.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-tplcontent],[data-tplexplainpos],[data-tplexplaincopy]"):null;
+    if(!b)return;
+    var row=b.closest(".tplRow");if(!row)return;
+    if(b.hasAttribute("data-tplcontent"))row.dataset.explainOpen=b.dataset.tplcontent==="double"?"1":"0";
+    if(b.hasAttribute("data-tplexplainpos"))row.dataset.explainPos=b.dataset.tplexplainpos;
+    if(b.hasAttribute("data-tplexplaincopy"))row.dataset.explainCopy=b.dataset.tplexplaincopy;
+    var open=row.dataset.explainOpen==="1";
+    row.querySelectorAll("[data-tplcontent]").forEach(function(x){x.classList.toggle("on",(x.dataset.tplcontent==="double")===open)});
+    row.querySelectorAll("[data-tplexplainpos]").forEach(function(x){x.classList.toggle("on",x.dataset.tplexplainpos===(row.dataset.explainPos||""))});
+    row.querySelectorAll("[data-tplexplaincopy]").forEach(function(x){x.classList.toggle("on",x.dataset.tplexplaincopy===(row.dataset.explainCopy||"0"))});
+    var wrap=row.querySelector(".tplExplainWrap");if(wrap)wrap.style.display=open?"":"none";
+    if(open&&b.hasAttribute("data-tplcontent")){var ei=row.querySelector(".eIn");if(ei)ei.focus()}
+  });
+}
+function readTplExplain(row){
+  var open=row.dataset.explainOpen==="1";
+  var out={explain:open?row.querySelector(".eIn").value.trim():""};
+  if(open){out.explainOpen=true;if(row.dataset.explainPos==="bottom")out.explainPos="bottom";if(row.dataset.explainCopy==="1")out.explainCopy=true}
+  return out;
+}
+function tplPhraseFromRow(title,text,row){var o={title:title,text:text};var e=readTplExplain(row);o.explain=e.explain;if(e.explainOpen){o.explainOpen=true;if(e.explainPos)o.explainPos=e.explainPos;if(e.explainCopy)o.explainCopy=true}return o}
 function remarkTplRowHTML(item){
-  return '<div class="tplRow remarkTplRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题（必填）" value="'+esc(item?item.title||"":"")+'">'
-    +'<input type="text" class="cIn" maxlength="20000" placeholder="内容（可留空）" value="'+esc(item?item.text||"":"")+'"></div></div>';
+  return '<div class="tplRow remarkTplRow"'+tplRowAttrs(item)+'><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题（必填）" value="'+esc(item?item.title||"":"")+'">'
+    +'<input type="text" class="cIn" maxlength="20000" placeholder="内容（可留空）" value="'+esc(item?item.text||"":"")+'"></div>'+tplExplainHTML(item)+'</div>';
 }
 function remarkTemplateEditSheet(tid,returnTo){
   var t=tid?findRemarkTemplate(tid):null;
@@ -4243,6 +4284,7 @@ function remarkTemplateEditSheet(tid,returnTo){
     +'<div class="hint">在主标题点「模板」选它，就会按上面选的位置添加。内容留空会显示「待填写」，之后可再填。删一行：先点进那一行，再点「删除当前行」。</div>'
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="remarkTplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="remarkTplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="remarkTplCancel">取消</button><button class="btn pri" id="remarkTplSave">保存</button></div>');
+  bindTplExplainRows("remarkTplRows");
   var lastFocusRow=null;
   $("remarkTplRows").onfocusin=function(e){
     var row=e.target&&e.target.closest?e.target.closest(".remarkTplRow"):null;
@@ -4275,7 +4317,7 @@ function remarkTemplateEditSheet(tid,returnTo){
     for(var i=0;i<rowEls.length;i++){
       var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
       if(!ti.value.trim()){showToast("第 "+(i+1)+" 条标题必填",true);ti.focus();return false}
-      items.push({title:ti.value.trim(),text:ci.value.replace(/\s*\n\s*/g," ")});
+      items.push(tplPhraseFromRow(ti.value.trim(),ci.value.replace(/\s*\n\s*/g," "),rowEls[i]));
     }
     if(t){t.kind=kind;t.items=items}
     else S.remarkTemplates.push({id:uid(),kind:kind,items:items});
@@ -4320,7 +4362,7 @@ function applyRemarkTemplateDirect(gid,tid){
   if(generalTemplateKind(t)==="item"){
     if(!Array.isArray(g.phrases))g.phrases=[];
     items.forEach(function(x){
-      g.phrases.push({id:uid(),title:String(x.title||"").trim(),text:String(x.text||""),pin:false,explain:"",shuoming:[],photos:[]});
+      g.phrases.push({id:uid(),title:String(x.title||"").trim(),text:String(x.text||""),pin:false,explain:x.explain||"",explainOpen:!!x.explainOpen,explainPos:x.explainPos||undefined,explainCopy:!!x.explainCopy||undefined,shuoming:[],photos:[]});
     });
     g.exactOrder=true; /* 新子项按模板顺序排在已有二级标题后面 */
     expanded[gid]=true;resetGroupCollapse(gid); /* 展开主标题露出新生成的二级标题 */
@@ -4439,9 +4481,8 @@ function templateManageSheet(){
 }
 function tplRowHTML(p){
   if(p&&(p.type==="divider"||p.type==="remark"))return ""; /* 编辑模板去除分割线/备注：旧模板的这类行不显示，保存后去掉 */
-  /* 每条只有标题框（左）+内容框（右）：没有说明框、照片框 */
-  return '<div class="tplRow"><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(p?p.title||"":"")+'">'
-    +'<textarea class="cIn" maxlength="20000" placeholder="要复制的内容（可留空）">'+esc(p?p.text||"":"")+'</textarea></div></div>';
+  return '<div class="tplRow"'+tplRowAttrs(p)+'><div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(p?p.title||"":"")+'">'
+    +'<textarea class="cIn" maxlength="20000" placeholder="要复制的内容（可留空）">'+esc(p?p.text||"":"")+'</textarea></div>'+tplExplainHTML(p)+'</div>';
 }
 function templateEditSheet(tid,returnTo){
   var t=tid?findTemplate(tid):null;
@@ -4454,6 +4495,7 @@ function templateEditSheet(tid,returnTo){
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模板</button></div>');
   /* 记住光标最后所在位置：主标题 / 某条短语行（点删除按钮后光标会离开输入框，靠这个判断删哪行） */
+  bindTplExplainRows("tplRows");
   var lastFocusMain=true,lastFocusRow=null;
   $("tplName").onfocus=function(){lastFocusMain=true;lastFocusRow=null};
   $("tplRows").onfocusin=function(e){
@@ -4485,7 +4527,7 @@ function templateEditSheet(tid,returnTo){
     var phrases=[];
     $("sheet").querySelectorAll("#tplRows > .tplRow").forEach(function(r){
       var ti=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;
-      if(ti||c.trim())phrases.push({title:ti,text:c}); /* 只存标题+内容，不生成说明/照片/分割线 */
+      var _e=readTplExplain(r);if(ti||c.trim()||_e.explainOpen)phrases.push(tplPhraseFromRow(ti,c,r));
     });
     if(t){t.name=name;t.desc=desc;t.note=desc;t.phrases=phrases}
     else S.templates.push({id:uid(),name:name,desc:desc,note:desc,phrases:phrases});
@@ -4536,6 +4578,7 @@ function useTemplateSheet(tid,returnTo){
     +'<div class="triRow"><button class="btn sec" id="tplAddNew">另存新模板</button><button class="btn pri" id="tplAddOverwrite">覆盖当前模板</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="tplAddBack">取消，继续填写</button></div></div>'
     +'<div class="btnRow" id="tplMainBtns"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">保存为新标题</button></div>');
+  bindTplExplainRows("tplRows");
   var lastFocusMain=true,lastFocusRow=null;
   $("tplGName").onfocus=function(){lastFocusMain=true;lastFocusRow=null};
   $("tplRows").onfocusin=function(e){
@@ -4582,7 +4625,7 @@ function useTemplateSheet(tid,returnTo){
       var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
       if(!ti.value.trim()){showToast("第 "+(i+1)+" 条标题必填",true);ti.focus();return null}
       if(!allowEmptyContent&&!ci.value.trim()){showToast("第 "+(i+1)+" 条内容必填",true);ci.focus();return null}
-      phrases.push({title:ti.value.trim(),text:ci.value});
+      phrases.push(tplPhraseFromRow(ti.value.trim(),ci.value,rowEls[i]));
     }
     return {name:name,phrases:phrases};
   }
@@ -4615,7 +4658,7 @@ function useTemplateSheet(tid,returnTo){
     if(catId&&!findCategory(catId))catId="";
     var name=d.name,base=name,n=2;
     while(S.groups.some(function(g){return g.name===name}))name=base+(n++);
-    var phrases=d.phrases.map(function(x){return {id:uid(),title:x.title,text:x.text,pin:false,explain:"",shuoming:[],photos:[]}});
+    var phrases=d.phrases.map(function(x){return {id:uid(),title:x.title,text:x.text,pin:false,explain:x.explain||"",explainOpen:!!x.explainOpen,explainPos:x.explainPos||undefined,explainCopy:!!x.explainCopy||undefined,shuoming:[],photos:[]}});
     var g={id:uid(),name:name,desc:templateDesc(t),pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
     if(catId)g.catId=catId;
     S.groups.push(g);expanded[g.id]=true;
@@ -7296,10 +7339,10 @@ var MANUAL=[
   ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
-  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排。"],
+  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
-  ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。标题卡「模板」按钮点选通用模板，长按进模板页。"],
+  ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
   ["编辑多选","菜单→编辑，勾选后批量隐私开关/置顶/分类/复制/删除/查看/悬浮。"],
   ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关、更多按钮，可只对当前分类生效。"],
   ["悬浮窗","展开后点「悬浮窗」订到桌面。点内容复制，双层按解释上下。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]

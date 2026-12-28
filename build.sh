@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.1.32 构建脚本：照片 IndexedDB 大容量存储、有标题二级备注单独一行，不左右滑屏。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.1.33 构建脚本：照片与说明/备注同展开藏更多、模板可选双层内容，不左右滑屏。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 202 大于 0.1.31 的 201，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.32.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 203 大于 0.1.32 的 202，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.33.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.1.32.apk}"
+OUT="${1:-快捷短语_0.1.33.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"

@@ -549,14 +549,15 @@ public class FloatingService extends Service {
         String explain = p.optString("explain", p.optString("note", ""));
         boolean bottom = "bottom".equals(p.optString("explainPos", ""));
         boolean explainCopy = p.optBoolean("explainCopy", false);
+        boolean explainOpen = p.optBoolean("explainOpen", false);
         String merged = explain.isEmpty() ? copyText
                 : (bottom ? copyText + " " + explain : explain + " " + copyText);
         TextView body = text(copyText.isEmpty() ? "待填写" : copyText, 15,
                 copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"), false);
         body.setSingleLine(true);
         body.setEllipsize(TextUtils.TruncateAt.END);
-        TextView exp = explain.isEmpty() ? null
-                : text(explain, 12, Color.parseColor("#8A97AD"), false);
+        TextView exp = explain.isEmpty() && !explainOpen ? null
+                : text(explain.isEmpty() ? "待填写" : explain, 12, Color.parseColor("#8A97AD"), false);
         if (exp != null) { exp.setSingleLine(true); exp.setEllipsize(TextUtils.TruncateAt.END); }
         if (exp != null && !bottom) parent.addView(exp);
         parent.addView(body);
