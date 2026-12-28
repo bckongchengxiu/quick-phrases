@@ -300,6 +300,24 @@ main{padding:14px 12px 6px}
 .remarkRow.secIndent{margin-left:100px} /* 0.1.26 说明备注合并排：备注长度和说明一样 */
 .remarkRow.secIndent.freeIndent{margin-left:34px}
 .remarkRow.secIndent .remarkText{white-space:nowrap;overflow:hidden}
+/* 0.1.27 照片/说明/备注展开组合排版 */
+.metaRow .shuomingList{margin-bottom:0}
+.shuomingList.noteMulti .shuomingText{white-space:pre-wrap;overflow:visible;text-overflow:clip;word-break:break-word}
+.shuomingList.noteClamp2 .shuomingText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;word-break:break-word}
+.metaRemarks{display:flex;flex-direction:column;gap:4px;margin-top:4px;min-width:0}
+.metaRemarks .remarkRow{margin-bottom:0}
+.metaRemarks .remarkRow.secIndent{margin-left:0}
+.metaRemarks.indent{margin-left:100px}
+.metaRemarks.indentFree{margin-left:34px}
+.metaRemarks.full{margin-left:0}
+.metaRemarks.multi .remarkText .marquee,.metaRemarks.multi .remarkText .marqueeInner{white-space:pre-wrap;word-break:break-word}
+.metaRemarks.clamp2 .remarkText .marqueeInner{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;word-break:break-word}
+.metaSide{display:flex;gap:6px;width:100%;min-width:0;margin-top:6px}
+.metaSide>.metaRemarks,.metaSide>.shuomingList{flex:1 1 0;min-width:0;margin:0;overflow-x:auto;overflow-y:hidden}
+.metaSide .shuomingItem{width:max-content;min-width:100%;justify-content:flex-end;text-align:right}
+.metaSide .shuomingText{flex:none;white-space:nowrap}
+.metaSide .remarkRow{width:max-content;min-width:100%}
+.metaSide .remarkText .marquee,.metaSide .remarkText .marqueeInner{white-space:nowrap}
 .shuomingItem.copyable{color:var(--ink)}
 .shuomingText.copyable{cursor:pointer}
 .shuomingMenuBtn{flex:none;border:0;background:transparent;color:inherit;font-size:16px;line-height:1;min-height:0;padding:2px 4px;cursor:pointer}
@@ -704,9 +722,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.26"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=196; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.27"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=197; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "照片、说明、备注展开组合排版：只有照片和说明时说明位置不变，照片收起说明多行显示、照片展开说明最多两行；只有照片和备注时，照片收起备注一排长条占满标题和内容长度可多行，照片展开备注移到原来说明的位置最多两行；只有说明和备注都展开时，备注在原照片位置、说明右对齐，同排各自占一半长度，显示不全左右滚动；三者都有时，只备注展开整行多行，只说明展开位置不变，三者都展开备注在说明下面同长单行。说明和备注中间不再空一行。",
   "说明和备注前面的复制开关眼睛去掉。长按左边标题框的「说明」或「备注」标记，切换这条的说明/备注能不能复制：能复制时标记变黑色，不能复制时说明标记蓝色、备注标记橙色；说明和备注文字颜色和标题框文字对应。点一下标记仍展开/收起，菜单里「启用复制/关闭复制」同步。说明备注合并排：备注排在说明下面，长度和说明一样，说明和备注都是单行；左边照片、说明、备注标记两行能显示开；编辑时说明、备注各是各的。",
   "输入框单行起步：「需要复制的内容」「这条的解释」等输入框默认只有一行高，按回车换行自动变两行、多行继续长高，删掉换行自动收回；其他多行输入框同样。",
   "添加标题短语时每组可直接选「单内容」或「双内容」：单内容就是一层内容；双内容是双层内容，解释和内容上下两层，可选解释在上/在下、解释不复制/解释可复制，每组单独选、多组一次保存。按钮改名更短：「不保留标题框」改「备注框」，「复制开关打开」改「复制开」，「复制开关关闭」改「复制关」，添加、编辑、备注各处统一，按钮文字不再溢出裁切。界面说明文字大幅精简，说明书也精简，只留操作要点。",
@@ -734,6 +753,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.27","照片、说明、备注展开组合排版：只有照片和说明时说明位置不变，照片收起说明多行显示、照片展开说明最多两行；只有照片和备注时，照片收起备注一排长条占满标题和内容长度可多行，照片展开备注移到原来说明的位置最多两行；只有说明和备注都展开时，备注在原照片位置、说明右对齐，同排各自占一半长度，显示不全左右滚动；三者都有时，只备注展开整行多行，只说明展开位置不变，三者都展开备注在说明下面同长单行。说明和备注中间不再空一行。"],
   ["0.1.26","说明和备注前面的复制开关眼睛去掉。长按左边标题框的「说明」或「备注」标记，切换这条的说明/备注能不能复制：能复制时标记变黑色，不能复制时说明标记蓝色、备注标记橙色；说明和备注文字颜色和标题框文字对应。点一下标记仍展开/收起，菜单里「启用复制/关闭复制」同步。说明备注合并排：备注排在说明下面，长度和说明一样，说明和备注都是单行；左边照片、说明、备注标记两行能显示开；编辑时说明、备注各是各的。"],
   ["0.1.25","输入框单行起步：「需要复制的内容」「这条的解释」等输入框默认只有一行高，按回车换行自动变两行、多行继续长高，删掉换行自动收回；其他多行输入框同样。"],
   ["0.1.24","添加标题短语时每组可直接选「单内容」或「双内容」：单内容就是一层内容；双内容是双层内容，解释和内容上下两层，可选解释在上/在下、解释不复制/解释可复制，每组单独选、多组一次保存。按钮改名更短：「不保留标题框」改「备注框」，「复制开关打开」改「复制开」，「复制开关关闭」改「复制关」，添加、编辑、备注各处统一，按钮文字不再溢出裁切。界面说明文字大幅精简，说明书也精简，只留操作要点。"],
@@ -3098,23 +3118,40 @@ function dualNoteHTML(gid,p){
   if(!p.explain)return "";
   return '<div class="dualLayer dualNote'+(p.explainCopy?" copyable":"")+'"'+(p.explainCopy?' data-act="copyNote" data-gid="'+gid+'" data-pid="'+p.id+'"':"")+' title="'+(p.explainCopy?"解释层：点复制解释，长按合并复制两层":"解释层：不复制，在 ⋮ 菜单可打开解释复制")+'"><span class="marquee"><span class="marqueeInner">'+esc(p.explain)+"</span></span></div>";
 }
-function shuomingListHTML(gid,p,free){
+function shuomingListHTML(gid,p,free,cls){
   var list=Array.isArray(p.shuoming)?p.shuoming:[];
   if(!list.length||noteOpen[p.id]===false)return "";
-  return '<div class="shuomingList'+(free?" freeShuoming":"")+'">'+list.map(function(x,i){
+  return '<div class="shuomingList'+(free?" freeShuoming":"")+(cls?" "+cls:"")+'">'+list.map(function(x,i){
     var _txt=(x&&x.text!=null)?x.text:x,_cp=!!(x&&x.copy);
     return '<div class="shuomingItem'+(_cp?" copyable":"")+'"'+(!_cp&&groupColors().phraseTitleBg?' style="color:'+groupColors().phraseTitleBg+'"':"")+'>'
       +'<span class="shuomingText'+(_cp?" copyable":"")+'"'+(_cp?' data-act="copyShuoming" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'" title="点复制这条说明"':"")+'>'+esc(_txt)+'</span>'
       +'<button class="shuomingMenuBtn" data-act="shuomingMenu" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'" aria-label="这条说明的更多按钮" title="这条说明：编辑/删除/上移/下移">⋮</button></div>';
   }).join("")+"</div>";
 }
-function metaRowHTML(gid,p,free){
-  var sm=shuomingListHTML(gid,p,free);
-  var ph=(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"";
-  if(!sm&&!ph)return "";
-  if(sm&&ph)return '<div class="metaRow'+(free?" freeMeta":"")+'" style="min-height:'+(free?28:48)+'px">'+ph+sm+"</div>";
-  if(ph)return '<div class="metaRow onlyPhotoRow">'+ph+"</div>";
-  return sm;
+function metaRowHTML(gid,p,free,remarks,hideDots,gc){
+  /* 0.1.27 照片/说明/备注按展开组合排版：
+     三者都展开=合并排（备注在说明下同长单行）；说明+备注展开=同排各占一半、说明右对齐、显示不全左右滚动；
+     照片+说明展开=说明位置不变最多两行，照片收起说明多行；照片+备注展开=备注到说明位置最多两行，照片收起备注整行多行；
+     只备注展开=整行多行；只说明展开=位置不变多行。说明与备注紧挨无空行。 */
+  var phOpen=phrasePhotos(p).length&&photoOpen[p.id]===true;
+  var noteIsOpen=(p.shuoming||[]).length&&noteOpen[p.id]!==false;
+  var shown=(remarks||[]).filter(function(r){return remarkClosed[r.id]!==true});
+  var remOpen=shown.length>0;
+  var ph=phOpen?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"";
+  var indentCls=free?"indentFree":"indent";
+  function remHTML(cls,layout){return '<div class="metaRemarks '+cls+'">'+shown.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots,free,layout)}).join("")+"</div>"}
+  if(phOpen&&noteIsOpen&&remOpen)
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free)+remHTML(indentCls,"single")+"</div>";
+  if(noteIsOpen&&remOpen)
+    return '<div class="metaSide">'+remHTML("side","single")+shuomingListHTML(gid,p,free,"noteSide")+"</div>";
+  if(phOpen&&noteIsOpen)
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteClamp2")+"</div>";
+  if(phOpen&&remOpen)
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+remHTML(indentCls+" clamp2","clamp2")+"</div>";
+  if(noteIsOpen)return shuomingListHTML(gid,p,free,"noteMulti");
+  if(remOpen)return remHTML("full multi","multi");
+  if(phOpen)return '<div class="metaRow onlyPhotoRow">'+ph+"</div>";
+  return "";
 }
 function shuomingItemMenu(gid,pid,idx){
   var g=findGroup(gid),p=g?g.phrases.filter(function(x){return x.id===pid})[0]:null;
@@ -3152,7 +3189,7 @@ function dualWrapHTML(gid,p,contentLayer){
   if(!note)return contentLayer;
   return p.explainPos==="bottom"?contentLayer+note:note+contentLayer;
 }
-function remarkRowHTML(gid,r,scope,gc,hideMenu,indentFree){
+function remarkRowHTML(gid,r,scope,gc,hideMenu,indentFree,layout){
   var copied=!!(gc&&gc.copyChange&&copiedPhrases[r.id]&&r.text);
   var remColor=gc?(scope==="group"?gc.remark1:gc.remark2):""; /* 一级/二级备注颜色（0.0.101）：文字+虚线框+中间分隔线一起变，不是背景色 */
   var dispText=scope==="group"?String(r.text||"").replace(/\s*\n\s*/g," "):r.text; /* 一级备注单行：旧多行内容显示压成一行 */
@@ -3161,7 +3198,7 @@ function remarkRowHTML(gid,r,scope,gc,hideMenu,indentFree){
   var canCopy=remarkCopyable(r);
   return '<div class="phrase remarkRow'+(scope==="group"?" groupRemarkRow":" secIndent"+(indentFree?" freeIndent":""))+'" data-pid="'+r.id+'" data-gid="'+gid+'">'
     +(noTitle?"":'<div class="remarkTitle'+(r.title?"":" empty")+'"'+(remColor?' style="color:'+remColor+';border-color:'+remColor+'"':"")+' title="备注标题（留空保存时自动填「备注」）；长按右边 3 个点拖动换位置"><span class="marquee"><span class="marqueeInner">'+esc(r.title||"备注")+'</span></span></div>')
-    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+(remColor?';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor):"")+'"':(remColor&&!canCopy?' style="color:'+remColor+';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor)+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；":"不能复制，长按左边「备注」标记或点 3 个点「启用复制」")+'">'+'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+((scope==="group"?dispText:String(r.text||"").replace(/\s*\n\s*/g," ")).trim()?esc(scope==="group"?dispText:String(r.text||"").replace(/\s*\n\s*/g," ")):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>'+'</div>'
+    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+(remColor?';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor):"")+'"':(remColor&&!canCopy?' style="color:'+remColor+';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor)+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；":"不能复制，长按左边「备注」标记或点 3 个点「启用复制」")+'">'+'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+((scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))).trim()?esc(scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>'+'</div>'
     +((inert||hideMenu)?"":'<button class="menuBtn" data-act="rmenu" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'" aria-label="备注菜单">⋮</button>')
     +'</div>';
 }
@@ -3385,6 +3422,7 @@ function renderGroups(){
              点右边复制备注内容，收起时整行不显示，长按上面那条短语的内容框可显示/隐藏 */
           if(remarkClosed[p.id]===true)return;
           var _par=null;for(var _pi=pIdx-1;_pi>=0;_pi--){if(g.phrases[_pi].type!=="remark"){_par=g.phrases[_pi];break}}
+          if(_par&&_par.type!=="divider")return; /* 0.1.27 备注已在上面条目的照片/说明组合区渲染，不重复、不留空行 */
           h+=remarkRowHTML(g.id,p,"secondary",gc,_hideSecondaryDots,!!(_par&&(_par.type==="free"||_par.hideTitle)));
           return;
         }
@@ -3405,7 +3443,7 @@ function renderGroups(){
             +'<div class="freeText'+(p.eyeClosed?" eyeClosed remarkLike":"")+(_dual2?" dual":"")+'"'+(_fcopied?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+(_dual2?"":' data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"复制开关闭上：点内容不能复制":"点内容复制")+'"')+">"+dualWrapHTML(g.id,p,_freeLayer)+"</div>"
             +(_tags2?'<span class="noteTags">'+_tags2+"</span>":"")
             +(_hideSecondaryDots?"":'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button>')+'</div>'
-            +metaRowHTML(g.id,p,true)+"</div>";
+            +metaRowHTML(g.id,p,true,_rb2,_hideSecondaryDots,gc)+"</div>";
           return;
         }
         /* 0.0.123：标题框第二行三项同排全称小标记——说明/备注/照片，不显示数量，有才显示；
@@ -3422,7 +3460,7 @@ function renderGroups(){
           +'<div class="ptitle'+(p.title?"":" empty")+'"'+(_ptStyle?' style="'+_ptStyle+'"':"")+' data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+esc(p.title||"无短语标题")+(p.pin?" 📌":"")+"</span></span>"+(_tags?'<span class="noteTags">'+_tags+"</span>":"")+"</div>"
           +(function(){var _dual=!!dualNoteHTML(g.id,p);var _layer='<span class="marquee"><span class="marqueeInner">'+((gc.copyChange&&copiedPhrases[p.id]&&p.text)?"✓ ":"")+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span>";if(_dual)_layer='<div class="dualLayer dualContent" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'" title="点内容复制">'+_layer+"</div>";return '<div class="ptext'+(_dual?" dual":"")+'"'+((gc.copyChange&&copiedPhrases[p.id])?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+(_dual?"":' data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"')+">"+dualWrapHTML(g.id,p,_layer)+"</div>"})()
           +(_hideSecondaryDots?"":'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button>')+'</div>'
-          +metaRowHTML(g.id,p,false)+"</div>";
+          +metaRowHTML(g.id,p,false,_rb,_hideSecondaryDots,gc)+"</div>";
       });
       var _ia=(inlineAdd&&inlineAdd.gid===g.id)?inlineAdd.kind:"";
       h+='<div class="addRow"><button class="addPhraseBtn'+(_ia==="phrase"?" on":"")+'" data-act="addPhrase" data-gid="'+g.id+'">＋标题短语</button>'
@@ -7138,7 +7176,7 @@ var MANUAL=[
   ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。复制开关开能复制、关不能复制。长按备注更多按钮拖动排序。"],
-  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，每条有更多按钮。左边小字顺序：照片、说明、备注，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。说明备注合并排：备注在说明下面、长度一样、都是单行。照片一排横排左右滑，点看大图。"],
+  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，每条有更多按钮。左边小字顺序：照片、说明、备注，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明右对齐、显示不全左右滚动；三者都展开备注在说明下面同长单行。照片一排横排左右滑，点看大图。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
   ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。标题卡「模板」按钮点选通用模板，长按进模板页。"],
