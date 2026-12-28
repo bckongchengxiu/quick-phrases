@@ -382,7 +382,7 @@ main{padding:14px 12px 6px}
 .optMark{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1}
 .optMark.radio{border-radius:50%}
 .optGrid button.on .optMark{border-color:#fff}
-.optGrid button.on .optMark.radio{background:radial-gradient(circle,#fff 0 5px,transparent 6px)}
+.optGrid button.on .optMark.radio,.segRow button.on .optMark.radio{background:radial-gradient(circle,#fff 0 5px,transparent 6px);border-color:#fff}
 .optMark.check{border-radius:5px}
 .optGrid button.on .optMark.check::after{content:"✓";color:#fff;font-weight:800}
 .optGrid button:disabled{opacity:.45} /* 0.1.41 复制开/关在备注框或不保留标题框时启用；保留标题框的单/双内容置灰 */
@@ -3735,6 +3735,7 @@ function addGroupSheet(insertAt,insertLabel){
    备注框与保留标题框不再互斥：备注框+保留=有标题备注框（左标题右内容、标题必填），
    备注框+不保留=没有标题备注框（一整行）；复制开/关在备注框或不保留标题框时启用。 */
 function optGridHTML(mode,keep,eyeClosed){
+  if(keep&&mode!=="remark")eyeClosed=false; /* 保留标题框的单/双内容内容必能复制，不显示残留的复制关 */
   function rb(v,label){return '<button type="button" data-optmode="'+v+'"'+(mode===v?' class="on"':"")+'><span class="optMark radio"></span>'+label+'</button>'}
   function cb(v,label,on){return '<button type="button" data-optcheck="'+v+'"'+(on?' class="on"':"")+'><span class="optMark check"></span>'+label+'</button>'}
   function cp(v,label,on){return '<button type="button" data-optcheck="'+v+'"'+(on?' class="on"':"")+(keep&&mode!=="remark"?" disabled":"")+'><span class="optMark radio"></span>'+label+'</button>'}
@@ -3745,6 +3746,7 @@ function optGridHTML(mode,keep,eyeClosed){
     +'</div>';
 }
 function optGridSync(root,mode,keep,eyeClosed){
+  if(keep&&mode!=="remark")eyeClosed=false;
   root.querySelectorAll("[data-optmode]").forEach(function(b){b.classList.toggle("on",b.dataset.optmode===mode)});
   root.querySelectorAll("[data-optcheck]").forEach(function(b){
     b.classList.toggle("on",b.dataset.optcheck==="keep"?keep:(b.dataset.optcheck==="copyOpen"?!eyeClosed:eyeClosed));
@@ -4041,7 +4043,7 @@ function remarkSheet(gid,pid,after,insertAt,titleLabel,scope,inline){
   openAddForm("<h2>"+(p?"编辑备注":(titleLabel||"添加备注"))+" · "+esc(g.name)+"</h2>"
     +'<label class="lab">备注标题</label>'
     +'<div class="segRow"><button type="button" id="rmKeep"'+(keepTitle?' class="on"':"")+'>保留标题</button><button type="button" id="rmNoKeep"'+(keepTitle?"":' class="on"')+'>不保留标题</button></div>'
-    +'<div class="segRow" id="rmEyeRow"><button type="button" id="rmEyeOpen">复制开</button><button type="button" id="rmEyeClosed">复制关</button></div>'
+    +'<div class="segRow" id="rmEyeRow"><button type="button" id="rmEyeOpen"><span class="optMark radio"></span> 复制开</button><button type="button" id="rmEyeClosed"><span class="optMark radio"></span> 复制关</button></div>'
     +'<div id="rmTitleWrap"'+(keepTitle?"":' style="display:none"')+'><label class="lab">备注标题（左边，可留空）</label>'
     +'<input type="text" id="rmTitle" maxlength="100" placeholder="备注标题可留空，留空保存时自动填「备注」" value="'+esc(p?p.title||"":"")+'"></div>'
         +(scope==="group"?'<label class="lab">备注内容</label>'
