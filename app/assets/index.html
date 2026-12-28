@@ -314,10 +314,23 @@ main{padding:14px 12px 6px}
 .metaRemarks.clamp2 .remarkText .marqueeInner{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;word-break:break-word}
 .metaSide{display:flex;gap:6px;width:100%;min-width:0;margin-top:6px}
 .metaSide>.metaRemarks,.metaSide>.shuomingList{flex:1 1 0;min-width:0;margin:0;overflow-x:auto;overflow-y:hidden}
-.metaSide .shuomingItem{width:max-content;min-width:100%;justify-content:flex-end;text-align:right}
-.metaSide .shuomingText{flex:none;white-space:nowrap}
+.metaSide .shuomingItem{width:max-content;min-width:100%}
+.metaSide .shuomingText{white-space:nowrap}
 .metaSide .remarkRow{width:max-content;min-width:100%}
 .metaSide .remarkText .marquee,.metaSide .remarkText .marqueeInner{white-space:nowrap}
+/* 0.1.29 说明单独展开上下间隙缩小紧贴合上；备注说明一起展开说明居中；三者都展开照片与说明+备注总高等高 */
+.shuomingList.noteMulti{margin-top:1px;gap:0}
+.shuomingList.noteMulti .shuomingItem{min-height:0;padding:1px 9px}
+.shuomingList.noteMulti .shuomingMenuBtn{min-height:0;padding:1px 2px}
+.metaSide .shuomingItem{justify-content:center;text-align:center}
+.metaSide .shuomingText{flex:1;text-align:center}
+.shuomingList.noteCenter .shuomingItem{justify-content:center;text-align:center}
+.shuomingList.noteCenter .shuomingText{text-align:center}
+.metaRow.allOpen .pphoto{top:0;bottom:0}
+.metaRow.allOpen .pphoto .photoGrid{height:100%}
+.metaRow.allOpen .pphoto .photoGrid .thumb{height:100%;aspect-ratio:1/1;width:auto;max-width:92px}
+.metaRow.allOpen .pphoto .photoGrid img{width:100%;height:100%}
+.metaRow.allOpen.freeMeta .pphoto .photoGrid .thumb{max-width:28px}
 .shuomingItem.copyable{color:var(--ink)}
 .shuomingText.copyable{cursor:pointer}
 .shuomingMenuBtn{flex:none;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;min-width:34px;width:34px;min-height:38px;padding:4px 2px;margin-left:4px;margin-right:-4px;cursor:pointer} /* 0.1.28 与备注更多按钮同占位 */
@@ -722,9 +735,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.28"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=198; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.29"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=199; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "说明单独展开时上下间隙缩小、紧贴合上。备注和说明一起展开时，说明居中显示。照片、备注、说明都展开时，照片高度按说明加备注的总高度放大，与说明、备注两行等高对齐。",
   "说明取消背景框改无边框，文字大小和占位与备注一样同宽高。说明和备注同时展开时，隐藏说明和备注的更多按钮。左边标题小字照片、说明、备注调整间隙变成一排显示。",
   "照片、说明、备注展开组合排版：只有照片和说明时说明位置不变，照片收起说明多行显示、照片展开说明最多两行；只有照片和备注时，照片收起备注一排长条占满标题和内容长度可多行，照片展开备注移到原来说明的位置最多两行；只有说明和备注都展开时，备注在原照片位置、说明右对齐，同排各自占一半长度，显示不全左右滚动；三者都有时，只备注展开整行多行，只说明展开位置不变，三者都展开备注在说明下面同长单行。说明和备注中间不再空一行。",
   "说明和备注前面的复制开关眼睛去掉。长按左边标题框的「说明」或「备注」标记，切换这条的说明/备注能不能复制：能复制时标记变黑色，不能复制时说明标记蓝色、备注标记橙色；说明和备注文字颜色和标题框文字对应。点一下标记仍展开/收起，菜单里「启用复制/关闭复制」同步。说明备注合并排：备注排在说明下面，长度和说明一样，说明和备注都是单行；左边照片、说明、备注标记两行能显示开；编辑时说明、备注各是各的。",
@@ -754,6 +768,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.29","说明单独展开时上下间隙缩小、紧贴合上。备注和说明一起展开时，说明居中显示。照片、备注、说明都展开时，照片高度按说明加备注的总高度放大，与说明、备注两行等高对齐。"],
   ["0.1.28","说明取消背景框改无边框，文字大小和占位与备注一样同宽高。说明和备注同时展开时，隐藏说明和备注的更多按钮。左边标题小字照片、说明、备注调整间隙变成一排显示。"],
   ["0.1.27","照片、说明、备注展开组合排版：只有照片和说明时说明位置不变，照片收起说明多行显示、照片展开说明最多两行；只有照片和备注时，照片收起备注一排长条占满标题和内容长度可多行，照片展开备注移到原来说明的位置最多两行；只有说明和备注都展开时，备注在原照片位置、说明右对齐，同排各自占一半长度，显示不全左右滚动；三者都有时，只备注展开整行多行，只说明展开位置不变，三者都展开备注在说明下面同长单行。说明和备注中间不再空一行。"],
   ["0.1.26","说明和备注前面的复制开关眼睛去掉。长按左边标题框的「说明」或「备注」标记，切换这条的说明/备注能不能复制：能复制时标记变黑色，不能复制时说明标记蓝色、备注标记橙色；说明和备注文字颜色和标题框文字对应。点一下标记仍展开/收起，菜单里「启用复制/关闭复制」同步。说明备注合并排：备注排在说明下面，长度和说明一样，说明和备注都是单行；左边照片、说明、备注标记两行能显示开；编辑时说明、备注各是各的。"],
@@ -3143,7 +3158,7 @@ function metaRowHTML(gid,p,free,remarks,hideDots,gc){
   var indentCls=free?"indentFree":"indent";
   function remHTML(cls,layout,hideBoth){return '<div class="metaRemarks '+cls+'">'+shown.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots||hideBoth,free,layout)}).join("")+"</div>"} /* 0.1.28 说明备注同时展开隐藏两者更多 */
   if(phOpen&&noteIsOpen&&remOpen)
-    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,null,true)+remHTML(indentCls,"single",true)+"</div>";
+    return '<div class="metaRow allOpen'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteCenter",true)+remHTML(indentCls,"single",true)+"</div>";
   if(noteIsOpen&&remOpen)
     return '<div class="metaSide">'+remHTML("side","single",true)+shuomingListHTML(gid,p,free,"noteSide",true)+"</div>";
   if(phOpen&&noteIsOpen)
@@ -7178,7 +7193,7 @@ var MANUAL=[
   ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。复制开关开能复制、关不能复制。长按备注更多按钮拖动排序。"],
-  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明右对齐、显示不全左右滚动；三者都展开备注在说明下面同长单行。照片一排横排左右滑，点看大图。"],
+  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
   ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。标题卡「模板」按钮点选通用模板，长按进模板页。"],
