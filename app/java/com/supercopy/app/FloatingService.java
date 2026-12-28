@@ -553,12 +553,16 @@ public class FloatingService extends Service {
         String merged = explain.isEmpty() ? copyText
                 : (bottom ? copyText + " " + explain : explain + " " + copyText);
         TextView body = text(copyText.isEmpty() ? "待填写" : copyText, 15,
-                copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"), false);
+                copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#0F766E"), !copyText.isEmpty());
+        if (!copyText.isEmpty()) { body.setBackground(rounded(Color.parseColor("#CCFBF1"), 8)); body.setPadding(dp(6), dp(2), dp(6), dp(2)); }
         body.setSingleLine(true);
         body.setEllipsize(TextUtils.TruncateAt.END);
         TextView exp = explain.isEmpty() && !explainOpen ? null
-                : text(explain.isEmpty() ? "待填写" : explain, 12, Color.parseColor("#8A97AD"), false);
-        if (exp != null) { exp.setSingleLine(true); exp.setEllipsize(TextUtils.TruncateAt.END); }
+                : text(explain.isEmpty() ? "待填写" : explain, 12,
+                        explainCopy && !explain.isEmpty() ? Color.parseColor("#0F766E") : Color.parseColor("#8A97AD"),
+                        explainCopy && !explain.isEmpty());
+        if (exp != null) { exp.setSingleLine(true); exp.setEllipsize(TextUtils.TruncateAt.END);
+            if (explainCopy && !explain.isEmpty()) { exp.setBackground(rounded(Color.parseColor("#CCFBF1"), 8)); exp.setPadding(dp(6), dp(2), dp(6), dp(2)); } }
         if (exp != null && !bottom) parent.addView(exp);
         parent.addView(body);
         if (exp != null && bottom) parent.addView(exp);
@@ -595,7 +599,8 @@ public class FloatingService extends Service {
             if (smText.trim().isEmpty()) continue;
             final boolean smCopy = item.optBoolean("copy", false);
             TextView sm = text(smText.replaceAll("\\s*\\n\\s*", " "), 12.5f,
-                    smCopy ? Color.parseColor("#1E293B") : Color.parseColor("#8A97AD"), false);
+                    smCopy ? Color.parseColor("#0F766E") : Color.parseColor("#8A97AD"), smCopy);
+            if (smCopy) sm.setBackground(rounded(Color.parseColor("#CCFBF1"), 8)); // 0.1.35 能复制高亮
             sm.setSingleLine(true);
             sm.setEllipsize(TextUtils.TruncateAt.END);
             sm.setPadding(dp(18), dp(3), dp(10), dp(3));
@@ -701,7 +706,7 @@ public class FloatingService extends Service {
                     rtp.rightMargin = 0; // 左右格无间隔拼接，中间没有缝可露
                     if (!hideTitle) remarkRow.addView(remTitle, rtp);
                     TextView rem = text(remarkText.isEmpty() ? "待填写" : remarkText, 12.5f,
-                            remarkText.isEmpty() ? Color.parseColor("#9AB3B9") : remColor, false);
+                            remarkText.isEmpty() || noCopy ? Color.parseColor("#8A97AD") : Color.parseColor("#0F766E"), !noCopy && !remarkText.isEmpty());
                     rem.setGravity(Gravity.CENTER_VERTICAL);
                     if ("group".equals(p.optString("scope", ""))) {
                         // 一级备注单行显示，长了省略；点右边仍复制完整内容
@@ -711,8 +716,8 @@ public class FloatingService extends Service {
                         remTitle.setEllipsize(TextUtils.TruncateAt.END);
                     }
                     rem.setBackground(hideTitle
-                            ? rounded(Color.parseColor("#EEF4FB"), 9)
-                            : roundedCorners(Color.parseColor("#EEF4FB"), 0, 9, 9, 0));
+                            ? rounded(Color.parseColor(noCopy ? "#EEF4FB" : "#CCFBF1"), 9)
+                            : roundedCorners(Color.parseColor(noCopy ? "#EEF4FB" : "#CCFBF1"), 0, 9, 9, 0));
                     rem.setPadding(dp(8), dp(5), dp(8), dp(5));
                     rem.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
@@ -724,8 +729,8 @@ public class FloatingService extends Service {
                                 ? rounded(Color.parseColor("#99F6E4"), 9)
                                 : roundedCorners(Color.parseColor("#99F6E4"), 0, 9, 9, 0));
                         rem.postDelayed(() -> rem.setBackground(hideTitle
-                                ? rounded(Color.parseColor("#EEF4FB"), 9)
-                                : roundedCorners(Color.parseColor("#EEF4FB"), 0, 9, 9, 0)), 650);
+                                ? rounded(Color.parseColor(noCopy ? "#EEF4FB" : "#CCFBF1"), 9)
+                                : roundedCorners(Color.parseColor(noCopy ? "#EEF4FB" : "#CCFBF1"), 0, 9, 9, 0)), 650);
                         copyViaActivity(remarkText);
                     });
                     content.addView(remarkRow, rmp);
