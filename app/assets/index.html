@@ -236,8 +236,8 @@ main{padding:14px 12px 6px}
 .noteTag{display:inline-block;margin:3px 4px 0 0;padding:2px 1px;font-size:10.5px;font-weight:300;letter-spacing:-.2px;opacity:.55;text-decoration:line-through;cursor:pointer} /* 0.0.124：说明/备注/照片标记各自可点击，收起时变细带删除线 */
 .noteTag.on{opacity:1;font-weight:700;text-decoration:underline} /* 0.0.124：展开时加粗带下划线 */
 .noteTag.off{opacity:.45;font-weight:300;text-decoration:line-through}
-.noteTag[data-kind="note"]{color:#7c3aed}.noteTag[data-kind="remark"]{color:#d97706}.noteTag[data-kind="photo"]{color:#0284c7} /* 0.0.127 标记配色：说明紫、备注橙、照片蓝 */
-@media (prefers-color-scheme:dark){.noteTag[data-kind="note"]{color:#c4b5fd}.noteTag[data-kind="remark"]{color:#fbbf24}.noteTag[data-kind="photo"]{color:#38bdf8}} /* 0.0.124：收起时变细带删除线 */
+.noteTag[data-kind="photo"]{color:#7c3aed}.noteTag[data-kind="note"]{color:#0284c7}.noteTag[data-kind="remark"]{color:#d97706} /* 0.1.22 标记配色：照片紫、说明蓝、备注橙 */
+@media (prefers-color-scheme:dark){.noteTag[data-kind="photo"]{color:#c4b5fd}.noteTag[data-kind="note"]{color:#38bdf8}.noteTag[data-kind="remark"]{color:#fbbf24}} /* 0.0.124：收起时变细带删除线 */
 .pphoto{flex:0 1 auto;max-width:58%;min-width:0;display:flex;flex-wrap:wrap;gap:4px;overflow:hidden} /* 0.1.7 照片条换行，不左右滑 */
 .pphoto::-webkit-scrollbar{display:none}
 .pmeta.onlyPhoto .pphoto{max-width:100%}
@@ -292,13 +292,13 @@ main{padding:14px 12px 6px}
 .metaRow.freeMeta .pphoto .photoGrid .thumb,.metaRow.freeMeta .pphoto .photoGrid img{width:28px;height:28px}
 .metaRow.onlyPhotoRow{display:flex}
 .metaRow.onlyPhotoRow .pphoto{position:static;width:auto;max-width:100%}
-.shuomingItem{display:flex;align-items:center;gap:4px;color:#7c3aed;font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word;border-left:3px solid #c4b5fd;padding:3px 8px;background:var(--soft);border-radius:0 8px 8px 0}
+.shuomingItem{display:flex;align-items:center;gap:4px;color:#0284c7;font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word;border-left:3px solid #7dd3fc;padding:3px 8px;background:var(--soft);border-radius:0 8px 8px 0}
 .freeShuoming{margin-left:34px}
 .shuomingText{flex:1;min-width:0}
 .shuomingEye{flex:none;width:24px;height:24px;min-height:0;padding:2px}
 .shuomingEye svg{width:18px;height:18px}
 .shuomingText.copyable{cursor:pointer}
-.shuomingMenuBtn{flex:none;border:0;background:transparent;color:#7c3aed;font-size:16px;line-height:1;min-height:0;padding:2px 4px;cursor:pointer}
+.shuomingMenuBtn{flex:none;border:0;background:transparent;color:#0284c7;font-size:16px;line-height:1;min-height:0;padding:2px 4px;cursor:pointer}
 .freeText.remarkLike.dual .dualLayer{padding:4px 9px}
 .freeText.remarkLike.dual .dualLayer+.dualLayer{border-top:1px dashed var(--line2)}
 .marquee{display:block;width:100%;max-width:100%;overflow:hidden;white-space:nowrap}
@@ -700,9 +700,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.21"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=191; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.22"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=192; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "左边标题第二行小字标记统一顺序：照片、说明、备注；照片和说明颜色互换，照片改紫色、说明改蓝色（说明条目也改蓝色），备注还是橙色，深色模式同步。",
   "编辑双层内容时标题和内容也能一起改：点 ⋮ 更多菜单「添加双层内容 / 编辑双层内容」，同一个编辑页里可改二级标题、内容、解释，以及解释在上/在下、解释复制开/关，点保存一起生效，不用再去别处改标题和内容。",
   "说明框长度固定：一条短语同时有说明和照片时，以前照片显示出来会把说明框挤短、起始位置也变。现在说明框不管照片显示不显示，起始位置和长度都按不显示照片时的样子，照片缩略图放在左边标题区下方一排横排，照片多时手动左右滑查看（不换行堆多排），不挤说明框；点「照片」标记展开或收起照片，说明框都不动。",
   "修复说明与照片排版：以前一条短语同时有说明和照片时，说明在右边、照片掉到下一行左下角，中间留一大片空白。现在说明和照片同排对齐排列，照片缩略图在左、说明列表在右紧挨着，不留大空白；只有照片或只有说明时照常显示。备注、照片、说明展开区同样紧凑排列，不左右滑屏。说明框去掉多余的空白行，框高贴合文字。",
@@ -725,6 +726,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.22","左边标题第二行小字标记统一顺序：照片、说明、备注；照片和说明颜色互换，照片改紫色、说明改蓝色（说明条目也改蓝色），备注还是橙色，深色模式同步。"],
   ["0.1.21","编辑双层内容时标题和内容也能一起改：点 ⋮ 更多菜单「添加双层内容 / 编辑双层内容」，同一个编辑页里可改二级标题、内容、解释，以及解释在上/在下、解释复制开/关，点保存一起生效，不用再去别处改标题和内容。"],
   ["0.1.20","说明框长度固定：一条短语同时有说明和照片时，以前照片显示出来会把说明框挤短、起始位置也变。现在说明框不管照片显示不显示，起始位置和长度都按不显示照片时的样子，照片缩略图放在左边标题区下方一排横排，照片多时手动左右滑查看（不换行堆多排），不挤说明框；点「照片」标记展开或收起照片，说明框都不动。"],
   ["0.1.19","修复说明与照片排版：以前一条短语同时有说明和照片时，说明在右边、照片掉到下一行左下角，中间留一大片空白。现在说明和照片同排对齐排列，照片缩略图在左、说明列表在右紧挨着，不留大空白；只有照片或只有说明时照常显示。备注、照片、说明展开区同样紧凑排列，不左右滑屏。说明框去掉多余的空白行，框高贴合文字。"],
@@ -3381,9 +3383,9 @@ function renderGroups(){
           var _fcopied=!!(gc.copyChange&&copiedPhrases[p.id]&&p.text);
           var _rb2=remarksBelow(g,pIdx),_phN2=phrasePhotos(p).length;
           var _tags2="";
+          if(_phN2)_tags2+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
           if((p.shuoming||[]).length)_tags2+='<span class="noteTag'+(noteOpen[p.id]===false?" off":" on")+'" data-act="tagToggle" data-kind="note" data-gid="'+g.id+'" data-pid="'+p.id+'">说明</span>'; /* 说明标记展开/收起多条说明 */
           if(_rb2.length)_tags2+='<span class="noteTag'+(_rb2.some(function(r){return remarkClosed[r.id]!==true})?" on":" off")+'" data-act="tagToggle" data-kind="remark" data-gid="'+g.id+'" data-pid="'+p.id+'">备注</span>';
-          if(_phN2)_tags2+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
           var _dual2=!!dualNoteHTML(g.id,p);
           var _freeLayer='<span class="marquee"><span class="marqueeInner">'+(_fcopied?"✓ ":"")+esc(p.text||"")+"</span></span>";
           if(_dual2)_freeLayer='<div class="dualLayer dualContent" data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"复制开关闭上：点内容不能复制":"点内容复制")+'">'+_freeLayer+"</div>";
@@ -3399,9 +3401,9 @@ function renderGroups(){
            放得开标题框保持原宽，放不开才把这一条的标题框拉长（内容框相应变窄） */
         var _rb=remarksBelow(g,pIdx),_phN=phrasePhotos(p).length;
         var _tags="";
+        if(_phN)_tags+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
         if((p.shuoming||[]).length)_tags+='<span class="noteTag'+(noteOpen[p.id]===false?" off":" on")+'" data-act="tagToggle" data-kind="note" data-gid="'+g.id+'" data-pid="'+p.id+'">说明</span>'; /* 说明标记展开/收起多条说明 */
         if(_rb.length)_tags+='<span class="noteTag'+(_rb.some(function(r){return remarkClosed[r.id]!==true})?" on":" off")+'" data-act="tagToggle" data-kind="remark" data-gid="'+g.id+'" data-pid="'+p.id+'">备注</span>';
-        if(_phN)_tags+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
         var _tagN=(_phN?1:0)+(_rb.length?1:0)+(((p.shuoming||[]).length)?1:0); /* 0.1.17：双层时左边无说明标记，单层时有 */
         var _tagW=22*_tagN+(_tagN>1?4*(_tagN-1):0); /* 全称标记每项约22px（0.0.123） */
         var _ptStyle=(p.title&&gc.phraseTitleBg?"color:"+gc.phraseTitleBg+";border-color:"+gc.phraseTitleBg+";":"")+(_tagW>76?"width:"+Math.min(140,92+_tagW-76)+"px":"");
