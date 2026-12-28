@@ -1,12 +1,14 @@
-# 快捷短语 0.1.31（Android APK，稳定版）
+# 快捷短语 0.1.32（Android APK，稳定版）
 
 原名「超级复制」，2026-12-24 改名为「快捷短语」；测试版迭代到 1.0.32 后，
 2026-12-25 发布正式版，版本号从 0.0.1 重新开始。
-包名（com.supercopy.app）与签名不变，0.1.31 的 versionCode 为 201（大于 0.1.30 的 200），
+包名（com.supercopy.app）与签名不变，0.1.32 的 versionCode 为 202（大于 0.1.31 的 201），
 可直接覆盖安装旧版、数据不丢。正式版在公开仓库
 [bckongchengxiu/quick-phrases](https://github.com/bckongchengxiu/quick-phrases) 的
 [Releases](https://github.com/bckongchengxiu/quick-phrases/releases) 发布。
-本地交付 APK 文件名：快捷短语_0.1.31.apk（中文名带版本号）。
+本地交付 APK 文件名：快捷短语_0.1.32.apk（中文名带版本号）。
+
+0.1.32 照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。
 
 0.1.31 一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。
 

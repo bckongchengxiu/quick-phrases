@@ -735,9 +735,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.31"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=201; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.32"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=202; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。",
   "一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。",
   "一级备注、二级备注都改成无边框：去掉虚线框和背景框，文字大小和占位不变；能复制时仍是白色编辑框，一眼能分清能不能复制。一级备注贴合主标题，上下留适中间隙。",
   "说明单独展开时上下间隙缩小、紧贴合上。备注和说明一起展开时，说明居中显示。照片、备注、说明都展开时，照片高度按说明加备注的总高度放大，与说明、备注两行等高对齐。",
@@ -770,6 +771,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.32","照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。"],
   ["0.1.31","一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。"],
   ["0.1.30","一级备注、二级备注都改成无边框：去掉虚线框和背景框，文字大小和占位不变；能复制时仍是白色编辑框，一眼能分清能不能复制。一级备注贴合主标题，上下留适中间隙。"],
   ["0.1.29","说明单独展开时上下间隙缩小、紧贴合上。备注和说明一起展开时，说明居中显示。照片、备注、说明都展开时，照片高度按说明加备注的总高度放大，与说明、备注两行等高对齐。"],
@@ -1370,7 +1372,100 @@ function recycleRestore(id,batch){
   save();render();showToast(msg,true);recycleSheet();
 }
 normalizeRecycle();pruneRecycle();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
+/* ---------- 照片大容量存储（0.1.32）----------
+   照片 dataURL 不再塞 localStorage（约 5MB 上限，照片多就保存失败），
+   改存 IndexedDB，localStorage 只存 idb:引用。内存 S 里仍是完整 dataURL，
+   备份导出含照片、导入恢复；旧照片首次打开自动迁移。 */
+var photoCache={},photoDbPromise=null,photoStoreOk=null;
+function isPhotoRef(v){return typeof v==="string"&&v.indexOf("idb:")===0}
+function isPhotoData(v){return typeof v==="string"&&v.indexOf("data:image/")===0&&v.length>200}
+function photoRefFor(data){
+  var h1=0x811c9dc5,h2=0x01000193;
+  for(var i=0;i<data.length;i++){var c=data.charCodeAt(i);h1^=c;h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^c,0x85ebca6b)}
+  return "idb:p"+data.length.toString(36)+"_"+(h1>>>0).toString(36)+(h2>>>0).toString(36);
+}
+function photoSrc(src){return isPhotoRef(src)?(photoCache[src]||"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"):src}
+function walkPhotoStrings(obj,fn){
+  if(Array.isArray(obj)){for(var i=0;i<obj.length;i++){if(typeof obj[i]==="string"){var r=fn(obj[i]);if(r!=null)obj[i]=r}else walkPhotoStrings(obj[i],fn)}}
+  else if(obj&&typeof obj==="object"){for(var k in obj){if(typeof obj[k]==="string"){var r2=fn(obj[k]);if(r2!=null)obj[k]=r2}else walkPhotoStrings(obj[k],fn)}}
+}
+function openPhotoDb(){
+  if(photoDbPromise)return photoDbPromise;
+  photoDbPromise=new Promise(function(resolve){
+    if(!window.indexedDB){photoStoreOk=false;resolve(null);return}
+    try{
+      var req=indexedDB.open("supercopy_photos_v1",1);
+      req.onupgradeneeded=function(){try{req.result.createObjectStore("photos")}catch(e){}};
+      req.onsuccess=function(){photoStoreOk=true;resolve(req.result)};
+      req.onerror=function(){photoStoreOk=false;resolve(null)};
+      req.onblocked=function(){photoStoreOk=false;resolve(null)};
+    }catch(e){photoStoreOk=false;resolve(null)}
+  });
+  return photoDbPromise;
+}
+function idbPutPhotos(map){
+  var refs=Object.keys(map);if(!refs.length)return Promise.resolve(true);
+  return openPhotoDb().then(function(db){
+    if(!db)return false;
+    return new Promise(function(resolve){
+      try{
+        var tx=db.transaction("photos","readwrite"),store=tx.objectStore("photos");
+        refs.forEach(function(r){store.put(map[r],r.slice(4))});
+        tx.oncomplete=function(){resolve(true)};
+        tx.onerror=function(){resolve(false)};
+        tx.onabort=function(){resolve(false)};
+      }catch(e){resolve(false)}
+    });
+  });
+}
+function idbGetAllPhotos(){
+  return openPhotoDb().then(function(db){
+    if(!db)return {};
+    return new Promise(function(resolve){
+      try{
+        var out={},req=db.transaction("photos","readonly").objectStore("photos").openCursor();
+        req.onsuccess=function(){var cur=req.result;if(cur){out["idb:"+cur.key]=cur.value;cur.continue()}else resolve(out)};
+        req.onerror=function(){resolve(out)};
+      }catch(e){resolve({})}
+    });
+  });
+}
+function hydratePhotos(){
+  return idbGetAllPhotos().then(function(all){
+    for(var r in all)photoCache[r]=all[r];
+    var changed=false,hasData=false;
+    walkPhotoStrings(S,function(v){
+      if(isPhotoRef(v)&&photoCache[v]){changed=true;return photoCache[v]}
+      if(isPhotoData(v))hasData=true;
+      return null;
+    });
+    if(hasData)save(); /* 旧照片迁移：写进 IndexedDB，localStorage 只留引用 */
+    if(changed&&typeof render==="function")render();
+    return true;
+  }).catch(function(){return false});
+}
+function save(){
+  try{
+    var clone=JSON.parse(JSON.stringify(S)),map={};
+    if(photoStoreOk!==false){
+      walkPhotoStrings(clone,function(v){
+        if(isPhotoData(v)){var ref=photoRefFor(v);map[ref]=v;photoCache[ref]=v;return ref}
+        return null;
+      });
+    }
+    localStorage.setItem(KEY,JSON.stringify(clone));
+    if(Object.keys(map).length){
+      idbPutPhotos(map).then(function(ok){
+        if(!ok)showToast("照片保存失败：大容量存储不可用，已有数据未改动，请先导出备份",true);
+      });
+    }
+    return true;
+  }catch(e){
+    showToast("保存失败：本地空间不足，已有数据未改动。请先导出备份，再删掉不用的内容重试",true);
+    return false;
+  }
+}
+hydratePhotos();
 var tab="groups", query="", expanded={}, /* 历史页顶部：回收站（计数）/粘贴保存/清空；历史不再有排序入口 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
 var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var groupMenuOpenId=null; /* 0.0.90：主标题 3 个点平时隐藏，左滑某条才显示它的 3 个点（仅本次会话） */
@@ -1669,7 +1764,7 @@ function photoGridHTML(photos,delAttr){
   if(!photos.length)return "";
   var h='<div class="photoGrid">';
   photos.forEach(function(src,i){
-    h+='<div class="thumb"><img src="'+esc(src)+'" alt="照片'+(i+1)+'">'
+    h+='<div class="thumb"><img src="'+esc(photoSrc(src))+'" alt="照片'+(i+1)+'">'
       +(delAttr?'<button type="button" class="thumbDel" '+delAttr+'="'+i+'" aria-label="删除这张照片">✕</button>':"")
       +"</div>";
   });
@@ -2110,6 +2205,7 @@ window.addEventListener("scroll",function(){
    闭眼标题/便签整条不进文件，历史和回收站也不进文件（历史 0.0.89 起）。 */
 function exportDataForScope(scope){
   var data=JSON.parse(JSON.stringify(S));
+  walkPhotoStrings(data,function(v){return isPhotoRef(v)&&photoCache[v]?photoCache[v]:null}); /* 备份含完整照片 */
   if(scope!=="open")return data;
   data.groups=(data.groups||[]).filter(function(g){return !g.eyeClosed});
   var usedCats={};
@@ -2747,7 +2843,7 @@ function applyImportedData(data,mode,choices){
     normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();normalizeNoteGroups();normalizeRecycle();pruneRecycle();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
-    tab="groups";closeSheet();render();
+    tab="groups";closeSheet();render();hydratePhotos();
     if(stats)showResultSheet("✅ 导入完成（合并导入）",
       "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、便签分组 "+(stats.noteGroups||0)+" 个、历史 "+stats.history+" 条、回收站 "+(stats.recycle||0)+" 条"
       +(stats.replaced?"；按备份替换同标题 "+stats.replaced+" 条":"")
@@ -3156,23 +3252,26 @@ function metaRowHTML(gid,p,free,remarks,hideDots,gc){
      只备注展开=整行多行；只说明展开=位置不变多行。说明与备注紧挨无空行。 */
   var phOpen=phrasePhotos(p).length&&photoOpen[p.id]===true;
   var noteIsOpen=(p.shuoming||[]).length&&noteOpen[p.id]!==false;
-  var shown=(remarks||[]).filter(function(r){return remarkClosed[r.id]!==true});
+  var shownAll=(remarks||[]).filter(function(r){return remarkClosed[r.id]!==true});
+  var titled=shownAll.filter(function(r){return !r.hideTitle}); /* 有标题的二级备注单独一行，不参与同排（0.1.32） */
+  var shown=shownAll.filter(function(r){return !!r.hideTitle});
   var remOpen=shown.length>0;
-  var ph=phOpen?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"";
+  var titledHTML=titled.length?'<div class="metaRemarks full multi titledRemarks">'+titled.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots,free,"multi")}).join("")+"</div>":"";
+  var ph=phOpen?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(photoSrc(src))+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+gid+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"";
   var indentCls=free?"indentFree":"indent";
   function remHTML(cls,layout,hideBoth){return '<div class="metaRemarks '+cls+'">'+shown.map(function(r){return remarkRowHTML(gid,r,"secondary",gc,hideDots||hideBoth,free,layout)}).join("")+"</div>"} /* 0.1.28 说明备注同时展开隐藏两者更多 */
   if(phOpen&&noteIsOpen&&remOpen)
-    return '<div class="metaRow allOpen'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteCenter",true)+remHTML(indentCls,"single",true)+"</div>";
+    return '<div class="metaRow allOpen'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteCenter",true)+remHTML(indentCls,"single",true)+"</div>"+titledHTML;
   if(noteIsOpen&&remOpen)
-    return '<div class="metaSide">'+remHTML("side","single",true)+shuomingListHTML(gid,p,free,"noteSide",true)+"</div>";
+    return '<div class="metaSide">'+remHTML("side","single",true)+shuomingListHTML(gid,p,free,"noteSide",true)+"</div>"+titledHTML;
   if(phOpen&&noteIsOpen)
-    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteClamp2")+"</div>";
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+shuomingListHTML(gid,p,free,"noteClamp2")+"</div>"+titledHTML;
   if(phOpen&&remOpen)
-    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+remHTML(indentCls+" clamp2","clamp2")+"</div>";
-  if(noteIsOpen)return shuomingListHTML(gid,p,free,"noteMulti");
-  if(remOpen)return remHTML("full multi","multi");
-  if(phOpen)return '<div class="metaRow onlyPhotoRow">'+ph+"</div>";
-  return "";
+    return '<div class="metaRow'+(free?" freeMeta":"")+'">'+ph+remHTML(indentCls+" clamp2","clamp2")+"</div>"+titledHTML;
+  if(noteIsOpen)return shuomingListHTML(gid,p,free,"noteMulti")+titledHTML;
+  if(remOpen)return remHTML("full multi","multi")+titledHTML;
+  if(phOpen)return '<div class="metaRow onlyPhotoRow">'+ph+"</div>"+titledHTML;
+  return titledHTML;
 }
 function shuomingItemMenu(gid,pid,idx){
   var g=findGroup(gid),p=g?g.phrases.filter(function(x){return x.id===pid})[0]:null;
@@ -4878,7 +4977,7 @@ var viewerCtx=null; /* {gid,pid,idx}，编辑写回对应照片 */
 var photoMenuJustShown=false;
 function showPhotoViewer(src,gid,pid,idx){
   viewerCtx=(gid&&pid!=null&&idx!=null)?{gid:gid,pid:pid,idx:idx}:null;
-  $("photoViewerImg").src=src;
+  $("photoViewerImg").src=photoSrc(src);
   closePhotoMenu();
   $("photoViewer").classList.add("open");
 }
@@ -5691,7 +5790,7 @@ function memoSheet(id){
     var box=$("noteImgs");
     if(!images.length){box.innerHTML="";updCount();return}
     box.innerHTML='<div class="noteImgs">'+images.map(function(im,i){
-      return '<div class="thumb"><img src="'+esc(im.src)+'" data-noteimg="'+i+'" alt="便签图片'+(i+1)+'">'
+      return '<div class="thumb"><img src="'+esc(photoSrc(im.src))+'" data-noteimg="'+i+'" alt="便签图片'+(i+1)+'">'
         +'<span class="kind">'+(im.kind==="draw"?"手绘":"图片")+'</span>'
         +'<button type="button" class="thumbDel" data-notedel="'+i+'" aria-label="删除这张图片">✕</button></div>';
     }).join("")+"</div>";
@@ -7197,7 +7296,7 @@ var MANUAL=[
   ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
-  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。"],
+  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
   ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。标题卡「模板」按钮点选通用模板，长按进模板页。"],
@@ -7221,7 +7320,7 @@ var MANUAL=[
  ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
   ["设置","按页分类，点分类只看这一类，单击操作、长按看说明。"],
-  ["备份","分享导出只带隐私开关打开的内容和模板，不带历史、回收站。完整备份带全部。导入可选合并/覆盖，同名逐条确认。加密备份需密码。"],
+  ["备份","分享导出只带隐私开关打开的内容和模板，不带历史、回收站。完整备份带全部（含照片）。导入可选合并/覆盖，同名逐条确认。加密备份需密码。"],
   ["安全锁屏","数字/指纹解锁，密码忘记无法找回。"],
   ["更新与版本","自动检测更新，也可手动检查/去 GitHub 下载。App 内安装会先关悬浮窗、清最近任务再装。"],
   ["数据存哪","只存本机，不和空间版同步。卸载清数据，卸载前先备份。"]
