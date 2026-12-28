@@ -300,7 +300,9 @@ main{padding:14px 12px 6px}
 .shuomingText{flex:1;min-width:0;white-space:pre;overflow:hidden;text-overflow:ellipsis} /* 0.1.34 所有说明单行，中间空格保留显示 */
 .remarkRow.secIndent{margin-left:100px} /* 0.1.26 说明备注合并排：备注长度和说明一样 */
 .remarkRow.secIndent.freeIndent{margin-left:34px}
-.remarkRow.secIndent .remarkText{white-space:nowrap;overflow:hidden}
+.remarkRow.secIndent .remarkText{white-space:nowrap;overflow:hidden;color:#d97706} /* 0.1.34 二级备注不能复制随备注标记橙色 */
+.remarkRow.secIndent .remarkText.editLike{color:#111827} /* 能复制黑色 */
+@media (prefers-color-scheme:dark){.remarkRow.secIndent .remarkText{color:#fbbf24}.remarkRow.secIndent .remarkText.editLike{color:#f1f5f9}}
 /* 0.1.27 照片/说明/备注展开组合排版 */
 .metaRow .shuomingList{margin-bottom:0}
 .shuomingList.noteMulti .shuomingText{white-space:pre;overflow:hidden;text-overflow:ellipsis} /* 0.1.34 说明单独展开也单行 */
@@ -741,7 +743,7 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.1.34"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=204; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。",
+  "说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。二级备注不能复制时文字橙色（随备注标记颜色），能复制时黑色。",
   "照片和备注同时展开时，隐藏备注的更多按钮；照片和说明同时展开时，隐藏说明的更多按钮。新建标题模板和通用模板时，每条可选择单内容或双内容，双内容可填解释、选解释在上/在下和解释复制，解释可留空；套用模板生成的条目保留双层内容，解释为空显示「待填写」。",
   "照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。",
   "一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。",
@@ -776,7 +778,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.1.34","说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。"],
+  ["0.1.34","说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。二级备注不能复制时文字橙色（随备注标记颜色），能复制时黑色。"],
   ["0.1.33","照片和备注同时展开时，隐藏备注的更多按钮；照片和说明同时展开时，隐藏说明的更多按钮。新建标题模板和通用模板时，每条可选择单内容或双内容，双内容可填解释、选解释在上/在下和解释复制，解释可留空；套用模板生成的条目保留双层内容，解释为空显示「待填写」。"],
   ["0.1.32","照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。"],
   ["0.1.31","一级备注间隙再收缩、上贴合主标题，比上一版更紧但不挤。"],
@@ -3340,7 +3342,7 @@ function remarkRowHTML(gid,r,scope,gc,hideMenu,indentFree,layout){
   var canCopy=remarkCopyable(r);
   return '<div class="phrase remarkRow'+(scope==="group"?" groupRemarkRow":" secIndent"+(indentFree?" freeIndent":""))+'" data-pid="'+r.id+'" data-gid="'+gid+'">'
     +(noTitle?"":'<div class="remarkTitle'+(r.title?"":" empty")+'"'+(remColor?' style="color:'+remColor+'"':"")+' title="备注标题（留空保存时自动填「备注」）；长按右边 3 个点拖动换位置"><span class="marquee"><span class="marqueeInner">'+esc(r.title||"备注")+'</span></span>'+((r.shuoming||[]).length?'<span class="noteTags"><span class="noteTag'+(noteOpen[r.id]===false?" off":" on")+((r.shuoming||[]).every(function(x){return x&&x.copy})?" copyOn":"")+'" data-act="tagToggle" data-kind="note" title="点展开/收起说明，长按切换能不能复制" data-gid="'+gid+'" data-pid="'+r.id+'">说明</span></span>':"")+'</div>')
-    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+'"':(remColor&&!canCopy?' style="color:'+remColor+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；":"不能复制，长按左边「备注」标记或点 3 个点「启用复制」")+'">'+'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+((scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))).trim()?esc(scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>'+'</div>'
+    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+'"':(scope==="group"&&remColor&&!canCopy?' style="color:'+remColor+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；":"不能复制，长按左边「备注」标记或点 3 个点「启用复制」")+'">'+'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+((scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))).trim()?esc(scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>'+'</div>'
     +((inert||hideMenu)?"":'<button class="menuBtn" data-act="rmenu" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'" aria-label="备注菜单">⋮</button>')
     +'</div>'+(!noTitle&&(r.shuoming||[]).length&&noteOpen[r.id]!==false?shuomingListHTML(gid,r,false,"remarkShuoming"+(scope==="group"?" groupRemarkShuoming":""),hideMenu):""); /* 0.1.34 有标题备注说明单行 */
 }
@@ -7359,7 +7361,7 @@ var MANUAL=[
   ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
-  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。"],
+  ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。二级备注不能复制时文字橙色，能复制时黑色。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
   ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
