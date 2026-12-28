@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.0.121（正式版）构建脚本：备注加眼睛、二级标题虚线样式、悬浮窗只显示能复制的。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.0.122（正式版）构建脚本：主标题左右滑联动二级点、提示已显示更多/已关闭更多、长按批量复制不再切换。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 162 大于 0.0.120 的 161，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.121.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 163 大于 0.0.121 的 162，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.0.122.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.0.121.apk}"
+OUT="${1:-快捷短语_0.0.122.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
