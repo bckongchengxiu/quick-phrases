@@ -194,6 +194,9 @@ main{padding:14px 12px 6px}
 .rcChips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .rcChips button{flex:1 1 21%;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 2px;font-size:13.5px;font-weight:650;white-space:nowrap}
 .rcChips button.on{background:var(--pri-grad);color:#fff;border-color:transparent}
+.rcChips button.rcHist{color:#d97706;border-color:#f59e0b;font-weight:800} /* 0.1.16：历史记录分类橙色醒目区别 */
+.rcChips button.rcHist.on{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.rcChips button.rcHist{color:#fbbf24;border-color:#f59e0b}}
 .rcItem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
 .rcName{font-size:15px;font-weight:700;word-break:break-all}
 .rcTag{display:inline-block;background:var(--soft);color:var(--pri);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
@@ -674,7 +677,7 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.1.16"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=186; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。"
+  "回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。回收站「历史记录」分类文字改成橙色，和其他分类一眼分清。"
 ];
 var UPDATE_NOTES_PREV0=[
   "统一输入框高度：查找替换的「查找内容」「替换为」两个框收低，和新建标题模板「主标题」框一样高，中间上下箭头互换按钮同高；各页顶部搜索框也收低到同一高度，左边的「菜单」按钮和搜索框同高对齐。其他单行输入框一并统一这个高度。查找/替换内容多行时在框内上下滚动，互换、勾选、全选、反选和替换功能不变，界面不左右滑屏。"
@@ -693,7 +696,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.1.16","回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。"],
+  ["0.1.16","回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。回收站「历史记录」分类文字改成橙色，和其他分类一眼分清。"],
   ["0.1.15","App 内更新安装时，先关闭悬浮窗、强退快捷短语后台并清掉最近任务，再打开系统安装程序，装完打开就是新版，最近任务里不残留旧任务。自己在文件管理器里点 APK 文件安装时，系统不会让旧版 App 自己关后台，装完旧任务可能还在最近任务里，手动划掉即可，数据不受影响。"],
   ["0.1.14","回收站和历史页的多选小圈改成小一点的正圆；回收站历史条目改成正常白色卡片；取消每条下面的「还原」「彻底删除」大按钮，统一点小圈选中后用顶部批量还原、批量彻底删除，历史在「历史记录」分类里点条目右边小「还原」单独还原；回收站「历史」分类改名「历史记录」。"],
   ["0.1.13","回收站和历史页支持小圈多选：回收站每条前面加小圈，可全选、反选，选中后批量彻底删除或批量还原；「清空回收站」移到回收站顶部，不用滑到底。批量还原不包括历史，回收站「全部」也不包括历史、数量不算历史，历史只在「历史」分类里看和单独还原。历史页每条记录前面也加小圈，可全选、反选后批量删除（进回收站）；顶部「从剪贴板粘贴并保存」改名「粘贴保存」。"],
@@ -1161,7 +1164,7 @@ function recycleSheet(filter){
     +'<div class="hint">删除的主标题、二级、备注、便签和模板在「全部」里；历史只在「历史记录」分类里看和单独还原，「全部」不包括历史。点小圈选中后用顶部「批量还原」「批量彻底删除」；历史在「历史记录」分类里点条目右边小「还原」单独还原。操作后点底部「撤销」可退回上一步（可连续撤销多步，本次打开 App 期间有效）。保留规则：'+esc(recycleRuleLabel())+'（在「我的」→「历史页」→「回收站」里改）。</div>'
     +'<div class="rcChips"><button data-rcf="all"'+(recycleFilter==="all"?' class="on"':"")+'>全部 '+counts.all+"</button>"
     +RECYCLE_KINDS.map(function(k){
-      return '<button data-rcf="'+k[0]+'"'+(recycleFilter===k[0]?' class="on"':"")+">"+k[1]+" "+counts[k[0]]+"</button>";
+      return '<button data-rcf="'+k[0]+'" class="'+(k[0]==="history"?"rcHist ":"")+(recycleFilter===k[0]?"on":"")+'">'+k[1]+" "+counts[k[0]]+"</button>";
     }).join("")+"</div>";
   var list=S.recycle.filter(function(e){return recycleFilter==="all"?e.kind!=="history":e.kind===recycleFilter});
   Object.keys(recycleSel).forEach(function(id){if(!S.recycle.some(function(e){return e.id===id}))delete recycleSel[id]});
