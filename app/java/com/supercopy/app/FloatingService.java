@@ -68,8 +68,8 @@ public class FloatingService extends Service {
     private View rootView;
     private WindowManager.LayoutParams params;
     private JSONArray titles = new JSONArray();
-    private int remark1Color = Color.parseColor("#5D7A80"); // 一级备注颜色（0.0.101，主程序快照带入）
-    private int remark2Color = Color.parseColor("#5D7A80"); // 二级备注颜色
+    private int remark1Color = Color.parseColor("#5B6B82"); // 一级备注颜色（0.0.101，主程序快照带入）
+    private int remark2Color = Color.parseColor("#5B6B82"); // 二级备注颜色
     private final Set<Integer> expandedIdx = new HashSet<>();
     private boolean panelMode = true;
     /** 悬浮窗存活期间也收集最近外部复制（系统/厂商权限允许时），供历史页多点依次保存。 */
@@ -122,8 +122,8 @@ public class FloatingService extends Service {
             JSONObject root = new JSONObject(json);
             titles = root.optJSONArray("titles");
             if (titles == null) titles = new JSONArray();
-            remark1Color = parseColorOr(root.optString("remark1Color", ""), Color.parseColor("#5D7A80"));
-            remark2Color = parseColorOr(root.optString("remark2Color", ""), Color.parseColor("#5D7A80"));
+            remark1Color = parseColorOr(root.optString("remark1Color", ""), Color.parseColor("#5B6B82"));
+            remark2Color = parseColorOr(root.optString("remark2Color", ""), Color.parseColor("#5B6B82"));
         } catch (Exception e) {
             titles = new JSONArray();
         }
@@ -392,7 +392,7 @@ public class FloatingService extends Service {
     private View buildBubble() {
         TextView bubble = text("短", 20, Color.WHITE, true);
         bubble.setGravity(Gravity.CENTER);
-        bubble.setBackground(rounded(Color.parseColor("#0A7C8C"), 28));
+        bubble.setBackground(rounded(Color.parseColor("#0F766E"), 28));
         bubble.setElevation(dp(6));
         bubble.setOnTouchListener(dragListener(() -> {
             panelMode = true;
@@ -412,11 +412,11 @@ public class FloatingService extends Service {
         LinearLayout alphaRow = new LinearLayout(this);
         alphaRow.setOrientation(LinearLayout.HORIZONTAL);
         alphaRow.setGravity(Gravity.CENTER_VERTICAL);
-        alphaRow.setBackgroundColor(Color.parseColor("#E3F2F4"));
+        alphaRow.setBackgroundColor(Color.parseColor("#E0F2F1"));
         alphaRow.setPadding(dp(12), dp(2), dp(12), dp(2));
         alphaRow.setVisibility(View.GONE);
         TextView alphaLabel = text("透明度 " + alphaPercent + "%", 12,
-                Color.parseColor("#0B3B44"), true);
+                Color.parseColor("#1E293B"), true);
         alphaRow.addView(alphaLabel);
         SeekBar alphaBar = new SeekBar(this);
         alphaBar.setMax(80); // 20%~100%，最低 20% 免得淡到找不到窗
@@ -446,7 +446,7 @@ public class FloatingService extends Service {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setBackgroundColor(Color.parseColor("#0A7C8C"));
+        header.setBackgroundColor(Color.parseColor("#0F766E"));
         header.setPadding(dp(12), dp(4), dp(4), dp(4));
         TextView grip = text("⠿ 快捷短语悬浮窗", 14, Color.WHITE, true);
         grip.setMaxLines(1);
@@ -482,13 +482,13 @@ public class FloatingService extends Service {
         LinearLayout footer = new LinearLayout(this);
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.setBackgroundColor(Color.parseColor("#E3F2F4"));
+        footer.setBackgroundColor(Color.parseColor("#E0F2F1"));
         footer.setPadding(dp(12), dp(2), dp(2), dp(2));
         TextView hint = text("点短语复制 · +加一条 · ◐透明度 · 拖右下角调大小", 11,
-                Color.parseColor("#5E7E87"), false);
+                Color.parseColor("#5B6B82"), false);
         footer.addView(hint, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        TextView resizeGrip = text("↘", 20, Color.parseColor("#0A7C8C"), true);
+        TextView resizeGrip = text("↘", 20, Color.parseColor("#0F766E"), true);
         resizeGrip.setGravity(Gravity.CENTER);
         resizeGrip.setPadding(dp(10), dp(4), dp(10), dp(4));
         resizeGrip.setOnTouchListener(resizeListener());
@@ -562,8 +562,8 @@ public class FloatingService extends Service {
             boolean open = expandedIdx.contains(idx);
 
             TextView head = text((open ? "▾ " : "▸ ") + g.optString("name", "标题")
-                    + "  · " + realCount + " 条", 15, Color.parseColor("#0B3B44"), true);
-            head.setBackground(rounded(Color.parseColor("#E3F2F4"), 10));
+                    + "  · " + realCount + " 条", 15, Color.parseColor("#1E293B"), true);
+            head.setBackground(rounded(Color.parseColor("#E0F2F1"), 10));
             head.setPadding(dp(10), dp(9), dp(10), dp(9));
             LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -577,7 +577,7 @@ public class FloatingService extends Service {
 
             if (!open) continue;
             if (count == 0) {
-                TextView empty = text("还没有短语", 13, Color.parseColor("#7A9299"), false);
+                TextView empty = text("还没有短语", 13, Color.parseColor("#8A97AD"), false);
                 empty.setPadding(dp(10), dp(8), dp(10), dp(8));
                 content.addView(empty);
                 continue;
@@ -593,17 +593,17 @@ public class FloatingService extends Service {
                     freeRow.setOrientation(LinearLayout.HORIZONTAL);
                     freeRow.setGravity(Gravity.CENTER_VERTICAL);
                     freeRow.setPadding(dp(10), dp(8), dp(10), dp(8));
-                    freeRow.setBackground(rounded(Color.parseColor("#F6FAFA"), 10));
+                    freeRow.setBackground(rounded(Color.parseColor("#F5F7FC"), 10));
                     LinearLayout.LayoutParams frp = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT);
                     frp.topMargin = dp(6);
                     TextView eye = text(eyeClosed ? "🙈" : "👁", 15,
-                            eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#0A7C8C"), false);
+                            eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#0F766E"), false);
                     eye.setPadding(0, 0, dp(8), 0);
                     freeRow.addView(eye);
                     TextView freeBody = text(freeText,
-                            15, eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#173237"), false);
+                            15, eyeClosed ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"), false);
                     freeBody.setSingleLine(true);
                     freeBody.setEllipsize(TextUtils.TruncateAt.END);
                     freeRow.addView(freeBody, new LinearLayout.LayoutParams(
@@ -614,9 +614,9 @@ public class FloatingService extends Service {
                     }
                     freeRow.setOnClickListener(v -> {
                         if (eyeClosed || freeText.trim().isEmpty()) return; // 眼睛闭上点不动
-                        freeRow.setBackground(rounded(Color.parseColor("#C9E9EC"), 10));
+                        freeRow.setBackground(rounded(Color.parseColor("#99F6E4"), 10));
                         freeRow.postDelayed(() ->
-                                freeRow.setBackground(rounded(Color.parseColor("#F6FAFA"), 10)), 650);
+                                freeRow.setBackground(rounded(Color.parseColor("#F5F7FC"), 10)), 650);
                         copyViaActivity(freeText);
                     });
                     content.addView(freeRow, frp);
@@ -640,7 +640,7 @@ public class FloatingService extends Service {
                     TextView remTitle = text(remarkTitle.isEmpty() ? "备注" : remarkTitle, 12,
                             remColor, !remarkTitle.isEmpty());
                     remTitle.setGravity(Gravity.CENTER_VERTICAL);
-                    remTitle.setBackground(roundedCorners(Color.parseColor("#EEF6F6"), 9, 0, 0, 9)); // 0.0.100：左格右角直角，与右格拼成一个整体，中间不露缝
+                    remTitle.setBackground(roundedCorners(Color.parseColor("#EEF4FB"), 9, 0, 0, 9)); // 0.0.100：左格右角直角，与右格拼成一个整体，中间不露缝
                     remTitle.setPadding(dp(7), dp(5), dp(7), dp(5));
                     remTitle.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rtp = new LinearLayout.LayoutParams(
@@ -658,8 +658,8 @@ public class FloatingService extends Service {
                         remTitle.setEllipsize(TextUtils.TruncateAt.END);
                     }
                     rem.setBackground(hideTitle
-                            ? rounded(Color.parseColor("#EEF6F6"), 9)
-                            : roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0));
+                            ? rounded(Color.parseColor("#EEF4FB"), 9)
+                            : roundedCorners(Color.parseColor("#EEF4FB"), 0, 9, 9, 0));
                     rem.setPadding(dp(8), dp(5), dp(8), dp(5));
                     rem.setMinHeight(dp(34));
                     LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(
@@ -668,11 +668,11 @@ public class FloatingService extends Service {
                     rem.setOnClickListener(v -> {
                         if (noCopy || remarkText.trim().isEmpty()) return; // 关闭复制点不动
                         rem.setBackground(hideTitle
-                                ? rounded(Color.parseColor("#C9E9EC"), 9)
-                                : roundedCorners(Color.parseColor("#C9E9EC"), 0, 9, 9, 0));
+                                ? rounded(Color.parseColor("#99F6E4"), 9)
+                                : roundedCorners(Color.parseColor("#99F6E4"), 0, 9, 9, 0));
                         rem.postDelayed(() -> rem.setBackground(hideTitle
-                                ? rounded(Color.parseColor("#EEF6F6"), 9)
-                                : roundedCorners(Color.parseColor("#EEF6F6"), 0, 9, 9, 0)), 650);
+                                ? rounded(Color.parseColor("#EEF4FB"), 9)
+                                : roundedCorners(Color.parseColor("#EEF4FB"), 0, 9, 9, 0)), 650);
                         copyViaActivity(remarkText);
                     });
                     content.addView(remarkRow, rmp);
@@ -681,7 +681,7 @@ public class FloatingService extends Service {
                 if ("divider".equals(p.optString("type", ""))) {
                     String label = p.optString("label", "");
                     TextView div = text(label.isEmpty() ? "————" : "—— " + label + " ——",
-                            12, Color.parseColor("#7A9299"), false);
+                            12, Color.parseColor("#8A97AD"), false);
                     div.setGravity(Gravity.CENTER);
                     div.setPadding(dp(6), dp(2), dp(6), dp(2)); // 0.0.104：分割线上下留的空间减少
                     content.addView(div);
@@ -691,21 +691,21 @@ public class FloatingService extends Service {
                 LinearLayout row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.VERTICAL);
                 row.setPadding(dp(10), dp(8), dp(10), dp(8));
-                row.setBackground(rounded(Color.parseColor("#F6FAFA"), 10));
+                row.setBackground(rounded(Color.parseColor("#F5F7FC"), 10));
                 LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 rp.topMargin = dp(6);
                 String title = p.optString("title", "");
                 if (!title.isEmpty()) {
-                    row.addView(text(title, 12, Color.parseColor("#0A7C8C"), true));
+                    row.addView(text(title, 12, Color.parseColor("#0F766E"), true));
                 }
                 TextView body = text(copyText.isEmpty() ? "待填写" : copyText, 15,
-                        copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#173237"),
+                        copyText.isEmpty() ? Color.parseColor("#9AB3B9") : Color.parseColor("#1E293B"),
                         false);
                 row.addView(body);
                 String note = p.optString("note", "");
                 if (!note.isEmpty()) {
-                    row.addView(text(note, 12, Color.parseColor("#7A9299"), false));
+                    row.addView(text(note, 12, Color.parseColor("#8A97AD"), false));
                 }
                 row.setClickable(true);
                 for (int k = 0; k < row.getChildCount(); k++) {
@@ -714,9 +714,9 @@ public class FloatingService extends Service {
                 row.setOnClickListener(v -> {
                     if (copyText.trim().isEmpty()) return; // 空内容点复制无响应，和 App 内一致
                     // 点击闪一下，让人知道点中了（复制提示由 CopyActivity 弹）
-                    row.setBackground(rounded(Color.parseColor("#C9E9EC"), 10));
+                    row.setBackground(rounded(Color.parseColor("#99F6E4"), 10));
                     row.postDelayed(() ->
-                            row.setBackground(rounded(Color.parseColor("#F6FAFA"), 10)), 650);
+                            row.setBackground(rounded(Color.parseColor("#F5F7FC"), 10)), 650);
                     copyViaActivity(copyText);
                 });
                 content.addView(row, rp);

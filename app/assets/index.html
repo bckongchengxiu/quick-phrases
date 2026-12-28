@@ -2,22 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0A6B7C">
+<meta name="theme-color" content="#155E75">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>快捷短语</title>
 <style>
 :root{
---pri:#0b7a86;--pri2:#0fa3a3;--accent:#25c9b8;--pri-grad:linear-gradient(135deg,#0a6b7c 0%,#0b8a92 55%,#12a89b 100%);
---bg:#edf4f4;--card:#ffffff;--card2:#f4f9f9;--ink:#173237;--sub:#5d7a80;--muted:#87a3a8;
---line:#e2ecec;--line2:#cfe0e1;--soft:#e3f2f2;--soft2:#eef6f6;--danger:#d9534f;--gold:#e8a13a;
+--pri:#0f766e;--pri2:#0d9488;--accent:#f59e0b;--pri-grad:linear-gradient(135deg,#155e75 0%,#0f766e 55%,#14b8a6 100%);
+--bg:#eef1f8;--card:#ffffff;--card2:#f5f7fc;--ink:#1e293b;--sub:#5b6b82;--muted:#8a97ad;
+--line:#e3e8f2;--line2:#cbd5e6;--soft:#e0f2f1;--soft2:#eef4fb;--danger:#dc2626;--gold:#d97706;
 --eyeRed:#d92d20;--eyeBlack:#14181a;--eyeCyan:#0e7c9c;--eyeGray:#87a3a8; /* 0.0.125 眼睛颜色：红=小眼睛隐私，黑=一级备注，青=二级备注/自由标题，关闭全灰 */
---shadow:0 2px 6px rgba(11,90,100,.06),0 10px 24px rgba(11,90,100,.07);
---shadow-sm:0 1px 3px rgba(11,90,100,.08);
+--shadow:0 2px 6px rgba(30,41,59,.05),0 10px 24px rgba(21,94,117,.08);
+--shadow-sm:0 1px 3px rgba(30,41,59,.08);
 --r:16px}
 @media (prefers-color-scheme:dark){:root{
---pri:#2bb3ae;--pri2:#25c9b8;--accent:#3fe0cb;--pri-grad:linear-gradient(135deg,#0d5a68 0%,#0b7a86 55%,#0e9484 100%);
---bg:#0d181b;--card:#18262a;--card2:#1d2f34;--ink:#e9f4f4;--sub:#a7c0c4;--muted:#7e9aa0;
---line:#26393e;--line2:#335158;--soft:#17393d;--soft2:#1a3136;
+--pri:#2dd4bf;--pri2:#14b8a6;--accent:#fbbf24;--pri-grad:linear-gradient(135deg,#164e63 0%,#115e59 55%,#0f766e 100%);
+--bg:#0f172a;--card:#1e293b;--card2:#243349;--ink:#f1f5f9;--sub:#b6c2d6;--muted:#8494ad;
+--line:#2e3d55;--line2:#3d5170;--soft:#134e4a;--soft2:#1c2f4a;
 --eyeRed:#ff7a6e;--eyeBlack:#f2f6f6;--eyeCyan:#2fd4e8;--eyeGray:#7e9aa0; /* 深色下黑眼用近白才看得见，红/青提亮 */
 --shadow:0 2px 6px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
 --shadow-sm:0 1px 3px rgba(0,0,0,.4)}}
@@ -26,7 +26,7 @@ html.overlay-lock,body.overlay-lock{overflow:hidden;overscroll-behavior:none}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,var(--soft2) 0,var(--bg) 220px) fixed,var(--bg);color:var(--ink);padding-bottom:150px}
 button{font-family:inherit;transition:transform .08s ease,background .15s ease,box-shadow .15s ease}
 button:active{transform:scale(.97)}
-header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;padding:16px 16px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 22px rgba(10,107,124,.35)}
+header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;padding:16px 16px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 22px rgba(21,94,117,.35)}
 .hrow{display:flex;align-items:center;gap:6px;margin-top:12px}
 header.noSearch .hrow{margin-top:0}
 .hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn,.hbtn.histBtn,.hbtn.histClearBtn,.hbtn.tplDelBtn{white-space:nowrap}
@@ -41,9 +41,9 @@ body.multi-edit{padding-bottom:300px}
 .selCheck{flex:none;width:26px;height:26px;margin-right:10px;border:2px solid var(--line2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;background:var(--card)}
 .selCheck.on{background:var(--pri-grad);border-color:transparent}
 .card.selOn{outline:2px solid var(--pri2);outline-offset:-2px;background:var(--soft2)}
-#noteToolBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:45;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(11,90,100,.22);padding:6px;display:none;gap:4px;flex-wrap:wrap;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#noteToolBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:45;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(21,94,117,.22);padding:6px;display:none;gap:4px;flex-wrap:wrap;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #noteToolBar .ntGrip{flex:1 1 100%;height:15px;line-height:15px;text-align:center;font-size:11px;letter-spacing:3px;color:var(--sub)}
-#noteToolBar.draggingBar{outline:2px solid var(--pri2);outline-offset:-2px;box-shadow:0 18px 42px rgba(11,90,100,.38);opacity:.97}
+#noteToolBar.draggingBar{outline:2px solid var(--pri2);outline-offset:-2px;box-shadow:0 18px 42px rgba(21,94,117,.38);opacity:.97}
 #noteToolBar.open{display:flex}
 #noteToolBar button{flex:1 1 18%;min-width:0;min-height:48px;border:0;border-radius:12px;background:var(--card2);color:var(--ink);font-size:13.5px;font-weight:650;padding:4px 2px;line-height:1.3}
 #noteToolBar button:active{background:var(--soft2)}
@@ -51,8 +51,8 @@ body.multi-edit{padding-bottom:300px}
 body.noteToolOn .sheet{padding-bottom:calc(238px + env(safe-area-inset-bottom))}
 #noteStyleOverlay{position:fixed;inset:0;background:rgba(10,30,35,.5);backdrop-filter:blur(2px);z-index:55;display:none;align-items:flex-end;overscroll-behavior:contain}
 #noteStyleOverlay.open{display:flex}
-.noteStylePanel{background:var(--card);width:100%;max-height:88vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:14px 16px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
-#selBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:22;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(11,90,100,.22);padding:10px;display:none}
+.noteStylePanel{background:var(--card);width:100%;height:100dvh;max-height:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:0;padding:14px 16px calc(28px + env(safe-area-inset-bottom))} /* 0.0.127 去大框：便签样式整页显示 */
+#selBar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:22;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(21,94,117,.22);padding:10px;display:none}
 #selBar.open{display:block}
 .selBarTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .selCount{flex:1;font-size:14.5px;font-weight:700;color:var(--ink)}
@@ -66,8 +66,8 @@ body.noteToolOn .sheet{padding-bottom:calc(238px + env(safe-area-inset-bottom))}
 .mi .divPreview+.chk{margin-left:8px}
 .searchbar{display:flex;gap:8px;align-items:stretch}
 /* 标题页普通视图/模板页/便签页（0.0.108/0.0.113/0.0.115）：「菜单」在左、搜索框在右同一排，搜索框占剩余宽度且可收缩，窄屏占位文字省略不挤坏菜单 */
-#topMenuBtn{flex:0 0 auto;min-width:0;min-height:46px;padding:8px 10px;white-space:nowrap} /* 只占容纳文字的小块，不做宽按钮 */
-.searchbar input{flex:1 1 auto;min-width:0;text-overflow:ellipsis;border:0;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;background:rgba(255,255,255,.96);color:#173237;box-shadow:inset 0 1px 3px rgba(10,80,90,.15)}
+#topMenuBtn{flex:0 0 auto;min-width:0;min-height:46px;padding:8px 16px;white-space:nowrap;background:#fff;color:#1e293b;border:1px solid rgba(255,255,255,.65);border-radius:999px;font-weight:800;font-size:16px;box-shadow:0 4px 14px rgba(15,23,42,.18)} /* 0.0.127 菜单按钮：白色胶囊、深色字、右侧箭头（展开朝上） */ /* 只占容纳文字的小块，不做宽按钮 */
+.searchbar input{flex:1 1 auto;min-width:0;text-overflow:ellipsis;border:0;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;background:rgba(255,255,255,.96);color:#1e293b;box-shadow:inset 0 1px 3px rgba(30,41,59,.15)}
 .searchbar input::placeholder{color:#9db4b9}
 main{padding:14px 12px 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
@@ -138,7 +138,7 @@ main{padding:14px 12px 6px}
 .groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
 /* 分类这一排固定在顶栏下方：滑动列表时不消失，随时看得见当前分类（--headerH 由 JS 按顶栏实测高度同步） */
-.catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--pageBg,var(--soft2)),var(--pageBg,var(--bg)));box-shadow:0 6px 14px -8px rgba(11,90,100,.25)}
+.catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--pageBg,var(--soft2)),var(--pageBg,var(--bg)));box-shadow:0 6px 14px -8px rgba(21,94,117,.25)}
 .catBar::-webkit-scrollbar{display:none}
 /* 名称排序时右侧 ABCD 快速定位字母条：滑动列表时才显示，不滑不显示（停下约1.2秒淡出，
    刚切到名称排序时先亮一下让人知道有它）；总高 390px 且不超过屏高 57%，A–Z 和 # 全部显示。
@@ -152,14 +152,14 @@ main{padding:14px 12px 6px}
 /* 主名称恢复原来的长度：列表不给字母条让右边距，字母条在上层（z-index:30）覆盖显示 */
 .alphaRail{position:fixed;right:3px;top:50%;margin-top:24px;width:28px;height:390px;max-height:57vh;overflow:hidden;box-sizing:border-box;transform:translateY(-50%);z-index:30;padding:4px 2px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid var(--line);box-shadow:var(--shadow-sm);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .alphaRail.show{opacity:1;visibility:visible;pointer-events:auto}
-@media (prefers-color-scheme:dark){.alphaRail{background:rgba(24,38,42,.78)}}
+@media (prefers-color-scheme:dark){.alphaRail{background:rgba(30,41,59,.78)}}
 .alphaLetter{position:absolute;padding:0;left:50%;margin-left:-11px;width:22px;height:3.7037%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1;font-weight:650;color:var(--pri);border-radius:999px}
 .alphaLetter.alphaDim{opacity:.32;padding:0}
 .alphaLetter.on{background:var(--pri-grad);color:#fff}
 #alphaBubble{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:65;width:92px;height:92px;border-radius:24px;background:rgba(16,42,47,.9);color:#fff;font-size:54px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 14px 36px rgba(0,0,0,.35);pointer-events:none}
 #alphaBubble.open{display:flex}
 .catChip{flex:1 1 0;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 2px;font-size:13px;box-shadow:var(--shadow-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
+.catChip.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(15,118,110,.35)}
 .catChip .n{opacity:.75;font-size:11px;margin-left:2px}
 /* 分类行 5 个等宽（模板/置顶▾/全部/常用/分类▾，0.0.126 收藏取消）同边距同间距对齐；窄屏只缩字号不挤坏 */
 @media (max-width:360px){.catChip{font-size:12.5px;padding:8px 1px}.catChip .n{font-size:10.5px;margin-left:1px}}
@@ -180,7 +180,7 @@ main{padding:14px 12px 6px}
    点「备注」显示/隐藏一级备注，长按一级 ⋮ 显示/隐藏「模板」；点「模板」选已保存模板套用。只对主标题生效 */
 .groupRemarkBtn{flex:none;min-width:46px;text-align:center;border:1px solid var(--line2);background:var(--soft2);color:var(--muted);opacity:.55;filter:grayscale(1);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap} /* 0.0.102 分类框右边的「备注」按钮；0.0.104：没有备注或者备注隐藏时变灰色；0.0.114：没有一级备注时文字显示「无」、灰色不变，min-width 保持按钮大小不变 */
 .groupRemarkBtn.on{color:var(--pri);border-color:var(--pri);opacity:1;filter:none} /* 0.0.104：有备注而且备注显示时正常显示 */
-.groupTplBtn{flex:none;border:1px solid var(--line2);background:var(--soft2);color:var(--pri);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap}
+.groupTplBtn{flex:none;border:1px solid #99f6e4;background:var(--soft);color:var(--pri);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap}
 .catTag{flex:0 1 auto;min-width:0;max-width:42%;overflow:hidden;text-overflow:ellipsis;color:var(--pri);font-size:12px;background:var(--soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .catRow{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .rcChips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
@@ -209,7 +209,9 @@ main{padding:14px 12px 6px}
 .noteTags{display:block;white-space:nowrap;overflow:hidden}
 .noteTag{display:inline-block;margin:3px 4px 0 0;padding:2px 1px;font-size:10.5px;font-weight:300;letter-spacing:-.2px;opacity:.55;text-decoration:line-through;cursor:pointer} /* 0.0.124：说明/备注/照片标记各自可点击，收起时变细带删除线 */
 .noteTag.on{opacity:1;font-weight:700;text-decoration:underline} /* 0.0.124：展开时加粗带下划线 */
-.noteTag.off{opacity:.55;font-weight:300;text-decoration:line-through} /* 0.0.124：收起时变细带删除线 */
+.noteTag.off{opacity:.45;font-weight:300;text-decoration:line-through}
+.noteTag[data-kind="note"]{color:#7c3aed}.noteTag[data-kind="remark"]{color:#d97706}.noteTag[data-kind="photo"]{color:#0284c7} /* 0.0.127 标记配色：说明紫、备注橙、照片蓝 */
+@media (prefers-color-scheme:dark){.noteTag[data-kind="note"]{color:#c4b5fd}.noteTag[data-kind="remark"]{color:#fbbf24}.noteTag[data-kind="photo"]{color:#38bdf8}} /* 0.0.124：收起时变细带删除线 */
 .pphoto{flex:0 1 auto;max-width:58%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .pphoto::-webkit-scrollbar{display:none}
 .pmeta.onlyPhoto .pphoto{max-width:100%}
@@ -313,24 +315,24 @@ main{padding:14px 12px 6px}
 .divLabel{flex:none;font-size:13px;color:var(--sub);padding:1px 12px;white-space:nowrap;background:var(--soft2);border-radius:999px}
 .empty{text-align:center;color:var(--muted);padding:52px 20px;line-height:1.8}
 /* 底部导航光点 UI（0.0.97，视频 05 光点方案）：五页等宽，图标+文字都显示，选中页图标变色上浮、下方亮一个发光小点 */
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:24px;display:flex;gap:2px;z-index:20;box-shadow:0 10px 30px rgba(11,90,100,.18);padding:5px 6px 4px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:24px;display:flex;gap:2px;z-index:20;box-shadow:0 10px 30px rgba(21,94,117,.18);padding:5px 6px 4px}
 nav button{flex:1 1 0;min-width:0;background:none;border:0;padding:5px 0 4px;color:var(--muted);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:color .25s ease}
 nav button .navIco{display:flex;flex:none;transition:transform .3s cubic-bezier(.3,.9,.3,1),filter .25s ease}
 nav button .navIco svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button .navLab{font-size:11px;line-height:1.25;white-space:nowrap}
 nav button::after{content:"";width:5px;height:5px;border-radius:50%;background:transparent;transition:background .25s ease,box-shadow .25s ease,transform .3s cubic-bezier(.3,.9,.3,1)}
 nav button.on{color:var(--pri);font-weight:700}
-nav button.on .navIco{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 2px 6px rgba(37,201,184,.55))}
-nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(37,201,184,.75),0 0 14px 4px rgba(37,201,184,.35)}
+nav button.on .navIco{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 2px 6px rgba(245,158,11,.55))}
+nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,158,11,.75),0 0 14px 4px rgba(245,158,11,.35)}
 @media (prefers-reduced-motion:reduce){nav button,nav button .navIco,nav button::after{transition:none}}
-#toTop{position:fixed;right:26px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(11,90,100,.2);display:none}
-#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(16,42,47,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
+#toTop{position:fixed;right:26px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(21,94,117,.2);display:none}
+#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(15,23,42,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
 .sheetWrap{position:fixed;inset:0;background:var(--card);z-index:40;display:none;align-items:stretch;overscroll-behavior:contain} /* 0.0.126 去大框：复杂表单整页显示，不做底部/居中大框 */
 .sheetWrap.open{display:flex}
 .sheet{background:var(--card);width:100%;height:100dvh;max-height:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:0;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
-.sheetWrap.smallConfirm{background:rgba(10,30,35,.45);align-items:center;justify-content:center;padding:24px} /* 确认类改小弹窗 */
+.sheetWrap.smallConfirm{background:rgba(15,23,42,.45);align-items:center;justify-content:center;padding:24px} /* 确认类改小弹窗 */
 .sheetWrap.smallConfirm .sheet{height:auto;max-height:60vh;border-radius:18px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.3)}
-#menuDrop{position:fixed;left:12px;top:calc(var(--headerH,118px) + 8px);width:min(330px,calc(100vw - 24px));max-height:min(72vh,640px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(10,60,70,.28);padding:8px;z-index:46;display:none}
+#menuDrop{position:fixed;left:12px;top:calc(var(--headerH,118px) + 8px);width:min(330px,calc(100vw - 24px));max-height:min(72vh,640px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.28);padding:8px;z-index:46;display:none}
 #menuDrop.open{display:block}
 #menuDrop .menuDropTitle{font-size:13px;font-weight:750;color:var(--sub);padding:6px 10px 4px}
 #menuDrop .mi{border-bottom:0;border-radius:10px;padding:11px 10px}
@@ -342,20 +344,20 @@ nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(37,201
 .groupCard.swipeFollow{transition:none;will-change:transform}
 /* 展开置顶：点开的标题移到列表最前，标题头吸在顶栏+分类排下方，不收起一直置顶 */
 .groupCard.expandPinned{overflow:visible;outline:2px solid var(--pri2);outline-offset:-2px}
-.groupCard.expandPinned>.ghead{position:sticky;top:calc(var(--headerH,118px) + var(--catH,62px));z-index:18;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 8px 18px -10px rgba(11,90,100,.35)}
+.groupCard.expandPinned>.ghead{position:sticky;top:calc(var(--headerH,118px) + var(--catH,62px));z-index:18;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 8px 18px -10px rgba(21,94,117,.35)}
 .expandPinTag{flex:none;color:#fff;background:var(--pri-grad);font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .mi.setDisabled{opacity:.45}
 .groupCard.locateHi{box-shadow:0 0 0 3px #e8a13a,0 8px 24px rgba(232,161,58,.45)}
 label.lab{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:600}
 input[type=text],textarea,select{width:100%;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;font-family:inherit}
-input[type=text]:focus,textarea:focus,select:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37,201,184,.22)}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(245,158,11,.22)}
 textarea{min-height:64px;resize:vertical}
 .rowLR{display:flex;gap:8px;margin-bottom:8px}
 .rowLR .tIn{width:96px;flex:none}
 .rowLR .cIn{flex:1}
 .btnRow{display:flex;gap:10px;margin-top:18px}
 .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:650}
-.btn.pri{background:var(--pri-grad);color:#fff;box-shadow:0 6px 16px rgba(10,122,134,.35)}
+.btn.pri{background:var(--pri-grad);color:#fff;box-shadow:0 6px 16px rgba(15,118,110,.35)}
 .btn.sec{background:var(--soft2);color:var(--sub);border:1px solid var(--line)}
 .btn.danger{background:linear-gradient(135deg,#e05a55,#c93e3a);color:#fff}
 .mi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 6px;font-size:14.5px;text-align:left;color:var(--ink);border-radius:8px}
@@ -375,7 +377,7 @@ textarea{min-height:64px;resize:vertical}
 .catGrid .mi:active{background:var(--soft)}
 .catGrid .mi .miCatLabel{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catGrid .mi .chk{margin-left:2px;flex:none}
-.catGrid .mi.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
+.catGrid .mi.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(15,118,110,.35)}
 .catGrid .mi.on .chk{color:#fff}
 .catGrid .mi.wide{grid-column:1/-1}
 .catGrid .miGroup{grid-column:1/-1}
@@ -386,7 +388,7 @@ textarea{min-height:64px;resize:vertical}
 .pairGrid .miDesc{font-size:11.5px;line-height:1.45}
 body.pageBgCustom main>.empty,body.pageBgCustom main>.hint{color:var(--pageOnBg,var(--muted))}
 .menuHint{margin:-6px 2px 8px;font-size:13px;color:var(--muted);line-height:1.6}
-.hbtn.menuBtn{font-weight:750;background:rgba(255,255,255,.34);white-space:nowrap}
+.hbtn.menuBtn{font-weight:800;background:#fff;color:#1e293b;white-space:nowrap}
 /* 查找替换（0.0.107）：范围三选一、匹配列表、预览 */
 .frSwapRow{display:flex;justify-content:center;margin:6px 0 -4px}
 .frSwapBtn{width:56px;height:40px;border:1px solid var(--line2);background:var(--card);color:var(--pri);border-radius:999px;font-size:22px;line-height:1;font-weight:700}
@@ -514,7 +516,7 @@ input[type=text],select{min-height:48px}
 
 /* 我的页：全部设置按页分类 */
 .mineHero{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px}
-.mineAvatar{flex:none;width:38px;height:38px;border-radius:12px;background:var(--pri-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 4px 10px rgba(10,122,134,.3)}
+.mineAvatar{flex:none;width:38px;height:38px;border-radius:12px;background:var(--pri-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 4px 10px rgba(15,118,110,.3)}
 .mineHeroName{font-size:16px;font-weight:750;line-height:1.25}
 .mineHeroSub{color:var(--sub);font-size:12px;margin-top:1px;line-height:1.4}
 .mineHint{margin:0 2px 10px;font-size:13px;color:var(--muted);line-height:1.6}
@@ -525,7 +527,7 @@ input[type=text],select{min-height:48px}
 .mineStat span{display:block;margin-top:1px;font-size:11.5px;color:var(--muted)}
 .mineCats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 0 8px}
 .mineCat{border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:7px 2px;font-size:13.5px;box-shadow:var(--shadow-sm);white-space:nowrap;text-align:center}
-.mineCat.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(10,122,134,.35)}
+.mineCat.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 4px 12px rgba(15,118,110,.35)}
 .mineSecTitle{margin:0 2px 6px;font-size:12.5px;color:var(--muted);line-height:1.45}
 .mineSecTitle b{color:var(--ink);font-size:15px}
 .setCard .mi{align-items:flex-start}
@@ -562,13 +564,13 @@ input[type=text],select{min-height:48px}
 #lockBioBtn{background:#fff;color:var(--pri);border-color:#fff}
 #lockHint{margin-top:18px;font-size:13px;color:rgba(255,255,255,.75);line-height:1.6}
 input[type=password]{width:100%;-webkit-user-select:text;user-select:text;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;font-family:inherit;min-height:48px}
-input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37,201,184,.22)}
+input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(245,158,11,.22)}
 </style>
 </head>
 <body>
 <header id="topHeader">
   <div class="searchbar" id="searchbar">
-    <button class="hbtn menuBtn" id="topMenuBtn" style="display:none" aria-label="菜单：添加、编辑、排序、分割线样式、展开与收起、查找替换">☰ 菜单▾</button>
+    <button class="hbtn menuBtn" id="topMenuBtn" style="display:none" aria-label="菜单：添加、编辑、排序、分割线样式、展开与收起、查找替换">☰ 菜单 ∨</button>
     <input id="search" type="text" placeholder="搜索标题（支持拼音，双击清空）">
   </div>
   <div class="hrow" id="topRow">
@@ -638,19 +640,20 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.126"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=167; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.127"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=168; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级 3 个点逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"
+  "全新配色：背景换成柔和的雾蓝，顶部和主按钮是深青绿渐变，分类行、底部导航、分割线和悬浮窗跟着统一，说明/备注/照片标记分别是紫、橙、蓝，一眼分清；深色模式同步换成深蓝灰底、文字更清楚。眼睛颜色不变：小眼睛红色、一级备注黑眼、二级青眼，关闭都是灰色。顶部「菜单」按钮改成白色胶囊、深色字，右边带箭头，展开时箭头朝上、收起朝下，标题、便签、模板页都一样。主标题还没有一级备注时，长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框，保存后按钮变回「备注」。界面继续去大框：便签样式整页显示，退出确认改小弹窗，菜单下拉、添加内嵌、确认小弹窗保持不变。"
 ];
 var UPDATE_NOTES_OLD2=[
-  "二级标题本身不再响应点击和双击，点标题没反应。说明、备注、照片三个标记各自可点击：点哪个展开或收起哪个，说明区、这条下面的备注区、照片区分别独立切换、状态记住；展开时标记文字加粗带下划线，收起时文字变细带删除线。没有对应内容的标记不显示。备注原来的快捷动作取消：长按二级标题、长按二级 3 个点显示/隐藏备注、长按一级「备注」/「无」添加备注全部去掉，备注显隐只靠点「备注」标记，添加备注走展开底部「＋备注」和菜单。"
+  "收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级 3 个点逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"
 ];
 var UPDATE_NOTES_OLD=[
   "主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级 3 个点。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.127","全新配色：背景换成柔和的雾蓝，顶部和主按钮是深青绿渐变，分类行、底部导航、分割线和悬浮窗跟着统一，说明/备注/照片标记分别是紫、橙、蓝，一眼分清；深色模式同步换成深蓝灰底、文字更清楚。眼睛颜色不变：小眼睛红色、一级备注黑眼、二级青眼，关闭都是灰色。顶部「菜单」按钮改成白色胶囊、深色字，右边带箭头，展开时箭头朝上、收起朝下，标题、便签、模板页都一样。主标题还没有一级备注时，长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框，保存后按钮变回「备注」。界面继续去大框：便签样式整页显示，退出确认改小弹窗，菜单下拉、添加内嵌、确认小弹窗保持不变。"],
   ["0.0.126","收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级 3 个点逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"],
   ["0.0.125","眼睛按颜色分清：主标题和便签的小眼睛打开是红色（管隐私和分享导出），一级备注眼睛打开是黑色，二级备注和自由标题眼睛打开是青色（只管能不能复制）；所有眼睛关闭时都是灰色。顶部「菜单」→「展开与收起」按种类分组：主标题、说明与照片、备注、眼睛、3 个点与模板；「眼睛」里可一次展开或关闭全部红眼、黑眼、青眼，遵守「只对当前分类生效」勾选。红眼批量开关影响分享导出，操作前会先确认；黑眼、青眼关闭后对应内容不能复制，批量复制跳过、悬浮窗不显示。"],
   ["0.0.124","二级标题本身不再响应点击和双击，点标题没反应。说明、备注、照片三个标记各自可点击：点哪个展开或收起哪个，说明区、这条下面的备注区、照片区分别独立切换、状态记住；展开时标记文字加粗带下划线，收起时文字变细带删除线。没有对应内容的标记不显示。备注原来的快捷动作取消：长按二级标题、长按二级 3 个点显示/隐藏备注、长按一级「备注」/「无」添加备注全部去掉，备注显隐只靠点「备注」标记，添加备注走展开底部「＋备注」和菜单。"],
@@ -812,7 +815,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装。"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],remarkTemplates:[],notes:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],remarkTemplates:[],notes:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0f766e",divWidth:2,noteDivLine:"solid",noteDivColor:"#0f766e",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -915,7 +918,7 @@ function groupTplBtnVisible(g){
 function toggleGroupRemarks(gid){
   var g=findGroup(gid);if(!g)return;
   var list=normalizeGroupRemarks(g);
-  if(!list.length){showToast("这个标题暂无备注，展开后点底部「＋备注」或菜单添加",true);return}
+  if(!list.length){showToast("这个标题暂无备注，长按「无」快速添加",true);return}
   var allClosed=list.every(function(r){return remarkClosed[r.id]===true});
   toggleRemarksClosed(list);
   showToast(allClosed?"已显示备注":"已隐藏备注，点「备注」再显示",true);
@@ -1547,6 +1550,7 @@ function openInlineAdd(gid,kind){
   if(inlineAdd&&inlineAdd.gid===gid&&inlineAdd.kind===kind){inlineAdd=null;inlineFormRoot=null;sheetDismiss=null;render();return} /* 再点同一个收起 */
   inlineAdd={gid:gid,kind:kind};expanded[gid]=true;render();
   if(kind==="phrase")addPhraseSheet(gid,0,null,null,true);
+  else if(kind==="gremark")remarkSheet(gid,null,null,null,null,"group",true); /* 0.0.127 长按「无」内嵌添加一级备注 */
   else if(kind==="remark")remarkSheet(gid,null,null,null,null,null,true);
   else dividerSheet(gid,null,null,null,null,true);
   var box=$("inlineAddBox");
@@ -1590,6 +1594,7 @@ window.__onBack=function(){
   openSheet("<h2>退出</h2><p>确定要退出快捷短语吗？退出后会关闭后台，悬浮窗也会一起关闭。</p>"
     +'<div class="btnRow"><button class="btn sec" id="exitNo">取消</button>'
     +'<button class="btn pri" id="exitYes">退出</button></div>');
+  $("sheetWrap").classList.add("smallConfirm"); /* 0.0.127 退出确认小弹窗，不占大框 */
   $("exitNo").onclick=closeSheet;
   $("exitYes").onclick=function(){
     closeSheet();
@@ -1635,8 +1640,9 @@ function menuItemIcon(label){
   if(/更新/.test(l))return "↻";
   return "•";
 }
+function syncMenuBtnArrow(){var b=$("topMenuBtn");if(b)b.textContent=b.textContent.replace(/[∨∧]$/,menuDropOpen?"∧":"∨")}
 function closeMenuDrop(){
-  menuDropOpen=false;
+  menuDropOpen=false;syncMenuBtnArrow();
   var d=$("menuDrop");if(d){d.classList.remove("open");d.innerHTML=""}
 }
 document.addEventListener("click",function(e){
@@ -1660,7 +1666,7 @@ function menuSheet(title,items,opts){
   });
   if(_grid)h+="</div>";
   var drop=$("menuDrop");
-  drop.innerHTML=h;drop.classList.add("open");menuDropOpen=true;sheetDismiss=null;
+  drop.innerHTML=h;drop.classList.add("open");menuDropOpen=true;syncMenuBtnArrow();sheetDismiss=null;
   drop.querySelectorAll("[data-mi]").forEach(function(b){
     var it=items[+b.dataset.mi];
     bindSettingButton(b,it,function(){if(!it.keepOpen)closeMenuDrop();it.fn()},
@@ -2791,7 +2797,10 @@ function bindMetaLongPress(){
         var act=b.dataset.act,gid=b.dataset.gid;
         if(act==="pinInfo")pendingAction=function(){jumpToPinnedView(gid)};
         else if(act==="catInfo")pendingAction=function(){jumpToGroupCategory(gid)};
-        /* 0.0.124：长按一级「备注」/「无」添加备注取消，长按无动作、松手不误触短按显隐 */
+        else if(act==="groupRemark"){ /* 0.0.127：长按「无」恢复快速添加一级备注（内嵌，不弹大框）；有备注时「备注」长按仍无动作 */
+          var _g=findGroup(gid);
+          if(_g&&!normalizeGroupRemarks(_g).length)pendingAction=function(){openInlineAdd(gid,"gremark")};
+        }
         else if(act==="groupTpl")pendingAction=function(){ /* 长按「模板」跳转模板页（0.0.103），短按仍选模板套用 */
           singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};
           catFilter="template";query="";var si=$("search");if(si)si.value="";
@@ -3077,7 +3086,7 @@ function renderGroups(){
       +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
       +((!editing&&!floatingAddPick&&groupTplBtnVisible(g))?'<button class="groupTplBtn" data-act="groupTpl" data-gid="'+g.id+'" title="点选择已保存的通用模板套用，长按跳转模板页">模板</button>':"")
       +'<span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
-      +((!editing&&!floatingAddPick)?'<button class="groupRemarkBtn'+(_grShown?" on":"")+'" data-act="groupRemark" data-gid="'+g.id+'" aria-pressed="'+(_grShown?"true":"false")+'" title="'+(_grShown?"备注显示中：点隐藏这个标题的备注":(_grAll.length?"备注已隐藏：点显示这个标题的备注":"这个标题暂无备注：展开后点底部「＋备注」或菜单添加"))+'" aria-label="'+(_grAll.length?"备注":"暂无备注")+'">'+(_grAll.length?"备注":"无")+'</button>':"")
+      +((!editing&&!floatingAddPick)?'<button class="groupRemarkBtn'+(_grShown?" on":"")+'" data-act="groupRemark" data-gid="'+g.id+'" aria-pressed="'+(_grShown?"true":"false")+'" title="'+(_grShown?"备注显示中：点隐藏这个标题的备注":(_grAll.length?"备注已隐藏：点显示这个标题的备注":"这个标题暂无备注：长按「无」快速添加一级备注"))+'" aria-label="'+(_grAll.length?"备注":"暂无备注")+'">'+(_grAll.length?"备注":"无")+'</button>':"")
       +'<span class="metaSlot chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
@@ -5982,10 +5991,10 @@ var GROUP_COLOR_DEFS=[
   {kind:"note",key:"groupNoteColor",label:"说明文字颜色",fallback:"#87a3a8",
    desc:"短语说明（和模板预览）文字颜色",
    help:"改短语说明展开后说明文字的颜色，模板列表下面的预览文字也一起变。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n只改显示，不改说明内容。"},
-  {kind:"remark1",key:"level1RemarkColor",label:"一级备注颜色",fallback:"#5d7a80",
+  {kind:"remark1",key:"level1RemarkColor",label:"一级备注颜色",fallback:"#5b6b82",
    desc:"一级标题下面备注的文字、虚线框和中间分隔线颜色",
    help:"改一级标题下面备注的颜色：左边标题、右边内容、虚线框和中间分隔线一起变。这不是背景色，改卡片背景或页面背景不会改变它，所以在这里单独改。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n只改一级备注，二级备注在下面「二级备注颜色」里单独改。只改显示，复制出去仍是纯文本。"},
-  {kind:"remark2",key:"level2RemarkColor",label:"二级备注颜色",fallback:"#5d7a80",
+  {kind:"remark2",key:"level2RemarkColor",label:"二级备注颜色",fallback:"#5b6b82",
    desc:"展开后二级里面备注的文字、虚线框和中间分隔线颜色",
    help:"改展开后二级里面备注的颜色：左边标题、右边内容、虚线框和中间分隔线一起变。这不是背景色，改卡片背景或页面背景不会改变它，所以在这里单独改。\n点常用色、点取色器自己选任意颜色，或直接填色号，预览满意后点「保存颜色」。\n只改二级备注，一级备注在上面「一级备注颜色」里单独改。只改显示，复制出去仍是纯文本。"},
   {kind:"bg",key:"groupCardBgColor",label:"卡片背景颜色",fallback:"#ffffff",
@@ -6017,7 +6026,7 @@ function markCopiedPhrase(pid){
     },3000);
   }
 }
-var GROUP_COLOR_PRESETS=["#173237","#0b7a86","#0fa3a3","#2f6fb2","#5b5bd6","#7d4fa3","#c0392b","#e64980","#b96a00","#e8a13a","#1a9e54","#5d7a80","#ffffff","#fff7d6","#e6f4ea","#e8f1fb","#fdeef2","#f1f3f4"];
+var GROUP_COLOR_PRESETS=["#173237","#0b7a86","#0fa3a3","#2f6fb2","#5b5bd6","#7d4fa3","#c0392b","#e64980","#b96a00","#e8a13a","#1a9e54","#5b6b82","#ffffff","#fff7d6","#e6f4ea","#e8f1fb","#fdeef2","#f1f3f4"];
 function groupColorDef(kind){
   var d=null;GROUP_COLOR_DEFS.forEach(function(x){if(x.kind===kind)d=x});return d;
 }
@@ -6322,7 +6331,7 @@ function historySettingItems(refresh){
 /* 便签显示样式（新建/编辑便签获焦时上层工具栏改字号大小、颜色等）：只改显示不改内容，
    取值全部走白名单，导入的旧/异常设置不会把任意样式塞进页面。 */
 var NOTE_FONT_SIZES=[[14,"小"],[16,"标准"],[18,"大"],[20,"特大"],[22,"超大"]];
-var NOTE_TEXT_COLORS=[["default","默认（跟随深色/浅色）",""],["teal","青绿","#0e7c86"],["blue","蓝","#2f6fb2"],["red","红","#c0392b"],["orange","橙","#b96a00"],["purple","紫","#7d4fa3"],["gray","灰","#5d7a80"]];
+var NOTE_TEXT_COLORS=[["default","默认（跟随深色/浅色）",""],["teal","青绿","#0e7c86"],["blue","蓝","#2f6fb2"],["red","红","#c0392b"],["orange","橙","#b96a00"],["purple","紫","#7d4fa3"],["gray","灰","#5b6b82"]];
 var NOTE_BG_COLORS=[["default","默认",""],["yellow","浅黄","#fff7d6"],["green","浅绿","#e6f4ea"],["blue","浅蓝","#e8f1fb"],["pink","浅粉","#fdeef2"],["gray","浅灰","#f1f3f4"]];
 var NOTE_LINE_HEIGHTS=[["compact","紧凑",1.45],["normal","标准",1.7],["loose","宽松",2]];
 var NOTE_ALIGNS=[["left","左对齐"],["center","居中"],["right","右对齐"],["justify","两端对齐"]];
@@ -6365,7 +6374,7 @@ function openNoteStyleMenu(kind,refresh){
     title="便签背景颜色";
     items.push({group:"背景颜色（单选）"});
     NOTE_BG_COLORS.forEach(function(x){
-      items.push({label:x[1],preview:'<span class="noteStylePreview"'+(x[2]?' style="background:'+x[2]+';color:#173237"':"")+'>示例字</span>',
+      items.push({label:x[1],preview:'<span class="noteStylePreview"'+(x[2]?' style="background:'+x[2]+';color:#1e293b"':"")+'>示例字</span>',
         help:"便签卡片和打开便签正文框的背景颜色，点选立即保存生效。选了浅色背景而文字颜色是默认时，文字自动变深色，深色模式下也看得清。\n只改显示，不改便签内容。",
         checked:st.bgKey===x[0],keepOpen:true,
         fn:function(){S.settings.noteBgColor=x[0];save();refresh();openNoteStyleMenu(kind,refresh)}});
@@ -6601,11 +6610,11 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面，顶部「菜单」在搜索框左边、和搜索框同一排，搜索框占右边剩余宽度：点「菜单」按顺序可添加标题、编辑多选、查找替换、展开与收起、选择排序（菜单里显示当前排序）、改分割线样式；下面分类行五格依次是模板、置顶▾、全部、常用、分类▾；编辑多选时菜单按钮显示「编辑中」。一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题是虚线框样式、只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题展开时第一行右端显示「批量复制」，收起时不显示；点「批量复制」把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行，只复制内容不复制标题，分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过），复制完下方提示「复制成功，共 X 条」，没有可复制内容时提示暂无可复制内容；左滑主标题显示一级 3 个点时，这个标题下二级短语、自由标题、分割线和二级备注的 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时二级 3 个点一起隐藏，提示「已关闭更多」；点一级 ⋮ 菜单里也有「显示二级点/隐藏二级点」，只管当前这个标题，每个标题单独记住、重开 App 恢复；顶部「菜单」→「展开与收起」里还有「展开全部一级点」「隐藏全部一级点」「展开全部二级点」「隐藏全部二级点」「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部二级/一级 3 个点和主标题卡上的「模板」按钮，遵守「只对当前分类生效」勾选。主标题的 3 个点平时隐藏：在主标题上左滑显示这条的一级和二级 3 个点并提示「已显示更多」，3 个点显示时右滑收回这一条的一级和二级 3 个点并提示「已关闭更多」；3 个点隐藏时右滑，只显示当前这一条主标题并展开它、其它主标题隐藏，单条显示时上排「全部」变成「单条」并提示「单条信息」，左滑、点「单条」或按返回键返回显示全部并提示「全部信息」，返回时当前主标题自动收起。左右滑在标题卡上滑即可，点按钮、照片条上不触发，上下滑屏和长按拖动排序不受影响。第二行依次是小眼睛、置顶📌、「模板」按钮、分类框（只显示分类名，如「江苏」，没分类显示「未分类」）、「备注」按钮、展开三角、右侧 ⋮：小眼睛在最左边、展开三角（显示 3 个点时是 3 个点）在最右边不动，中间的置顶、「模板」、分类框和「备注」（显示 3 个点时还有展开三角）间隙平均分；分类框右边是「备注」按钮，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时灰色、显示时正常显示），点「备注」显示或隐藏这个标题下面的备注（长按「备注」/「无」无动作，添加备注走展开底部「＋备注」和菜单），分类名实在太长才省略，窄屏自动缩小图标字号。所有标题都显示📌：未置顶时📌是灰色，点一下灰色📌就置顶并变彩色；已置顶的彩色📌点一下取消变回灰色；长按📌跳到置顶页（灰色长按也跳，跳转后定位高亮这条）；「模板」按钮在原来收藏⭐的位置，只保留这一个，点它选择通用模板套用，长按跳转模板页；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["这页干什么","标题页是主页面，顶部「菜单」在搜索框左边、和搜索框同一排，搜索框占右边剩余宽度：点「菜单」按顺序可添加标题、编辑多选、查找替换、展开与收起、选择排序（菜单里显示当前排序）、改分割线样式；下面分类行五格依次是模板、置顶▾、全部、常用、分类▾；编辑多选时菜单按钮显示「编辑中」。一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题是虚线框样式、只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题展开时第一行右端显示「批量复制」，收起时不显示；点「批量复制」把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行，只复制内容不复制标题，分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过），复制完下方提示「复制成功，共 X 条」，没有可复制内容时提示暂无可复制内容；左滑主标题显示一级 3 个点时，这个标题下二级短语、自由标题、分割线和二级备注的 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时二级 3 个点一起隐藏，提示「已关闭更多」；点一级 ⋮ 菜单里也有「显示二级点/隐藏二级点」，只管当前这个标题，每个标题单独记住、重开 App 恢复；顶部「菜单」→「展开与收起」里还有「展开全部一级点」「隐藏全部一级点」「展开全部二级点」「隐藏全部二级点」「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部二级/一级 3 个点和主标题卡上的「模板」按钮，遵守「只对当前分类生效」勾选。主标题的 3 个点平时隐藏：在主标题上左滑显示这条的一级和二级 3 个点并提示「已显示更多」，3 个点显示时右滑收回这一条的一级和二级 3 个点并提示「已关闭更多」；3 个点隐藏时右滑，只显示当前这一条主标题并展开它、其它主标题隐藏，单条显示时上排「全部」变成「单条」并提示「单条信息」，左滑、点「单条」或按返回键返回显示全部并提示「全部信息」，返回时当前主标题自动收起。左右滑在标题卡上滑即可，点按钮、照片条上不触发，上下滑屏和长按拖动排序不受影响。第二行依次是小眼睛、置顶📌、「模板」按钮、分类框（只显示分类名，如「江苏」，没分类显示「未分类」）、「备注」按钮、展开三角、右侧 ⋮：小眼睛在最左边、展开三角（显示 3 个点时是 3 个点）在最右边不动，中间的置顶、「模板」、分类框和「备注」（显示 3 个点时还有展开三角）间隙平均分；分类框右边是「备注」按钮，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时灰色、显示时正常显示），点「备注」显示或隐藏这个标题下面的备注（还没有一级备注时长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框；已有备注时「备注」按钮长按无动作），分类名实在太长才省略，窄屏自动缩小图标字号。所有标题都显示📌：未置顶时📌是灰色，点一下灰色📌就置顶并变彩色；已置顶的彩色📌点一下取消变回灰色；长按📌跳到置顶页（灰色长按也跳，跳转后定位高亮这条）；「模板」按钮在原来收藏⭐的位置，只保留这一个，点它选择通用模板套用，长按跳转模板页；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
   ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），打开时是红色、关闭时是灰色，点一下切换睁眼/闭眼，默认睁眼。闭眼标题仍可展开、复制、排序，只是在「只导出睁眼」分享时整条不带出去。切换闭眼点卡片第二行小眼睛；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「菜单」→「＋添加标题」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗」（四个按钮等宽等高、大小一样，点「悬浮窗」直接把当前标题展开订到桌面；点前三个添加界面直接出现在这个标题展开区下方内嵌显示、不弹大框，被点的按钮变虚线高亮，保存/取消/完成/返回后收起，再点同一个按钮也可收起；「☰ 菜单」是下拉面板，点外面或再点菜单收起），或不展开、左滑主标题显示 3 个点后点 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。二级短语、自由标题、备注统一叫「自由标题」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、眼睛打开是一整行编辑框，内容不能为空、单行显示、太长左右走动，点内容复制完整内容；眼睛关闭变成备注虚线框，点内容不能复制，点眼睛即时切换（内容照常显示，眼睛只管复制、不是隐私；主标题前面的「小眼睛」才管隐私和分享导出，不要混）。添加框打开默认保留标题、左标题右内容快速打字，每组可切保留/不保留和眼睛开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存生成几条，空组不保存，说明和照片加到光标所在组（没点过为最后一组）、每组一份，每组可删除。编辑时切回保留标题框，原标题还在。备注按钮添加默认不保留标题、眼睛关闭的备注框样子。自由标题计入批量复制，打开「搜索二级标题内容」可搜到，查找替换的「二级内容」也包含它；批量复制会跳过眼睛闭上的自由标题，悬浮窗里显示眼睛状态、闭上点不动；分享导出带不带只看主标题的小眼睛，自由标题随标题一起走。重命名时主标题必填、不能留空，清空时不能保存。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["查找替换","顶部「菜单」→「查找替换」可把标题里的文字批量换掉：输入查找内容（不能为空）和替换为（可以留空，留空就是删掉找到的文字），按原文精确查找、大小写不同算不同。两个框中间的上下箭头可以互换查找和替换内容，多行内容完整互换，不会自动执行替换；替换为原本留空时互换后查找内容变空，查看匹配时会提示查找内容不能为空。替换方式二选一：「只换找到的字」只把找到的那几个字换掉，框里其它文字不动，例如标题「某某公司」查找「公司」、替换为「客户」会变成「某某客户」；「整框替换」是编辑框里只要包含查找文字，就把整个编辑框换成替换内容，同一个例子整框会变成「客户」，替换为留空就是清空整个编辑框。范围三选一：「替换一条」会列出所有匹配（整框替换时列出包含查找文字的编辑框），你点哪一处或哪一框就只替换哪一处或哪一框；「替换一整类」先选分类（默认当前分类，未分类也可），只替换这一类下面标题里的所有匹配；「所有替换」替换所有主标题里的所有匹配。替换位置八项可勾选，按四排两列排列：第一排一级标题（主标题的名字）、二级标题（短语标题）；第二排二级内容（短语复制内容）、二级说明（短语说明，不参与复制）；第三排一级备注名称（左边标题）、二级备注名称（左边标题）；第四排一级备注内容（右边内容）、二级备注内容（右边内容）。可多选、至少选一项、默认八项都选，只改勾选的位置；分割线文字、历史、便签和模板不改，照片、分类、置顶和顺序都不变。一条按一个被尝试替换的编辑框计。执行前先显示共替换多少条、预计成功和失败多少条及失败原因（整框替换按编辑框预览原整框和新整框，只换找到的字另显示实际替换处数），点「完成替换」后能成功的先成功、会失败的跳过，随后弹出结果框显示共替换、成功、失败多少条，失败逐条列位置和原因（太多只列前 20 条并写还有多少条），全部成功也显示失败 0 条。会失败的情形：主标题替换后变空；短语的二级标题与二级内容、一级备注名称与内容、二级备注名称与内容替换后同时变空（这一对都不改）；备注名称替换后变空（留空会自动补回「备注」）。二级说明可以变空。保存失败会恢复原数据并在结果框说明。备注名称留空保存时会自动填成真实的「备注」两个字，勾选一级备注名称或二级备注名称后查找「备注」能直接找到，只换找到的字和整框替换都能换掉。只勾备注内容时不会把备注名称算进去。结果框可立即撤销一次，关闭后不能撤销，重要数据建议先导出备份。"],
-  ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注标题前面都有眼睛（一级打开黑色、二级打开青色，关闭都是灰色），左边标题是虚线圆角格；眼睛打开右边内容是白色编辑框、眼睛关闭右边是虚线备注框，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空保存时左边会自动填上真实的「备注」两个字（以前留空的旧备注打开 App 后也会自动补上），查找替换能直接换掉它；添加/编辑备注时可选择「保留标题」或「不保留标题」：不保留时不生成左边标题框、只剩一整行内容（内容不能为空），原标题保留隐藏、切回保留标题时还在，查找替换的备注名称只对保留标题的备注生效；备注标题前面有「眼睛」：眼睛打开时内容框是白色编辑框、点内容能复制，眼睛关闭时变备注虚线框、不能复制，点眼睛即时切换，和 ⋮ 菜单里的「关闭复制/启用复制」是同一个开关；关闭后批量复制跳过、悬浮窗不显示；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部第二个按钮是「＋备注」，短语/自由标题/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随二级点一起隐藏，一级备注的 ⋮ 不受影响），二级备注还可向上插入标题短语/自由标题/分割线/备注；长按备注的 3 个点拖动换位置（短按开菜单），长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时变灰色、显示时正常显示），点「无」提示暂无备注（长按「无」无动作，添加备注走展开底部「＋备注」和菜单）；二级备注只靠点「备注」标记显示或隐藏，长按二级标题、长按二级 3 个点都不再显隐备注（短按二级 3 个点仍开菜单，二级标题点击/双击/长按都无动作）；二级短语/自由标题长按右边内容框拖动排序，松手不误复制；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「菜单」→「展开与收起」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题卡第二行置顶📌后面是「模板」按钮（原收藏⭐位置，只对主标题生效）：先左滑显示 3 个点、再长按一级标题右边的 3 个点可显示/隐藏它，状态会记住；没长按设置过时，一级备注展开时「模板」显示、备注收起时不显示；顶部「菜单」→「展开与收起」里还有「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部主标题的「模板」，遵守「只对当前分类生效」勾选。点「模板」只显示通用模板、不显示标题模板，长按「模板」跳转到模板页：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到自由标题内容、备注标题和内容（一级备注也能搜到，不保留标题的备注只搜内容）；悬浮窗只显示能复制的内容（眼睛关闭、关闭复制的备注和空内容不显示），能复制的备注左标题右内容一起显示、点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
+  ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注标题前面都有眼睛（一级打开黑色、二级打开青色，关闭都是灰色），左边标题是虚线圆角格；眼睛打开右边内容是白色编辑框、眼睛关闭右边是虚线备注框，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空保存时左边会自动填上真实的「备注」两个字（以前留空的旧备注打开 App 后也会自动补上），查找替换能直接换掉它；添加/编辑备注时可选择「保留标题」或「不保留标题」：不保留时不生成左边标题框、只剩一整行内容（内容不能为空），原标题保留隐藏、切回保留标题时还在，查找替换的备注名称只对保留标题的备注生效；备注标题前面有「眼睛」：眼睛打开时内容框是白色编辑框、点内容能复制，眼睛关闭时变备注虚线框、不能复制，点眼睛即时切换，和 ⋮ 菜单里的「关闭复制/启用复制」是同一个开关；关闭后批量复制跳过、悬浮窗不显示；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部第二个按钮是「＋备注」，短语/自由标题/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随二级点一起隐藏，一级备注的 ⋮ 不受影响），二级备注还可向上插入标题短语/自由标题/分割线/备注；长按备注的 3 个点拖动换位置（短按开菜单），长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时变灰色、显示时正常显示），点「无」提示暂无备注，长按「无」直接在标题下面内嵌添加第一条一级备注（不弹大框，保存后按钮变回「备注」）；二级备注只靠点「备注」标记显示或隐藏，长按二级标题、长按二级 3 个点都不再显隐备注（短按二级 3 个点仍开菜单，二级标题点击/双击/长按都无动作）；二级短语/自由标题长按右边内容框拖动排序，松手不误复制；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「菜单」→「展开与收起」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题卡第二行置顶📌后面是「模板」按钮（原收藏⭐位置，只对主标题生效）：先左滑显示 3 个点、再长按一级标题右边的 3 个点可显示/隐藏它，状态会记住；没长按设置过时，一级备注展开时「模板」显示、备注收起时不显示；顶部「菜单」→「展开与收起」里还有「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部主标题的「模板」，遵守「只对当前分类生效」勾选。点「模板」只显示通用模板、不显示标题模板，长按「模板」跳转到模板页：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到自由标题内容、备注标题和内容（一级备注也能搜到，不保留标题的备注只搜内容）；悬浮窗只显示能复制的内容（眼睛关闭、关闭复制的备注和空内容不显示），能复制的备注左标题右内容一起显示、点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：二级标题本身点击、双击都没反应，点「说明」标记展开/收起说明、点「照片」标记展开/收起照片、点「备注」标记显示/隐藏这条下面的备注，三个标记各自独立、状态记住，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。短语标题框下面第二行是全称小标记，三项放同一排、不显示数量：有说明显示「说明」、这条下面有备注时显示「备注」、有照片显示「照片」，没有就不显示；展开时标记文字加粗带下划线，收起时文字变细带删除线。放得开标题框保持原宽，放不开才把这一条的标题框拉长。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题，模板里只搜模板），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容/备注标题和内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","分类这一排 5 个等宽按钮：模板、置顶▾、全部、常用、分类▾，这一排固定在顶部、滑动列表时不消失。模板是固定灰色分类只放模板；「置顶▾」点一下直接只显示已经置顶的标题（带已置顶数量，就在标题页、不跳历史页），在置顶视图时这个按钮高亮；「全部」右边是「常用」（带数量，点一下直接进常用视图，选中高亮），再右边是「分类▾」；「全部」（选中高亮，在置顶里搜索只搜已置顶标题，编辑多选全选/反选只作用看得见的置顶标题，名称排序字母条可用；还没有置顶时有空说明，提示点标题卡第二行灰色📌，在置顶里点彩色📌取消后该标题从列表消失；置顶点标题卡第二行📌即可；置顶视图顶部显示「已置顶 N 个标题」，后面跟「全部取消置顶」按钮（先确认，标题保留，取消后列表立即更新）；置顶不是真分类，分类▾下拉里不列置顶，添加/编辑/移动/批量分类时也不能选置顶，不能自建名为「置顶」的分类）。点「分类▾」打开「选择分类」，里面是双排显示、每行 2 个等宽按钮：第一排左「添加分类」、右「管理分类」（新加的分类只排在第一排后面、不会把添加分类顶下去），其后其它分类、未分类；「常用」已放到分类行「全部」右边，分类菜单里不再重复放，每个按钮显示名称+数量，分类名太长会省略显示、不撑坏按钮，当前选中的分类高亮带 ✓；点「管理分类」可改名、删除和排序，删分类不删标题；管理分类里每个分类（包括「常用」）只显示名称、个数和上移/下移/改名/删除按钮，不再在「常用」下面挂说明文字；「常用」在选择分类、管理分类、移动分类里显示的数量一致，都是常用视图里实际显示的标题数（置顶＋归入常用分类）。旧数据/导入备份里若有真实「收藏」「置顶」分类或同名重复分类，打开 App 会自动整理（同名合并、旧收藏分类标题内容保留并归未分类、旧置顶分类标题变已置顶并归未分类），保证每个标题都算进一个看得见的分类或未分类、各分类数量加未分类等于全部。点分类行「常用」进入常用视图（置顶标题＋归入「常用」分类的标题），选中时「常用」按钮高亮；常用仍是可归入的真实分类，添加、编辑、移动分类时照常可选。左滑标题显示 3 个点后点 ⋮「移动到分类」，和编辑多选「移动分类」也是同样的双排（名称+数量、当前分类高亮），「＋ 新增分类并移入」在最下面整行。「全部」不显示模板，其它标题不能移动到模板。长按标题或短语左边拖动换位置；标题 ⋮ 菜单（左滑主标题显示 3 个点后点它）可上下移、向上插入标题、移动到分类、删除（置顶走第二行📌图标，菜单里不再放；向下插入标题已去掉）。二级短语/分割线 ⋮ 只保留向上插入短语、向上插入分割线、向上插入备注，向下插入都去掉；备注后面有自己的 ⋮（一级备注点分类框右边的「备注」按钮显示/隐藏，二级备注点「备注」标记显示或隐藏）。置顶最前。排序方式和置顶优先在顶部「菜单」→「排序」里选（单选打勾：按最近使用排序/按名称排序/按添加时间排序/手动排序；菜单里显示当前排序，如选名称排序显示「排序（当前：名称）」）。选「按名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页选「名称排序」也一样，置顶/常用视图里选名称排序字母条也照常可用。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点平时隐藏、左滑主标题才显示，显示时点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
@@ -7075,7 +7084,7 @@ function render(){
   var _menuView=tab==="groups"||tab==="notes"; /* 标题普通视图（0.0.108）、模板页（0.0.115）、便签页（0.0.113）都是「菜单」在左、搜索框在右 */
   $("topMenuBtn").style.display=_menuView?"":"none";
   $("topRow").style.display=_menuView?"none":"";
-  $("topMenuBtn").textContent=(multiEdit&&(multiEdit.kind==="groups"||multiEdit.kind==="notes"||multiEdit.kind==="templates"))?"☰ 编辑中▾":"☰ 菜单▾"; /* 编辑中也只占小块，不撑宽挤压搜索框 */
+  $("topMenuBtn").textContent=((multiEdit&&(multiEdit.kind==="groups"||multiEdit.kind==="notes"||multiEdit.kind==="templates"))?"☰ 编辑中":"☰ 菜单")+(menuDropOpen?" ∧":" ∨"); /* 0.0.127 箭头：收起 ∨、展开 ∧ */ /* 编辑中也只占小块，不撑宽挤压搜索框 */
   $("topMenuBtn").setAttribute("aria-label",tab==="notes"?"菜单：添加便签、编辑、排序、分割线样式":_tplMenuView?"菜单：添加模板、编辑、删除、排序":"菜单：添加、编辑、排序、分割线样式、展开与收起、查找替换");
   $("topSortBtn").style.display="none"; /* 排序都在各页「菜单」里（模板排序 0.0.115 起也在菜单里） */
   $("topSortBtn").textContent=sortShortLabel()+"▾"; /* 按空间版：按钮显示当前排序短名，模板页固定「排序▾」 */
@@ -7099,7 +7108,7 @@ function render(){
   bindAlphaRail(); /* 名称排序时绑定右侧 ABCD 字母条（其它情况只清 body 标记） */
   bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
   bindEyeLongPress(); /* 标题页长按小眼睛调出一键睁眼/一键闭眼 */
-  bindMetaLongPress(); /* 第二行长按📌跳置顶页（灰色也跳）、长按分类跳转、长按「模板」跳转模板页；长按「备注」/「无」无动作；短按📌切换置顶 */
+  bindMetaLongPress(); /* 第二行长按📌跳置顶页（灰色也跳）、长按分类跳转、长按「模板」跳转模板页；长按「无」内嵌添加一级备注；短按📌切换置顶 */
   bindRemarkMenuLongPress(); /* 长按一级 ⋮ 显示/隐藏「模板」；备注自己的 ⋮ 短按开菜单 */
   bindGroupSwipe(); /* 主标题左右滑：左滑显示 3 个点、右滑收回；3 个点隐藏时右滑单条显示、单条时左滑返回全部（0.0.90） */
   bindInlinePhotoDrag();
