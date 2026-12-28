@@ -385,7 +385,8 @@ main{padding:14px 12px 6px}
 .optGrid button.on .optMark.radio{background:radial-gradient(circle,#fff 0 5px,transparent 6px)}
 .optMark.check{border-radius:5px}
 .optGrid button.on .optMark.check::after{content:"✓";color:#fff;font-weight:800}
-.optGrid button:disabled{opacity:.45} /* 0.1.40 复制开/关只在备注框选中时启用，单/双内容时置灰 */
+.optGrid button:disabled{opacity:.45} /* 0.1.40 复制开/关只在不保留标题框时启用，保留时置灰 */
+.shuomingList.shuomingOnly{margin-left:0} /* 0.1.40 单内容不保留标题框生成的说明条目整行显示 */
 .addRow .addDivBtn{border-style:solid;border-color:var(--line2);color:var(--sub)}
 .addRow .addPhraseBtn.on{border-style:dashed;border-color:var(--pri);color:var(--pri);background:var(--soft);font-weight:750} /* 0.0.126 内嵌添加：刚点的底部按钮虚线高亮 */
 .inlineAdd{margin-top:10px;border:1.5px dashed var(--pri2);border-radius:14px;padding:12px;background:var(--card)} /* 内嵌添加区：直接在主标题展开区下方，不弹大框 */
@@ -763,7 +764,7 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.1.40"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=210; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "添加、编辑条目的选项改成两列排版：左列单选框单内容、双内容、备注框，右列多选框保留标题框、复制开、复制关，三行对齐（单内容对保留标题框、双内容对复制开、备注框对复制关）。备注框与保留标题框互斥，复制开与复制关互斥；单内容选中按单内容规则、双内容选中按双内容规则、备注框选中按备注框规则，复制开/关只在备注框选中时启用。保留标题框选中时标题必填、没填不能保存，不选中没有标题框。",
+  "添加、编辑条目的选项改成两列排版：左列单选框单内容、双内容、备注框，右列多选框保留标题框、复制开、复制关，三行对齐（单内容对保留标题框、双内容对复制开、备注框对复制关）。备注框与保留标题框互斥，复制开与复制关互斥；单内容选中按单内容规则、双内容选中按双内容规则、备注框选中按备注框规则，复制开/关只在备注框选中时启用。保留标题框选中时标题必填、没填不能保存，不选中没有标题框；保留标题框没选中、单内容选中时保存生成说明，内容存为说明条目，复制开/关决定说明能不能复制。",
   "添加标题短语多组时，保存校验只看填了内容的组：当前选中单内容、只填写单内容这组（标题加内容），即使有其他空组也能保存，空组跳过不保存；双内容同理，解释可留空、内容必填。所有组内容都为空时「保存」置灰点不了。单内容当前组内容为空时按「＋加一条」不能再增加，会提示内容不能留空。",
   "添加标题短语选双内容时，解释留空也可以保存（保存后解释层显示「待填写」），内容没填保存不了；单内容同样内容必填，内容为空「保存」置灰。在双内容时按「＋加一条」：先保存当前双内容组，添加界面不变、保持双内容排版，清空成新的一组继续填，并提示「已保存」；校验只看当前双内容组，其他单内容空组不拦保存，当前组内容没填时按加一条会提示先填内容。",
   "添加标题短语时取消「＋添加」菜单，原位置分开两个按钮：「＋加一条」和「＋分割线」；添加说明、添加照片、双层内容入口从添加里去掉（双内容仍在每组单内容/双内容里选，说明、照片在条目 ⋮ 里加）。内容为空时「保存」置灰点不了，加一条的每组内容都填了才能保存。点「＋分割线」填好保存后直接关闭，并定位到刚加的分割线。",
@@ -804,7 +805,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.1.40","添加、编辑条目的选项改成两列排版：左列单选框单内容、双内容、备注框，右列多选框保留标题框、复制开、复制关，三行对齐（单内容对保留标题框、双内容对复制开、备注框对复制关）。备注框与保留标题框互斥，复制开与复制关互斥；单内容选中按单内容规则、双内容选中按双内容规则、备注框选中按备注框规则，复制开/关只在备注框选中时启用。保留标题框选中时标题必填、没填不能保存，不选中没有标题框。"],
+  ["0.1.40","添加、编辑条目的选项改成两列排版：左列单选框单内容、双内容、备注框，右列多选框保留标题框、复制开、复制关，三行对齐（单内容对保留标题框、双内容对复制开、备注框对复制关）。备注框与保留标题框互斥，复制开与复制关互斥；单内容选中按单内容规则、双内容选中按双内容规则、备注框选中按备注框规则，复制开/关只在备注框选中时启用。保留标题框选中时标题必填、没填不能保存，不选中没有标题框；保留标题框没选中、单内容选中时保存生成说明，内容存为说明条目，复制开/关决定说明能不能复制。"],
   ["0.1.39","添加标题短语多组时，保存校验只看填了内容的组：当前选中单内容、只填写单内容这组（标题加内容），即使有其他空组也能保存，空组跳过不保存；双内容同理，解释可留空、内容必填。所有组内容都为空时「保存」置灰点不了。单内容当前组内容为空时按「＋加一条」不能再增加，会提示内容不能留空。"],
   ["0.1.38","添加标题短语选双内容时，解释留空也可以保存（保存后解释层显示「待填写」），内容没填保存不了；单内容同样内容必填，内容为空「保存」置灰。在双内容时按「＋加一条」：先保存当前双内容组，添加界面不变、保持双内容排版，清空成新的一组继续填，并提示「已保存」；校验只看当前双内容组，其他单内容空组不拦保存，当前组内容没填时按加一条会提示先填内容。"],
   ["0.1.37","添加标题短语时取消「＋添加」菜单，原位置分开两个按钮：「＋加一条」和「＋分割线」；添加说明、添加照片、双层内容入口从添加里去掉（双内容仍在每组单内容/双内容里选，说明、照片在条目 ⋮ 里加）。内容为空时「保存」置灰点不了，加一条的每组内容都填了才能保存。点「＋分割线」填好保存后直接关闭，并定位到刚加的分割线。"],
@@ -3605,6 +3606,10 @@ function renderGroups(){
           h+=remarkRowHTML(g.id,p,"secondary",gc,_hideSecondaryDots,!!(_par&&(_par.type==="free"||_par.hideTitle)));
           return;
         }
+        if(p.shuomingOnly){ /* 0.1.40 说明条目整行显示，内容在 shuoming 里 */
+          h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'">'+shuomingListHTML(g.id,p,true,"noteMulti shuomingOnly",_hideSecondaryDots)+"</div>";
+          return;
+        }
         if(p.type==="free"||p.hideTitle){
           /* 自定义条目（0.0.118）：左边复制开关、右边一整行内容（单行走动）、后面 3 个点；
              复制开关睁开点内容复制，闭上点内容无响应；计入条数 */
@@ -3726,8 +3731,7 @@ function addGroupSheet(insertAt,insertLabel){
 }
 /* 选项两列（0.1.40）：左单选 单内容/双内容/备注框，右多选 保留标题框/复制开/复制关。
    逻辑同原：备注框与保留标题框互斥，复制开/关互斥；单/双内容带保留标题框，备注框保留双层选择。 */
-function optGridHTML(keep,explainOpen,eyeClosed){
-  var mode=!keep?"remark":(explainOpen?"double":"single");
+function optGridHTML(mode,keep,eyeClosed){
   function rb(v,label){return '<button type="button" data-optmode="'+v+'"'+(mode===v?' class="on"':"")+'><span class="optMark radio"></span>'+label+'</button>'}
   function cb(v,label,on){return '<button type="button" data-optcheck="'+v+'"'+(on?' class="on"':"")+(v!=="keep"&&keep?" disabled":"")+'><span class="optMark check"></span>'+label+'</button>'}
   return '<div class="optGrid">'
@@ -3736,12 +3740,11 @@ function optGridHTML(keep,explainOpen,eyeClosed){
     +rb("remark","备注框")+cb("copyClosed","复制关",eyeClosed)
     +'</div>';
 }
-function optGridSync(root,keep,explainOpen,eyeClosed){
-  var mode=!keep?"remark":(explainOpen?"double":"single");
+function optGridSync(root,mode,keep,eyeClosed){
   root.querySelectorAll("[data-optmode]").forEach(function(b){b.classList.toggle("on",b.dataset.optmode===mode)});
   root.querySelectorAll("[data-optcheck]").forEach(function(b){
     b.classList.toggle("on",b.dataset.optcheck==="keep"?keep:(b.dataset.optcheck==="copyOpen"?!eyeClosed:eyeClosed));
-    if(b.dataset.optcheck!=="keep")b.disabled=keep; /* 复制开/关按备注框状态启用 */
+    if(b.dataset.optcheck!=="keep")b.disabled=keep; /* 复制开/关按不保留标题框状态启用（备注框/说明） */
   });
 }
 /* 添加标题短语（0.0.119）：默认保留标题左标题右内容快速打字；每组可切不保留标题
@@ -3751,7 +3754,7 @@ function optGridSync(root,keep,explainOpen,eyeClosed){
 function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   count=count||0;
   var g=findGroup(gid);if(!g)return;
-  var groups=[{keep:true,eyeClosed:false,photos:[],title:"",text:"",explain:"",explainOpen:false,explainPos:"",explainCopy:false,shuoming:[],shuomingOpen:false}];
+  var groups=[{mode:"single",keep:true,eyeClosed:false,photos:[],title:"",text:"",explain:"",explainOpen:false,explainPos:"",explainCopy:false,shuoming:[],shuomingOpen:false}];
   var cur=0;
   function putPhrases(list){
     if(insertAt==null)list.forEach(function(ph){g.phrases.push(ph)});
@@ -3764,7 +3767,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   function groupHTML(gr,i){
     return '<div class="apGroup" data-i="'+i+'">'
       +(groups.length>1?'<div class="apGroupHead" style="justify-content:flex-end"><button type="button" class="apDelGroup" data-del="1">删除这组</button></div>':"")
-      +optGridHTML(gr.keep,gr.explainOpen,gr.eyeClosed)
+      +optGridHTML(gr.mode||(gr.keep?(gr.explainOpen?"double":"single"):"remark"),gr.keep,gr.eyeClosed)
       +'<div class="apNoteWrap"'+(gr.explainOpen?"":' style="display:none"')+'>'
       +'<div class="segRow"><button type="button" data-explainpos=""'+(gr.explainPos==="bottom"?"":' class="on"')+'>解释在上</button><button type="button" data-explainpos="bottom"'+(gr.explainPos==="bottom"?' class="on"':"")+'>解释在下</button></div>'
       +'<div class="segRow"><button type="button" data-explaincopy="0"'+(gr.explainCopy?"":' class="on"')+'>解释不复制</button><button type="button" data-explaincopy="1"'+(gr.explainCopy?' class="on"':"")+'>解释可复制</button></div></div>'
@@ -3796,13 +3799,13 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       el.addEventListener("focusin",function(){cur=i});
       el.addEventListener("click",function(){cur=i});
       el.querySelectorAll("[data-optmode]").forEach(function(b){b.onclick=function(){
-        collect();var m=b.dataset.optmode;
-        if(m==="remark")groups[i].keep=false; /* 备注框：双层选择保留 */
-        else{groups[i].keep=true;groups[i].explainOpen=m==="double"}
+        collect();var m=b.dataset.optmode;groups[i].mode=m;
+        if(m==="remark")groups[i].keep=false; /* 备注框与保留标题框互斥，双层选择保留 */
+        else groups[i].explainOpen=m==="double"; /* 单/双内容不改变保留标题框勾选 */
         cur=i;renderGroups(m==="double"?".apExplain":(groups[i].keep?".tIn":".fIn"));};});
       el.querySelectorAll("[data-optcheck]").forEach(function(b){b.onclick=function(){
         collect();var v=b.dataset.optcheck;
-        if(v==="keep")groups[i].keep=!groups[i].keep; /* 保留标题框多选：与备注框互斥 */
+        if(v==="keep"){groups[i].keep=!groups[i].keep;if(groups[i].keep&&groups[i].mode==="remark")groups[i].mode=groups[i].explainOpen?"double":"single"}
         else groups[i].eyeClosed=v==="copyClosed"; /* 复制开/关互斥 */
         cur=i;renderGroups(groups[i].keep?".tIn":".fIn");};});
       el.querySelectorAll("[data-explainpos]").forEach(function(b){b.onclick=function(){
@@ -3850,7 +3853,11 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       var gr=groups[i],t=gr.title.trim(),c=gr.keep?gr.text:gr.text.replace(/\s*\n\s*/g," ").trim(),explain=gr.explainOpen?gr.explain.trim():"",shuoming=gr.shuoming.map(function(x){return {text:x.trim(),copy:false}}).filter(function(x){return x.text});
       if(!t&&!c.trim()&&!explain&&!shuoming.length&&!gr.photos.length)continue; /* 空组不保存 */
       if(!c.trim())continue; /* 0.1.39 内容为空的组跳过不保存、不拦其他填好的组（单内容、双内容同理） */
-      var ph={id:uid(),title:t,text:c,pin:false,explain:explain,shuoming:shuoming,photos:gr.photos.slice()};
+      if(gr.mode==="single"&&!gr.keep){ /* 0.1.40 保留标题框没选中+单内容：内容存为说明条目 */
+        out.push({id:uid(),title:"",text:"",pin:false,explain:"",hideTitle:true,shuomingOnly:true,optMode:"single",eyeClosed:gr.eyeClosed||undefined,shuoming:[{text:c.trim(),copy:!gr.eyeClosed}].concat(shuoming),photos:gr.photos.slice()});
+        continue;
+      }
+      var ph={id:uid(),title:t,text:c,pin:false,explain:explain,shuoming:shuoming,photos:gr.photos.slice(),optMode:gr.mode};
       if(gr.explainOpen){ph.explainOpen=true;if(gr.explainPos==="bottom")ph.explainPos="bottom";if(gr.explainCopy)ph.explainCopy=true} /* 0.1.38 双内容解释留空也保存双层（显示待填写）；内容必填已在上面拦 */
       if(!gr.keep){ph.hideTitle=true;if(gr.eyeClosed)ph.eyeClosed=true}
       out.push(ph);
@@ -3879,13 +3886,13 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       if(!save()){list.forEach(function(ph){var ix=g.phrases.indexOf(ph);if(ix>=0)g.phrases.splice(ix,1)});renderGroups(curGr.keep?".cIn":".fIn");return} /* 保存失败不清空，内容保留在表单 */
       if(insertAt!=null)insertAt+=list.length;count+=list.length;
       groups.splice(cur,1); /* 只保存当前双内容组，其他组保留不动 */
-      groups.push({keep:curGr.keep,eyeClosed:curGr.eyeClosed,photos:[],title:"",text:"",explain:"",explainOpen:true,explainPos:curGr.explainPos,explainCopy:curGr.explainCopy,shuoming:[],shuomingOpen:false});
+      groups.push({mode:"double",keep:curGr.keep,eyeClosed:curGr.eyeClosed,photos:[],title:"",text:"",explain:"",explainOpen:true,explainPos:curGr.explainPos,explainCopy:curGr.explainCopy,shuoming:[],shuomingOpen:false});
       cur=groups.length-1;renderGroups(curGr.keep?".tIn":".fIn");
       showToast("已保存",true);
       return;
     }
     if(curGr&&!curGr.explainOpen&&!(curGr.keep?curGr.text:curGr.text.replace(/\s*\n\s*/g," ")).trim()){showToast("内容不能留空，填上内容再加一条",true);renderGroups(curGr.keep?".cIn":".fIn");return} /* 0.1.39 单内容当前组内容为空按加一条不能再增加 */
-    groups.push({keep:true,eyeClosed:false,photos:[],title:"",text:"",explain:"",explainOpen:false,explainPos:"",explainCopy:false,shuoming:[],shuomingOpen:false});
+    groups.push({mode:"single",keep:true,eyeClosed:false,photos:[],title:"",text:"",explain:"",explainOpen:false,explainPos:"",explainCopy:false,shuoming:[],shuomingOpen:false});
     cur=groups.length-1;renderGroups(".tIn");
   };
   $("apAddDivider").onclick=function(){
@@ -3908,22 +3915,24 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
 function freeSheet(gid,pid,insertAt,titleLabel){
   var g=findGroup(gid);if(!g)return;
   var p=pid?g.phrases.filter(function(x){return x.id===pid})[0]:null;
-  var keepTitle=false,eyeClosed=!!(p&&p.eyeClosed);
+  var keepTitle=!!(p&&!p.hideTitle&&p.type!=="free"),eyeClosed=!!(p&&p.eyeClosed);
   var frExplainOpen=!!(p&&(p.explainOpen||p.explain)),frPos=p&&p.explainPos==="bottom"?"bottom":"",frCopy=!!(p&&p.explainCopy);
+  var frMode=p&&p.optMode?p.optMode:(p&&p.shuomingOnly?"single":(keepTitle?(frExplainOpen?"double":"single"):"remark"));
+  if(p&&p.shuomingOnly&&p.shuoming&&p.shuoming[0])eyeClosed=!p.shuoming[0].copy;
   openSheet("<h2>"+(p?"编辑自定义条目":(titleLabel||"添加自定义条目"))+" · "+esc(g.name)+"</h2>"
-    +optGridHTML(keepTitle,frExplainOpen,eyeClosed)
+    +optGridHTML(frMode,keepTitle,eyeClosed)
     +'<div id="frTitleWrap" style="display:none"><label class="lab">短语标题（左边）</label>'
     +'<input type="text" id="frTitle" maxlength="100" placeholder="短语标题" value="'+esc(p?p.title||"":"")+'"></div>'
     +'<div id="frExplainWrap" style="display:none"><div class="segRow"><button type="button" id="frTop">解释在上</button><button type="button" id="frBottom">解释在下</button></div>'
     +'<div class="segRow"><button type="button" id="frNoCopy">解释不复制</button><button type="button" id="frCopyBtn">解释可复制</button></div>'
     +'<label class="lab">解释</label><textarea id="frExplain" maxlength="5000" placeholder="解释（可留空）">'+esc(p?p.explain||"":"")+'</textarea></div>'
     +'<label class="lab">内容（一整行，必填）</label>'
-    +'<input type="text" id="frText" maxlength="20000" placeholder="写一整行内容，如一句话、一个号码" value="'+esc(p?p.text||"":"")+'">'
+    +'<input type="text" id="frText" maxlength="20000" placeholder="写一整行内容，如一句话、一个号码" value="'+esc(p?(p.shuomingOnly&&p.shuoming&&p.shuoming[0]?p.shuoming[0].text:p.text||""):"")+'">'
     +'<div class="hint">复制开关只管复制，不是隐私。</div>'
     +'<div class="btnRow"><button class="btn sec" id="frCancel">取消</button>'+(p?'<button class="btn sec" id="frDel">删除</button>':"")+'<button class="btn pri" id="frSave">保存自定义条目</button></div>');
   function done(){closeSheet();render()}
   function syncFr(){
-    optGridSync($("sheet"),keepTitle,frExplainOpen,eyeClosed);
+    optGridSync($("sheet"),frMode,keepTitle,eyeClosed);
     $("frTitleWrap").style.display=keepTitle?"":"none";
     $("frExplainWrap").style.display=frExplainOpen?"":"none";
     $("frTop").classList.toggle("on",frPos!=="bottom");
@@ -3932,12 +3941,13 @@ function freeSheet(gid,pid,insertAt,titleLabel){
     $("frCopyBtn").classList.toggle("on",frCopy);
   }
   $("sheet").querySelectorAll("[data-optmode]").forEach(function(b){b.onclick=function(){
-    var m=b.dataset.optmode;
-    if(m==="remark")keepTitle=false;else{keepTitle=true;frExplainOpen=m==="double"}
+    var m=b.dataset.optmode;frMode=m;
+    if(m==="remark")keepTitle=false;else frExplainOpen=m==="double";
     syncFr();}});
   $("sheet").querySelectorAll("[data-optcheck]").forEach(function(b){b.onclick=function(){
     var v=b.dataset.optcheck;
-    if(v==="keep")keepTitle=!keepTitle;else eyeClosed=v==="copyClosed";
+    if(v==="keep"){keepTitle=!keepTitle;if(keepTitle&&frMode==="remark")frMode=frExplainOpen?"double":"single"}
+    else eyeClosed=v==="copyClosed";
     syncFr();}});
   $("frTop").onclick=function(){frPos="";syncFr()};
   $("frBottom").onclick=function(){frPos="bottom";syncFr()};
@@ -3949,6 +3959,14 @@ function freeSheet(gid,pid,insertAt,titleLabel){
     var title=$("frTitle").value.trim();
     if(!keepTitle&&!text){showToast("自定义条目内容不能为空",true);$("frText").focus();return false}
     if(keepTitle&&!title){showToast("保留标题框时标题必填",true);$("frTitle").focus();return false}
+    if(frMode==="single"&&!keepTitle){ /* 0.1.40 单内容不保留标题框：内容存为说明条目 */
+      var sm=[{text:text,copy:!eyeClosed}];
+      if(p){p.title="";p.text="";p.hideTitle=true;p.shuomingOnly=true;p.optMode="single";p.explain="";delete p.explainOpen;delete p.explainPos;delete p.explainCopy;if(eyeClosed)p.eyeClosed=true;else delete p.eyeClosed;p.shuoming=sm.concat((p.shuoming||[]).slice(p.shuomingOnly?1:0))}
+      else{var np={id:uid(),type:"free",title:"",text:"",hideTitle:true,shuomingOnly:true,optMode:"single",eyeClosed:eyeClosed||undefined,shuoming:sm};
+        if(insertAt==null)g.phrases.push(np);else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,np);g.exactOrder=true}}
+      save();render();showToast(p?"已保存":"已添加说明",true);
+      return true;
+    }
     var frExplain=frExplainOpen?$("frExplain").value.trim():"";
     function frApplyExplain(o){
       o.explain=frExplain;
@@ -3957,7 +3975,7 @@ function freeSheet(gid,pid,insertAt,titleLabel){
       return o;
     }
     if(p){
-      p.text=text;
+      p.text=text;delete p.shuomingOnly;p.optMode=frMode;
       if(keepTitle){delete p.type;delete p.hideTitle;delete p.eyeClosed;p.title=title;if(!p.photos)p.photos=[];if(!Array.isArray(p.shuoming))p.shuoming=[]}
       else{p.title=title;if(eyeClosed)p.eyeClosed=true;else delete p.eyeClosed}
       frApplyExplain(p);
@@ -4125,21 +4143,24 @@ function editPhraseSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   var keepTitle=!p.hideTitle,eyeClosed=!!p.eyeClosed,notePos=p.explainPos==="bottom"?"bottom":"",noteCopy=!!p.explainCopy;
   var epExplainOpen=!!(p.explainOpen||p.explain);
+  var epMode=p.optMode||(p.shuomingOnly?"single":(keepTitle?(epExplainOpen?"double":"single"):"remark"));
+  if(p.shuomingOnly&&p.shuoming&&p.shuoming[0])eyeClosed=!p.shuoming[0].copy;
   openSheet("<h2>编辑自定义条目</h2>"
-    +optGridHTML(keepTitle,epExplainOpen,eyeClosed)
+    +optGridHTML(epMode,keepTitle,eyeClosed)
     +'<label class="lab">标题 / 解释 / 内容</label>'
     +'<div id="epExplainOpts"><div class="segRow"><button type="button" id="epNoteTop">解释在上</button><button type="button" id="epNoteBottom">解释在下</button></div>'
     +'<div class="segRow"><button type="button" id="epNoteNoCopy">解释不复制</button><button type="button" id="epNoteCopy">解释可复制</button></div></div>'
     +'<div class="rowLR phraseRow dblCombo'+(p.hideTitle?" noTitle":"")+(p.explainPos==="bottom"?" posBottom":"")+'" id="epCombo"><input type="text" class="tIn" maxlength="100" placeholder="短语标题" value="'+esc(p.title||"")+'"'+(p.hideTitle?' style="display:none"':"")+'>'
     +'<textarea id="epNote" class="dblExplain" maxlength="5000" placeholder="解释（可选）">'+esc(p.explain||"")+"</textarea>"
-    +'<textarea class="cIn dblContent" maxlength="20000" placeholder="需要复制的内容">'+esc(p.text||"")+"</textarea></div>"
+    +'<textarea class="cIn dblContent" maxlength="20000" placeholder="需要复制的内容">'+esc(p.shuomingOnly&&p.shuoming&&p.shuoming[0]?p.shuoming[0].text:p.text||"")+"</textarea></div>"
     +'<label class="lab">说明（可多条）</label><div id="epShuomingWrap"></div>'
     +'<button class="addPhraseBtn addDivBtn" id="epShuomingAdd" style="margin-top:8px">＋ 再加一条说明</button>'
     +'<label class="lab">照片（可选）</label><div id="epPhotoWrap"></div>'
     +'<button class="addPhraseBtn addDivBtn" id="epPhotoBtn" style="margin-top:8px"></button>'
     +'<div class="btnRow"><button class="btn sec" id="epCancel">取消</button><button class="btn pri" id="epSave">保存</button></div>');
   var epPhotos=phrasePhotos(p).slice();
-  var epShuoming=(Array.isArray(p.shuoming)&&p.shuoming.length)?p.shuoming.map(function(x){return {text:x.text,copy:!!x.copy}}):[{text:"",copy:false}];
+  var epShuoming=(Array.isArray(p.shuoming)&&p.shuoming.length)?p.shuoming.slice(p.shuomingOnly?1:0).map(function(x){return {text:x.text,copy:!!x.copy}}):[{text:"",copy:false}];
+  if(!epShuoming.length)epShuoming=[{text:"",copy:false}];
   function epShuomingRender(){
     $("epShuomingWrap").innerHTML=epShuoming.map(function(x,i){return '<div class="rowLR"><textarea class="epShuoming" rows="2" maxlength="5000" placeholder="一条说明（单行显示）">'+esc(x.text)+'</textarea><button type="button" class="apDelGroup" data-epdelshuoming="'+i+'">删</button></div>'}).join("");
     $("epShuomingWrap").querySelectorAll("[data-epdelshuoming]").forEach(function(b){b.onclick=function(){epCollectShuoming();epShuoming.splice(+b.dataset.epdelshuoming,1);if(!epShuoming.length)epShuoming=[{text:"",copy:false}];epShuomingRender()}});
@@ -4156,7 +4177,7 @@ function editPhraseSheet(gid,pid){
   }
   epPhotoRender();
   function syncEp(){
-    optGridSync($("sheet"),keepTitle,epExplainOpen,eyeClosed);
+    optGridSync($("sheet"),epMode,keepTitle,eyeClosed);
     $("epExplainOpts").style.display=epExplainOpen?"":"none";
     $("epNote").style.display=epExplainOpen?"":"none";
     var row=$("sheet").querySelector(".phraseRow");
@@ -4169,12 +4190,13 @@ function editPhraseSheet(gid,pid){
     $("epNoteCopy").classList.toggle("on",noteCopy);
   }
   $("sheet").querySelectorAll("[data-optmode]").forEach(function(b){b.onclick=function(){
-    var m=b.dataset.optmode;
-    if(m==="remark")keepTitle=false;else{keepTitle=true;epExplainOpen=m==="double"}
+    var m=b.dataset.optmode;epMode=m;
+    if(m==="remark")keepTitle=false;else epExplainOpen=m==="double";
     syncEp();}});
   $("sheet").querySelectorAll("[data-optcheck]").forEach(function(b){b.onclick=function(){
     var v=b.dataset.optcheck;
-    if(v==="keep")keepTitle=!keepTitle;else eyeClosed=v==="copyClosed";
+    if(v==="keep"){keepTitle=!keepTitle;if(keepTitle&&epMode==="remark")epMode=epExplainOpen?"double":"single"}
+    else eyeClosed=v==="copyClosed";
     syncEp();}});
   $("epNoteTop").onclick=function(){notePos="";syncEp()};
   $("epNoteBottom").onclick=function(){notePos="bottom";syncEp()};
@@ -4189,7 +4211,15 @@ function editPhraseSheet(gid,pid){
     if(!keepTitle)c=c.replace(/\s*\n\s*/g," ").trim();
     if(!keepTitle&&!c){showToast("备注框时内容不能为空",true);return false}
     if(keepTitle&&!tv){showToast("保留标题框时标题必填",true);return false}
-    p.title=tv;p.text=c;
+    epCollectShuoming();
+    if(epMode==="single"&&!keepTitle){ /* 0.1.40 单内容不保留标题框：内容存为说明条目 */
+      p.title="";p.text="";p.hideTitle=true;p.shuomingOnly=true;p.optMode="single";p.explain="";delete p.explainOpen;delete p.explainPos;delete p.explainCopy;
+      if(eyeClosed)p.eyeClosed=true;else delete p.eyeClosed;
+      p.shuoming=[{text:c.trim(),copy:!eyeClosed}].concat(epShuoming.map(function(x){return {text:x.text.trim(),copy:!!x.copy}}).filter(function(x){return x.text}));
+      p.photos=epPhotos;delete p.photo;if(!save())return false;closeSheet();render();
+      return true;
+    }
+    p.title=tv;p.text=c;delete p.shuomingOnly;p.optMode=epMode;
     if(keepTitle){delete p.hideTitle;delete p.eyeClosed}else{p.hideTitle=true;if(eyeClosed)p.eyeClosed=true;else delete p.eyeClosed}p.explain=epExplainOpen?$("epNote").value.trim():"";if(epExplainOpen){p.explainOpen=true;if(notePos==="bottom")p.explainPos="bottom";else delete p.explainPos;if(noteCopy)p.explainCopy=true;else delete p.explainCopy}else{delete p.explainOpen;delete p.explainPos;delete p.explainCopy}epCollectShuoming();p.shuoming=epShuoming.map(function(x){return {text:x.text.trim(),copy:!!x.copy}}).filter(function(x){return x.text});p.photos=epPhotos;delete p.photo;if(!save())return false;closeSheet();render();
     return true;
   }
@@ -7458,7 +7488,7 @@ var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条，点「单条」或返回退出。"],
   ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
-  ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选项两列：左列单选单内容/双内容（解释+内容）/备注框，右列多选保留标题框/复制开（能复制）/复制关（不能复制）；备注框与保留标题框互斥，复制开与复制关互斥，复制开/关只在备注框时启用。保留标题框选中标题必填，不选中没有标题框。编辑条目同样排版。「＋加一条」「＋分割线」两个按钮分开：单内容、双内容都内容必填（双内容解释可留空），多组时只保存填了内容的组、空组跳过不拦保存，所有组内容都为空时「保存」置灰点不了，单内容当前组内容为空按加一条不能再增加、提示不能留空；在双内容时按加一条先保存当前内容、界面不变清空继续填并提示已保存；点「＋分割线」填好保存后关闭并定位到分割线。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
+  ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选项两列：左列单选单内容/双内容（解释+内容）/备注框，右列多选保留标题框/复制开（能复制）/复制关（不能复制）；备注框与保留标题框互斥，复制开与复制关互斥，复制开/关只在备注框时启用。保留标题框选中标题必填，不选中没有标题框；不保留加单内容保存生成说明条目。编辑条目同样排版。「＋加一条」「＋分割线」两个按钮分开：单内容、双内容都内容必填（双内容解释可留空），多组时只保存填了内容的组、空组跳过不拦保存，所有组内容都为空时「保存」置灰点不了，单内容当前组内容为空按加一条不能再增加、提示不能留空；在双内容时按加一条先保存当前内容、界面不变清空继续填并提示已保存；点「＋分割线」填好保存后关闭并定位到分割线。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层；添加/编辑/模板选双内容时标题框占上下两行，解释框按解释在上/下放在内容上/下面。点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。二级备注不能复制时文字橙色，能复制时黑色。"],
