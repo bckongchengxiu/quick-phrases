@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
             return "";
         }
 
-        /** 导航（0.1.4）：检测已装地图 App，返回 JSON 数组字符串，如 ["tencent","amap"]。
+        /** 导航（0.1.12）：检测已装地图 App，返回 JSON 数组字符串，如 ["tencent","amap"]。
          *  通用 geo: 链接只有公司名没坐标时腾讯地图打不开、会退回本 App，
          *  所以改用各地图自己的 scheme 唤起搜索，目的地为主标题全文。 */
         @JavascriptInterface
@@ -185,15 +185,28 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                 if (pkg != null) intent.setPackage(pkg);
                 if (intent.resolveActivity(getPackageManager()) == null) return false;
-                final Intent toStart = intent;
+                // 腾讯地图冷启动会吞掉单独的 qqmap 搜索 Intent（提前打开过才跳）。
+                // 官方 URI 要求 referer 为开发者 Key，不能借用示例 Key；改用任务栈：
+                // 先拉起腾讯主界面，紧接着把搜索页压到同一任务栈，冷启动也能进搜索。
+                Intent[] stack = new Intent[1];
+                stack[0] = intent;
+                if ("tencent".equals(appKey)) {
+                    Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        stack = new Intent[]{launch, intent};
+                    }
+                }
+                final Intent[] toStart = stack;
                 final boolean[] started = {false};
                 // 在 UI 线程同步启动，失败要能报回页面提示，不能异步吞掉
                 if (Looper.myLooper() == Looper.getMainLooper()) {
-                    startActivity(toStart);
+                    startActivities(toStart);
                     return true;
                 }
                 runOnUiThread(() -> {
-                    try { startActivity(toStart); started[0] = true; }
+                    try { startActivities(toStart); started[0] = true; }
                     catch (Exception ignored) {}
                     synchronized (started) { started.notifyAll(); }
                 });
