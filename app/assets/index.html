@@ -10,7 +10,7 @@
 --pri:#0f766e;--pri2:#0d9488;--accent:#f59e0b;--pri-grad:linear-gradient(135deg,#155e75 0%,#0f766e 55%,#14b8a6 100%);
 --bg:#eef1f8;--card:#ffffff;--card2:#f5f7fc;--ink:#1e293b;--sub:#5b6b82;--muted:#8a97ad;
 --line:#e3e8f2;--line2:#cbd5e6;--soft:#e0f2f1;--soft2:#eef4fb;--danger:#dc2626;--gold:#d97706;
---eyeRed:#d92d20;--eyeBlack:#14181a;--eyeCyan:#0e7c9c;--eyeGray:#87a3a8; /* 0.0.125 眼睛颜色：红=小眼睛隐私，黑=一级备注，青=二级备注/自由标题，关闭全灰 */
+--eyeRed:#d92d20;--eyeBlack:#14181a;--eyeCyan:#0e7c9c;--eyeGray:#87a3a8; /* 0.0.125 复制开关颜色：红=隐私开关隐私，黑=一级备注，青=二级备注/自定义条目，关闭全灰 */
 --shadow:0 2px 6px rgba(30,41,59,.05),0 10px 24px rgba(21,94,117,.08);
 --shadow-sm:0 1px 3px rgba(30,41,59,.08);
 --r:16px}
@@ -18,7 +18,7 @@
 --pri:#2dd4bf;--pri2:#14b8a6;--accent:#fbbf24;--pri-grad:linear-gradient(135deg,#164e63 0%,#115e59 55%,#0f766e 100%);
 --bg:#0f172a;--card:#1e293b;--card2:#243349;--ink:#f1f5f9;--sub:#b6c2d6;--muted:#8494ad;
 --line:#2e3d55;--line2:#3d5170;--soft:#134e4a;--soft2:#1c2f4a;
---eyeRed:#ff7a6e;--eyeBlack:#f2f6f6;--eyeCyan:#2fd4e8;--eyeGray:#7e9aa0; /* 深色下黑眼用近白才看得见，红/青提亮 */
+--eyeRed:#ff7a6e;--eyeBlack:#f2f6f6;--eyeCyan:#2fd4e8;--eyeGray:#7e9aa0; /* 深色下一级备注复制开关用近白才看得见，红/青提亮 */
 --shadow:0 2px 6px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
 --shadow-sm:0 1px 3px rgba(0,0,0,.4)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -76,10 +76,10 @@ main{padding:14px 12px 6px}
 .gMetaRow{display:flex;align-items:center;gap:8px;min-height:44px}
 /* 标题卡（0.0.78）：子项目条数（如「3 条」）从第二行分类胶囊里拿出来，放到对应一级标题
    ⋮（3 个点）的正上方（第一行右端、与 ⋮ 同宽同右移对齐），和分类下的标题数量分开、免得数差；
-   第二行胶囊只剩分类名。置顶📌往左边靠紧挨眼睛，收藏⭐位置（0.0.126 起）换成「模板」按钮，
+   第二行胶囊只剩分类名。置顶📌往左边靠紧挨复制开关，收藏⭐位置（0.0.126 起）换成「模板」按钮，
    展开三角靠右，一级 ⋮ 再往右边挪一点并与三角拉开间距，减少误触。
    所有标题都显示📌（未置顶灰色 .off，点一下置顶变彩色；彩色点一下取消）。 */
-.gMetaRow.fixedMeta{gap:0;justify-content:space-between} /* 0.0.103：最左小眼睛、最右三角（显示 3 个点时最右是 3 个点）不动，中间 4 个（置顶/模板/分类/备注）或 5 个（再加三角）间隙平均分（0.0.126 收藏位换模板、只留一个模板按钮） */
+.gMetaRow.fixedMeta{gap:0;justify-content:space-between} /* 0.0.103：最左隐私开关、最右三角（显示 3 个点时最右是 3 个点）不动，中间 4 个（置顶/模板/分类/备注）或 5 个（再加三角）间隙平均分（0.0.126 收藏位换模板、只留一个模板按钮） */
 .metaEq,.metaSlot{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center}
 .gMetaRow.fixedMeta .eyeSlot{flex:none;width:40px}
 .gMetaRow.fixedMeta .pinSlot{flex:none;width:36px}
@@ -90,7 +90,7 @@ main{padding:14px 12px 6px}
 /* 分类胶囊（0.0.78 起只放分类名，条数移到 ⋮ 上方；0.0.79 长度去掉一半左对齐）：点分类看说明/长按跳分类 */
 .catCountTag{display:flex;align-items:center;justify-content:center;width:auto;min-width:46px;max-width:76px;flex:0 1 auto; /* 0.0.103：分类框按名字自然宽度参与中间等距分布，长名才省略，显示 3 个点时「常用」不再被挤成省略 */box-sizing:border-box;background:var(--soft);border-radius:999px;padding:0 10px;min-height:28px;overflow:hidden}
 .gMetaRow.fixedMeta .catTag{flex:0 1 auto;min-width:0;width:auto;max-width:none;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;padding:5px 0;min-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.groupCard.hideSecondaryDots .phrases .menuBtn{display:none} /* 隐藏二级点时当前卡片二级 3 个点不显示 */
+.groupCard.hideSecondaryDots .phrases .menuBtn{display:none} /* 隐藏二级更多按钮时当前卡片二级更多按钮不显示 */
 .gCountTop{flex:none;width:auto;min-width:52px;margin-right:-6px;box-sizing:border-box;text-align:center;border:0;background:transparent;font-family:inherit;color:var(--pri);font-weight:600;font-size:12.5px;line-height:1.2;padding:2px 0;min-height:24px;height:24px;white-space:nowrap} /* 条数在 ⋮ 正上方：与 ⋮ 同宽(52px)同右移(-14px)对齐 */
 .gMetaSpacer{flex:1;min-width:0}
 /* 第二排排列不开自动缩小：先 compact 还不开再 xcompact，分类名最后省略 */
@@ -124,7 +124,7 @@ main{padding:14px 12px 6px}
 .gMetaRow.xcompact .catTag{font-size:10.5px;padding:2px 0}
 .gMetaRow.xcompact .count{font-size:10.5px;padding:2px 0}
 .noteMetaRow.xcompact{font-size:11px}
-/* 展开/收起三角（0.0.62）：SVG 三角与眼睛(24px)/📌⭐视觉大小一致，点按区 40x44 不小于其它图标；
+/* 展开/收起三角（0.0.62）：SVG 三角与复制开关(24px)/📌⭐视觉大小一致，点按区 40x44 不小于其它图标；
    点它或第二行空白处展开/收起 */
 .gChev{flex:none;color:var(--sub);width:40px;height:44px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
 .gChev svg{width:22px;height:22px;display:block}
@@ -132,7 +132,7 @@ main{padding:14px 12px 6px}
 .gMetaRow .menuBtn[data-act="gmenu"]{margin-left:0;margin-right:-14px} /* 0.0.103：一级 ⋮ 在最右边不动（右移不变），与三角的间隙和其它中间间隙一起平均分；条数 .gCountTop 与它同宽同右移对齐在正上方 */
 .ghead:active{background:var(--card2)}
 .gname{flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.4;white-space:nowrap;overflow:hidden}
-.eyeBtn{flex:none;background:none;border:0;width:40px;height:44px;padding:6px 4px;color:var(--eyeRed); /* 0.0.125 小眼睛打开红色（标题/便签） */border-radius:50%;display:flex;align-items:center;justify-content:center}
+.eyeBtn{flex:none;background:none;border:0;width:40px;height:44px;padding:6px 4px;color:var(--eyeRed); /* 0.0.125 隐私开关打开红色（标题/便签） */border-radius:50%;display:flex;align-items:center;justify-content:center}
 .eyeBtn svg{width:24px;height:24px;display:block}
 .eyeBtn.closed{color:var(--eyeGray)}
 .groupCard.eyeClosed .gname{color:var(--sub)}
@@ -259,17 +259,17 @@ main{padding:14px 12px 6px}
 .addRow{display:flex;gap:8px}
 /* 二级菜单底部四按钮等大（0.0.120）：标题短语/备注/分割线/悬浮窗 flex 等宽、等高 */
 .addRow .addPhraseBtn{flex:1 1 0;width:auto;min-width:0;padding:12px 1px;white-space:nowrap;font-size:13.5px}
-/* 自由标题（0.0.118）：左边「眼睛」只管能不能复制（不是主标题小眼睛的隐私），右边一整行内容单行走动 */
+/* 自定义条目（0.0.118）：左边「复制开关」只管能不能复制（不是主标题隐私开关的隐私），右边一整行内容单行走动 */
 .freeRow{flex-direction:row;align-items:center;gap:6px}
-.freeEye{flex:none;background:none;border:0;width:38px;height:44px;padding:6px 3px;color:var(--eyeCyan);border-radius:50%;display:flex;align-items:center;justify-content:center} /* 0.0.125 二级眼睛打开青色 */
-.freeEye.eyeBlack{color:var(--eyeBlack)} /* 一级备注眼睛打开黑色 */
-.freeEye.eyeCyan{color:var(--eyeCyan)} /* 二级备注/自由标题眼睛打开青色 */
+.freeEye{flex:none;background:none;border:0;width:38px;height:44px;padding:6px 3px;color:var(--eyeCyan);border-radius:50%;display:flex;align-items:center;justify-content:center} /* 0.0.125 二级复制开关打开青色 */
+.freeEye.eyeBlack{color:var(--eyeBlack)} /* 一级备注复制开关打开黑色 */
+.freeEye.eyeCyan{color:var(--eyeCyan)} /* 二级备注/自定义条目复制开关打开青色 */
 .freeEye svg{width:23px;height:23px;display:block}
-.freeEye.closed{color:var(--eyeGray)} /* 所有眼睛关闭灰色 */
+.freeEye.closed{color:var(--eyeGray)} /* 所有复制开关关闭灰色 */
 .freeText{flex:1;min-width:0;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:15px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;box-shadow:var(--shadow-sm)}
 .freeText:active{background:var(--soft)}
 .freeText.eyeClosed{color:var(--muted);cursor:default}
-/* 眼睛关闭=备注样子（0.0.119）：虚线框、灰色小字、透明底 */
+/* 复制开关关闭=备注样子（0.0.119）：虚线框、灰色小字、透明底 */
 .freeText.remarkLike{background:transparent;border:1px dashed var(--line2);border-radius:10px;box-shadow:none;color:var(--sub);font-size:13px;padding:6px 9px;min-height:38px}
 .apGroup{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--card)}
 .apGroupHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -301,7 +301,7 @@ main{padding:14px 12px 6px}
 .remarkTitle{width:92px;flex:none;min-width:0;min-height:38px;overflow:hidden;background:transparent;color:var(--sub);border:1px dashed var(--line2);border-right:0;border-radius:10px 0 0 10px;padding:6px 7px;font-size:12.5px;font-weight:600;display:flex;align-items:center;cursor:default}
 .remarkTitle.empty{color:var(--muted);font-weight:400;padding:6px 7px;line-height:normal;text-align:left} /* 标题留空也单行矮行，防全局 .empty 大内边距撑成多行高框（0.0.81） */
 .remarkText{flex:1;min-width:0;min-height:38px;margin-left:0;background:transparent;border:1px dashed var(--line2);border-left:0;box-shadow:inset 3px 0 0 var(--muted); /* 0.0.101：中间粗分隔线改内阴影，裁在框内不再上下冒出虚线框 */border-radius:0 10px 10px 0;padding:6px 9px; /* 右格左角改直角、与左格无缝拼接，中间粗边是直的分隔线，上下虚线连成一条，交界处没有缝可露 */font-size:13px;line-height:1.45;color:var(--sub);white-space:pre-wrap;word-break:break-word;display:flex;align-items:center;cursor:pointer}
-.remarkText.editLike{background:var(--card);border:1px solid var(--line);border-left:0;box-shadow:var(--shadow-sm);color:var(--ink);font-size:15px} /* 0.0.121：备注眼睛打开=白色编辑框能复制，关闭=虚线备注框不能复制 */
+.remarkText.editLike{background:var(--card);border:1px solid var(--line);border-left:0;box-shadow:var(--shadow-sm);color:var(--ink);font-size:15px} /* 0.0.121：备注复制开关打开=白色编辑框能复制，关闭=虚线备注框不能复制 */
 .groupRemarkRow .freeText{height:38px;min-height:38px;padding:6px 9px}
 .remarkText:active{opacity:.75} /* 按下只变淡反馈，不另出一种底色 */
 .groupRemarkRow .remarkTitle,.groupRemarkRow .remarkText{height:38px;min-height:38px;max-height:38px}
@@ -643,26 +643,26 @@ var KEY="supercopy_v1";
 var APP_VERSION="0.0.127"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
 var APP_VERSION_CODE=168; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "全新配色：背景换成柔和的雾蓝，顶部和主按钮是深青绿渐变，分类行、底部导航、分割线和悬浮窗跟着统一，说明/备注/照片标记分别是紫、橙、蓝，一眼分清；深色模式同步换成深蓝灰底、文字更清楚。眼睛颜色不变：小眼睛红色、一级备注黑眼、二级青眼，关闭都是灰色。顶部「菜单」按钮改成白色胶囊、深色字，右边带箭头，展开时箭头朝上、收起朝下，标题、便签、模板页都一样。主标题还没有一级备注时，长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框，保存后按钮变回「备注」。界面继续去大框：便签样式整页显示，退出确认改小弹窗，菜单下拉、添加内嵌、确认小弹窗保持不变。"
+  "全新配色：背景换成柔和的雾蓝，顶部和主按钮是深青绿渐变，分类行、底部导航、分割线和悬浮窗跟着统一，说明/备注/照片标记分别是紫、橙、蓝，一眼分清；深色模式同步换成深蓝灰底、文字更清楚。开关颜色不变：隐私开关红色、一级备注复制开关黑色、二级复制开关青色，关闭都是灰色。功能叫法统一用通用名称：一级/二级更多按钮、隐私开关、复制开关、自定义条目，说明书和菜单里都已改过来。顶部「菜单」按钮改成白色胶囊、深色字，右边带箭头，展开时箭头朝上、收起朝下，标题、便签、模板页都一样。主标题还没有一级备注时，长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框，保存后按钮变回「备注」。界面继续去大框：便签样式整页显示，退出确认改小弹窗，菜单下拉、添加内嵌、确认小弹窗保持不变。"
 ];
 var UPDATE_NOTES_OLD2=[
-  "收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级 3 个点逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"
+  "收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级更多按钮逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"
 ];
 var UPDATE_NOTES_OLD=[
-  "主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级 3 个点。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"
+  "主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、复制开关关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级更多按钮。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.0.127","全新配色：背景换成柔和的雾蓝，顶部和主按钮是深青绿渐变，分类行、底部导航、分割线和悬浮窗跟着统一，说明/备注/照片标记分别是紫、橙、蓝，一眼分清；深色模式同步换成深蓝灰底、文字更清楚。眼睛颜色不变：小眼睛红色、一级备注黑眼、二级青眼，关闭都是灰色。顶部「菜单」按钮改成白色胶囊、深色字，右边带箭头，展开时箭头朝上、收起朝下，标题、便签、模板页都一样。主标题还没有一级备注时，长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框，保存后按钮变回「备注」。界面继续去大框：便签样式整页显示，退出确认改小弹窗，菜单下拉、添加内嵌、确认小弹窗保持不变。"],
-  ["0.0.126","收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级 3 个点逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"],
-  ["0.0.125","眼睛按颜色分清：主标题和便签的小眼睛打开是红色（管隐私和分享导出），一级备注眼睛打开是黑色，二级备注和自由标题眼睛打开是青色（只管能不能复制）；所有眼睛关闭时都是灰色。顶部「菜单」→「展开与收起」按种类分组：主标题、说明与照片、备注、眼睛、3 个点与模板；「眼睛」里可一次展开或关闭全部红眼、黑眼、青眼，遵守「只对当前分类生效」勾选。红眼批量开关影响分享导出，操作前会先确认；黑眼、青眼关闭后对应内容不能复制，批量复制跳过、悬浮窗不显示。"],
-  ["0.0.124","二级标题本身不再响应点击和双击，点标题没反应。说明、备注、照片三个标记各自可点击：点哪个展开或收起哪个，说明区、这条下面的备注区、照片区分别独立切换、状态记住；展开时标记文字加粗带下划线，收起时文字变细带删除线。没有对应内容的标记不显示。备注原来的快捷动作取消：长按二级标题、长按二级 3 个点显示/隐藏备注、长按一级「备注」/「无」添加备注全部去掉，备注显隐只靠点「备注」标记，添加备注走展开底部「＋备注」和菜单。"],
-  ["0.0.123","新增回收站：删除的主标题、二级短语/自由标题/分割线、备注、便签、模板和历史（单删、多选删、清空历史都算）先到回收站，不直接消失。历史页顶部左边的「历史」改名「回收站」并显示条数，点开按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类和删除时间；点「还原」回到删除前的位置（原主标题已不存在的二级/备注会还原到未分类新标题），「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。照片随删除的内容一起进回收站。「我的」→「历史页」→「回收站」可打开回收站、改保留规则：永不自动删除（默认）、保留数量 50/100/200 条、按天保留 7/30/90 天、按月保留 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存和导入，分享导出（只导出睁眼）不带回收站。二级标题格上的小标记改成全称「说明、备注、照片」，不显示数量，有就显示、没有不显示。手势调整：长按二级短语/自由标题内容框改成拖动排序，松手不误复制；长按二级 3 个点改成显示/隐藏这条下面的备注，短按 3 个点仍开菜单；长按二级标题显隐备注保留。备注拖动仍是长按备注自己的 3 个点，分割线换位置用 ⋮ 菜单上移/下移。"],
-  ["0.0.122","主标题左右滑动更顺手：左滑显示一级 3 个点时，这个标题的二级 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时，二级 3 个点一起隐藏，提示「已关闭更多」（单条、选看里同样）。长按「批量复制」不再切换二级 3 个点，点「批量复制」合并复制不变；二级 3 个点还可以在一级 3 个点菜单里显示/隐藏，或在顶部「菜单」→「展开与收起」里一次显示/隐藏全部。"],
-  ["0.0.121","一级和二级备注标题前面都加了「眼睛」：眼睛打开时内容框变白色编辑框、点内容能复制；眼睛关闭时变备注虚线框、不能复制，点眼睛即时切换（和备注菜单里的启用/关闭复制是同一个开关）。二级左边标题格改成备注虚线框样式，照/说/备标记保留。悬浮窗只显示能复制的内容：眼睛关闭的、关闭复制的备注和空内容不进悬浮窗，能复制时左边标题和右边内容一起显示。"],
-  ["0.0.120","主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级 3 个点。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"],
-  ["0.0.119","二级短语、自由标题、备注统一叫「自由标题」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、眼睛打开是一整行编辑框能复制；眼睛关闭变成备注虚线框不能复制，点眼睛即时切换。眼睛只管复制、不是隐私，主标题前面的「小眼睛」才管隐私和分享导出。展开标题底部取消「＋自由标题」按钮，变回＋标题短语、＋分割线、＋备注三个等大。添加框打开默认保留标题左标题右内容快速打字，每组可切保留/不保留和眼睛开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存，说明和照片加到当前组、每组一份。备注按钮添加默认不保留标题、眼睛关闭的备注框样子，编辑时可切换。"],
-  ["0.0.118","展开标题底部按钮改成四个等大：＋标题短语、＋自由标题、＋分割线、＋备注。自由标题是一整行内容，左边有「眼睛」：眼睛睁开点内容复制，闭上点内容不能复制（内容照常显示，不是隐私；主标题前面的「小眼睛」仍管隐私和分享导出，两者不要混）。备注添加/编辑可选择保留标题或不保留标题，不保留时只显示一整行内容，原标题留着、切回保留标题还在；备注 3 个点菜单里可关闭/启用复制。长按二级标题显示/隐藏它下面的备注，短语、自由标题、分割线和备注的拖动排序改成长按各自的 3 个点拖；一级 3 个点菜单里也能显示/隐藏二级点。"],
+  ["0.0.127","全新配色：背景换成柔和的雾蓝，顶部和主按钮是深青绿渐变，分类行、底部导航、分割线和悬浮窗跟着统一，说明/备注/照片标记分别是紫、橙、蓝，一眼分清；深色模式同步换成深蓝灰底、文字更清楚。开关颜色不变：隐私开关红色、一级备注复制开关黑色、二级复制开关青色，关闭都是灰色。功能叫法统一用通用名称：一级/二级更多按钮、隐私开关、复制开关、自定义条目，说明书和菜单里都已改过来。顶部「菜单」按钮改成白色胶囊、深色字，右边带箭头，展开时箭头朝上、收起朝下，标题、便签、模板页都一样。主标题还没有一级备注时，长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框，保存后按钮变回「备注」。界面继续去大框：便签样式整页显示，退出确认改小弹窗，菜单下拉、添加内嵌、确认小弹窗保持不变。"],
+  ["0.0.126","收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级更多按钮逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"],
+  ["0.0.125","复制开关按颜色分清：主标题和便签的隐私开关打开是红色（管隐私和分享导出），一级备注复制开关打开是黑色，二级备注和自定义条目复制开关打开是青色（只管能不能复制）；所有复制开关关闭时都是灰色。顶部「菜单」→「展开与收起」按种类分组：主标题、说明与照片、备注、开关、更多按钮与模板；「开关」里可一次展开或关闭全部隐私开关、一级备注复制开关、二级复制开关，遵守「只对当前分类生效」勾选。隐私开关批量开关影响分享导出，操作前会先确认；一级备注复制开关、二级复制开关关闭后对应内容不能复制，批量复制跳过、悬浮窗不显示。"],
+  ["0.0.124","二级标题本身不再响应点击和双击，点标题没反应。说明、备注、照片三个标记各自可点击：点哪个展开或收起哪个，说明区、这条下面的备注区、照片区分别独立切换、状态记住；展开时标记文字加粗带下划线，收起时文字变细带删除线。没有对应内容的标记不显示。备注原来的快捷动作取消：长按二级标题、长按二级更多按钮显示/隐藏备注、长按一级「备注」/「无」添加备注全部去掉，备注显隐只靠点「备注」标记，添加备注走展开底部「＋备注」和菜单。"],
+  ["0.0.123","新增回收站：删除的主标题、二级短语/自定义条目/分割线、备注、便签、模板和历史（单删、多选删、清空历史都算）先到回收站，不直接消失。历史页顶部左边的「历史」改名「回收站」并显示条数，点开按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类和删除时间；点「还原」回到删除前的位置（原主标题已不存在的二级/备注会还原到未分类新标题），「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。照片随删除的内容一起进回收站。「我的」→「历史页」→「回收站」可打开回收站、改保留规则：永不自动删除（默认）、保留数量 50/100/200 条、按天保留 7/30/90 天、按月保留 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存和导入，分享导出（只导出睁眼）不带回收站。二级标题格上的小标记改成全称「说明、备注、照片」，不显示数量，有就显示、没有不显示。手势调整：长按二级短语/自定义条目内容框改成拖动排序，松手不误复制；长按二级更多按钮改成显示/隐藏这条下面的备注，短按 3 个点仍开菜单；长按二级标题显隐备注保留。备注拖动仍是长按备注自己的 3 个点，分割线换位置用 ⋮ 菜单上移/下移。"],
+  ["0.0.122","主标题左右滑动更顺手：左滑显示一级更多按钮时，这个标题的二级更多按钮一起显示，提示「已显示更多」；右滑收回一级更多按钮时，二级更多按钮一起隐藏，提示「已关闭更多」（单条、选看里同样）。长按「批量复制」不再切换二级更多按钮，点「批量复制」合并复制不变；二级更多按钮还可以在一级更多按钮菜单里显示/隐藏，或在顶部「菜单」→「展开与收起」里一次显示/隐藏全部。"],
+  ["0.0.121","一级和二级备注标题前面都加了「复制开关」：复制开关打开时内容框变白色编辑框、点内容能复制；复制开关关闭时变备注虚线框、不能复制，点复制开关即时切换（和备注菜单里的启用/关闭复制是同一个开关）。二级左边标题格改成备注虚线框样式，照/说/备标记保留。悬浮窗只显示能复制的内容：复制开关关闭的、关闭复制的备注和空内容不进悬浮窗，能复制时左边标题和右边内容一起显示。"],
+  ["0.0.120","主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、复制开关关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级更多按钮。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"],
+  ["0.0.119","二级短语、自定义条目、备注统一叫「自定义条目」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、复制开关打开是一整行编辑框能复制；复制开关关闭变成备注虚线框不能复制，点复制开关即时切换。复制开关只管复制、不是隐私，主标题前面的「隐私开关」才管隐私和分享导出。展开标题底部取消「＋自定义条目」按钮，变回＋标题短语、＋分割线、＋备注三个等大。添加框打开默认保留标题左标题右内容快速打字，每组可切保留/不保留和复制开关开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存，说明和照片加到当前组、每组一份。备注按钮添加默认不保留标题、复制开关关闭的备注框样子，编辑时可切换。"],
+  ["0.0.118","展开标题底部按钮改成四个等大：＋标题短语、＋自定义条目、＋分割线、＋备注。自定义条目是一整行内容，左边有「复制开关」：复制开关睁开点内容复制，闭上点内容不能复制（内容照常显示，不是隐私；主标题前面的「隐私开关」仍管隐私和分享导出，两者不要混）。备注添加/编辑可选择保留标题或不保留标题，不保留时只显示一整行内容，原标题留着、切回保留标题还在；备注 3 个点菜单里可关闭/启用复制。长按二级标题显示/隐藏它下面的备注，短语、自定义条目、分割线和备注的拖动排序改成长按各自的 3 个点拖；一级更多按钮菜单里也能显示/隐藏二级更多按钮。"],
   ["0.0.117","「选择分类」里「管理分类」挪到第一排右边，和「添加分类」并排：第一排左「添加分类」、右「管理分类」，下面再排各个分类和未分类，不用滑到最下面找管理分类。管理分类仍可改名、删除和排序，当前分类高亮打勾不变。"],
   ["0.0.116","模板页搜索框的灰字提示改对了：在模板页显示「搜索模板（支持拼音，双击清空）」，切回全部、常用和其它分类时恢复「搜索标题（支持拼音，双击清空）」；置顶视图显示「搜索置顶的标题（双击清空）」，收藏视图显示「搜索收藏的标题（双击清空）」。模板搜索、双击清空和顶部菜单不变。"],
   ["0.0.115","模板页顶部也做成「菜单」：菜单小块在搜索框左边、和搜索框同一排，搜索框占右边绝大部分；添加模板、编辑、删除、排序（菜单里显示当前排序）都收进菜单，编辑多选时菜单按钮显示「编辑中」，模板搜索双击清空不变。标题页分类行更顺手：五格依次是模板、置顶收藏▾、全部、常用、分类▾。「置顶收藏」点开弹出菜单，可选置顶或收藏（都带数量），在置顶视图时按钮显示「置顶▾」、收藏视图显示「收藏▾」并高亮，其它视图显示「置顶收藏▾」。「常用」从分类菜单里拿出来，放在「全部」右边，带数量，点一下直接进常用视图；分类菜单里不再重复放常用，添加分类仍是第一个。常用仍可正常归入标题。"],
@@ -674,18 +674,18 @@ var VERSION_HISTORY=[
   ["0.0.109","查找替换的位置选得更细：从五项拆成八项，按四排两列可分别勾选一级标题、二级标题、二级内容（短语复制内容）、二级说明、一级备注名称、二级备注名称、一级备注内容、二级备注内容，默认八项都选，只改勾选的位置；分割线文字、历史、便签和模板仍不改。备注名称留空时界面显示「备注」，勾选一级备注名称或二级备注名称后查找「备注」也能找到，替换结果会写成实际备注名称。替换一条、一整类和所有替换的预览、确认与立即撤销不变。"],
   ["0.0.108","标题页顶部更紧凑：「菜单」移到搜索框左边、和搜索框放同一排，搜索框占右边剩余宽度；菜单顺序也优化为＋添加标题、编辑、查找替换、展开与收起、排序（显示当前排序）、分割线样式，常用操作在前，编辑多选时菜单按钮会显示「编辑中」。模板页、历史页、便签页、嫑酱页和「我的」顶部不变。"],
   ["0.0.107","标题页顶部一排按钮收进「菜单」：点顶部「菜单」，可添加标题、编辑多选、选择排序（菜单里显示当前排序）、改分割线样式、展开与收起，分类行和搜索框不变；模板页、便签页、历史页顶部不变。菜单里新增「查找替换」：输入查找内容和替换为（替换为可留空），可选择只替换选定的一条、替换一整类，或所有替换；可勾选替换位置（一级标题、一级备注、二级标题、二级内容、二级备注，默认全选），只改勾选的位置，说明、分割线文字、历史、便签和模板不改。执行前先看匹配数量和预览，确认后才替换，替换完成页可立即撤销一次。"],
-  ["0.0.106","顶部「展开」里新增「显示所有模板」和「隐藏所有模板」：一次显示或隐藏主标题卡上的「模板」按钮，不用逐条长按一级 3 个点；遵守「只对当前分类生效」勾选，状态会记住。单个标题仍可长按一级 3 个点显示或隐藏它的「模板」。展开菜单里一级点和二级点上下互换位置，一级点在上、二级点在下。"],
+  ["0.0.106","顶部「展开」里新增「显示所有模板」和「隐藏所有模板」：一次显示或隐藏主标题卡上的「模板」按钮，不用逐条长按一级更多按钮；遵守「只对当前分类生效」勾选，状态会记住。单个标题仍可长按一级更多按钮显示或隐藏它的「模板」。展开菜单里一级更多按钮和二级更多按钮上下互换位置，一级更多按钮在上、二级更多按钮在下。"],
   ["0.0.105","长按二级内容框改为显示或隐藏备注：展开标题后，长按右边内容框，就显示或隐藏这条短语下面连着的备注，不再弹出菜单；松手不会误复制，备注显示或隐藏的状态会记住。短按内容框复制不变，复制、编辑、添加备注等菜单点这条右边的 3 个点打开。这条下面还没有备注时长按会提示先添加备注。短语标题框下面的小标记也简化了：照片显示「照」加数量、说明显示「说」、这条下面有备注时显示「备」加备注条数，三项放同一排；放得开标题框保持原宽，放不开才把这一条的标题框拉长。"],
   ["0.0.104","标题卡上的「备注」按钮状态更清楚：没有备注或者备注隐藏时，「备注」按钮变灰色；有备注而且备注显示时，「备注」按钮正常显示。点「备注」显示或隐藏备注、长按「备注」添加备注不变。分割线上下留的空间也减少了，展开后列表更紧凑。"],
-  ["0.0.103","标题卡第二行排版调整：最左边的小眼睛和最右边的展开三角（显示 3 个点时是 3 个点）不动，中间的置顶、收藏、分类框、「备注」和「模板」间隙平均分；显示 3 个点时中间多一个展开三角，同样平均分。左滑出现一级 3 个点时提示「已显示」，右滑收回一级 3 个点时提示「已隐藏」。长按标题卡上的「备注」可直接添加备注，长按「模板」跳转到模板页。"],
-  ["0.0.102","标题卡上的分类框再缩短一半，右边新增「备注」按钮：点「备注」显示或隐藏这个标题下面的备注；长按一级 3 个点不再显示/隐藏备注，改为显示或隐藏「模板」。单条显示时左滑返回全部，当前主标题会一起收起；上排按钮变成「单条」时提示「单条信息」，变回「全部」时提示「全部信息」。"],
+  ["0.0.103","标题卡第二行排版调整：最左边的隐私开关和最右边的展开三角（显示 3 个点时是 3 个点）不动，中间的置顶、收藏、分类框、「备注」和「模板」间隙平均分；显示 3 个点时中间多一个展开三角，同样平均分。左滑出现一级更多按钮时提示「已显示」，右滑收回一级更多按钮时提示「已隐藏」。长按标题卡上的「备注」可直接添加备注，长按「模板」跳转到模板页。"],
+  ["0.0.102","标题卡上的分类框再缩短一半，右边新增「备注」按钮：点「备注」显示或隐藏这个标题下面的备注；长按一级更多按钮不再显示/隐藏备注，改为显示或隐藏「模板」。单条显示时左滑返回全部，当前主标题会一起收起；上排按钮变成「单条」时提示「单条信息」，变回「全部」时提示「全部信息」。"],
   ["0.0.101","「我的」→「标题页」→「颜色设置」新增「一级备注颜色」和「二级备注颜色」：备注的文字、虚线框和中间分隔线一起按选的颜色显示，一级和二级可以分开改；备注中间的分隔线也不再上下冒出虚线框。"],
   ["0.0.100","修复一级和二级备注左右格中间露缝的问题：左右格拼成一个整体，中间没有间隔、交界处不再露背景色，整行只显示一种颜色，换页面或卡片背景后仍是一种颜色。"],
   ["0.0.99","一级和二级备注只显示一种颜色：左右格、格子之间和周围统一跟随所在背景，换页面或卡片背景后仍是一种颜色；右边备注框往左加一点，盖住左右格之间那条，不再别扭。"],
   ["0.0.98","一级和二级备注统一成图中样式：左边标题、右边内容都是虚线圆角格，右边带左括号边；备注行和展开区整宽铺满底色，格子之间和周围看不到背景色。"],
-  ["0.0.97","标题编辑多选底部按钮顺序调整：第一排全选、反选、取消、完成；第二排眼睛、置顶、收藏、分类不变；第三排复制、删除、查看、悬浮，按钮功能不变。底部按钮换成光点样式：五页等宽、图标和文字都显示，选中的一页图标变色，下方亮一个发光小点。"],
-  ["0.0.96","再修复长按条数显示或隐藏二级 3 个点后要点两次才收起的问题：不用先滑动，松手后点主标题空白处一次就收起。顶部「展开」里新增「展开全部一级点」「隐藏全部一级点」「展开全部二级点」「隐藏全部二级点」，一次显示或隐藏全部二级/一级 3 个点，展开菜单双列显示、关联的展开和隐藏放同排。编辑多选的删除左边新增「取消」，点它退出编辑返回列表。"],
-  ["0.0.95","修复长按条数显示或隐藏二级 3 个点后，点主标题空白处要点击两次才收起的问题：现在点一次就收起。"],
+  ["0.0.97","标题编辑多选底部按钮顺序调整：第一排全选、反选、取消、完成；第二排复制开关、置顶、收藏、分类不变；第三排复制、删除、查看、悬浮，按钮功能不变。底部按钮换成光点样式：五页等宽、图标和文字都显示，选中的一页图标变色，下方亮一个发光小点。"],
+  ["0.0.96","再修复长按条数显示或隐藏二级更多按钮后要点两次才收起的问题：不用先滑动，松手后点主标题空白处一次就收起。顶部「展开」里新增「展开全部一级更多按钮」「隐藏全部一级更多按钮」「展开全部二级更多按钮」「隐藏全部二级更多按钮」，一次显示或隐藏全部二级/一级更多按钮，展开菜单双列显示、关联的展开和隐藏放同排。编辑多选的删除左边新增「取消」，点它退出编辑返回列表。"],
+  ["0.0.95","修复长按条数显示或隐藏二级更多按钮后，点主标题空白处要点击两次才收起的问题：现在点一次就收起。"],
   ["0.0.94","长按主标题展开后的条数，可显示或隐藏这个标题下二级短语、分割线和备注的 3 个点；每个标题单独记住，短按条数仍看共几条。"],
   ["0.0.93","修复跨分类选看：编辑多选时在不同分类里选中的标题，点「查看」会一起显示并展开，上排「选看」数量与已选一致；同分类选看不变。"],
   ["0.0.92","编辑多选按钮顺序调整，并新增「查看」：选几条点「查看」就只显示这几条并展开，上排「全部」变成「选看」；点「选看」或「单条」收起并返回，单条左滑返回时不收起。"],
@@ -739,7 +739,7 @@ var VERSION_HISTORY=[
   ["0.0.44","便签工具栏改为编辑时才显示，列表页更清爽。"],
   ["0.0.43","标题页可自定义颜色，并可设置复制后变色提醒。"],
   ["0.0.42","便签新建统一在便签页顶部；便签可调整字号和颜色。"],
-  ["0.0.41","长按标题小眼睛可一键全部睁眼或闭眼，方便分享前处理隐私。"],
+  ["0.0.41","长按标题隐私开关可一键全部睁眼或闭眼，方便分享前处理隐私。"],
   ["0.0.40","模板页顶部为添加、编辑、删除、排序，操作更集中。"],
   ["0.0.39","模板页管理分类入口更方便。"],
   ["0.0.38","分类和模板管理入口整理到模板页。"],
@@ -771,7 +771,7 @@ var VERSION_HISTORY=[
   ["0.0.12","标题卡改成两行，长标题显示更完整。"],
   ["0.0.11","修复弹窗打开时背景页面跟着滑动的问题。"],
   ["0.0.10","新增一键全部睁眼、闭眼，方便分享前处理隐私。"],
-  ["0.0.9","新增小眼睛隐私标记和分享导出，闭眼内容不会带进分享文件；新增使用说明书。"],
+  ["0.0.9","新增隐私开关隐私标记和分享导出，闭眼内容不会带进分享文件；新增使用说明书。"],
   ["0.0.8","新增「我的」页，全部设置集中在这里。"],
   ["0.0.7","新增或修改标题后会自动定位到该标题。"],
   ["0.0.6","短语内容可以先留空保存，之后再填。"],
@@ -845,10 +845,10 @@ function isRealPhrase(p){return !!p&&p.type!=="divider"&&p.type!=="remark"}
    短语收藏已去掉：旧 p.fav 标记清掉，不再带⭐排最前。 */
 function remarkNameOrDefault(title){return String(title||"").trim()?String(title):"备注"}
 /* 备注新字段（0.0.118）：hideTitle=不保留标题（不显示左边标题框，标题数据保留隐藏，
-   切回保留标题还在）；noCopy=关闭复制（默认可复制）。自由标题 type:"free"，
-   eyeClosed=眼睛闭上不能复制（只管复制，不是主标题小眼睛的隐私）。 */
+   切回保留标题还在）；noCopy=关闭复制（默认可复制）。自定义条目 type:"free"，
+   eyeClosed=复制开关闭上不能复制（只管复制，不是主标题隐私开关的隐私）。 */
 function remarkCopyable(r){return !!r&&!r.noCopy}
-function freeCopyable(p){return !!p&&(p.type==="free"||p.hideTitle)&&!p.eyeClosed&&p.type!=="remark"} /* 不保留标题框且眼睛打开=可复制（0.0.119 三种样子） */
+function freeCopyable(p){return !!p&&(p.type==="free"||p.hideTitle)&&!p.eyeClosed&&p.type!=="remark"} /* 不保留标题框且复制开关打开=可复制（0.0.119 三种样子） */
 function isNoTitleItem(p){return !!p&&(p.type==="free"||p.hideTitle)}
 function normalizeGroupRemarks(g){
   if(!g)return[];
@@ -1158,7 +1158,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catc
 var tab="groups", query="", expanded={}, /* 历史页顶部：回收站（计数）/粘贴保存/清空；历史不再有排序入口 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
 var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var groupMenuOpenId=null; /* 0.0.90：主标题 3 个点平时隐藏，左滑某条才显示它的 3 个点（仅本次会话） */
-var groupMenuOpenIds={}; /* 0.0.96：展开菜单「展开全部一级点」批量显示的主标题 3 个点集合（仅本次会话，右滑某条只收回它一个） */
+var groupMenuOpenIds={}; /* 0.0.96：展开菜单「展开全部一级更多按钮」批量显示的主标题 3 个点集合（仅本次会话，右滑某条只收回它一个） */
 var singleGroupId=null; /* 0.0.90：右滑单条显示的主标题 id，隐藏其它主标题（仅本次会话） */
 var singlePrevScrollY=0; /* 进入单条显示前的滚动位置，左滑返回时恢复 */
 var pickGroupIds=null; /* 0.0.92：编辑多选「查看」只显示选中的几条主标题（选看），上排「全部」变「选看」；仅本次会话 */
@@ -1166,7 +1166,7 @@ var pickPrevScrollY=0;
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
 var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模板），pinned=置顶（只显示已置顶），all=全部（不显示模板），common=常用（分类行「全部」右边：置顶＋归入「常用」分类），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模板，置顶/常用内只搜该视图）。收藏已取消（0.0.126） */
 var EXPAND_KEY="supercopy_expand_v1";
-var noteOpen={},photoOpen={},remarkClosed={},tplBtnOpen={},tplBtnHide={},secondaryDotsHidden={},copiedPhrases={},copiedTimers={}; /* tplBtnOpen：没有一级备注时主标题「模板」按钮显示状态（0.0.82）；secondaryDotsHidden：隐藏该标题二级 3 个点（主标题左右滑/一级菜单/展开菜单，0.0.94 起） */ /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开；备注相反：remarkClosed===true 才收起，默认展开（0.0.74） */
+var noteOpen={},photoOpen={},remarkClosed={},tplBtnOpen={},tplBtnHide={},secondaryDotsHidden={},copiedPhrases={},copiedTimers={}; /* tplBtnOpen：没有一级备注时主标题「模板」按钮显示状态（0.0.82）；secondaryDotsHidden：隐藏该标题二级更多按钮（主标题左右滑/一级菜单/展开菜单，0.0.94 起） */ /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开；备注相反：remarkClosed===true 才收起，默认展开（0.0.74） */
 try{var _ex=JSON.parse(localStorage.getItem(EXPAND_KEY)||"null");if(_ex){noteOpen=_ex.noteOpen||{};photoOpen=_ex.photoOpen||{};remarkClosed=_ex.remarkClosed||{};tplBtnOpen=_ex.tplBtnOpen||{};tplBtnHide=_ex.tplBtnHide||{};secondaryDotsHidden=_ex.secondaryDotsHidden||{}}}catch(e){}
 var _expandSaved="";
 function persistExpand(){
@@ -1182,7 +1182,7 @@ function persistExpand(){
   try{localStorage.setItem(EXPAND_KEY,j)}catch(e){}
 }
 function resetGroupCollapse(gid){/* 主标题展开/定位不再清说明照片状态，恢复原来打开过的样子 */}
-/* 二级点显隐（0.0.94 起；0.0.122 长按「批量复制」不再切换）：主标题左右滑、一级菜单、展开菜单共用同一状态；
+/* 二级更多按钮显隐（0.0.94 起；0.0.122 长按「批量复制」不再切换）：主标题左右滑、一级菜单、展开菜单共用同一状态；
    默认显示，隐藏状态按标题记住、重开 App 恢复；一级备注自己的 3 个点不受影响。 */
 function setSecondaryDots(gid,show){
   if(!findGroup(gid))return;
@@ -1200,7 +1200,7 @@ function toggleSecondaryDots(gid,deferRender){
     var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');
     if(card)card.classList.toggle("hideSecondaryDots",secondaryDotsHidden[gid]===true);
   }else render();
-  showToast(secondaryDotsHidden[gid]===true?"已隐藏二级 3 个点，左滑主标题再显示":"已显示二级 3 个点",true);
+  showToast(secondaryDotsHidden[gid]===true?"已隐藏二级更多按钮，左滑主标题再显示":"已显示二级更多按钮",true);
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -1246,7 +1246,7 @@ var pendingFloatingPayload=null; /* 等用户去系统设置开上层显示权�
 function floatingPayload(groups){
   var gc=groupColors();
   return JSON.stringify({remark1Color:gc.remark1||"",remark2Color:gc.remark2||"",titles:(groups||[]).map(function(g){
-    /* 0.0.121：悬浮窗只显示能复制的内容——眼睛关闭、关闭复制的备注、空内容不进快照；能复制时左边标题一起显示 */
+    /* 0.0.121：悬浮窗只显示能复制的内容——复制开关关闭、关闭复制的备注、空内容不进快照；能复制时左边标题一起显示 */
     var _fp=[];
     normalizeGroupRemarks(g).forEach(function(r){
       if(r.noCopy||!String(r.text||"").trim())return;
@@ -1587,7 +1587,7 @@ window.__onBack=function(){
   if(tab!=="groups"){tab="groups";window.scrollTo(0,0);render();return true}
   if(pickGroupIds){exitPickGroups(true);return true} /* 选看时返回键收起这几条并回全部，和点「选看」一样 */
   if(singleGroupId){exitSingleGroup(true,true);return true} /* 单条显示时返回键回全部并收起当前主标题，和左滑返回一样（0.0.102） */
-  if(groupMenuOpenId||Object.keys(groupMenuOpenIds).length){groupMenuOpenId=null;groupMenuOpenIds={};render();return true} /* 一级点显示时返回键先全部收回 */
+  if(groupMenuOpenId||Object.keys(groupMenuOpenIds).length){groupMenuOpenId=null;groupMenuOpenIds={};render();return true} /* 一级更多按钮显示时返回键先全部收回 */
   var hasExpanded=Object.keys(expanded).some(function(k){return expanded[k]});
   if(hasExpanded){expanded={};render();return true}
   if(query){query="";$("search").value="";render();return true}
@@ -1629,7 +1629,7 @@ function menuItemIcon(label){
   if(/分割线/.test(l))return "─";
   if(/删除|清空/.test(l))return "🗑";
   if(/置顶/.test(l))return "📌";
-  if(/眼睛|睁眼|闭眼/.test(l))return "👁";
+  if(/复制开关|睁眼|闭眼/.test(l))return "👁";
   if(/复制/.test(l))return "📋";
   if(/悬浮/.test(l))return "🪟";
   if(/分类/.test(l))return "📂";
@@ -2013,7 +2013,7 @@ function exportBackup(){
   var noteClosed=(S.notes||[]).filter(function(n){return n.eyeClosed}).length;
   var noteOpen=(S.notes||[]).length-noteClosed;
   openSheet("<h2>导出备份</h2>"
-    +"<p>先选导出范围。小眼睛：标题睁眼 "+open+" 个、闭眼 "+closed+" 个；便签睁眼 "+noteOpen+" 条、闭眼 "+noteClosed+" 条（点眼睛可切换，闭眼仍可正常使用）。</p>"
+    +"<p>先选导出范围。隐私开关：标题睁眼 "+open+" 个、闭眼 "+closed+" 个；便签睁眼 "+noteOpen+" 条、闭眼 "+noteClosed+" 条（点复制开关可切换，闭眼仍可正常使用）。</p>"
     +'<div class="btnRow" style="flex-direction:column">'
     +'<button class="btn pri" id="expOpen">👁 只导出睁眼（分享用，不带闭眼隐私）</button>'
     +'<button class="btn sec" id="expAll">全部导出（含闭眼，自己备份/换手机）</button>'
@@ -2182,7 +2182,7 @@ function cloneJson(o){return JSON.parse(JSON.stringify(o))}
 
 /* 同标题冲突：标题按名称（优先同分类那条）、便签按标题（无标题取正文第一行）；
    内容完全相同的算重复、不算冲突。导入前列出，让用户逐个或全部统一选择
-   替换（按备份）/合并（保留我的）/跳过。眼睛任一闭眼导入后保持闭眼。 */
+   替换（按备份）/合并（保留我的）/跳过。复制开关任一闭眼导入后保持闭眼。 */
 function importPhraseKey(p){
   if(p.type==="divider")return "div\u0001"+(p.label||"");
   if(p.type==="remark")return "rem\u0001"+(p.title||"")+"\u0001"+(p.text||"");
@@ -2247,7 +2247,7 @@ function chooseMergeConflicts(data,conflicts){
     +'<button class="btn sec" id="impAllReplace">全部同上：按备份替换</button>'
     +'<button class="btn sec" id="impAllMerge">全部同上：保留我的合并</button>'
     +'<button class="btn sec" id="impAllSkip">全部同上：跳过同标题</button></div>'
-    +"<p>眼睛隐私：我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开。</p>";
+    +"<p>复制开关隐私：我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开。</p>";
   var nameTotals={};
   conflicts.forEach(function(x){var k=x.kind+"\u0001"+x.name;nameTotals[k]=(nameTotals[k]||0)+1});
   var nameSeen={};
@@ -2608,11 +2608,11 @@ function eyeSvgHTML(closed){
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5 3.5 5.5 5 9 5s6.5-1.5 9-5c-2.5-3.5-5.5-5-9-5S5.5 8.5 3 12z" opacity=".45"/><path d="M4 4l16 16"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-3.5 5.5-5 9-5s6.5 1.5 9 5c-2.5 3.5-5.5 5-9 5s-6.5-1.5-9-5z"/><circle cx="12" cy="12" r="3"/></svg>';
 }
-/* 自由标题左边的「眼睛」（0.0.118）：只管能不能复制，内容照常显示，不是隐私；
-   主标题前面的叫「小眼睛」，管隐私和分享导出，两者不要混。 */
+/* 自定义条目左边的「复制开关」（0.0.118）：只管能不能复制，内容照常显示，不是隐私；
+   主标题前面的叫「隐私开关」，管隐私和分享导出，两者不要混。 */
 function freeEyeHTML(gid,p){
   var closed=!!p.eyeClosed;
-  return '<button class="freeEye eyeCyan'+(closed?" closed":"")+'" data-act="freeEye" data-gid="'+gid+'" data-pid="'+p.id+'" title="'+(closed?"眼睛闭上：点内容不能复制，点眼睛睁开":"眼睛睁开：点内容复制，点眼睛闭上就不能复制")+'" aria-label="'+(closed?"眼睛闭上，不能复制，点睁开":"眼睛睁开，可以复制，点闭上")+'">'+eyeSvgHTML(closed)+'</button>';
+  return '<button class="freeEye eyeCyan'+(closed?" closed":"")+'" data-act="freeEye" data-gid="'+gid+'" data-pid="'+p.id+'" title="'+(closed?"复制开关闭上：点内容不能复制，点复制开关睁开":"复制开关睁开：点内容复制，点复制开关闭上就不能复制")+'" aria-label="'+(closed?"复制开关闭上，不能复制，点睁开":"复制开关睁开，可以复制，点闭上")+'">'+eyeSvgHTML(closed)+'</button>';
 }
 function eyeIconHTML(g,act,id){
   var closed=!!g.eyeClosed;act=act||"eyeToggle";id=id||g.id;
@@ -2641,7 +2641,7 @@ function setAllEyes(closed,refresh){
   var c=eyeCounts();
   if(!c.g&&!c.n){showToast("还没有标题和便签",true);return}
   var msg=closed
-    ? "把全部标题和便签都闭眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n闭眼后仍可展开、复制，只是「只导出睁眼」分享时都不带出去；之后可逐个点小眼睛睁眼要分享的。"
+    ? "把全部标题和便签都闭眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n闭眼后仍可展开、复制，只是「只导出睁眼」分享时都不带出去；之后可逐个点隐私开关睁眼要分享的。"
     : "把全部标题和便签都睁眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题和便签，隐私内容也会带出去，分享前请再检查。";
   confirmSheet(msg,function(){
     (S.groups||[]).forEach(function(g){if(closed)g.eyeClosed=true;else delete g.eyeClosed});
@@ -2650,15 +2650,15 @@ function setAllEyes(closed,refresh){
     showToast(closed?("已一键闭眼：标题 "+c.g+" 个、便签 "+c.n+" 条"):("已一键睁眼：标题 "+c.g+" 个、便签 "+c.n+" 条"),true);
   },closed?"一键闭眼":"一键睁眼");
 }
-/* 标题页长按小眼睛调出一键菜单（原「我的」→数据与安全的小眼睛一键整组已删） */
+/* 标题页长按隐私开关调出一键菜单（原「我的」→数据与安全的隐私开关一键整组已删） */
 function openAllEyesMenu(){
   var c=eyeCounts();
-  menuSheet("小眼睛",[
+  menuSheet("隐私开关",[
     {label:"👁 一键睁眼（标题 "+c.g+" 个 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(false)}},
     {label:"🙈 一键闭眼（标题 "+c.g+" 个 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(true)}}
   ]);
 }
-/* 只绑标题页标题的小眼睛（便签页不绑）；短按切换不变，长按约550ms调出一键菜单，
+/* 只绑标题页标题的隐私开关（便签页不绑）；短按切换不变，长按约550ms调出一键菜单，
    移动超10px取消（正常滑屏），松手抑制 click 不误触切换这一条 */
 function bindEyeLongPress(){
   if(tab!=="groups"||catFilter==="template"||multiEdit)return;
@@ -2890,11 +2890,11 @@ function remarkRowHTML(gid,r,scope,gc,hideMenu){
   var inert=!!(multiEdit||floatingAddPick);
   var noTitle=!!r.hideTitle; /* 不保留标题：不生成左边标题框，内容一整行；原标题数据保留隐藏 */
   var canCopy=remarkCopyable(r);
-  var eyeBtn=inert?"":'<button class="freeEye '+(scope==="group"?"eyeBlack":"eyeCyan")+(canCopy?"":" closed")+'" data-act="remarkEye" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'" title="'+(canCopy?"眼睛打开：点内容复制，点眼睛关闭变成备注框":"眼睛关闭：备注框样子不能复制，点眼睛打开")+'" aria-label="'+(canCopy?"眼睛打开，可以复制，点关闭":"眼睛关闭，不能复制，点打开")+'">'+eyeSvgHTML(!canCopy)+'</button>';
+  var eyeBtn=inert?"":'<button class="freeEye '+(scope==="group"?"eyeBlack":"eyeCyan")+(canCopy?"":" closed")+'" data-act="remarkEye" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'" title="'+(canCopy?"复制开关打开：点内容复制，点复制开关关闭变成备注框":"复制开关关闭：备注框样子不能复制，点复制开关打开")+'" aria-label="'+(canCopy?"复制开关打开，可以复制，点关闭":"复制开关关闭，不能复制，点打开")+'">'+eyeSvgHTML(!canCopy)+'</button>';
   return '<div class="phrase remarkRow'+(scope==="group"?" groupRemarkRow":"")+'" data-pid="'+r.id+'" data-gid="'+gid+'">'
     +eyeBtn
     +(noTitle?"":'<div class="remarkTitle'+(r.title?"":" empty")+'"'+(remColor?' style="color:'+remColor+';border-color:'+remColor+'"':"")+' title="备注标题（留空保存时自动填「备注」）；长按右边 3 个点拖动换位置"><span class="marquee"><span class="marqueeInner">'+esc(r.title||"备注")+'</span></span></div>')
-    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+(remColor?';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor):"")+'"':(remColor&&!canCopy?' style="color:'+remColor+';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor)+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；点左边眼睛关闭就不能复制":"眼睛关闭不能复制，点眼睛打开或点 3 个点「启用复制」")+'">'+(scope==="group"?'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+(dispText.trim()?esc(dispText):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>':(copied?"✓ ":"")+(r.text?esc(r.text):'<span style="color:#9aa7b1">待填写</span>'))+'</div>'
+    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+(remColor?';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor):"")+'"':(remColor&&!canCopy?' style="color:'+remColor+';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor)+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；点左边复制开关关闭就不能复制":"复制开关关闭不能复制，点复制开关打开或点 3 个点「启用复制」")+'">'+(scope==="group"?'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+(dispText.trim()?esc(dispText):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>':(copied?"✓ ":"")+(r.text?esc(r.text):'<span style="color:#9aa7b1">待填写</span>'))+'</div>'
     +((inert||hideMenu)?"":'<button class="menuBtn" data-act="rmenu" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'" aria-label="备注菜单">⋮</button>')
     +'</div>';
 }
@@ -2946,8 +2946,8 @@ function exitPickGroups(restoreScroll){
   showToast("全部信息",true); /* 上排按钮变回「全部」时提示（0.0.102） */
 }
 function groupDotShown(gid){return groupMenuOpenId===gid||groupMenuOpenIds[gid]===true}
-function hideGroupDot(gid){if(groupMenuOpenId===gid)groupMenuOpenId=null;delete groupMenuOpenIds[gid]} /* 只收回这一条，不动批量展开的其它一级点 */
-function handleGroupSwipe(gid,dir){ /* dir<0 左滑，dir>0 右滑；左右滑同时对二级点生效（0.0.122） */
+function hideGroupDot(gid){if(groupMenuOpenId===gid)groupMenuOpenId=null;delete groupMenuOpenIds[gid]} /* 只收回这一条，不动批量展开的其它一级更多按钮 */
+function handleGroupSwipe(gid,dir){ /* dir<0 左滑，dir>0 右滑；左右滑同时对二级更多按钮生效（0.0.122） */
   if(!findGroup(gid))return;
   try{if(window.Android&&Android.vibrate)Android.vibrate(20)}catch(e){}
   function showMore(){
@@ -2960,7 +2960,7 @@ function handleGroupSwipe(gid,dir){ /* dir<0 左滑，dir>0 右滑；左右滑�
   function hideMore(){hideGroupDot(gid);setSecondaryDots(gid,false);render();showToast("已关闭更多",true)}
   if(singleGroupId===gid){
     if(dir<0){exitSingleGroup(true,true);return} /* 单条左滑返回全部并收起当前主标题（0.0.102） */
-    if(groupDotShown(gid))hideMore(); /* 单条右滑收回一级点+二级点 */
+    if(groupDotShown(gid))hideMore(); /* 单条右滑收回一级更多按钮+二级更多按钮 */
     return;
   }
   if(pickGroupIds&&pickGroupIds.indexOf(gid)>=0){
@@ -3074,8 +3074,8 @@ function renderGroups(){
     h+='<div class="card groupCard'+(g.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[g.id]?" selOn":"")+(validExpandPinId()===g.id?" expandPinned":"")+'" data-gid="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
     /* 两排：第一排标题（点名字复制标题名字，点名字外空白展开/收起）+ 右端条数「N 条」，
        条数在对应一级 ⋮ 的正上方（0.0.78，与 ⋮ 同宽同右移对齐），和分类标题数量分开免得数差；0.0.90 起展开时才显示条数、收起时隐藏，3 个点平时隐藏、左滑主标题才显示；
-       第二排依次眼睛、置顶、模板（原收藏位，0.0.126 只留一个）、分类胶囊（只剩分类名）、备注、展开三角、⋮：
-       最左眼睛、最右三角（显示 ⋮ 时最右是 ⋮）不动，中间 4 个/5 个间隙平均分；
+       第二排依次复制开关、置顶、模板（原收藏位，0.0.126 只留一个）、分类胶囊（只剩分类名）、备注、展开三角、⋮：
+       最左复制开关、最右三角（显示 ⋮ 时最右是 ⋮）不动，中间 4 个/5 个间隙平均分；
        展开置顶标记/搜索定位📍排在三角后、⋮ 前。所有标题都显示📌（灰/彩同前） */
     var _cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId):null;
     var _cnt=g.phrases.filter(isRealPhrase).length; /* 分割线/备注不算条数 */
@@ -3101,7 +3101,7 @@ function renderGroups(){
     }
     if(expanded[g.id]&&!editing){
       h+='<div class="phrases" data-phrases="'+g.id+'"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>';
-      var _hideSecondaryDots=secondaryDotsHidden[g.id]===true; /* 二级点隐藏：二级短语/分割线/备注都不渲染 3 个点，内容占满宽度 */
+      var _hideSecondaryDots=secondaryDotsHidden[g.id]===true; /* 二级更多按钮隐藏：二级短语/分割线/备注都不渲染 3 个点，内容占满宽度 */
       g.phrases.slice().forEach(function(p,pIdx){
         if(p.type==="divider"){
           var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
@@ -3121,8 +3121,8 @@ function renderGroups(){
           return;
         }
         if(p.type==="free"||p.hideTitle){
-          /* 自由标题（0.0.118）：左边眼睛、右边一整行内容（单行走动）、后面 3 个点；
-             眼睛睁开点内容复制，闭上点内容无响应；计入条数 */
+          /* 自定义条目（0.0.118）：左边复制开关、右边一整行内容（单行走动）、后面 3 个点；
+             复制开关睁开点内容复制，闭上点内容无响应；计入条数 */
           var _fcopied=!!(gc.copyChange&&copiedPhrases[p.id]&&p.text);
           var _rb2=remarksBelow(g,pIdx),_phN2=phrasePhotos(p).length;
           var _tags2="";
@@ -3131,7 +3131,7 @@ function renderGroups(){
           if(_phN2)_tags2+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
           h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow freeRow">'
             +freeEyeHTML(g.id,p)
-            +'<div class="freeText'+(p.eyeClosed?" eyeClosed remarkLike":"")+'"'+(_fcopied?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+' data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"眼睛闭上：点内容不能复制":"点内容复制")+'"><span class="marquee"><span class="marqueeInner">'+(_fcopied?"✓ ":"")+esc(p.text||"")+'</span></span></div>'
+            +'<div class="freeText'+(p.eyeClosed?" eyeClosed remarkLike":"")+'"'+(_fcopied?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+' data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"复制开关闭上：点内容不能复制":"点内容复制")+'"><span class="marquee"><span class="marqueeInner">'+(_fcopied?"✓ ":"")+esc(p.text||"")+'</span></span></div>'
             +(_tags2?'<span class="noteTags">'+_tags2+"</span>":"")
             +(_hideSecondaryDots?"":'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button>')+'</div>'
             +(((p.note&&noteOpen[p.id]===true)||(_phN2&&photoOpen[p.id]===true))?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
@@ -3234,7 +3234,7 @@ function addGroupSheet(insertAt,insertLabel){
   setTimeout(function(){$("gName").focus()},50);
 }
 /* 添加标题短语（0.0.119）：默认保留标题左标题右内容快速打字；每组可切不保留标题
-   （左边眼睛：打开=编辑框可复制，关闭=备注框不能复制）；「＋添加」聚合
+   （左边复制开关：打开=编辑框可复制，关闭=备注框不能复制）；「＋添加」聚合
    分割线/说明/添加照片/加一条，加一条多组一次保存，说明/照片加到当前组
    （光标所在组，没点过为最后一组），每组一份。insertAt 为插入位置。 */
 function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
@@ -3248,7 +3248,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   }
   openAddForm("<h2>"+(insertAt==null?"新增标题短语":insertLabel)+" · "+esc(g.name)+"</h2>"
     +(count?'<div class="hint">本次已添加 '+count+' 条，可继续添加下一条</div>':"")
-    +'<label class="lab">自由标题：保留标题框是左标题右内容；不保留标题框左边是眼睛，眼睛打开能复制、关闭变备注框不能复制</label>'
+    +'<label class="lab">自定义条目：保留标题框是左标题右内容；不保留标题框左边是复制开关，复制开关打开能复制、关闭变备注框不能复制</label>'
     +'<div id="apGroups"></div>'
     +'<div class="apAddWrap"><button class="addPhraseBtn" id="apAddBtn">＋添加</button>'
     +'<div class="apAddMenu" id="apAddMenu" style="display:none">'
@@ -3262,8 +3262,8 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       +'<button type="button" data-keep="0"'+(gr.keep?"":' class="on"')+'>不保留标题框</button></div>'
       +(groups.length>1?'<button type="button" class="apDelGroup" data-del="1">删除这组</button>':"")+'</div>'
       +'<div class="segRow apEyeRow"'+(gr.keep?' style="display:none"':"")+'>'
-      +'<button type="button" data-eye="0"'+(gr.eyeClosed?"":' class="on"')+'>眼睛打开（能复制）</button>'
-      +'<button type="button" data-eye="1"'+(gr.eyeClosed?' class="on"':"")+'>眼睛关闭（备注框）</button></div>'
+      +'<button type="button" data-eye="0"'+(gr.eyeClosed?"":' class="on"')+'>复制开关打开（能复制）</button>'
+      +'<button type="button" data-eye="1"'+(gr.eyeClosed?' class="on"':"")+'>复制开关关闭（备注框）</button></div>'
       +'<div class="rowLR phraseRow"><input type="text" class="tIn" maxlength="100" placeholder="短语标题" value="'+esc(gr.title)+'"'+(gr.keep?"":' style="display:none"')+'>'
       +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容"'+(gr.keep?"":' style="display:none"')+'>'+esc(gr.text)+'</textarea>'
       +'<input type="text" class="fIn" maxlength="20000" placeholder="一整行内容（必填，单行）" value="'+esc(gr.text.replace(/\s*\n\s*/g," "))+'"'+(gr.keep?' style="display:none"':"")+'>'
@@ -3367,22 +3367,22 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
     }
   }});
 }
-/* 自由标题（0.0.118）：一整行内容，左边「眼睛」只管能不能复制（不是隐私，
-   主标题前面的「小眼睛」才管隐私和分享导出）。内容必填、单行不能换行，
-   显示不全左右滚动；眼睛默认睁开。pid 为空=新增，否则编辑；insertAt 为插入位置。 */
+/* 自定义条目（0.0.118）：一整行内容，左边「复制开关」只管能不能复制（不是隐私，
+   主标题前面的「隐私开关」才管隐私和分享导出）。内容必填、单行不能换行，
+   显示不全左右滚动；复制开关默认睁开。pid 为空=新增，否则编辑；insertAt 为插入位置。 */
 function freeSheet(gid,pid,insertAt,titleLabel){
   var g=findGroup(gid);if(!g)return;
   var p=pid?g.phrases.filter(function(x){return x.id===pid})[0]:null;
   var keepTitle=false,eyeClosed=!!(p&&p.eyeClosed);
-  openSheet("<h2>"+(p?"编辑自由标题":(titleLabel||"添加自由标题"))+" · "+esc(g.name)+"</h2>"
+  openSheet("<h2>"+(p?"编辑自定义条目":(titleLabel||"添加自定义条目"))+" · "+esc(g.name)+"</h2>"
     +'<div class="segRow"><button type="button" id="frKeep">保留标题框</button><button type="button" id="frNoKeep" class="on">不保留标题框</button></div>'
     +'<div id="frTitleWrap" style="display:none"><label class="lab">短语标题（左边）</label>'
     +'<input type="text" id="frTitle" maxlength="100" placeholder="短语标题" value="'+esc(p?p.title||"":"")+'"></div>'
-    +'<div class="segRow" id="frEyeRow"><button type="button" id="frEyeOpen">眼睛打开（能复制）</button><button type="button" id="frEyeClosed">眼睛关闭（备注框）</button></div>'
-    +'<label class="lab">自由标题内容（一整行，必填；单行显示，太长左右滚动）</label>'
+    +'<div class="segRow" id="frEyeRow"><button type="button" id="frEyeOpen">复制开关打开（能复制）</button><button type="button" id="frEyeClosed">复制开关关闭（备注框）</button></div>'
+    +'<label class="lab">自定义条目内容（一整行，必填；单行显示，太长左右滚动）</label>'
     +'<input type="text" id="frText" maxlength="20000" placeholder="写一整行内容，如一句话、一个号码" value="'+esc(p?p.text||"":"")+'">'
-    +'<div class="hint">左边「眼睛」打开时是编辑框、点内容复制；关闭时变成备注框、点内容不能复制。内容照常显示，眼睛只管复制、不是隐私。主标题前面的「小眼睛」才管隐私和分享导出。切回保留标题框时原标题还在。</div>'
-    +'<div class="btnRow"><button class="btn sec" id="frCancel">取消</button>'+(p?'<button class="btn sec" id="frDel">删除</button>':"")+'<button class="btn pri" id="frSave">保存自由标题</button></div>');
+    +'<div class="hint">左边「复制开关」打开时是编辑框、点内容复制；关闭时变成备注框、点内容不能复制。内容照常显示，复制开关只管复制、不是隐私。主标题前面的「隐私开关」才管隐私和分享导出。切回保留标题框时原标题还在。</div>'
+    +'<div class="btnRow"><button class="btn sec" id="frCancel">取消</button>'+(p?'<button class="btn sec" id="frDel">删除</button>':"")+'<button class="btn pri" id="frSave">保存自定义条目</button></div>');
   function done(){closeSheet();render()}
   function syncFr(){
     $("frKeep").classList.toggle("on",keepTitle);
@@ -3400,7 +3400,7 @@ function freeSheet(gid,pid,insertAt,titleLabel){
   function saveFree(){
     var text=$("frText").value.replace(/\s*\n\s*/g," ").trim();
     var title=$("frTitle").value.trim();
-    if(!keepTitle&&!text){showToast("自由标题内容不能为空",true);$("frText").focus();return false}
+    if(!keepTitle&&!text){showToast("自定义条目内容不能为空",true);$("frText").focus();return false}
     if(keepTitle&&!title&&!text){showToast("短语标题和内容不能都为空",true);$("frTitle").focus();return false}
     if(p){
       p.text=text;
@@ -3409,7 +3409,7 @@ function freeSheet(gid,pid,insertAt,titleLabel){
     }
     else if(insertAt==null)g.phrases.push(keepTitle?{id:uid(),title:title,text:text,pin:false,note:"",photos:[]}:{id:uid(),type:"free",title:title,text:text,eyeClosed:eyeClosed||undefined});
     else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,keepTitle?{id:uid(),title:title,text:text,pin:false,note:"",photos:[]}:{id:uid(),type:"free",title:title,text:text,eyeClosed:eyeClosed||undefined});g.exactOrder=true}
-    save();render();showToast(p?"已保存":"已添加自由标题",true);
+    save();render();showToast(p?"已保存":"已添加自定义条目",true);
     return true;
   }
   $("frCancel").onclick=done;
@@ -3417,8 +3417,8 @@ function freeSheet(gid,pid,insertAt,titleLabel){
     var b=$("frDel");
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.className="btn danger";b.textContent="确认删除？再点一次";return}
     var i=g.phrases.findIndex(function(x){return x.id===p.id});
-    if(i>=0){recycleAdd("phrase",p.title||p.text||"自由标题","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:i});g.phrases.splice(i,1)}
-    save();render();showToast("已删除自由标题，可在回收站还原",true);done();
+    if(i>=0){recycleAdd("phrase",p.title||p.text||"自定义条目","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:i});g.phrases.splice(i,1)}
+    save();render();showToast("已删除自定义条目，可在回收站还原",true);done();
   };
   sheetDismiss=function(){if($("frText").value.trim()){if(saveFree())done()}else done()};
   $("frSave").onclick=function(){if(saveFree())done()};
@@ -3428,7 +3428,7 @@ function insertFreeAt(gid,pid,dir){
   var g=findGroup(gid);if(!g)return;
   var idx=g.phrases.findIndex(function(p){return p.id===pid});
   if(idx<0)return;
-  freeSheet(gid,null,dir<0?idx:idx+1,dir<0?"向上插入自由标题":"向下插入自由标题");
+  freeSheet(gid,null,dir<0?idx:idx+1,dir<0?"向上插入自定义条目":"向下插入自定义条目");
 }
 /* 分割线：不是短语，点击不复制；可带可选中间文字标签。pid 为空=新增，否则编辑标签。after 为保存/取消后的回调 */
 function dividerSheet(gid,pid,after,insertAt,titleLabel,inline){
@@ -3458,12 +3458,12 @@ function remarkSheet(gid,pid,after,insertAt,titleLabel,scope,inline){
   var g=findGroup(gid);if(!g)return;
   var list=scope==="group"?normalizeGroupRemarks(g):g.phrases;
   var p=pid?list.filter(function(x){return x.id===pid})[0]:null;
-  var keepTitle=p?!p.hideTitle:(scope==="group"); /* 二级备注新增默认不保留标题+眼睛关闭（样子 c）；一级默认保留 */
+  var keepTitle=p?!p.hideTitle:(scope==="group"); /* 二级备注新增默认不保留标题+复制开关关闭（样子 c）；一级默认保留 */
   var eyeClosed=p?!!p.noCopy:true;
   openAddForm("<h2>"+(p?"编辑备注":(titleLabel||"添加备注"))+" · "+esc(g.name)+"</h2>"
     +'<label class="lab">备注标题</label>'
     +'<div class="segRow"><button type="button" id="rmKeep"'+(keepTitle?' class="on"':"")+'>保留标题</button><button type="button" id="rmNoKeep"'+(keepTitle?"":' class="on"')+'>不保留标题</button></div>'
-    +'<div class="segRow" id="rmEyeRow"><button type="button" id="rmEyeOpen">眼睛打开（能复制）</button><button type="button" id="rmEyeClosed">眼睛关闭（备注框）</button></div>'
+    +'<div class="segRow" id="rmEyeRow"><button type="button" id="rmEyeOpen">复制开关打开（能复制）</button><button type="button" id="rmEyeClosed">复制开关关闭（备注框）</button></div>'
     +'<div id="rmTitleWrap"'+(keepTitle?"":' style="display:none"')+'><label class="lab">备注标题（左边，可留空）</label>'
     +'<input type="text" id="rmTitle" maxlength="100" placeholder="备注标题可留空，留空保存时自动填「备注」" value="'+esc(p?p.title||"":"")+'"></div>'
         +(scope==="group"?'<label class="lab">备注内容（右边，点右边复制这段内容；单行显示）</label>'
@@ -3482,7 +3482,7 @@ function remarkSheet(gid,pid,after,insertAt,titleLabel,scope,inline){
     $("rmEyeClosed").classList.toggle("on",eyeClosed);
     $("rmHint").textContent=keepTitle
       ?(scope==="group"?"备注在标题下面，标题收起也能看到，可加多条。点右边复制内容，不复制左边标题。":"备注在展开的短语列表里，可加多条。点右边复制内容，不复制左边标题。")
-      :"不保留标题：左边是眼睛，眼睛打开是编辑框能复制，关闭是备注框不能复制；原标题留着，切回「保留标题」还在。内容不能为空。";
+      :"不保留标题：左边是复制开关，复制开关打开是编辑框能复制，关闭是备注框不能复制；原标题留着，切回「保留标题」还在。内容不能为空。";
   }
   $("rmEyeOpen").onclick=function(){eyeClosed=false;syncKeep()};
   $("rmEyeClosed").onclick=function(){eyeClosed=true;syncKeep()};
@@ -3542,9 +3542,9 @@ function noteSheet(gid,pid){
 function editPhraseSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   var keepTitle=!p.hideTitle,eyeClosed=!!p.eyeClosed;
-  openSheet("<h2>编辑自由标题</h2>"
+  openSheet("<h2>编辑自定义条目</h2>"
     +'<div class="segRow"><button type="button" id="epKeep">保留标题框</button><button type="button" id="epNoKeep">不保留标题框</button></div>'
-    +'<div class="segRow" id="epEyeRow"><button type="button" id="epEyeOpen">眼睛打开（能复制）</button><button type="button" id="epEyeClosed">眼睛关闭（备注框）</button></div>'
+    +'<div class="segRow" id="epEyeRow"><button type="button" id="epEyeOpen">复制开关打开（能复制）</button><button type="button" id="epEyeClosed">复制开关关闭（备注框）</button></div>'
     +"<label class=\"lab\">短语标题（左） / 内容（右）</label>"+phraseRowHTML(p.title,p.text)
     +'<label class="lab">说明（可选，可多行换行，显示在照片右侧小字，不参与复制）</label><textarea id="epNote" rows="4" maxlength="5000" placeholder="这条短语的说明（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
     +'<label class="lab">照片（可选，可多张，不参与复制，点「照片」标记展开/收起）</label><div id="epPhotoWrap"></div>'
@@ -3707,7 +3707,7 @@ function templateDisplayName(t){return t&&t.name?t.name:"（主标题为空）"}
 function templateDesc(t){return String((t&&(t.desc||t.note||t.description))||"")} /* 第一栏说明：可留空，使用时不显示 */
 /* 生成/保存模板短语时只留标题框+内容框：不生成分割线、备注、说明框、照片框 */
 function cleanTemplatePhrases(phrases,clearText){
-  return (phrases||[]).filter(function(p){return isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle}) /* 自由标题没有标题格，不进模板 */
+  return (phrases||[]).filter(function(p){return isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle}) /* 自定义条目没有标题格，不进模板 */
     .map(function(p){return {title:p.title||"",text:clearText?"":(p.text||"")}});
 }
 function templateMatchesQuery(t,q){
@@ -4142,11 +4142,11 @@ function groupMenu(gid){
   menuSheet(g.name,[
     {label:"复制标题",fn:function(){doCopy(g.name)}},
     {label:"🪟 悬浮到桌面（单条展开）",fn:function(){showFloatingForGroups([g])}},
-    /* 0.0.62：标题 ⋮ 菜单去掉睁眼/闭眼项，点卡片第二行小眼睛仍可切换闭眼（隐私/分享导出不变） */
+    /* 0.0.62：标题 ⋮ 菜单去掉睁眼/闭眼项，点卡片第二行隐私开关仍可切换闭眼（隐私/分享导出不变） */
     {label:"重命名",fn:function(){renameGroupSheet(gid)}},
     {label:"移动到分类"+(g.catId&&findCategory(g.catId)?"（当前："+findCategory(g.catId).name+"）":"（当前：未分类）"),fn:function(){moveGroupCategorySheet(gid)}},
     {label:"存为模板",fn:function(){applyThisTemplateSheet(gid)}},
-    {label:secondaryDotsHidden[gid]===true?"显示二级点":"隐藏二级点",fn:function(){toggleSecondaryDots(gid)}}, /* 0.0.118：一级菜单也能显隐二级点，与主标题左右滑/展开菜单同一状态 */
+    {label:secondaryDotsHidden[gid]===true?"显示二级更多按钮":"隐藏二级更多按钮",fn:function(){toggleSecondaryDots(gid)}}, /* 0.0.118：一级菜单也能显隐二级更多按钮，与主标题左右滑/展开菜单同一状态 */
     /* 一级备注（0.0.80）：加在一级标题下边、二级菜单外面，不进二级；「添加备注」一直保留，可添加多条 */
     {label:"添加备注",fn:function(){remarkSheet(gid,null,null,null,null,"group")}},
     {label:"向上插入标题",fn:function(){insertGroupAt(gid,-1)}},
@@ -4221,11 +4221,11 @@ function phraseMenu(gid,pid,fromContent){
     var _fitems=[];
     if(freeCopyable(p))_fitems.push({label:"复制内容",fn:function(){markCopiedPhrase(p.id);doCopy(p.text);render()}});
     _fitems.push(
-      {label:p.eyeClosed?"睁开眼睛（可复制）":"闭上眼睛（不能复制）",fn:function(){
+      {label:p.eyeClosed?"睁开复制开关（可复制）":"闭上复制开关（不能复制）",fn:function(){
         if(p.eyeClosed)delete p.eyeClosed;else p.eyeClosed=true;
-        save();render();showToast(p.eyeClosed?"眼睛已闭上：点内容不能复制":"眼睛已睁开：点内容可复制",true);
+        save();render();showToast(p.eyeClosed?"复制开关已闭上：点内容不能复制":"复制开关已睁开：点内容可复制",true);
       }},
-      {label:"编辑自由标题",fn:function(){freeSheet(gid,pid)}},
+      {label:"编辑自定义条目",fn:function(){freeSheet(gid,pid)}},
       {label:"添加备注",fn:function(){remarkSheet(gid,null,null,idx+1+_below.length)}},
       {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(p));c.id=uid();g.phrases.splice(idx+1,0,c);save();render()}},
       {label:"向上插入标题短语",fn:function(){insertPhraseAt(gid,pid,-1)}},
@@ -4233,9 +4233,9 @@ function phraseMenu(gid,pid,fromContent){
       {label:"向上插入备注",fn:function(){insertRemarkAt(gid,pid,-1)}},
       {label:"上移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,-1)){save();render()}}},
       {label:"下移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,1)){save();render()}}},
-      {label:"删除自由标题",danger:true,fn:function(){confirmSheet("删除这条自由标题？删除后可在回收站还原。",function(){var _i=g.phrases.indexOf(p);recycleAdd("phrase",p.title||p.text||"自由标题","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:_i});g.phrases.splice(_i,1);save();render();showToast("已删除，可在回收站还原",true)})}}
+      {label:"删除自定义条目",danger:true,fn:function(){confirmSheet("删除这条自定义条目？删除后可在回收站还原。",function(){var _i=g.phrases.indexOf(p);recycleAdd("phrase",p.title||p.text||"自定义条目","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:_i});g.phrases.splice(_i,1);save();render();showToast("已删除，可在回收站还原",true)})}}
     );
-    menuSheet("自由标题",_fitems);
+    menuSheet("自定义条目",_fitems);
     return;
   }
   if(p.type==="divider"){
@@ -4257,12 +4257,12 @@ function phraseMenu(gid,pid,fromContent){
      不要移动（上移/下移）、插入、置顶——那些只在 ⋮ 菜单里。 */
   var items=[];
   if(!p.hideTitle||!p.eyeClosed)items.push({label:"复制内容（不含短语标题）",fn:function(){markCopiedPhrase(p.id);doCopy(p.text);render()}});
-  if(p.hideTitle)items.push({label:p.eyeClosed?"睁开眼睛（可复制）":"闭上眼睛（变备注框）",fn:function(){
+  if(p.hideTitle)items.push({label:p.eyeClosed?"睁开复制开关（可复制）":"闭上复制开关（变备注框）",fn:function(){
     if(p.eyeClosed)delete p.eyeClosed;else p.eyeClosed=true;
-    save();render();showToast(p.eyeClosed?"眼睛已关闭：备注框样子，不能复制":"眼睛已打开：编辑框样子，可复制",true);
+    save();render();showToast(p.eyeClosed?"复制开关已关闭：备注框样子，不能复制":"复制开关已打开：编辑框样子，可复制",true);
   }});
   items.push(
-    {label:"编辑自由标题",fn:function(){editPhraseSheet(gid,pid)}},
+    {label:"编辑自定义条目",fn:function(){editPhraseSheet(gid,pid)}},
     {label:"添加备注",fn:function(){remarkSheet(gid,null,null,idx+1+_below.length)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
     {label:phrasePhotos(p).length?("添加照片（已有"+phrasePhotos(p).length+"张）"):"添加照片",fn:function(){pickPhotos(function(list){if(!list.length)return;var old=phrasePhotos(p).slice();p.photos=old.concat(list);photoOpen[pid]=true;if(!save()){p.photos=old;render();return}render();showToast("照片已保存，共"+p.photos.length+"张",true)})}},
@@ -4898,7 +4898,7 @@ function renderNotes(){
   var nst=noteStyle();
   list.forEach(function(n){
     var body=String(n.body||"");
-    /* 两排：第一排只显示标题；第二排依次眼睛、置顶、字数/时间/标记、⋮，正文预览在下面 */
+    /* 两排：第一排只显示标题；第二排依次复制开关、置顶、字数/时间/标记、⋮，正文预览在下面 */
     h+='<div class="card noteCard'+(n.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[n.id]?" selOn":"")+'" data-act="openNote" data-id="'+n.id+'" data-ngroup="'+noteGroupKey(n)+'"'+(nst.bg?' style="background:'+nst.bg+'"':"")+'>'
       +'<div class="noteHead"><div class="noteTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[n.id]):"")+'<div class="noteTitle" style="font-size:'+nst.titleSize+'px;text-align:'+nst.align+';font-style:'+(nst.italic?"italic":"normal")+';text-decoration:'+nst.decoration+(nst.color?';color:'+nst.color:"")+'"><span class="marquee"><span class="marqueeInner">'+esc(noteTitle(n))+'</span></span></div></div>'
       +'<div class="noteMetaRow">'+eyeIconHTML(n,"noteEyeToggle",n.id) +(n.pin?'<span class="pin">📌</span>':"")
@@ -5330,9 +5330,9 @@ function openDividerMenu(){
   if(notesMenuReturn)sheetDismiss=function(){openNotesMenu()};
   else if(titleMenuReturn)sheetDismiss=function(){openTitleMenu()};
 }
-/* 0.0.125 眼睛批量开关（展开与收起→眼睛）：red=主标题小眼睛 eyeClosed，
-   black=一级备注 noCopy，cyan=二级备注 noCopy + 自由标题 eyeClosed。
-   红眼影响分享导出隐私，打开/关闭都先确认；黑/青只管复制，直接执行。 */
+/* 0.0.125 复制开关批量开关（展开与收起→复制开关）：red=主标题隐私开关 eyeClosed，
+   black=一级备注 noCopy，cyan=二级备注 noCopy + 自定义条目 eyeClosed。
+   隐私开关影响分享导出隐私，打开/关闭都先确认；黑/青只管复制，直接执行。 */
 function setEyeBatch(groups,kind,open,scopeName){
   groups=groups||[];scopeName=scopeName||"所有分类";
   var targets=[];
@@ -5341,7 +5341,7 @@ function setEyeBatch(groups,kind,open,scopeName){
     else if(kind==="black")normalizeGroupRemarks(g).forEach(function(r){targets.push(r)});
     else (g.phrases||[]).forEach(function(p){if(p.type==="remark"||p.type==="free"||p.hideTitle)targets.push(p)});
   });
-  var name=kind==="red"?"红眼":kind==="black"?"黑眼":"青眼";
+  var name=kind==="red"?"隐私开关":kind==="black"?"一级备注复制开关":"二级复制开关";
   if(!targets.length){showToast(scopeName+"暂无"+name,true);return}
   var apply=function(){
     targets.forEach(function(t){
@@ -5354,21 +5354,21 @@ function setEyeBatch(groups,kind,open,scopeName){
   };
   if(kind==="red"){
     confirmSheet(open
-      ? "把"+scopeName+"全部红眼（主标题小眼睛）打开？共 "+targets.length+" 个标题。\n⚠ 红眼管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，分享前请再检查。便签小眼睛不在这里。"
-      : "把"+scopeName+"全部红眼（主标题小眼睛）关闭？共 "+targets.length+" 个标题。\n关闭后仍可展开、复制，只是「只导出睁眼」分享时这些标题整条不带出去。便签小眼睛不在这里。",
-      apply,open?"展开全部红眼":"关闭全部红眼");
+      ? "把"+scopeName+"全部隐私开关（主标题隐私开关）打开？共 "+targets.length+" 个标题。\n⚠ 隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，分享前请再检查。便签隐私开关不在这里。"
+      : "把"+scopeName+"全部隐私开关（主标题隐私开关）关闭？共 "+targets.length+" 个标题。\n关闭后仍可展开、复制，只是「只导出睁眼」分享时这些标题整条不带出去。便签隐私开关不在这里。",
+      apply,open?"展开全部隐私开关":"关闭全部隐私开关");
   }else apply();
 }
 /* ---------- 展开与收起下拉（标题页顶部；「我的」里不再放） ---------- */
 function openExpandMenu(){
     var items=[];
-    items.push({group:"展开与收起"}); /* 0.0.125 按种类分组：主标题/说明与照片/备注/眼睛/3 个点与模板 */
+    items.push({group:"展开与收起"}); /* 0.0.125 按种类分组：主标题/说明与照片/备注/复制开关/更多按钮与模板 */
     normalizeCatFilter();
     var _curCatName=catFilter==="template"?"模板":(catFilter==="common"?"常用":(catFilter==="pinned"?"置顶":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")))));
     var _scopeOnly=!!S.settings.expandCurrentCatOnly;
     var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return isCommonGroup(g);if(catFilter==="pinned")return !!g.pin;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
     var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
-    items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注、展开全部一级点、隐藏全部一级点、展开全部二级点、隐藏全部二级点、显示所有模板、隐藏所有模板、展开/关闭全部红眼黑眼青眼，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,wide:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
+    items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注、展开全部一级更多按钮、隐藏全部一级更多按钮、展开全部二级更多按钮、隐藏全部二级更多按钮、显示所有模板、隐藏所有模板、展开/关闭全部隐私开关一级备注复制开关二级复制开关，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,wide:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
     items.push({group:"主标题"});
     items.push({label:"展开全部主标题",desc:"只展开"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"的主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，不会改变、不会改变。标题很多时页面会变长。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){expanded[g.id]=true});render();showToast("已展开"+_scopeName+"主标题",true)}});
     items.push({label:"收起全部主标题",desc:"只收起"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"展开的主标题收起，只显示标题列表，方便快速找标题。只对主标题生效：说明和照片的展开状态不会改变、不会改变，再展开主标题时还是原来的样子。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，其他分类保持展开；不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){delete expanded[g.id]});render();showToast("已收起"+_scopeName+"主标题",true)}});
@@ -5400,42 +5400,42 @@ function openExpandMenu(){
     items.push({label:"收起所有备注",desc:"只收起"+_scopeName+"的备注，标题保持展开",help:"点「收起所有备注」：只收起"+_scopeName+"的所有备注（一级标题下边的备注和二级里的备注），标题保持展开，说明/照片状态不变。想再看某条备注，一级备注点分类框右边的「备注」按钮、二级备注点「备注」标记展开，或点「展开所有备注」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。收起状态会记住。",fn:function(){
       _remarks.forEach(function(r){remarkClosed[r.id]=true});
       render();showToast("已收起"+_scopeName+"备注",true)}});
-    /* 0.0.125 眼睛分类：红眼=主标题小眼睛（隐私/分享导出），黑眼=一级备注眼睛，
-       青眼=二级备注+自由标题眼睛；展开=打开，关闭=闭上。遵守当前分类范围。
-       红眼批量开关影响分享导出，先确认；黑/青只管能不能复制，直接执行。 */
-    items.push({group:"眼睛"});
+    /* 0.0.125 复制开关分类：隐私开关=主标题隐私开关（隐私/分享导出），一级备注复制开关=一级备注复制开关，
+       二级复制开关=二级备注+自定义条目复制开关；展开=打开，关闭=闭上。遵守当前分类范围。
+       隐私开关批量开关影响分享导出，先确认；黑/青只管能不能复制，直接执行。 */
+    items.push({group:"开关"});
     var _eyeFn=function(kind,open){return function(){setEyeBatch(_scopeGroups,kind,open,_scopeName)}};
-    items.push({label:"展开全部红眼",desc:"打开"+_scopeName+"主标题小眼睛（红色，管隐私）",help:"点「展开全部红眼」：把"+_scopeName+"每个主标题的小眼睛全部打开（红色）。红眼管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，所以点后先确认。便签小眼睛不在这里，仍在便签页逐条点或长按标题小眼睛一键切换。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("red",true)});
-    items.push({label:"关闭全部红眼",desc:"闭上"+_scopeName+"主标题小眼睛（变灰色）",help:"点「关闭全部红眼」：把"+_scopeName+"每个主标题的小眼睛全部闭上（变灰色）。闭眼后仍可展开、复制，只是「只导出睁眼」分享时这些标题整条不带出去。影响分享导出范围，点后先确认。便签小眼睛不在这里。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("red",false)});
-    items.push({label:"展开全部黑眼",desc:"打开"+_scopeName+"一级备注眼睛（黑色，能复制）",help:"点「展开全部黑眼」：把"+_scopeName+"标题下所有一级备注的眼睛全部打开（黑色），内容框变白色编辑框、点内容能复制。黑眼只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",true)});
-    items.push({label:"关闭全部黑眼",desc:"闭上"+_scopeName+"一级备注眼睛（变灰色）",help:"点「关闭全部黑眼」：把"+_scopeName+"标题下所有一级备注的眼睛全部闭上（变灰色），内容变备注虚线框、不能复制，批量复制跳过、悬浮窗不显示。黑眼只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",false)});
-    items.push({label:"展开全部青眼",desc:"打开"+_scopeName+"二级备注和自由标题眼睛（青色）",help:"点「展开全部青眼」：把"+_scopeName+"标题下所有二级备注和自由标题的眼睛全部打开（青色），点内容能复制。青眼只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",true)});
-    items.push({label:"关闭全部青眼",desc:"闭上"+_scopeName+"二级备注和自由标题眼睛（变灰色）",help:"点「关闭全部青眼」：把"+_scopeName+"标题下所有二级备注和自由标题的眼睛全部闭上（变灰色），点内容不能复制，批量复制跳过、悬浮窗不显示。青眼只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",false)});
-    /* 0.0.96：展开/隐藏全部一级点（主标题自己的 3 个点），遵守当前分类范围；
-       只改一级点显示，主标题展开状态和二级点不变；本次打开内有效，
+    items.push({label:"展开全部隐私开关",desc:"打开"+_scopeName+"主标题隐私开关（红色，管隐私）",help:"点「展开全部隐私开关」：把"+_scopeName+"每个主标题的隐私开关全部打开（红色）。隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，所以点后先确认。便签隐私开关不在这里，仍在便签页逐条点或长按标题隐私开关一键切换。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("red",true)});
+    items.push({label:"关闭全部隐私开关",desc:"闭上"+_scopeName+"主标题隐私开关（变灰色）",help:"点「关闭全部隐私开关」：把"+_scopeName+"每个主标题的隐私开关全部闭上（变灰色）。闭眼后仍可展开、复制，只是「只导出睁眼」分享时这些标题整条不带出去。影响分享导出范围，点后先确认。便签隐私开关不在这里。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("red",false)});
+    items.push({label:"展开全部一级备注复制开关",desc:"打开"+_scopeName+"一级备注复制开关（黑色，能复制）",help:"点「展开全部一级备注复制开关」：把"+_scopeName+"标题下所有一级备注的复制开关全部打开（黑色），内容框变白色编辑框、点内容能复制。一级备注复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",true)});
+    items.push({label:"关闭全部一级备注复制开关",desc:"闭上"+_scopeName+"一级备注复制开关（变灰色）",help:"点「关闭全部一级备注复制开关」：把"+_scopeName+"标题下所有一级备注的复制开关全部闭上（变灰色），内容变备注虚线框、不能复制，批量复制跳过、悬浮窗不显示。一级备注复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",false)});
+    items.push({label:"展开全部二级复制开关",desc:"打开"+_scopeName+"二级备注和自定义条目复制开关（青色）",help:"点「展开全部二级复制开关」：把"+_scopeName+"标题下所有二级备注和自定义条目的复制开关全部打开（青色），点内容能复制。二级复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",true)});
+    items.push({label:"关闭全部二级复制开关",desc:"闭上"+_scopeName+"二级备注和自定义条目复制开关（变灰色）",help:"点「关闭全部二级复制开关」：把"+_scopeName+"标题下所有二级备注和自定义条目的复制开关全部闭上（变灰色），点内容不能复制，批量复制跳过、悬浮窗不显示。二级复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",false)});
+    /* 0.0.96：展开/隐藏全部一级更多按钮（主标题自己的 3 个点），遵守当前分类范围；
+       只改一级更多按钮显示，主标题展开状态和二级更多按钮不变；本次打开内有效，
        右滑某条只收回它一个，返回键全部收回 */
-    items.push({group:"3 个点与模板"});
-    items.push({label:"展开全部一级点",desc:"显示"+_scopeName+"每个主标题自己的 3 个点",help:"点「展开全部一级点」："+_scopeName+"每个主标题自己的 3 个点全部显示出来，不用逐条左滑。主标题原来展开还是收起不变，二级点不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。本次打开内有效，重新打开恢复平时隐藏、左滑显示一条；右滑某条只收回它一个。",fn:function(){
+    items.push({group:"更多按钮与模板"});
+    items.push({label:"展开全部一级更多按钮",desc:"显示"+_scopeName+"每个主标题自己的 3 个点",help:"点「展开全部一级更多按钮」："+_scopeName+"每个主标题自己的 3 个点全部显示出来，不用逐条左滑。主标题原来展开还是收起不变，二级更多按钮不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。本次打开内有效，重新打开恢复平时隐藏、左滑显示一条；右滑某条只收回它一个。",fn:function(){
       _scopeGroups.forEach(function(g){groupMenuOpenIds[g.id]=true});
-      render();showToast("已展开"+_scopeName+"一级点",true)}});
-    items.push({label:"隐藏全部一级点",desc:"隐藏"+_scopeName+"每个主标题自己的 3 个点",help:"点「隐藏全部一级点」："+_scopeName+"每个主标题自己的 3 个点全部隐藏，回到平时清爽样子。主标题原来展开还是收起不变，二级点不变；想再显示点上面「展开全部一级点」，或左滑某条只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){
+      render();showToast("已展开"+_scopeName+"一级更多按钮",true)}});
+    items.push({label:"隐藏全部一级更多按钮",desc:"隐藏"+_scopeName+"每个主标题自己的 3 个点",help:"点「隐藏全部一级更多按钮」："+_scopeName+"每个主标题自己的 3 个点全部隐藏，回到平时清爽样子。主标题原来展开还是收起不变，二级更多按钮不变；想再显示点上面「展开全部一级更多按钮」，或左滑某条只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){
       _scopeGroups.forEach(function(g){hideGroupDot(g.id)});
-      render();showToast("已隐藏"+_scopeName+"一级点",true)}});
-    /* 0.0.96：展开/隐藏全部二级点（二级短语、分割线、二级备注的 3 个点），
+      render();showToast("已隐藏"+_scopeName+"一级更多按钮",true)}});
+    /* 0.0.96：展开/隐藏全部二级更多按钮（二级短语、分割线、二级备注的 3 个点），
        和主标题左右滑逐个显隐同一状态，遵守当前分类范围、记住；只改 3 个点，
        主标题展开/收起状态不变，一级备注自己的 3 个点不受影响 */
-    items.push({label:"展开全部二级点",desc:"显示"+_scopeName+"标题下二级短语、分割线、备注的 3 个点",help:"点「展开全部二级点」："+_scopeName+"每个标题下二级短语、分割线和二级备注的 3 个点全部显示出来，不用逐个左滑主标题。主标题原来展开还是收起不变，展开主标题后就能看到；一级备注自己的 3 个点不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
+    items.push({label:"展开全部二级更多按钮",desc:"显示"+_scopeName+"标题下二级短语、分割线、备注的 3 个点",help:"点「展开全部二级更多按钮」："+_scopeName+"每个标题下二级短语、分割线和二级备注的 3 个点全部显示出来，不用逐个左滑主标题。主标题原来展开还是收起不变，展开主标题后就能看到；一级备注自己的 3 个点不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
       _scopeGroups.forEach(function(g){delete secondaryDotsHidden[g.id]});
-      persistExpand();render();showToast("已展开"+_scopeName+"二级点",true)}});
-    items.push({label:"隐藏全部二级点",desc:"隐藏"+_scopeName+"标题下二级短语、分割线、备注的 3 个点",help:"点「隐藏全部二级点」："+_scopeName+"每个标题下二级短语、分割线和二级备注的 3 个点全部隐藏，二级内容占满宽度，不用逐个左滑主标题。主标题原来展开还是收起不变；想再显示点上面「展开全部二级点」，或左滑某个主标题只显示它一个。一级备注自己的 3 个点不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
+      persistExpand();render();showToast("已展开"+_scopeName+"二级更多按钮",true)}});
+    items.push({label:"隐藏全部二级更多按钮",desc:"隐藏"+_scopeName+"标题下二级短语、分割线、备注的 3 个点",help:"点「隐藏全部二级更多按钮」："+_scopeName+"每个标题下二级短语、分割线和二级备注的 3 个点全部隐藏，二级内容占满宽度，不用逐个左滑主标题。主标题原来展开还是收起不变；想再显示点上面「展开全部二级更多按钮」，或左滑某个主标题只显示它一个。一级备注自己的 3 个点不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
       _scopeGroups.forEach(function(g){secondaryDotsHidden[g.id]=true});
-      persistExpand();render();showToast("已隐藏"+_scopeName+"二级点",true)}});
+      persistExpand();render();showToast("已隐藏"+_scopeName+"二级更多按钮",true)}});
     /* 0.0.106：显示/隐藏所有模板（主标题卡上的「模板」按钮），与长按一级 ⋮ 逐个显隐同一状态，
        遵守当前分类范围、记住；只改「模板」按钮，主标题展开状态和备注不变 */
-    items.push({label:"显示所有模板",desc:"显示"+_scopeName+"每个主标题卡上的「模板」按钮",help:"点「显示所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮全部显示出来，不用逐条长按一级 3 个点。点「模板」选择通用模板套用，长按「模板」跳转模板页。主标题原来展开还是收起不变，备注不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
+    items.push({label:"显示所有模板",desc:"显示"+_scopeName+"每个主标题卡上的「模板」按钮",help:"点「显示所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮全部显示出来，不用逐条长按一级更多按钮。点「模板」选择通用模板套用，长按「模板」跳转模板页。主标题原来展开还是收起不变，备注不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
       _scopeGroups.forEach(function(g){tplBtnOpen[g.id]=true;delete tplBtnHide[g.id]});
       persistExpand();render();showToast("已显示"+_scopeName+"所有模板",true)}});
-    items.push({label:"隐藏所有模板",desc:"隐藏"+_scopeName+"每个主标题卡上的「模板」按钮",help:"点「隐藏所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮全部隐藏，标题卡更清爽。主标题原来展开还是收起不变，备注不变；想再显示点上面「显示所有模板」，或长按某个标题的一级 3 个点只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
+    items.push({label:"隐藏所有模板",desc:"隐藏"+_scopeName+"每个主标题卡上的「模板」按钮",help:"点「隐藏所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮全部隐藏，标题卡更清爽。主标题原来展开还是收起不变，备注不变；想再显示点上面「显示所有模板」，或长按某个标题的一级更多按钮只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
       _scopeGroups.forEach(function(g){tplBtnHide[g.id]=true;delete tplBtnOpen[g.id]});
       persistExpand();render();showToast("已隐藏"+_scopeName+"所有模板",true)}});
     menuSheet("展开与收起",items,{backFn:openExpandMenu,pairGrid:true}); /* 双列：关联的展开/隐藏同排 */
@@ -5466,7 +5466,7 @@ function openTitleMenu(){
      help:"把标题里的文字批量换掉：替换方式可选「只换找到的字」或「整框替换」（编辑框里只要包含查找文字，整框换成替换内容）；可只替换你选定的一条、替换一整类，或所有替换。替换位置拆细为八项：一级标题、二级标题、二级内容（短语复制内容）、二级说明、一级备注名称、二级备注名称、一级备注内容、二级备注内容，只改勾选的位置；分割线文字、历史、便签和模板不改。备注名称留空保存时会自动填成真实的「备注」，查找「备注」能直接找到并换掉。执行前先看预计成功和失败条数，点「完成替换」后弹出结果框，显示共替换、成功、失败多少条和逐条失败原因；能成功的先成功、会失败的跳过。",
      fn:function(){openFindReplace()}},
     {label:"展开与收起",sub:true,desc:"一次展开或收起主标题、说明、照片、备注、3 个点和模板按钮",
-     help:"一次展开或收起主标题、说明、照片、备注、一级点、二级点，或显示、隐藏所有模板；可勾选只对当前分类生效。",
+     help:"一次展开或收起主标题、说明、照片、备注、一级更多按钮、二级更多按钮，或显示、隐藏所有模板；可勾选只对当前分类生效。",
      fn:function(){openExpandMenu()}},
     {label:"排序（当前："+sortName+"）",sub:true,desc:"按最近使用、名称、添加时间或手动顺序排列",
      help:"选择标题排序方式，菜单里显示当前排序；置顶优先也在这里开关。",
@@ -5532,7 +5532,7 @@ function openTemplateMenu(){
    一级备注名称｜二级备注名称；一级备注内容｜二级备注内容。
    只统计/替换勾选位置，分割线文字不纳入；不改历史、便签、模板。
    备注名称留空保存时自动填真实「备注」（0.0.111），查找替换按真实内容处理。
-   照片、分类、置顶、眼睛、顺序、展开状态都不动。
+   照片、分类、置顶、复制开关、顺序、展开状态都不动。
    按原文精确查找（大小写不同算不同），不用正则；替换为可留空。
    替换方式二选一：只换找到的字（子串替换，默认）/ 整框替换（字段只要包含
    查找文字，整框内容换成替换为；替换一条时点哪一框只换哪一框）。
@@ -5562,10 +5562,10 @@ function frFieldsOfGroup(g){
       if(!p.hideTitle)out.push({id:g.id+"|p|"+i+"|title",gid:g.id,gname:g.name||"",field:"remark2Title",pos:"remark2Name",label:"二级备注名称",pairKind:"remark2",obj:p,objId:p.id,key:"title",value:String(p.title||""),pair:g.id+"|p|"+i});
       out.push({id:g.id+"|p|"+i+"|text",gid:g.id,gname:g.name||"",field:"remark2Text",pos:"remark2Text",label:"二级备注内容",pairKind:"remark2",obj:p,objId:p.id,key:"text",value:String(p.text||""),pair:g.id+"|p|"+i,hideTitle:!!p.hideTitle});
     }else if(p.type==="free"){
-      out.push({id:g.id+"|p|"+i+"|text",gid:g.id,gname:g.name||"",field:"freeText",pos:"phraseText",label:"二级内容（自由标题）",pairKind:"free",obj:p,objId:p.id,key:"text",value:String(p.text||"")});
+      out.push({id:g.id+"|p|"+i+"|text",gid:g.id,gname:g.name||"",field:"freeText",pos:"phraseText",label:"二级内容（自定义条目）",pairKind:"free",obj:p,objId:p.id,key:"text",value:String(p.text||"")});
     }else{
       if(!p.hideTitle)out.push({id:g.id+"|p|"+i+"|title",gid:g.id,gname:g.name||"",field:"phraseTitle",pos:"phraseTitle",label:"二级标题",obj:p,objId:p.id,key:"title",value:String(p.title||""),pair:g.id+"|p|"+i,pairKind:"phrase"});
-      out.push({id:g.id+"|p|"+i+"|text",gid:g.id,gname:g.name||"",field:"phraseText",pos:"phraseText",label:p.hideTitle?"二级内容（自由标题）":"二级内容",obj:p,objId:p.id,key:"text",value:String(p.text||""),pair:g.id+"|p|"+i,pairKind:p.hideTitle?"free":"phrase"});
+      out.push({id:g.id+"|p|"+i+"|text",gid:g.id,gname:g.name||"",field:"phraseText",pos:"phraseText",label:p.hideTitle?"二级内容（自定义条目）":"二级内容",obj:p,objId:p.id,key:"text",value:String(p.text||""),pair:g.id+"|p|"+i,pairKind:p.hideTitle?"free":"phrase"});
       out.push({id:g.id+"|p|"+i+"|note",gid:g.id,gname:g.name||"",field:"phraseNote",pos:"phraseNote",label:"二级说明",obj:p,objId:p.id,key:"note",value:String(p.note||"")});
     }
   });
@@ -5631,7 +5631,7 @@ function frPlan(groups,find,repl,onlyMatch,pos,mode){
         fp.ok=false;fp.failReason=f.label+"替换后会变空，留空会自动补回「备注」，换了等于没换";
       }
       if(f.field==="freeText"&&!String(fp.after).trim()){
-        fp.ok=false;fp.failReason="「"+(g.name||"")+"」下有一条自由标题替换后会变空，自由标题内容不能为空，这一条跳过不改";
+        fp.ok=false;fp.failReason="「"+(g.name||"")+"」下有一条自定义条目替换后会变空，自定义条目内容不能为空，这一条跳过不改";
       }
       if((f.field==="remark1Text"||f.field==="remark2Text")&&f.hideTitle&&!String(fp.after).trim()){
         fp.ok=false;fp.failReason="「"+(g.name||"")+"」下有一条不保留标题的备注替换后内容会变空，这一条跳过不改";
@@ -6590,7 +6590,7 @@ function commonSettingItems(refresh){
 function dataSettingItems(refresh){
     var items=[];
     items.push({group:"备份与恢复"});
-    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：含睁眼标题（短语/说明/照片）、睁眼便签和模板，闭眼的整条不进文件，历史也不带。\n全部导出：含闭眼标题/便签、历史、模板，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的小眼睛点一下切换睁眼/闭眼，闭眼仍可正常使用。",fn:function(){exportBackup()}});
+    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：含睁眼标题（短语/说明/照片）、睁眼便签和模板，闭眼的整条不进文件，历史也不带。\n全部导出：含闭眼标题/便签、历史、模板，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的隐私开关点一下切换睁眼/闭眼，闭眼仍可正常使用。",fn:function(){exportBackup()}});
     items.push({label:"导入备份（合并或覆盖）",desc:"朋友分享的选合并；同标题逐条确认",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，以前导出的备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",desc:"数字密码或指纹解锁，忘记无法找回",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
@@ -6610,19 +6610,19 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["这页干什么","标题页是主页面，顶部「菜单」在搜索框左边、和搜索框同一排，搜索框占右边剩余宽度：点「菜单」按顺序可添加标题、编辑多选、查找替换、展开与收起、选择排序（菜单里显示当前排序）、改分割线样式；下面分类行五格依次是模板、置顶▾、全部、常用、分类▾；编辑多选时菜单按钮显示「编辑中」。一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题是虚线框样式、只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题展开时第一行右端显示「批量复制」，收起时不显示；点「批量复制」把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行，只复制内容不复制标题，分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过），复制完下方提示「复制成功，共 X 条」，没有可复制内容时提示暂无可复制内容；左滑主标题显示一级 3 个点时，这个标题下二级短语、自由标题、分割线和二级备注的 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时二级 3 个点一起隐藏，提示「已关闭更多」；点一级 ⋮ 菜单里也有「显示二级点/隐藏二级点」，只管当前这个标题，每个标题单独记住、重开 App 恢复；顶部「菜单」→「展开与收起」里还有「展开全部一级点」「隐藏全部一级点」「展开全部二级点」「隐藏全部二级点」「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部二级/一级 3 个点和主标题卡上的「模板」按钮，遵守「只对当前分类生效」勾选。主标题的 3 个点平时隐藏：在主标题上左滑显示这条的一级和二级 3 个点并提示「已显示更多」，3 个点显示时右滑收回这一条的一级和二级 3 个点并提示「已关闭更多」；3 个点隐藏时右滑，只显示当前这一条主标题并展开它、其它主标题隐藏，单条显示时上排「全部」变成「单条」并提示「单条信息」，左滑、点「单条」或按返回键返回显示全部并提示「全部信息」，返回时当前主标题自动收起。左右滑在标题卡上滑即可，点按钮、照片条上不触发，上下滑屏和长按拖动排序不受影响。第二行依次是小眼睛、置顶📌、「模板」按钮、分类框（只显示分类名，如「江苏」，没分类显示「未分类」）、「备注」按钮、展开三角、右侧 ⋮：小眼睛在最左边、展开三角（显示 3 个点时是 3 个点）在最右边不动，中间的置顶、「模板」、分类框和「备注」（显示 3 个点时还有展开三角）间隙平均分；分类框右边是「备注」按钮，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时灰色、显示时正常显示），点「备注」显示或隐藏这个标题下面的备注（还没有一级备注时长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框；已有备注时「备注」按钮长按无动作），分类名实在太长才省略，窄屏自动缩小图标字号。所有标题都显示📌：未置顶时📌是灰色，点一下灰色📌就置顶并变彩色；已置顶的彩色📌点一下取消变回灰色；长按📌跳到置顶页（灰色长按也跳，跳转后定位高亮这条）；「模板」按钮在原来收藏⭐的位置，只保留这一个，点它选择通用模板套用，长按跳转模板页；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和眼睛、📌一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
-  ["小眼睛（隐私）","每个标题第二排有小眼睛（完整显示），打开时是红色、关闭时是灰色，点一下切换睁眼/闭眼，默认睁眼。闭眼标题仍可展开、复制、排序，只是在「只导出睁眼」分享时整条不带出去。切换闭眼点卡片第二行小眼睛；长按小眼睛调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
-  ["添加与保存","点顶部「菜单」→「＋添加标题」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗」（四个按钮等宽等高、大小一样，点「悬浮窗」直接把当前标题展开订到桌面；点前三个添加界面直接出现在这个标题展开区下方内嵌显示、不弹大框，被点的按钮变虚线高亮，保存/取消/完成/返回后收起，再点同一个按钮也可收起；「☰ 菜单」是下拉面板，点外面或再点菜单收起），或不展开、左滑主标题显示 3 个点后点 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。二级短语、自由标题、备注统一叫「自由标题」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、眼睛打开是一整行编辑框，内容不能为空、单行显示、太长左右走动，点内容复制完整内容；眼睛关闭变成备注虚线框，点内容不能复制，点眼睛即时切换（内容照常显示，眼睛只管复制、不是隐私；主标题前面的「小眼睛」才管隐私和分享导出，不要混）。添加框打开默认保留标题、左标题右内容快速打字，每组可切保留/不保留和眼睛开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存生成几条，空组不保存，说明和照片加到光标所在组（没点过为最后一组）、每组一份，每组可删除。编辑时切回保留标题框，原标题还在。备注按钮添加默认不保留标题、眼睛关闭的备注框样子。自由标题计入批量复制，打开「搜索二级标题内容」可搜到，查找替换的「二级内容」也包含它；批量复制会跳过眼睛闭上的自由标题，悬浮窗里显示眼睛状态、闭上点不动；分享导出带不带只看主标题的小眼睛，自由标题随标题一起走。重命名时主标题必填、不能留空，清空时不能保存。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
+  ["这页干什么","标题页是主页面，顶部「菜单」在搜索框左边、和搜索框同一排，搜索框占右边剩余宽度：点「菜单」按顺序可添加标题、编辑多选、查找替换、展开与收起、选择排序（菜单里显示当前排序）、改分割线样式；下面分类行五格依次是模板、置顶▾、全部、常用、分类▾；编辑多选时菜单按钮显示「编辑中」。一级标题（比如公司名、人名、收货地址）下面挂多条快捷短语（左边短语标题是虚线框样式、只是标签，右边是要复制的内容）。点标题卡空白处展开/收起，点第一行标题名字复制标题名字（会记入历史），点展开后的右边内容只复制内容、不复制短语标题，底部会提示「✓ 已复制」约 0.5 秒。标题展开时第一行右端显示「批量复制」，收起时不显示；点「批量复制」把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行，只复制内容不复制标题，分割线、空内容、复制开关关闭的和关闭复制的备注自动跳过），复制完下方提示「复制成功，共 X 条」，没有可复制内容时提示暂无可复制内容；左滑主标题显示一级更多按钮时，这个标题下二级短语、自定义条目、分割线和二级备注的 3 个点一起显示，提示「已显示更多」；右滑收回一级更多按钮时二级更多按钮一起隐藏，提示「已关闭更多」；点一级 ⋮ 菜单里也有「显示二级更多按钮/隐藏二级更多按钮」，只管当前这个标题，每个标题单独记住、重开 App 恢复；顶部「菜单」→「展开与收起」里还有「展开全部一级更多按钮」「隐藏全部一级更多按钮」「展开全部二级更多按钮」「隐藏全部二级更多按钮」「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部二级/一级更多按钮和主标题卡上的「模板」按钮，遵守「只对当前分类生效」勾选。主标题的 3 个点平时隐藏：在主标题上左滑显示这条的一级和二级更多按钮并提示「已显示更多」，3 个点显示时右滑收回这一条的一级和二级更多按钮并提示「已关闭更多」；3 个点隐藏时右滑，只显示当前这一条主标题并展开它、其它主标题隐藏，单条显示时上排「全部」变成「单条」并提示「单条信息」，左滑、点「单条」或按返回键返回显示全部并提示「全部信息」，返回时当前主标题自动收起。左右滑在标题卡上滑即可，点按钮、照片条上不触发，上下滑屏和长按拖动排序不受影响。第二行依次是隐私开关、置顶📌、「模板」按钮、分类框（只显示分类名，如「江苏」，没分类显示「未分类」）、「备注」按钮、展开三角、右侧 ⋮：隐私开关在最左边、展开三角（显示 3 个点时是 3 个点）在最右边不动，中间的置顶、「模板」、分类框和「备注」（显示 3 个点时还有展开三角）间隙平均分；分类框右边是「备注」按钮，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时灰色、显示时正常显示），点「备注」显示或隐藏这个标题下面的备注（还没有一级备注时长按灰色的「无」可直接在标题下面内嵌添加第一条一级备注，不弹大框；已有备注时「备注」按钮长按无动作），分类名实在太长才省略，窄屏自动缩小图标字号。所有标题都显示📌：未置顶时📌是灰色，点一下灰色📌就置顶并变彩色；已置顶的彩色📌点一下取消变回灰色；长按📌跳到置顶页（灰色长按也跳，跳转后定位高亮这条）；「模板」按钮在原来收藏⭐的位置，只保留这一个，点它选择通用模板套用，长按跳转模板页；点分类胶囊里的分类名（如「常用」）看说明，长按分类跳到对应分类并定位这条；展开/收起三角已放大到和复制开关、📌一样大小，点三角或第二行空白处展开/收起。这些点按都不误触发展开，编辑多选/悬浮点选时点卡片仍只勾选/加入。"],
+  ["隐私开关（隐私）","每个标题第二排有隐私开关（完整显示），打开时是红色、关闭时是灰色，点一下切换睁眼/闭眼，默认睁眼。闭眼标题仍可展开、复制、排序，只是在「只导出睁眼」分享时整条不带出去。切换闭眼点卡片第二行隐私开关；长按隐私开关调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
+  ["添加与保存","点顶部「菜单」→「＋添加标题」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗」（四个按钮等宽等高、大小一样，点「悬浮窗」直接把当前标题展开订到桌面；点前三个添加界面直接出现在这个标题展开区下方内嵌显示、不弹大框，被点的按钮变虚线高亮，保存/取消/完成/返回后收起，再点同一个按钮也可收起；「☰ 菜单」是下拉面板，点外面或再点菜单收起），或不展开、左滑主标题显示 3 个点后点 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。二级短语、自定义条目、备注统一叫「自定义条目」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、复制开关打开是一整行编辑框，内容不能为空、单行显示、太长左右走动，点内容复制完整内容；复制开关关闭变成备注虚线框，点内容不能复制，点复制开关即时切换（内容照常显示，复制开关只管复制、不是隐私；主标题前面的「隐私开关」才管隐私和分享导出，不要混）。添加框打开默认保留标题、左标题右内容快速打字，每组可切保留/不保留和复制开关开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存生成几条，空组不保存，说明和照片加到光标所在组（没点过为最后一组）、每组一份，每组可删除。编辑时切回保留标题框，原标题还在。备注按钮添加默认不保留标题、复制开关关闭的备注框样子。自定义条目计入批量复制，打开「搜索二级标题内容」可搜到，查找替换的「二级内容」也包含它；批量复制会跳过复制开关闭上的自定义条目，悬浮窗里显示复制开关状态、闭上点不动；分享导出带不带只看主标题的隐私开关，自定义条目随标题一起走。重命名时主标题必填、不能留空，清空时不能保存。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["查找替换","顶部「菜单」→「查找替换」可把标题里的文字批量换掉：输入查找内容（不能为空）和替换为（可以留空，留空就是删掉找到的文字），按原文精确查找、大小写不同算不同。两个框中间的上下箭头可以互换查找和替换内容，多行内容完整互换，不会自动执行替换；替换为原本留空时互换后查找内容变空，查看匹配时会提示查找内容不能为空。替换方式二选一：「只换找到的字」只把找到的那几个字换掉，框里其它文字不动，例如标题「某某公司」查找「公司」、替换为「客户」会变成「某某客户」；「整框替换」是编辑框里只要包含查找文字，就把整个编辑框换成替换内容，同一个例子整框会变成「客户」，替换为留空就是清空整个编辑框。范围三选一：「替换一条」会列出所有匹配（整框替换时列出包含查找文字的编辑框），你点哪一处或哪一框就只替换哪一处或哪一框；「替换一整类」先选分类（默认当前分类，未分类也可），只替换这一类下面标题里的所有匹配；「所有替换」替换所有主标题里的所有匹配。替换位置八项可勾选，按四排两列排列：第一排一级标题（主标题的名字）、二级标题（短语标题）；第二排二级内容（短语复制内容）、二级说明（短语说明，不参与复制）；第三排一级备注名称（左边标题）、二级备注名称（左边标题）；第四排一级备注内容（右边内容）、二级备注内容（右边内容）。可多选、至少选一项、默认八项都选，只改勾选的位置；分割线文字、历史、便签和模板不改，照片、分类、置顶和顺序都不变。一条按一个被尝试替换的编辑框计。执行前先显示共替换多少条、预计成功和失败多少条及失败原因（整框替换按编辑框预览原整框和新整框，只换找到的字另显示实际替换处数），点「完成替换」后能成功的先成功、会失败的跳过，随后弹出结果框显示共替换、成功、失败多少条，失败逐条列位置和原因（太多只列前 20 条并写还有多少条），全部成功也显示失败 0 条。会失败的情形：主标题替换后变空；短语的二级标题与二级内容、一级备注名称与内容、二级备注名称与内容替换后同时变空（这一对都不改）；备注名称替换后变空（留空会自动补回「备注」）。二级说明可以变空。保存失败会恢复原数据并在结果框说明。备注名称留空保存时会自动填成真实的「备注」两个字，勾选一级备注名称或二级备注名称后查找「备注」能直接找到，只换找到的字和整框替换都能换掉。只勾备注内容时不会把备注名称算进去。结果框可立即撤销一次，关闭后不能撤销，重要数据建议先导出备份。"],
-  ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注标题前面都有眼睛（一级打开黑色、二级打开青色，关闭都是灰色），左边标题是虚线圆角格；眼睛打开右边内容是白色编辑框、眼睛关闭右边是虚线备注框，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空保存时左边会自动填上真实的「备注」两个字（以前留空的旧备注打开 App 后也会自动补上），查找替换能直接换掉它；添加/编辑备注时可选择「保留标题」或「不保留标题」：不保留时不生成左边标题框、只剩一整行内容（内容不能为空），原标题保留隐藏、切回保留标题时还在，查找替换的备注名称只对保留标题的备注生效；备注标题前面有「眼睛」：眼睛打开时内容框是白色编辑框、点内容能复制，眼睛关闭时变备注虚线框、不能复制，点眼睛即时切换，和 ⋮ 菜单里的「关闭复制/启用复制」是同一个开关；关闭后批量复制跳过、悬浮窗不显示；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部第二个按钮是「＋备注」，短语/自由标题/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随二级点一起隐藏，一级备注的 ⋮ 不受影响），二级备注还可向上插入标题短语/自由标题/分割线/备注；长按备注的 3 个点拖动换位置（短按开菜单），长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时变灰色、显示时正常显示），点「无」提示暂无备注，长按「无」直接在标题下面内嵌添加第一条一级备注（不弹大框，保存后按钮变回「备注」）；二级备注只靠点「备注」标记显示或隐藏，长按二级标题、长按二级 3 个点都不再显隐备注（短按二级 3 个点仍开菜单，二级标题点击/双击/长按都无动作）；二级短语/自由标题长按右边内容框拖动排序，松手不误复制；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「菜单」→「展开与收起」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题卡第二行置顶📌后面是「模板」按钮（原收藏⭐位置，只对主标题生效）：先左滑显示 3 个点、再长按一级标题右边的 3 个点可显示/隐藏它，状态会记住；没长按设置过时，一级备注展开时「模板」显示、备注收起时不显示；顶部「菜单」→「展开与收起」里还有「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部主标题的「模板」，遵守「只对当前分类生效」勾选。点「模板」只显示通用模板、不显示标题模板，长按「模板」跳转到模板页：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到自由标题内容、备注标题和内容（一级备注也能搜到，不保留标题的备注只搜内容）；悬浮窗只显示能复制的内容（眼睛关闭、关闭复制的备注和空内容不显示），能复制的备注左标题右内容一起显示、点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
+  ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注标题前面都有复制开关（一级打开黑色、二级打开青色，关闭都是灰色），左边标题是虚线圆角格；复制开关打开右边内容是白色编辑框、复制开关关闭右边是虚线备注框，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空保存时左边会自动填上真实的「备注」两个字（以前留空的旧备注打开 App 后也会自动补上），查找替换能直接换掉它；添加/编辑备注时可选择「保留标题」或「不保留标题」：不保留时不生成左边标题框、只剩一整行内容（内容不能为空），原标题保留隐藏、切回保留标题时还在，查找替换的备注名称只对保留标题的备注生效；备注标题前面有「复制开关」：复制开关打开时内容框是白色编辑框、点内容能复制，复制开关关闭时变备注虚线框、不能复制，点复制开关即时切换，和 ⋮ 菜单里的「关闭复制/启用复制」是同一个开关；关闭后批量复制跳过、悬浮窗不显示；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部第二个按钮是「＋备注」，短语/自定义条目/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随二级更多按钮一起隐藏，一级备注的 ⋮ 不受影响），二级备注还可向上插入标题短语/自定义条目/分割线/备注；长按备注的 3 个点拖动换位置（短按开菜单），长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时变灰色、显示时正常显示），点「无」提示暂无备注，长按「无」直接在标题下面内嵌添加第一条一级备注（不弹大框，保存后按钮变回「备注」）；二级备注只靠点「备注」标记显示或隐藏，长按二级标题、长按二级更多按钮都不再显隐备注（短按二级更多按钮仍开菜单，二级标题点击/双击/长按都无动作）；二级短语/自定义条目长按右边内容框拖动排序，松手不误复制；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「菜单」→「展开与收起」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题卡第二行置顶📌后面是「模板」按钮（原收藏⭐位置，只对主标题生效）：先左滑显示 3 个点、再长按一级标题右边的 3 个点可显示/隐藏它，状态会记住；没长按设置过时，一级备注展开时「模板」显示、备注收起时不显示；顶部「菜单」→「展开与收起」里还有「显示所有模板」「隐藏所有模板」，一次显示或隐藏全部主标题的「模板」，遵守「只对当前分类生效」勾选。点「模板」只显示通用模板、不显示标题模板，长按「模板」跳转到模板页：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到自定义条目内容、备注标题和内容（一级备注也能搜到，不保留标题的备注只搜内容）；悬浮窗只显示能复制的内容（复制开关关闭、关闭复制的备注和空内容不显示），能复制的备注左标题右内容一起显示、点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
   ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：二级标题本身点击、双击都没反应，点「说明」标记展开/收起说明、点「照片」标记展开/收起照片、点「备注」标记显示/隐藏这条下面的备注，三个标记各自独立、状态记住，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。短语标题框下面第二行是全称小标记，三项放同一排、不显示数量：有说明显示「说明」、这条下面有备注时显示「备注」、有照片显示「照片」，没有就不显示；展开时标记文字加粗带下划线，收起时文字变细带删除线。放得开标题框保持原宽，放不开才把这一条的标题框拉长。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题，模板里只搜模板），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容/备注标题和内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","分类这一排 5 个等宽按钮：模板、置顶▾、全部、常用、分类▾，这一排固定在顶部、滑动列表时不消失。模板是固定灰色分类只放模板；「置顶▾」点一下直接只显示已经置顶的标题（带已置顶数量，就在标题页、不跳历史页），在置顶视图时这个按钮高亮；「全部」右边是「常用」（带数量，点一下直接进常用视图，选中高亮），再右边是「分类▾」；「全部」（选中高亮，在置顶里搜索只搜已置顶标题，编辑多选全选/反选只作用看得见的置顶标题，名称排序字母条可用；还没有置顶时有空说明，提示点标题卡第二行灰色📌，在置顶里点彩色📌取消后该标题从列表消失；置顶点标题卡第二行📌即可；置顶视图顶部显示「已置顶 N 个标题」，后面跟「全部取消置顶」按钮（先确认，标题保留，取消后列表立即更新）；置顶不是真分类，分类▾下拉里不列置顶，添加/编辑/移动/批量分类时也不能选置顶，不能自建名为「置顶」的分类）。点「分类▾」打开「选择分类」，里面是双排显示、每行 2 个等宽按钮：第一排左「添加分类」、右「管理分类」（新加的分类只排在第一排后面、不会把添加分类顶下去），其后其它分类、未分类；「常用」已放到分类行「全部」右边，分类菜单里不再重复放，每个按钮显示名称+数量，分类名太长会省略显示、不撑坏按钮，当前选中的分类高亮带 ✓；点「管理分类」可改名、删除和排序，删分类不删标题；管理分类里每个分类（包括「常用」）只显示名称、个数和上移/下移/改名/删除按钮，不再在「常用」下面挂说明文字；「常用」在选择分类、管理分类、移动分类里显示的数量一致，都是常用视图里实际显示的标题数（置顶＋归入常用分类）。旧数据/导入备份里若有真实「收藏」「置顶」分类或同名重复分类，打开 App 会自动整理（同名合并、旧收藏分类标题内容保留并归未分类、旧置顶分类标题变已置顶并归未分类），保证每个标题都算进一个看得见的分类或未分类、各分类数量加未分类等于全部。点分类行「常用」进入常用视图（置顶标题＋归入「常用」分类的标题），选中时「常用」按钮高亮；常用仍是可归入的真实分类，添加、编辑、移动分类时照常可选。左滑标题显示 3 个点后点 ⋮「移动到分类」，和编辑多选「移动分类」也是同样的双排（名称+数量、当前分类高亮），「＋ 新增分类并移入」在最下面整行。「全部」不显示模板，其它标题不能移动到模板。长按标题或短语左边拖动换位置；标题 ⋮ 菜单（左滑主标题显示 3 个点后点它）可上下移、向上插入标题、移动到分类、删除（置顶走第二行📌图标，菜单里不再放；向下插入标题已去掉）。二级短语/分割线 ⋮ 只保留向上插入短语、向上插入分割线、向上插入备注，向下插入都去掉；备注后面有自己的 ⋮（一级备注点分类框右边的「备注」按钮显示/隐藏，二级备注点「备注」标记显示或隐藏）。置顶最前。排序方式和置顶优先在顶部「菜单」→「排序」里选（单选打勾：按最近使用排序/按名称排序/按添加时间排序/手动排序；菜单里显示当前排序，如选名称排序显示「排序（当前：名称）」）。选「按名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页选「名称排序」也一样，置顶/常用视图里选名称排序字母条也照常可用。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点平时隐藏、左滑主标题才显示，显示时点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
-  ["分割线、模板、一键粘贴","分割线用来分组，可带中间文字，上下留的空间很少、列表更紧凑，点它不复制，⋮ 可复制一条/插入/编辑，长按二级短语/自由标题内容框拖动排序，备注显隐点「备注」标记（长按二级 3 个点无动作、短按开菜单），分割线换位置用 ⋮ 菜单上移/下移，样式在标题页、便签页顶部「菜单」→「分割线样式」里改。备注在展开标题底部「＋备注」添加，默认不保留标题、眼睛关闭的备注框样子，也可切保留标题（左边标题可留空，保存时自动填「备注」）或眼睛打开变成能复制的编辑框，右边备注可复制也可关闭复制（一级单行显示、二级可换行多行，见上面「备注」）。模板只放在分类行最左边固定灰色「模板」分类，模板页分「标题模板」和「通用模板」两个板块。刚创建的标题模板和左滑标题显示 3 个点后点 ⋮「存为模板」存入的模板只在标题模板板块显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。点模板页顶部「菜单」→「＋添加模板」先选择添加标题模板还是通用模板：标题模板适合一整套信息；通用模板适合常用小项，先选加到备注还是子项，每条左边标题必填、右边内容可留空。通用模板点卡片或 ⋮ 可编辑/删除，卡片上标明备注还是子项，主标题点分类框和「备注」按钮后面的「模板」只显示通用模板、不显示标题模板，选备注类直接在当前主标题下生成备注，选子项类展开主标题生成二级标题，都不进入编辑模式（见上面「备注」）。编辑多选、批量删除、排序、搜索两个板块都管，拖动排序不跨板块；通用模板随导出保存，「只导出睁眼」也会带上。在模板点选模板填写，主标题可编辑，填写和编辑模板都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），保存到选「模板」时按钮是「保存模板」，可另存新模板或覆盖当前模板，内容可留空；保存到其它分类时按钮是「保存为新标题」，每条内容都要填，模板本身不会被改动。模板 ⋮ 可编辑模板本身/删除模板。模板页顶部也做成「菜单」：菜单小块在搜索框左边、和搜索框同一排，搜索框占右边绝大部分，搜索框灰字提示「搜索模板（支持拼音，双击清空）」，搜索模板、双击清空照常；切回普通分类提示恢复「搜索标题」。点「菜单」依次可添加模板、编辑、删除、排序，只对应模板功能（管理分类在「分类▾」打开后第一排右边）：「＋添加模板」先选择新建标题模板还是通用模板；「编辑」进入点选模板模式（编辑时菜单按钮显示「编辑中」），选一个点底部「编辑」改模板本身，可全选/反选；「删除」删掉点选的模板（没点选时先进入点选，可多选批量删，先确认）；「排序」显示当前排序，可选手动排序（长按模板拖动换位）或按名称排序（带 ABCD 字母定位）。点模板卡片填写后生成新标题。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
-  ["编辑多选","顶部「菜单」→「编辑」进入多选：点选标题（前面圆圈打勾），底部按钮顺序是全选、反选、取消、完成，小眼睛、置顶、分类，复制、删除、查看、悬浮（点取消退出编辑返回列表）。全选/反选按当前搜索/分类看得见的（在「置顶」视图里只全选/反选看得见的已置顶标题）；复制是批量复制（标题名+一级备注+下面短语和二级备注）；查看是只显示选中的这几条并展开（像对这几条做了右滑；可在不同分类里选，跨分类一起查看），上排「全部」变成「选看」，点「选看」收起这几条并返回全部；小眼睛是睁眼/闭眼（管隐私和分享导出），分类是移动分类，悬浮是多条标题展开订到桌面，删除先确认。编辑时点卡片只勾选不展开，点「完成」或「取消」退出。单条显示时左滑、点上排「单条」或按返回键都收起当前主标题并返回全部；上排按钮变「单条」时提示「单条信息」，变回「全部」时提示「全部信息」。"],
-  ["展开与收起范围","标题页顶部「菜单」→「展开与收起」双列显示、按种类分组，关联的展开和隐藏放同排左右两列：主标题（展开/收起全部主标题）、说明与照片（展开/收起所有说明、照片）、备注（展开/收起所有备注）、眼睛（展开/关闭全部红眼、黑眼、青眼：红眼是主标题小眼睛、打开红色管隐私和分享导出，批量开关前先确认；黑眼是一级备注眼睛、打开黑色；青眼是二级备注和自由标题眼睛、打开青色；黑眼青眼只管能不能复制，关闭后不能复制；所有眼睛关闭时都是灰色）、3 个点与模板（展开/隐藏全部一级点、二级点，显示/隐藏所有模板）。说明/照片/备注展开和收起分开点，一级点/二级点只显示/隐藏 3 个点、显示/隐藏所有模板只显示/隐藏主标题卡上的「模板」按钮，主标题展开状态不变；展开会连标题一起展开，收起只收说明/照片/备注、标题保持展开，状态会记住。最上面可勾选「只对当前分类生效」，并显示当前选的分类（在「置顶」视图时显示置顶、只作用已置顶标题，在「常用」视图时显示常用）：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
+  ["分割线、模板、一键粘贴","分割线用来分组，可带中间文字，上下留的空间很少、列表更紧凑，点它不复制，⋮ 可复制一条/插入/编辑，长按二级短语/自定义条目内容框拖动排序，备注显隐点「备注」标记（长按二级更多按钮无动作、短按开菜单），分割线换位置用 ⋮ 菜单上移/下移，样式在标题页、便签页顶部「菜单」→「分割线样式」里改。备注在展开标题底部「＋备注」添加，默认不保留标题、复制开关关闭的备注框样子，也可切保留标题（左边标题可留空，保存时自动填「备注」）或复制开关打开变成能复制的编辑框，右边备注可复制也可关闭复制（一级单行显示、二级可换行多行，见上面「备注」）。模板只放在分类行最左边固定灰色「模板」分类，模板页分「标题模板」和「通用模板」两个板块。刚创建的标题模板和左滑标题显示 3 个点后点 ⋮「存为模板」存入的模板只在标题模板板块显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。点模板页顶部「菜单」→「＋添加模板」先选择添加标题模板还是通用模板：标题模板适合一整套信息；通用模板适合常用小项，先选加到备注还是子项，每条左边标题必填、右边内容可留空。通用模板点卡片或 ⋮ 可编辑/删除，卡片上标明备注还是子项，主标题点分类框和「备注」按钮后面的「模板」只显示通用模板、不显示标题模板，选备注类直接在当前主标题下生成备注，选子项类展开主标题生成二级标题，都不进入编辑模式（见上面「备注」）。编辑多选、批量删除、排序、搜索两个板块都管，拖动排序不跨板块；通用模板随导出保存，「只导出睁眼」也会带上。在模板点选模板填写，主标题可编辑，填写和编辑模板都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），保存到选「模板」时按钮是「保存模板」，可另存新模板或覆盖当前模板，内容可留空；保存到其它分类时按钮是「保存为新标题」，每条内容都要填，模板本身不会被改动。模板 ⋮ 可编辑模板本身/删除模板。模板页顶部也做成「菜单」：菜单小块在搜索框左边、和搜索框同一排，搜索框占右边绝大部分，搜索框灰字提示「搜索模板（支持拼音，双击清空）」，搜索模板、双击清空照常；切回普通分类提示恢复「搜索标题」。点「菜单」依次可添加模板、编辑、删除、排序，只对应模板功能（管理分类在「分类▾」打开后第一排右边）：「＋添加模板」先选择新建标题模板还是通用模板；「编辑」进入点选模板模式（编辑时菜单按钮显示「编辑中」），选一个点底部「编辑」改模板本身，可全选/反选；「删除」删掉点选的模板（没点选时先进入点选，可多选批量删，先确认）；「排序」显示当前排序，可选手动排序（长按模板拖动换位）或按名称排序（带 ABCD 字母定位）。点模板卡片填写后生成新标题。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
+  ["编辑多选","顶部「菜单」→「编辑」进入多选：点选标题（前面圆圈打勾），底部按钮顺序是全选、反选、取消、完成，隐私开关、置顶、分类，复制、删除、查看、悬浮（点取消退出编辑返回列表）。全选/反选按当前搜索/分类看得见的（在「置顶」视图里只全选/反选看得见的已置顶标题）；复制是批量复制（标题名+一级备注+下面短语和二级备注）；查看是只显示选中的这几条并展开（像对这几条做了右滑；可在不同分类里选，跨分类一起查看），上排「全部」变成「选看」，点「选看」收起这几条并返回全部；隐私开关是睁眼/闭眼（管隐私和分享导出），分类是移动分类，悬浮是多条标题展开订到桌面，删除先确认。编辑时点卡片只勾选不展开，点「完成」或「取消」退出。单条显示时左滑、点上排「单条」或按返回键都收起当前主标题并返回全部；上排按钮变「单条」时提示「单条信息」，变回「全部」时提示「全部信息」。"],
+  ["展开与收起范围","标题页顶部「菜单」→「展开与收起」双列显示、按种类分组，关联的展开和隐藏放同排左右两列：主标题（展开/收起全部主标题）、说明与照片（展开/收起所有说明、照片）、备注（展开/收起所有备注）、复制开关（展开/关闭全部隐私开关、一级备注复制开关、二级复制开关：隐私开关是主标题隐私开关、打开红色管隐私和分享导出，批量开关前先确认；一级备注复制开关是一级备注复制开关、打开黑色；二级复制开关是二级备注和自定义条目复制开关、打开青色；一级备注复制开关二级复制开关只管能不能复制，关闭后不能复制；所有复制开关关闭时都是灰色）、更多按钮与模板（展开/隐藏全部一级更多按钮、二级更多按钮，显示/隐藏所有模板）。说明/照片/备注展开和收起分开点，一级更多按钮/二级更多按钮只显示/隐藏 3 个点、显示/隐藏所有模板只显示/隐藏主标题卡上的「模板」按钮，主标题展开状态不变；展开会连标题一起展开，收起只收说明/照片/备注、标题保持展开，状态会记住。最上面可勾选「只对当前分类生效」，并显示当前选的分类（在「置顶」视图时显示置顶、只作用已置顶标题，在「常用」视图时显示常用）：勾选只作用当前分类，其他分类不动；不勾选对所有分类生效。"],
   ["展开置顶","「我的」→「标题页」→「展开置顶」有一级勾选框「展开置顶」和二级勾选框「二级定位（跟随展开置顶）」。勾上一级时二级默认自动打勾，关闭一级时二级定位也一起关闭，二级定位不能单独打勾、必须先勾一级。两个都打勾时，点开的标题置顶显示（移到列表最前、标题头吸在顶栏和分类排下面）并定位到当前位置，不收起一直置顶；收起时取消置顶、回到原来位置并定位到当前位置。只勾一级、取消二级时只置顶不自动定位。置顶只是临时显示，不改原排序和置顶标记，展开置顶期间一级标题长按拖动暂停。"],
-  ["悬浮窗","单条或者多条标题可以展开订到桌面：单条展开标题后点底部「悬浮窗」直接订到桌面（也可左滑标题显示 3 个点、点 ⋮「悬浮到桌面（单条展开）」），多条点顶部「菜单」→「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制；只显示能复制的内容：眼睛关闭的自由标题、关闭复制的备注和空内容不出现在悬浮窗里；能复制时左边标题和右边内容一起显示，点右边复制内容）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
+  ["悬浮窗","单条或者多条标题可以展开订到桌面：单条展开标题后点底部「悬浮窗」直接订到桌面（也可左滑标题显示 3 个点、点 ⋮「悬浮到桌面（单条展开）」），多条点顶部「菜单」→「编辑」多选几个标题后点底部「悬浮」。悬浮窗盖在桌面和其它 App 上层，标题默认全部展开，点标题头收起/展开单个，点短语直接复制内容（空内容无响应、分割线不复制；只显示能复制的内容：复制开关关闭的自定义条目、关闭复制的备注和空内容不出现在悬浮窗里；能复制时左边标题和右边内容一起显示，点右边复制内容）。拖悬浮窗标题栏移动位置并记住，标题栏按钮顺序「+」「◐」「十」「—」「✕」：点透明度左边的「+」弹出主程序，点一条标题就加入悬浮窗（已在里面的不重复加，点横幅「取消」或返回键退出点选）；点「—」缩成小圆点「短」、点圆点再展开，点「十」左边的「◐」展开透明度滑杆、拖动在 20%~100% 之间调节透明度并保存（小圆点保持不透明），点「十」回 App 并关闭悬浮窗，点「✕」关闭悬浮窗（通知栏也可关闭）。点短语复制时会闪一下透明页写剪贴板、弹「✓ 已复制」马上回桌面（后台直接写剪贴板会被系统拦）。拖悬浮窗右下角「↘」把手可自由调节窗口大小，松手记住、下次打开还是这个大小。第一次要去系统设置允许「显示在其他应用上层」，返回后自动打开；「我的」→「标题页」→「悬浮窗」可看权限、去开启、关闭悬浮窗。悬浮的是当时的内容快照（不带照片），标题改了重新悬浮一次刷新，悬浮复制不记入历史。悬浮内容在桌面上看得见，敏感/闭眼隐私标题不要订。"],
   ["页面背景颜色","「我的」→「标题页」→「页面背景」→「更换背景颜色」只改标题页的页面背景（含模板分类）；「我的」→「历史页」「便签页」里同样有更换背景颜色，分别只对历史页、便签页生效，三页互不影响，嫑酱页和「我的」页保持默认。每页点开有预览，可点常用色、取色器自己选或填色号，保存后切到那一页生效，也可恢复默认。便签页这个和工具栏里的背景颜色不一样：工具栏改便签卡片/正文底色，这里改整个页面背景。"],
   ["颜色设置","「我的」→「标题页」→「颜色设置」可以自己改标题页颜色：一级标题颜色、二级标题颜色（左边格子的背景色，格内文字自动配深色/白色）、二级文本颜色、说明文字颜色、一级备注颜色、二级备注颜色（备注的文字、虚线框和中间分隔线一起变，一级和二级分开改；这不是背景色，改卡片/页面背景不会改变备注颜色）、卡片背景颜色。每种点开有实时预览，可点常用色、点取色器自己选任意颜色，或填色号（如 #0B7A86），保存后立即生效；可单项恢复默认，也可点「恢复默认颜色」全部恢复。颜色设置里还有「复制完变色」勾选框：勾上后复制过的二级文本变成「复制完颜色」（也可自己改色）、加粗带 ✓，标记只在本次打开内保留，关勾选/清除标记/重开 App 恢复；不勾选复制完不变色。另有「复制完恢复」勾选框：勾上后变色约 3 秒自动恢复原色，不勾选保持标记。只改显示，复制仍是纯文本，设置随备份保存。"],
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
@@ -6635,7 +6635,7 @@ var MANUAL=[
   ["置顶与设置","条目 ⋮ 可置顶/删除。连续复制收集（无障碍，连续复制多条依次收集要先打开它）、暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」、回收站和保留规则在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口，清掉的都进回收站可还原；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：顶部「菜单」在搜索框左边、和搜索框同一排，搜索框占右边绝大部分；点「菜单」按顺序可添加便签、编辑多选、选择排序（菜单里显示当前排序）、改分割线样式，编辑多选时菜单按钮显示「编辑中」。点「菜单」→「＋添加便签」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
-  ["小眼睛（隐私）","每条便签前面有小眼睛，打开时是红色、关闭时是灰色，点切换睁眼/闭眼，默认睁眼。闭眼便签仍可正常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按小眼睛调出（标题和便签一起，带数量确认）。"],
+  ["隐私开关（隐私）","每条便签前面有隐私开关，打开时是红色、关闭时是灰色，点切换睁眼/闭眼，默认睁眼。闭眼便签仍可正常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按隐私开关调出（标题和便签一起，带数量确认）。"],
   ["字号与颜色","便签工具栏平时隐藏，新建或编辑便签时点标题框或正文内容框获取焦点才在编辑页上层显示，失焦或关闭便签就隐藏。长按工具栏任意处约半秒（震一下、描边）可上下拖动移动位置，松手保存、下次还在这个位置；长按不动松手看该按钮说明，点工具栏「默认」恢复默认的同时工具栏回到最下边。工具栏里正常文本该有的功能都有：可改便签字号大小（小/标准/大/特大/超大）、文字颜色、背景颜色、加粗、斜体、下划线、删除线、对齐（左/居中/右/两端）和行距（紧凑/标准/宽松），单项选择、当前选中打勾、带示例预览，点选立即保存生效，也可恢复默认。列表标题/预览和打开便签的标题/正文/Markdown 预览一起变；只改显示，不改便签内容，复制出去仍是纯文本，设置随备份保存。整个便签页的页面背景颜色在「我的」→「便签页」→「页面背景」里换，只对便签页生效，和工具栏里便签卡片/正文的背景颜色是两回事。"],
   ["正文工具","手绘（笔色/粗细/橡皮/清空，存为图片）、添加图片（多选压缩、点大图、删除）、设置语法（纯文本/Markdown 预览/代码等宽）、转化编码（选中或全文做 Base64/URL/Unicode/UTF-8/GBK/大小写，结果可替换或复制）。"],
   ["编辑多选","顶部「编辑」进入多选：点选便签，底部可全选/反选、批量复制（标题+正文）、置顶、睁眼/闭眼、删除（先确认）。编辑时点卡片只勾选不打开，点「完成」退出。"],
@@ -6646,7 +6646,7 @@ var MANUAL=[
   ["小提示","显示不出来的罕见符号已去掉；个别符号在你的手机字体里仍可能显示方框，但复制出去的字符是对的。"] ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
   ["这页干什么","底部导航是光点样式：五页等宽、图标和文字都显示，选中的一页图标变色、下方亮一个发光小点，点图标或文字切换页面。第五页「我的」顶部是数量概览（标题/历史/便签/模板），点一下跳到对应页。全部设置按分类切换：标题页（悬浮窗权限与关闭、展开置顶、搜索设置和颜色设置：一级标题/二级标题/二级文本/说明文字/一级备注/二级备注/卡片背景颜色都可以自己改，管理分类在标题页「分类▾」打开的双排「选择分类」第一排右边（添加分类在第一排左边；常用在分类行「全部」右边））、历史页、便签页（便签数量、排序说明和页面背景，新建便签在便签页顶部「菜单」→「＋添加便签」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签内容框获焦时上层显示的工具栏里，长按工具栏可上下拖动移动位置，便签列表页隐藏）、通用复制、数据与安全、关于，点上方分类只显示这一类，每项带小字说明；单击直接操作，长按看详细说明。设置里的小标题（如悬浮窗、展开置顶、颜色设置）点一下就能收起这一组、再点展开，收起状态会记住。标题页、历史页、便签页分类里都有「页面背景」更换背景颜色，分别只对那一页生效。展开类设置点后回标题页、清空历史后回历史页。各页顶部没有「说明」按钮，功能说明都在这里的使用说明书里；分割线样式在标题页、便签页顶部「菜单」→「分割线样式」里改，两页各自独立、只对当前页生效。"],
-  ["一键睁眼/一键闭眼","在标题页长按标题第二排的小眼睛，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按小眼睛仍只切换这一条。"],
+  ["一键睁眼/一键闭眼","在标题页长按标题第二排的隐私开关，调出「一键睁眼」「一键闭眼」，标题和便签一起切换，显示数量、点后先确认。先一键闭眼、再逐个睁眼要分享的最稳妥；一键睁眼后分享导出会包含全部，隐私也会带出去。短按隐私开关仍只切换这一条。"],
   ["导出备份（分享/备份）","「数据与安全」→ 导出备份，先选范围：只导出睁眼（分享用，含睁眼标题/便签和模板，不带闭眼标题/便签和历史）或全部导出（含闭眼，自己备份/换手机，不要随便发人）。再选普通导出或加密导出（设密码，导入时输密码；密码忘了无法恢复）。"],
   ["导入备份","选备份文件后选合并导入（保留自己的、重复跳过、你的设置不会被改动，朋友分享的选这个）或覆盖导入（替换全部，有警告）。合并时遇到同标题（标题或便签）会先列出数量，多条同名逐条确认、或全部同上统一选：按备份内容替换我的、保留我的合并（便签另存一条）、跳过；任一闭眼导入后保持闭眼。加密备份先输密码解密，以前导出的备份也能导入。"],
   ["安全锁屏","「数据与安全」里开启：4-6 位数字密码或指纹解锁，切后台回来可设立即/1 分钟后重锁。忘记密码无法找回、只能清除应用数据，开启前先导出备份。锁屏密码不进备份。"],
@@ -6891,7 +6891,7 @@ function batchCopyText(items){
     });
     (g.phrases||[]).forEach(function(p){
       if(p.type==="divider"){if(p.label)lines.push("—— "+p.label+" ——");return}
-      if(p.type==="free"||(p.hideTitle&&p.type!=="remark")){if(freeCopyable(p)&&p.text)lines.push(p.text);return} /* 眼睛关闭批量复制跳过 */
+      if(p.type==="free"||(p.hideTitle&&p.type!=="remark")){if(freeCopyable(p)&&p.text)lines.push(p.text);return} /* 复制开关关闭批量复制跳过 */
       if(p.type==="remark"){
         if(!remarkCopyable(p))return;
         if(!p.hideTitle&&p.title&&p.text)lines.push(p.title+"："+p.text);
@@ -6915,7 +6915,7 @@ function batchCopy(){
   showToast("✓ 已复制 "+items.length+(multiEdit.kind==="notes"?" 条便签":" 个标题"),true);
 }
 /* 单条主标题批量复制（0.0.120）：点展开标题右上角「批量复制」，把二级内容按从上到下
-   顺序换行合并复制；跳过分割线、空内容、眼睛关闭的自由标题、关闭复制的备注；
+   顺序换行合并复制；跳过分割线、空内容、复制开关关闭的自定义条目、关闭复制的备注；
    只复制内容不复制标题/备注名称。记历史一条；一键粘贴行为与编辑多选批量复制一致（直接写剪贴板）。 */
 function groupBatchCopy(gid){
   var g=findGroup(gid);if(!g)return;
@@ -6942,7 +6942,7 @@ function batchToggleFlag(flag,label){
 function batchEyeSheet(){
   var items=multiNeedSel();if(!items)return;
   var unit=multiEdit.kind==="notes"?"条便签":"个标题";
-  menuSheet("小眼睛 · 已选 "+items.length+" "+unit,[
+  menuSheet("隐私开关 · 已选 "+items.length+" "+unit,[
     {label:"👁 全部睁眼（分享导出时包含）",fn:function(){
       items.forEach(function(x){delete x.eyeClosed});save();render();
       showToast("已全部睁眼 "+items.length+" "+unit,true)}},
@@ -7008,12 +7008,12 @@ function renderMultiBar(){
   var unit=multiEdit.kind==="notes"?"条便签":multiEdit.kind==="templates"?"个模板":"个标题";
   var dis=sel.length?"":" disabled";
   bar.className="open";
-  /* 按钮顺序：标题多选 全选/反选/取消/完成，眼睛/置顶/分类，复制/删除/查看/悬浮（收藏已取消 0.0.126）；便签/模板多选同理，点取消退出编辑返回列表 */
+  /* 按钮顺序：标题多选 全选/反选/取消/完成，复制开关/置顶/分类，复制/删除/查看/悬浮（收藏已取消 0.0.126）；便签/模板多选同理，点取消退出编辑返回列表 */
   var selBtnsHtml;
   if(multiEdit.kind==="groups"){
     selBtnsHtml='<button data-sel="all">全选</button><button data-sel="invert">反选</button>'
       +'<button data-sel="cancel">取消</button><button data-sel="done">完成</button>'
-      +'<button data-sel="eye"'+dis+'>小眼睛</button>'
+      +'<button data-sel="eye"'+dis+'>隐私开关</button>'
       +'<button data-sel="pin"'+dis+'>置顶</button>'
       +'<button data-sel="cat"'+dis+'>分类</button>'
       +'<button data-sel="copy" class="pri"'+dis+'>复制</button>'
@@ -7025,7 +7025,7 @@ function renderMultiBar(){
       +(multiEdit.kind==="templates"
         ?'<button data-sel="tplEdit" class="pri"'+dis+'>编辑</button>'
         :'<button data-sel="copy" class="pri"'+dis+'>复制</button>'
-        +'<button data-sel="eye"'+dis+'>小眼睛</button>'
+        +'<button data-sel="eye"'+dis+'>隐私开关</button>'
         +'<button data-sel="pin"'+dis+'>置顶</button>')
       +'<button data-sel="cancel">取消</button><button data-sel="del" class="danger"'+dis+'>删除</button>'
       +'<button data-sel="done">完成</button>';
@@ -7107,7 +7107,7 @@ function render(){
   fitMetaRows();
   bindAlphaRail(); /* 名称排序时绑定右侧 ABCD 字母条（其它情况只清 body 标记） */
   bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
-  bindEyeLongPress(); /* 标题页长按小眼睛调出一键睁眼/一键闭眼 */
+  bindEyeLongPress(); /* 标题页长按隐私开关调出一键睁眼/一键闭眼 */
   bindMetaLongPress(); /* 第二行长按📌跳置顶页（灰色也跳）、长按分类跳转、长按「模板」跳转模板页；长按「无」内嵌添加一级备注；短按📌切换置顶 */
   bindRemarkMenuLongPress(); /* 长按一级 ⋮ 显示/隐藏「模板」；备注自己的 ⋮ 短按开菜单 */
   bindGroupSwipe(); /* 主标题左右滑：左滑显示 3 个点、右滑收回；3 个点隐藏时右滑单条显示、单条时左滑返回全部（0.0.90） */
@@ -7287,7 +7287,7 @@ $("main").addEventListener("click",function(e){
     }
     var row=el.closest(".phrase");
     var copyable=gg.phrases.filter(function(x){return isRealPhrase(x)&&(!isNoTitleItem(x)||freeCopyable(x))});
-    var isLast=copyable[copyable.length-1]===p; /* 分割线不算可复制条目；备注单独点右边复制；眼睛闭上的自由标题不算最后一条 */
+    var isLast=copyable[copyable.length-1]===p; /* 分割线不算可复制条目；备注单独点右边复制；复制开关闭上的自定义条目不算最后一条 */
     var card=el.closest(".groupCard");
     doCopy(p.text,function(){autoScrollAfter(row,isLast,card)});
   }
@@ -7310,19 +7310,19 @@ $("main").addEventListener("click",function(e){
     e.stopPropagation();
     var fg=findGroup(gid),fp=fg?fg.phrases.filter(function(x){return x.id===pid})[0]:null;
     if(fp){if(fp.eyeClosed)delete fp.eyeClosed;else fp.eyeClosed=true;save();render();
-      showToast(fp.eyeClosed?"眼睛已闭上：点内容不能复制":"眼睛已睁开：点内容可复制",true)}
+      showToast(fp.eyeClosed?"复制开关已闭上：点内容不能复制":"复制开关已睁开：点内容可复制",true)}
   }
   else if(act==="remarkEye"){
     e.stopPropagation();
     var rg=findGroup(gid),rlist=el.dataset.scope==="group"?normalizeGroupRemarks(rg):rg.phrases;
     var rp=rlist.filter(function(x){return x.id===pid})[0];
     if(rp){if(rp.noCopy)delete rp.noCopy;else rp.noCopy=true;save();render();
-      showToast(rp.noCopy?"眼睛已关闭：备注框样子，不能复制":"眼睛已打开：编辑框样子，可复制",true)}
+      showToast(rp.noCopy?"复制开关已关闭：备注框样子，不能复制":"复制开关已打开：编辑框样子，可复制",true)}
   }
   else if(act==="copyFree"){
     if(multiEdit||floatingAddPick)return;
     var cg=findGroup(gid),cp=cg?cg.phrases.filter(function(x){return x.id===pid})[0]:null;
-    if(!cp||!freeCopyable(cp)||!String(cp.text||"").trim())return; /* 眼睛闭上点内容无响应 */
+    if(!cp||!freeCopyable(cp)||!String(cp.text||"").trim())return; /* 复制开关闭上点内容无响应 */
     cg.lastUsed=Date.now();save();
     markCopiedPhrase(pid);
     if(S.settings.groupCopyChangeColor){
@@ -7353,15 +7353,15 @@ $("main").addEventListener("click",function(e){
    the browser's touchcancel simply cancels the pending long-press. */
 /* 同一条短语分区域长按（0.0.124 手势调整）：
    二级标题点击/双击/长按都无动作；备注显隐只靠点「备注」标记；
-   右边内容框长按 = 拖动排序（二级短语/自由标题，松手不误复制）；
-   二级 3 个点长按无动作（只吞松手点击），短按仍开菜单；
+   右边内容框长按 = 拖动排序（二级短语/自定义条目，松手不误复制）；
+   二级更多按钮长按无动作（只吞松手点击），短按仍开菜单；
    说明区长按 = 弹出菜单（复制/编辑/添加备注/删除等，无移动/插入/置顶），不触发复制；
    照片区长按 = 拖动换图片位置（bindInlinePhotoDrag 单独绑定，这里放行）；
    一级与二级备注拖动排序 = 长按备注自己的 3 个点拖（bindDrag 里处理）；
    分割线换位置用 ⋮ 菜单上移/下移；主标题行长按拖动不变。 */
 function phraseLongPressZone(el,target){
   if(el.classList.contains("remarkRow"))return target.closest(".remarkText")?"remarkMenu":"none"; /* 长按右边备注开菜单；拖动改长按备注 3 个点 */
-  if(el.classList.contains("freeRow"))return target.closest(".freeText")?"drag":"none"; /* 0.0.123：自由标题内容框长按拖动排序 */
+  if(el.classList.contains("freeRow"))return target.closest(".freeText")?"drag":"none"; /* 0.0.123：自定义条目内容框长按拖动排序 */
   if(!el.classList.contains("phrase")||el.classList.contains("dividerRow"))return "none";
   if(target.closest(".pphoto"))return "photo";
   if(target.closest(".ptitle"))return "none"; /* 0.0.124：长按二级标题显隐备注取消，标题点击/双击/长按都无动作 */
@@ -7375,9 +7375,9 @@ function bindDrag(){
     el.addEventListener("contextmenu",function(ev){ev.preventDefault()});
     el.addEventListener("touchstart",function(ev){
       if(ev.touches.length!==1)return;
-      /* 0.0.124：长按二级 3 个点不再显隐备注（短按开菜单、长按松手不误开）；长按备注 3 个点拖动排序 */
+      /* 0.0.124：长按二级更多按钮不再显隐备注（短按开菜单、长按松手不误开）；长按备注 3 个点拖动排序 */
       if(el.classList.contains("phrase")&&ev.target.closest('.menuBtn[data-act="pmenu"]')){
-        startContentMenuSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch",function(){});return; /* 0.0.124 长按二级点显隐备注取消，只吞松手点击 */
+        startContentMenuSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch",function(){});return; /* 0.0.124 长按二级更多按钮显隐备注取消，只吞松手点击 */
       }
       if(el.classList.contains("phrase")&&ev.target.closest('.menuBtn[data-act="rmenu"]')){
         startDragSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return;
@@ -7396,7 +7396,7 @@ function bindDrag(){
     el.addEventListener("mousedown",function(ev){
       if(ev.button!==0)return;
       if(el.classList.contains("phrase")&&ev.target.closest('.menuBtn[data-act="pmenu"]')){
-        startContentMenuSession(el,ev.clientX,ev.clientY,"mouse",function(){});return; /* 0.0.124 长按二级点显隐备注取消，只吞松手点击 */
+        startContentMenuSession(el,ev.clientX,ev.clientY,"mouse",function(){});return; /* 0.0.124 长按二级更多按钮显隐备注取消，只吞松手点击 */
       }
       if(el.classList.contains("phrase")&&ev.target.closest('.menuBtn[data-act="rmenu"]')){
         startDragSession(el,ev.clientX,ev.clientY,"mouse");return;
@@ -7414,7 +7414,7 @@ function bindDrag(){
     });
   });
 }
-/* 长按一级 3 个点（0.0.102）：只显示/隐藏「模板」，一级备注改点分类框右边的「备注」按钮。
+/* 长按一级更多按钮（0.0.102）：只显示/隐藏「模板」，一级备注改点分类框右边的「备注」按钮。
    备注 3 个点长按拖动排序（bindDrag 处理）；内容框长按拖动排序。
    长按约 550ms、移动超 10px 取消，松手不误触菜单。 */
 function bindRemarkMenuLongPress(){
@@ -7450,7 +7450,7 @@ function bindRemarkMenuLongPress(){
           showToast(groupTplBtnVisible(g)?"已显示「模板」，点它选择模板套用":"已隐藏「模板」",true);
           return;
         }
-        /* 二级 3 个点长按显隐备注在 bindDrag 处理，这里只处理一级 3 个点 */
+        /* 二级更多按钮长按显隐备注在 bindDrag 处理，这里只处理一级更多按钮 */
       },550);
       if(kind==="touch"){
         document.addEventListener("touchmove",onMove,{passive:true});
