@@ -182,6 +182,17 @@ main{padding:14px 12px 6px}
 .groupTplBtn{flex:none;border:1px solid var(--line2);background:var(--soft2);color:var(--pri);border-radius:999px;padding:4px 10px;min-height:28px;font-size:12px;font-weight:700;white-space:nowrap}
 .catTag{flex:0 1 auto;min-width:0;max-width:42%;overflow:hidden;text-overflow:ellipsis;color:var(--pri);font-size:12px;background:var(--soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .catRow{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.rcChips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.rcChips button{flex:1 1 21%;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 2px;font-size:13.5px;font-weight:650;white-space:nowrap}
+.rcChips button.on{background:var(--pri-grad);color:#fff;border-color:transparent}
+.rcItem{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.rcName{font-size:15px;font-weight:700;word-break:break-all}
+.rcTag{display:inline-block;background:var(--soft);color:var(--pri);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
+.rcMeta{color:var(--sub);font-size:12.5px;margin-top:3px;word-break:break-all}
+.rcBtns{display:flex;gap:8px;margin-top:9px}
+.rcBtns button{flex:1;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 4px;font-size:14px;font-weight:650}
+.rcBtns button.pri{background:var(--pri-grad);color:#fff;border-color:transparent}
+.rcBtns button.danger{color:var(--danger);border-color:#efc4c2}
 .catRow .nm{flex:1;font-size:16px;font-weight:600;word-break:break-all}
 .catRow button{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:6px 12px;font-size:13.5px}
 .catRow button.danger{color:var(--danger)}
@@ -551,7 +562,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
     <button class="hbtn addBtn" id="topAddBtn">＋添加</button>
     <button class="hbtn editBtn" id="topEditBtn" style="display:none">编辑</button>
     <button class="hbtn tplDelBtn" id="topTplDelBtn" style="display:none">删除</button>
-    <button class="hbtn histBtn" id="topHistBtn" style="display:none">历史</button>
+    <button class="hbtn histBtn" id="topHistBtn" style="display:none">回收站</button>
     <button class="hbtn histPasteBtn" id="topHistPasteBtn" style="display:none" title="先在别处复制，再点这里保存到历史；连续复制多条时多点几次依次保存">📋 从剪贴板粘贴并保存</button>
     <button class="hbtn sortBtn" id="topSortBtn" style="display:none">排序▾</button>
     <button class="hbtn histClearBtn" id="topHistClearBtn" style="display:none">清空</button>
@@ -613,19 +624,20 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(37
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.0.122"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=163; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.0.123"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=164; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "主标题左右滑动更顺手：左滑显示一级 3 个点时，这个标题的二级 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时，二级 3 个点一起隐藏，提示「已关闭更多」（单条、选看里同样）。长按「批量复制」不再切换二级 3 个点，点「批量复制」合并复制不变；二级 3 个点还可以在一级 3 个点菜单里显示/隐藏，或在顶部「菜单」→「展开与收起」里一次显示/隐藏全部。"
+  "新增回收站：删除的主标题、二级短语/自由标题/分割线、备注、便签、模板和历史（单删、多选删、清空历史都算）先到回收站，不直接消失。历史页顶部左边的「历史」改名「回收站」并显示条数，点开按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类和删除时间；点「还原」回到删除前的位置（原主标题已不存在的二级/备注会还原到未分类新标题），「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。照片随删除的内容一起进回收站。「我的」→「历史页」→「回收站」可打开回收站、改保留规则：永不自动删除（默认）、保留数量 50/100/200 条、按天保留 7/30/90 天、按月保留 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存和导入，分享导出（只导出睁眼）不带回收站。"
 ];
 var UPDATE_NOTES_OLD2=[
-  "主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级 3 个点。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"
+  "主标题左右滑动更顺手：左滑显示一级 3 个点时，这个标题的二级 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时，二级 3 个点一起隐藏，提示「已关闭更多」（单条、选看里同样）。长按「批量复制」不再切换二级 3 个点，点「批量复制」合并复制不变；二级 3 个点还可以在一级 3 个点菜单里显示/隐藏，或在顶部「菜单」→「展开与收起」里一次显示/隐藏全部。"
 ];
 var UPDATE_NOTES_OLD=[
-  "二级短语、自由标题、备注统一叫「自由标题」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、眼睛打开是一整行编辑框能复制；眼睛关闭变成备注虚线框不能复制，点眼睛即时切换。眼睛只管复制、不是隐私，主标题前面的「小眼睛」才管隐私和分享导出。展开标题底部取消「＋自由标题」按钮，变回＋标题短语、＋分割线、＋备注三个等大。添加框打开默认保留标题左标题右内容快速打字，每组可切保留/不保留和眼睛开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存，说明和照片加到当前组、每组一份。备注按钮添加默认不保留标题、眼睛关闭的备注框样子，编辑时可切换。"
+  "主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级 3 个点。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.0.123","新增回收站：删除的主标题、二级短语/自由标题/分割线、备注、便签、模板和历史（单删、多选删、清空历史都算）先到回收站，不直接消失。历史页顶部左边的「历史」改名「回收站」并显示条数，点开按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类和删除时间；点「还原」回到删除前的位置（原主标题已不存在的二级/备注会还原到未分类新标题），「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。照片随删除的内容一起进回收站。「我的」→「历史页」→「回收站」可打开回收站、改保留规则：永不自动删除（默认）、保留数量 50/100/200 条、按天保留 7/30/90 天、按月保留 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存和导入，分享导出（只导出睁眼）不带回收站。"],
   ["0.0.122","主标题左右滑动更顺手：左滑显示一级 3 个点时，这个标题的二级 3 个点一起显示，提示「已显示更多」；右滑收回一级 3 个点时，二级 3 个点一起隐藏，提示「已关闭更多」（单条、选看里同样）。长按「批量复制」不再切换二级 3 个点，点「批量复制」合并复制不变；二级 3 个点还可以在一级 3 个点菜单里显示/隐藏，或在顶部「菜单」→「展开与收起」里一次显示/隐藏全部。"],
   ["0.0.121","一级和二级备注标题前面都加了「眼睛」：眼睛打开时内容框变白色编辑框、点内容能复制；眼睛关闭时变备注虚线框、不能复制，点眼睛即时切换（和备注菜单里的启用/关闭复制是同一个开关）。二级左边标题格改成备注虚线框样式，照/说/备标记保留。悬浮窗只显示能复制的内容：眼睛关闭的、关闭复制的备注和空内容不进悬浮窗，能复制时左边标题和右边内容一起显示。"],
   ["0.0.120","主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、眼睛关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级 3 个点。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"],
@@ -783,7 +795,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装。"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],remarkTemplates:[],notes:[],history:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{}}}};
+var defaultState=function(){return {groups:[],categories:[],templates:[],remarkTemplates:[],notes:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0e7c86",divWidth:2,noteDivLine:"solid",noteDivColor:"#0e7c86",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -988,8 +1000,142 @@ function normalizeNotes(){
   if(S.companyRecent)delete S.companyRecent;
 }
 normalizeNotes();
+
+/* ---------- 回收站（0.0.123）：删除的主标题/二级/备注/便签/模板/历史先进回收站，
+   分类显示、可还原到删除前位置；彻底删除/清空回收站才真删。
+   条目 {id,kind,name,origin,deletedAt,data,meta}，data 为原对象深拷贝（含照片），
+   meta 记原位置（index、原主标题 gid/gname、备注 scope、模板 tplKind）。
+   保留规则在「我的」→「历史页」→「回收站」：保留数量/按天/按月/永不删除，默认永不删除。 */
+var RECYCLE_KINDS=[["group","主标题"],["phrase","二级"],["remark","备注"],["note","便签"],["template","模板"],["history","历史"]];
+function recycleKindLabel(k){for(var i=0;i<RECYCLE_KINDS.length;i++)if(RECYCLE_KINDS[i][0]===k)return RECYCLE_KINDS[i][1];return k}
+function normalizeRecycle(){
+  if(!Array.isArray(S.recycle))S.recycle=[];
+  S.recycle=S.recycle.filter(function(e){return e&&e.id&&e.kind&&e.data&&typeof e.data==="object"});
+  S.recycle.forEach(function(e){if(!e.deletedAt)e.deletedAt=Date.now();if(!e.meta)e.meta={}});
+  var st=S.settings;
+  if(["never","count","days","months"].indexOf(st.recycleRule)<0)st.recycleRule="never";
+  if([50,100,200].indexOf(st.recycleCount)<0)st.recycleCount=100;
+  if([7,30,90].indexOf(st.recycleDays)<0)st.recycleDays=30;
+  if([1,3,6].indexOf(st.recycleMonths)<0)st.recycleMonths=3;
+}
+function pruneRecycle(){
+  if(!Array.isArray(S.recycle)||!S.recycle.length)return 0;
+  var st=S.settings,before=S.recycle.length;
+  if(st.recycleRule==="count"){
+    S.recycle=S.recycle.slice(0,st.recycleCount||100);
+  }else if(st.recycleRule==="days"||st.recycleRule==="months"){
+    var cut=new Date();
+    if(st.recycleRule==="days")cut.setDate(cut.getDate()-(st.recycleDays||30));
+    else cut.setMonth(cut.getMonth()-(st.recycleMonths||3));
+    var t=cut.getTime();
+    S.recycle=S.recycle.filter(function(e){return (e.deletedAt||0)>=t});
+  }
+  return before-S.recycle.length;
+}
+function recycleAdd(kind,name,origin,data,meta){
+  if(!data)return;
+  if(!Array.isArray(S.recycle))S.recycle=[];
+  S.recycle.unshift({id:uid(),kind:kind,name:String(name||""),origin:String(origin||""),
+    deletedAt:Date.now(),data:cloneJson(data),meta:meta||{}});
+  pruneRecycle();
+}
+function recycleRuleLabel(){
+  var st=S.settings;
+  if(st.recycleRule==="count")return "保留最近 "+st.recycleCount+" 条";
+  if(st.recycleRule==="days")return "保留 "+st.recycleDays+" 天，超期自动删除";
+  if(st.recycleRule==="months")return "保留 "+st.recycleMonths+" 个月，超期自动删除";
+  return "永不自动删除";
+}
+var recycleFilter="all";
+function recycleSheet(filter){
+  if(filter)recycleFilter=filter;
+  normalizeRecycle();
+  if(pruneRecycle())save();
+  var counts={all:S.recycle.length};
+  RECYCLE_KINDS.forEach(function(k){counts[k[0]]=0});
+  S.recycle.forEach(function(e){if(counts[e.kind]!=null)counts[e.kind]++});
+  var h="<h2>回收站（"+S.recycle.length+" 条）</h2>"
+    +'<div class="hint">删除的主标题、二级、备注、便签、模板和历史都在这里。点「还原」回到删除前的位置；「彻底删除」和「清空回收站」删掉后不能恢复。保留规则：'+esc(recycleRuleLabel())+'（在「我的」→「历史页」→「回收站」里改）。</div>'
+    +'<div class="rcChips"><button data-rcf="all"'+(recycleFilter==="all"?' class="on"':"")+'>全部 '+counts.all+"</button>"
+    +RECYCLE_KINDS.map(function(k){
+      return '<button data-rcf="'+k[0]+'"'+(recycleFilter===k[0]?' class="on"':"")+">"+k[1]+" "+counts[k[0]]+"</button>";
+    }).join("")+"</div>";
+  var list=S.recycle.filter(function(e){return recycleFilter==="all"||e.kind===recycleFilter});
+  if(!list.length)h+='<div class="empty" style="padding:18px">'+(S.recycle.length?"这个分类里还没有删除的内容":"回收站是空的<br>删除的内容会先到这里，还可以还原")+"</div>";
+  list.forEach(function(e){
+    h+='<div class="rcItem"><div class="rcName"><span class="rcTag">'+esc(recycleKindLabel(e.kind))+"</span>"+esc(e.name||"（无名称）")+"</div>"
+      +'<div class="rcMeta">'+(e.origin?esc(e.origin)+" · ":"")+"删除于 "+fmtTime(e.deletedAt)+"</div>"
+      +'<div class="rcBtns"><button class="pri" data-rcrestore="'+e.id+'">还原</button>'
+      +'<button class="danger" data-rcdel="'+e.id+'">彻底删除</button></div></div>';
+  });
+  h+='<div class="btnRow">'+(S.recycle.length?'<button class="btn danger" id="rcClear">清空回收站</button>':"")
+    +'<button class="btn sec" id="rcClose">关闭</button></div>';
+  openSheet(h);
+  sheetDismiss=function(){closeSheet();render()};
+  $("sheet").querySelectorAll("[data-rcf]").forEach(function(b){
+    b.onclick=function(){recycleSheet(b.dataset.rcf)};
+  });
+  $("sheet").querySelectorAll("[data-rcrestore]").forEach(function(b){
+    b.onclick=function(){recycleRestore(b.dataset.rcrestore)};
+  });
+  $("sheet").querySelectorAll("[data-rcdel]").forEach(function(b){
+    b.onclick=function(){
+      if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="确认彻底删除？再点一次";return}
+      S.recycle=S.recycle.filter(function(x){return x.id!==b.dataset.rcdel});
+      save();render();showToast("已彻底删除，不能恢复",true);recycleSheet();
+    };
+  });
+  if($("rcClear"))$("rcClear").onclick=function(){
+    confirmSheet("清空回收站全部 "+S.recycle.length+" 条？清空后不能恢复。",function(){
+      S.recycle=[];save();render();showToast("回收站已清空",true);recycleSheet();
+    },"清空回收站");
+  };
+  $("rcClose").onclick=function(){closeSheet();render()};
+}
+function recycleRestore(id){
+  var i=(S.recycle||[]).findIndex(function(e){return e.id===id});
+  if(i<0)return;
+  var e=S.recycle[i],d=cloneJson(e.data),m=e.meta||{},msg="已还原到删除前的位置";
+  function clampIdx(arr){var n=typeof m.index==="number"?m.index:arr.length;return Math.max(0,Math.min(n,arr.length))}
+  if(e.kind==="group"){
+    if(findGroup(d.id))d.id=uid();
+    if(d.catId&&!findCategory(d.catId)){delete d.catId;msg="已还原（原分类已不存在，回到未分类）"}
+    if(!Array.isArray(d.phrases))d.phrases=[];
+    S.groups.splice(clampIdx(S.groups),0,d);
+    expanded[d.id]=true;
+  }else if(e.kind==="phrase"||e.kind==="remark"){
+    var g=m.gid?findGroup(m.gid):null;
+    if(!g){
+      g={id:uid(),name:m.gname||"还原的标题",pin:false,created:Date.now(),lastUsed:Date.now(),phrases:[],remarks:[]};
+      S.groups.push(g);
+      msg="原主标题已不存在，已还原到未分类新标题「"+g.name+"」";
+    }
+    var list=(e.kind==="remark"&&m.scope==="group")?normalizeGroupRemarks(g):g.phrases;
+    if(list.some(function(x){return x.id===d.id}))d.id=uid();
+    list.splice(clampIdx(list),0,d);
+    if(list===g.phrases)g.exactOrder=true;
+    expanded[g.id]=true;
+  }else if(e.kind==="note"){
+    if(findNote(d.id))d.id=uid();
+    S.notes.splice(clampIdx(S.notes),0,d);
+  }else if(e.kind==="template"){
+    var arr=m.tplKind==="general"?S.remarkTemplates:S.templates;
+    if(!Array.isArray(arr)){arr=[];if(m.tplKind==="general")S.remarkTemplates=arr;else S.templates=arr}
+    if(arr.some(function(x){return x.id===d.id}))d.id=uid();
+    arr.splice(clampIdx(arr),0,d);
+  }else if(e.kind==="history"){
+    var ex=null;
+    S.history.forEach(function(x){if(!ex&&x.text===d.text)ex=x});
+    if(ex){ex.pin=!!ex.pin||!!d.pin;if((d.ts||0)>(ex.ts||0))ex.ts=d.ts;msg="已还原（历史里已有这条）"}
+    else S.history.splice(clampIdx(S.history),0,d);
+  }
+  S.recycle.splice(i,1);
+  normalizeGroupsData();normalizeNotes();
+  save();render();showToast(msg,true);recycleSheet();
+}
+normalizeRecycle();pruneRecycle();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){showToast("保存失败：本地空间不足，请删掉一些照片再试");return false}}
-var tab="groups", query="", expanded={}, /* 历史页顶部只剩历史（计数）/清空；收藏在标题页分类行，历史不再有排序入口 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
+var tab="groups", query="", expanded={}, /* 历史页顶部：回收站（计数）/粘贴保存/清空；收藏在标题页分类行，历史不再有排序入口 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
 var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var groupMenuOpenId=null; /* 0.0.90：主标题 3 个点平时隐藏，左滑某条才显示它的 3 个点（仅本次会话） */
 var groupMenuOpenIds={}; /* 0.0.96：展开菜单「展开全部一级点」批量显示的主标题 3 个点集合（仅本次会话，右滑某条只收回它一个） */
@@ -1646,9 +1792,9 @@ window.addEventListener("scroll",function(){
   });
 },{passive:true});
 /* ---------- 导出备份 / 导入恢复 ---------- */
-/* 导出范围：all=全部导出（含闭眼标题/便签、历史、模板，自己备份）；
+/* 导出范围：all=全部导出（含闭眼标题/便签、历史、模板、回收站，自己备份）；
    open=只导出睁眼（分享用）：含睁眼标题（短语/说明/照片/所用分类）、睁眼便签和模板；
-   闭眼标题/便签整条不进文件，历史也不进文件（0.0.89 起）。 */
+   闭眼标题/便签整条不进文件，历史和回收站也不进文件（历史 0.0.89 起）。 */
 function exportDataForScope(scope){
   var data=JSON.parse(JSON.stringify(S));
   if(scope!=="open")return data;
@@ -1658,6 +1804,7 @@ function exportDataForScope(scope){
   data.categories=(data.categories||[]).filter(function(c){return usedCats[c.id]});
   data.notes=(data.notes||[]).filter(function(n){return !n.eyeClosed});
   data.history=[];
+  data.recycle=[]; /* 分享导出不带回收站（全部备份才带） */
   return data;
 }
 function backupPayloadJson(scope){
@@ -1665,7 +1812,7 @@ function backupPayloadJson(scope){
 }
 var pendingExportInfo=null; /* 本次导出范围/数量，等保存结果回来弹完成提醒 */
 function exportCountsText(c){
-  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条";
+  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
 }
 function showResultSheet(title,body){
   openSheet("<h2>"+esc(title)+"</h2><p>"+body+"</p>"
@@ -1917,7 +2064,8 @@ function backupCounts(data){
     categories:Array.isArray(data.categories)?data.categories.length:0,
     templates:(Array.isArray(data.templates)?data.templates.length:0)+(Array.isArray(data.remarkTemplates)?data.remarkTemplates.length:0),
     notes:Array.isArray(data.notes)?data.notes.length:0,
-    history:(data.history||[]).length};
+    history:(data.history||[]).length,
+    recycle:Array.isArray(data.recycle)?data.recycle.length:0};
 }
 /* 选文件（加密的先解密）后选导入方式：合并保留自己的内容，覆盖替换全部 */
 function chooseImportMode(data){
@@ -1927,7 +2075,7 @@ function chooseImportMode(data){
   var cg=conflicts.filter(function(x){return x.kind==="group"}).length;
   var cn=conflicts.length-cg;
   openSheet("<h2>导入备份</h2>"
-    +"<p>这份备份里有：标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条。</p>"
+    +"<p>这份备份里有：标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条。</p>"
     +(conflicts.length?"<p>发现<b>同标题 "+conflicts.length+" 个</b>（标题 "+cg+" 个、便签 "+cn+" 条，内容和我的不一样）。点合并导入后，有多条同名逐条确认，或全部同上统一选择：按备份替换我的、保留我的合并、或跳过。</p>":"")
     +"<p><b>合并导入</b>：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖。朋友分享的备份选这个。</p>"
     +"<p><b>覆盖导入</b>：用备份替换当前全部数据（标题、短语、照片、便签、历史、设置），自己的内容会被清掉。</p>"
@@ -2066,7 +2214,7 @@ function mergeImportedData(data,choices){
   if(!choices.group)choices.group={};
   if(!choices.note)choices.note={};
   var hasChoices=Object.keys(choices.group).length>0||Object.keys(choices.note).length>0;
-  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,history:0,skipped:0,replaced:0};
+  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,history:0,recycle:0,skipped:0,replaced:0};
   if(!Array.isArray(S.categories))S.categories=[];
   if(!Array.isArray(S.templates))S.templates=[];
   if(!Array.isArray(S.notes))S.notes=[];
@@ -2237,6 +2385,16 @@ function mergeImportedData(data,choices){
   });
   S.history.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
   if(S.history.length>500)S.history=S.history.slice(0,500);
+  if(!Array.isArray(S.recycle))S.recycle=[];
+  (Array.isArray(data.recycle)?data.recycle:[]).forEach(function(e){
+    if(!e||!e.kind||!e.data)return;
+    var sig=JSON.stringify([e.kind,e.deletedAt||0,e.name||"",e.data]);
+    if(S.recycle.some(function(x){return JSON.stringify([x.kind,x.deletedAt||0,x.name||"",x.data])===sig})){stats.skipped++;return}
+    var ne=cloneJson(e);ne.id=uid();if(!ne.meta)ne.meta={};if(!ne.deletedAt)ne.deletedAt=Date.now();
+    S.recycle.push(ne);stats.recycle++;
+  });
+  S.recycle.sort(function(a,b){return (b.deletedAt||0)-(a.deletedAt||0)});
+  pruneRecycle();
   return stats;
 }
 function applyImportedData(data,mode,choices){
@@ -2255,12 +2413,12 @@ function applyImportedData(data,mode,choices){
       S=data;
     }
     normalizeGroupsData();
-    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
+    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();normalizeRecycle();pruneRecycle();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";$("search").value="";
     if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
     tab="groups";closeSheet();render();
     if(stats)showResultSheet("✅ 导入完成（合并导入）",
-      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、历史 "+stats.history+" 条"
+      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、历史 "+stats.history+" 条、回收站 "+(stats.recycle||0)+" 条"
       +(stats.replaced?"；按备份替换同标题 "+stats.replaced+" 条":"")
       +"；重复/跳过 "+stats.skipped+" 条。自己原有的内容保留，设置没有被覆盖。");
     else showResultSheet("✅ 导入完成（覆盖导入）",
@@ -3200,8 +3358,8 @@ function freeSheet(gid,pid,insertAt,titleLabel){
     var b=$("frDel");
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.className="btn danger";b.textContent="确认删除？再点一次";return}
     var i=g.phrases.findIndex(function(x){return x.id===p.id});
-    if(i>=0)g.phrases.splice(i,1);
-    save();render();showToast("已删除自由标题",true);done();
+    if(i>=0){recycleAdd("phrase",p.title||p.text||"自由标题","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:i});g.phrases.splice(i,1)}
+    save();render();showToast("已删除自由标题，可在回收站还原",true);done();
   };
   sheetDismiss=function(){if($("frText").value.trim()){if(saveFree())done()}else done()};
   $("frSave").onclick=function(){if(saveFree())done()};
@@ -3295,9 +3453,9 @@ function remarkSheet(gid,pid,after,insertAt,titleLabel,scope){
     var b=$("rmDel");
     if(b.dataset.armed!=="1"){b.dataset.armed="1";b.className="btn danger";b.textContent="确认删除？再点一次";return}
     var i=list.findIndex(function(x){return x.id===p.id});
-    if(i>=0)list.splice(i,1);
+    if(i>=0){recycleAdd("remark",(p.hideTitle?p.text:p.title)||"备注","原属主标题「"+g.name+"」"+(scope==="group"?"（一级备注）":"（二级备注）"),p,{gid:g.id,gname:g.name,index:i,scope:scope==="group"?"group":"phrase"});list.splice(i,1)}
     delete remarkClosed[p.id];
-    save();render();showToast("已删除备注",true);done(true);
+    save();render();showToast("已删除备注，可在回收站还原",true);done(true);
   };
   /* 返回/点外面：标题或内容填了就保存再关（和其它表单一致），都空直接关、不删已有备注 */
   sheetDismiss=function(){var _sv=false;if($("rmTitle").value.trim()||$("rmText").value.trim())_sv=saveRemark();if(_sv||!$("rmText").value.trim())done(_sv);else sheetDismiss=arguments.callee};
@@ -3585,9 +3743,10 @@ function remarkTemplateCardMenu(tid){
   menuSheet("通用模板（"+generalTemplateKindLabel(t)+"） · "+remarkTemplateDisplayName(t),[
     {label:"编辑通用模板",fn:function(){remarkTemplateEditSheet(tid,"cat")}},
     {label:"删除通用模板",danger:true,fn:function(){
-      confirmSheet("删除通用模板「"+remarkTemplateDisplayName(t)+"」？已添加的备注/子项不受影响。",function(){
+      confirmSheet("删除通用模板「"+remarkTemplateDisplayName(t)+"」？已添加的备注/子项不受影响，删除后可在回收站还原。",function(){
+        recycleAdd("template",remarkTemplateDisplayName(t),"通用模板（"+generalTemplateKindLabel(t)+"）",t,{tplKind:"general",index:S.remarkTemplates.indexOf(t)});
         S.remarkTemplates=S.remarkTemplates.filter(function(x){return x.id!==tid});
-        save();render();showToast("通用模板已删除",true);
+        save();render();showToast("通用模板已删除，可在回收站还原",true);
       });
     }}
   ]);
@@ -3679,9 +3838,10 @@ function templateCardMenu(tid){
     {label:"点选填写，生成信息",fn:function(){useTemplateSheet(tid,"cat")}},
     {label:"编辑模板本身",fn:function(){templateEditSheet(tid,"cat")}},
     {label:"删除模板",danger:true,fn:function(){
-      confirmSheet("删除模板「"+templateDisplayName(t)+"」？已生成的信息不受影响。",function(){
+      confirmSheet("删除模板「"+templateDisplayName(t)+"」？已生成的信息不受影响，删除后可在回收站还原。",function(){
+        recycleAdd("template",templateDisplayName(t),"标题模板",t,{tplKind:"title",index:S.templates.indexOf(t)});
         S.templates=S.templates.filter(function(x){return x.id!==tid});
-        save();render();showToast("模板已删除",true);
+        save();render();showToast("模板已删除，可在回收站还原",true);
       });
     }}
   ]);
@@ -3714,17 +3874,19 @@ function templateManageSheet(){
   bindAttr("data-tpledit",function(id){templateEditSheet(id,"manage")});
   bindAttr("data-tpldel",function(id){
     var t=findTemplate(id);if(!t)return;
-    confirmSheet("删除模板「"+templateDisplayName(t)+"」？已套用生成的标题不受影响。",function(){
+    confirmSheet("删除模板「"+templateDisplayName(t)+"」？已套用生成的标题不受影响，删除后可在回收站还原。",function(){
+      recycleAdd("template",templateDisplayName(t),"标题模板",t,{tplKind:"title",index:S.templates.indexOf(t)});
       S.templates=S.templates.filter(function(x){return x.id!==id});
-      save();render();showToast("模板已删除",true);templateManageSheet();
+      save();render();showToast("模板已删除，可在回收站还原",true);templateManageSheet();
     });
   });
   bindAttr("data-rtpledit",function(id){remarkTemplateEditSheet(id,"manage")});
   bindAttr("data-rtpldel",function(id){
     var t=findRemarkTemplate(id);if(!t)return;
-    confirmSheet("删除通用模板「"+remarkTemplateDisplayName(t)+"」？已添加的备注/子项不受影响。",function(){
+    confirmSheet("删除通用模板「"+remarkTemplateDisplayName(t)+"」？已添加的备注/子项不受影响，删除后可在回收站还原。",function(){
+      recycleAdd("template",remarkTemplateDisplayName(t),"通用模板（"+generalTemplateKindLabel(t)+"）",t,{tplKind:"general",index:S.remarkTemplates.indexOf(t)});
       S.remarkTemplates=S.remarkTemplates.filter(function(x){return x.id!==id});
-      save();render();showToast("通用模板已删除",true);templateManageSheet();
+      save();render();showToast("通用模板已删除，可在回收站还原",true);templateManageSheet();
     });
   });
 }
@@ -3932,14 +4094,14 @@ function groupMenu(gid){
     {label:"上移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,-1)){save();render()}}},
     {label:"下移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,1)){save();render()}}},
     /* 0.0.61：标题 ⋮ 不再放置顶/收藏开关，已有第二行📌⭐快捷（点灰变彩/点彩取消、长按跳页） */
-    {label:"删除标题",danger:true,fn:function(){confirmSheet("删除「"+g.name+"」及其全部短语？",function(){S.groups.splice(idx,1);save();render()})}},
+    {label:"删除标题",danger:true,fn:function(){confirmSheet("删除「"+g.name+"」及其全部短语？删除后可在回收站还原。",function(){var _i=S.groups.indexOf(g);recycleAdd("group",g.name,(g.catId&&findCategory(g.catId)?"原分类「"+findCategory(g.catId).name+"」":"未分类"),g,{index:_i});S.groups.splice(_i,1);save();render();showToast("已删除标题，可在回收站还原",true)})}},
     /* 删除标题下面添加「删除备注」（0.0.80）：只删一级标题下边的全部备注，二级备注和短语保留 */
     {label:"删除备注",danger:true,fn:function(){
       var _gr=normalizeGroupRemarks(g);
       if(!_gr.length){showToast("一级标题下还没有备注",true);return}
-      confirmSheet("删除一级标题「"+g.name+"」下边的 "+_gr.length+" 条备注？只删一级标题下的备注，二级里的备注和短语保留。",function(){
-        _gr.forEach(function(r){delete remarkClosed[r.id]});
-        g.remarks=[];save();render();showToast("已删除一级标题下的备注",true);
+      confirmSheet("删除一级标题「"+g.name+"」下边的 "+_gr.length+" 条备注？只删一级标题下的备注，二级里的备注和短语保留，删除后可在回收站还原。",function(){
+        _gr.slice().reverse().forEach(function(r){recycleAdd("remark",(r.hideTitle?r.text:r.title)||"备注","原属主标题「"+g.name+"」（一级备注）",r,{gid:g.id,gname:g.name,index:_gr.indexOf(r),scope:"group"});delete remarkClosed[r.id]});
+        g.remarks=[];save();render();showToast("已删除一级标题下的备注，可在回收站还原",true);
       });
     }}
   ]);
@@ -3981,10 +4143,10 @@ function remarkMenu(gid,pid,scope){
     {label:"上移一位",fn:function(){if(scope!=="group")g.exactOrder=true;if(moveIn(list,idx,-1)){save();render()}}},
     {label:"下移一位",fn:function(){if(scope!=="group")g.exactOrder=true;if(moveIn(list,idx,1)){save();render()}}},
     {label:"删除备注",danger:true,fn:function(){
-      confirmSheet("删除这条备注？",function(){
+      confirmSheet("删除这条备注？删除后可在回收站还原。",function(){
         var i=list.findIndex(function(x){return x.id===pid});
-        if(i>=0)list.splice(i,1);
-        delete remarkClosed[pid];save();render();showToast("已删除备注",true);
+        if(i>=0){recycleAdd("remark",(p.hideTitle?p.text:p.title)||"备注","原属主标题「"+g.name+"」"+(scope==="group"?"（一级备注）":"（二级备注）"),p,{gid:g.id,gname:g.name,index:i,scope:scope==="group"?"group":"phrase"});list.splice(i,1)}
+        delete remarkClosed[pid];save();render();showToast("已删除备注，可在回收站还原",true);
       });
     }}
   );
@@ -4012,7 +4174,7 @@ function phraseMenu(gid,pid,fromContent){
       {label:"向上插入备注",fn:function(){insertRemarkAt(gid,pid,-1)}},
       {label:"上移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,-1)){save();render()}}},
       {label:"下移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,1)){save();render()}}},
-      {label:"删除自由标题",danger:true,fn:function(){confirmSheet("删除这条自由标题？",function(){g.phrases.splice(idx,1);save();render()})}}
+      {label:"删除自由标题",danger:true,fn:function(){confirmSheet("删除这条自由标题？删除后可在回收站还原。",function(){var _i=g.phrases.indexOf(p);recycleAdd("phrase",p.title||p.text||"自由标题","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:_i});g.phrases.splice(_i,1);save();render();showToast("已删除，可在回收站还原",true)})}}
     );
     menuSheet("自由标题",_fitems);
     return;
@@ -4027,7 +4189,7 @@ function phraseMenu(gid,pid,fromContent){
       {label:"向上插入备注",fn:function(){insertRemarkAt(gid,pid,-1)}},
       {label:"上移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,-1)){save();render()}}},
       {label:"下移一位",fn:function(){g.exactOrder=true;if(moveIn(g.phrases,idx,1)){save();render()}}},
-      {label:"删除分割线",danger:true,fn:function(){confirmSheet("删除这条分割线？",function(){g.phrases.splice(idx,1);save();render()})}}
+      {label:"删除分割线",danger:true,fn:function(){confirmSheet("删除这条分割线？删除后可在回收站还原。",function(){var _i=g.phrases.indexOf(p);recycleAdd("phrase","分割线"+(p.label?" · "+p.label:""),"原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:_i});g.phrases.splice(_i,1);save();render();showToast("已删除，可在回收站还原",true)})}}
     ]);
     return;
   }
@@ -4058,7 +4220,7 @@ function phraseMenu(gid,pid,fromContent){
       {label:p.pin?"取消置顶":"置顶",fn:function(){p.pin=!p.pin;delete g.exactOrder;if(!g.phrases.some(function(x){return !isRealPhrase(x)}))g.phrases.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});save();render()}}
     );
   }
-  items.push({label:"删除短语",danger:true,fn:function(){confirmSheet("删除这条短语？",function(){g.phrases.splice(idx,1);save();render()})}});
+  items.push({label:"删除短语",danger:true,fn:function(){confirmSheet("删除这条短语？删除后可在回收站还原。",function(){var _i=g.phrases.indexOf(p);recycleAdd("phrase",p.title||p.text||"短语","原属主标题「"+g.name+"」",p,{gid:g.id,gname:g.name,index:_i});g.phrases.splice(_i,1);save();render();showToast("已删除，可在回收站还原",true)})}});
   menuSheet(p.title||"快捷短语",items);
 }
 function photoManageSheet(gid,pid){
@@ -4521,7 +4683,7 @@ function historyMenu(id){
   menuSheet("历史记录",[
     {label:"复制",fn:function(){doCopy(it.text)}},
     {label:it.pin?"取消置顶":"置顶",fn:function(){it.pin=!it.pin;save();render()}},
-    {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？",function(){S.history.splice(idx,1);maybeClearClipboard();save();render()})}}
+    {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？删除后可在回收站还原。",function(){var _i=S.history.indexOf(it);recycleAdd("history",it.text,"复制历史",it,{index:_i});S.history.splice(_i,1);maybeClearClipboard();save();render();showToast("已删除，可在回收站还原",true)})}}
   ]);
 }
 /* 收藏/置顶标题列表：收藏、置顶视图都在标题页（分类行），这里只供「全部取消收藏/全部取消置顶」取数 */
@@ -4715,7 +4877,7 @@ function noteMenu(id){
     {label:n.fav?"⭐ 取消收藏":"⭐ 收藏",fn:function(){n.fav=!n.fav;n.order=-Date.now();save();render()}},
     {label:"上移一位（组内）",fn:function(){moveNote(id,-1)}},
     {label:"下移一位（组内）",fn:function(){moveNote(id,1)}},
-    {label:"删除便签",danger:true,fn:function(){confirmSheet("删除这条便签？",function(){S.notes=S.notes.filter(function(x){return x.id!==id});save();render();showToast("便签已删除",true)})}}
+    {label:"删除便签",danger:true,fn:function(){confirmSheet("删除这条便签？删除后可在回收站还原。",function(){recycleAdd("note",noteTitle(n),String(n.body||"").slice(0,40),n,{index:S.notes.indexOf(n)});S.notes=S.notes.filter(function(x){return x.id!==id});save();render();showToast("便签已删除，可在回收站还原",true)})}}
   ]);
 }
 
@@ -5013,9 +5175,10 @@ function memoSheet(id){
     doCopy(body?body:($("noteTitle").value.trim()||""));
   };
   if(n)$("noteDel").onclick=function(){
-    confirmSheet("删除这条便签？",function(){
-      deleted=true;S.notes=S.notes.filter(function(x){return x.id!==id});
-      save();render();showToast("便签已删除",true);
+    confirmSheet("删除这条便签？删除后可在回收站还原。",function(){
+      deleted=true;recycleAdd("note",noteTitle(n),String(n.body||"").slice(0,40),n,{index:S.notes.indexOf(n)});
+      S.notes=S.notes.filter(function(x){return x.id!==id});
+      save();render();showToast("便签已删除，可在回收站还原",true);
     });
   };
   /* 点空白/返回关闭时，已填内容先保存，避免长文本丢失 */
@@ -6026,6 +6189,33 @@ function groupSettingItems(refresh){
       }});
     return items;
 }
+function recycleRuleSheet(refresh){
+  var st=S.settings;
+  function pick(rule,key,val,label){
+    return {label:label,checked:st.recycleRule===rule&&(!key||st[key]===val),fn:function(){
+      st.recycleRule=rule;if(key)st[key]=val;
+      var removed=pruneRecycle();
+      save();if(refresh)refresh();render();
+      showToast("回收站保留规则："+recycleRuleLabel()+(removed?"，已清理最旧 "+removed+" 条":""),true);
+    }};
+  }
+  menuSheet("回收站保留规则",[
+    {group:"永不删除"},
+    pick("never",null,null,"永不自动删除"),
+    {group:"保留数量（超了清最旧）"},
+    pick("count","recycleCount",50,"保留最近 50 条"),
+    pick("count","recycleCount",100,"保留最近 100 条"),
+    pick("count","recycleCount",200,"保留最近 200 条"),
+    {group:"按天删除（超期自动删）"},
+    pick("days","recycleDays",7,"保留 7 天"),
+    pick("days","recycleDays",30,"保留 30 天"),
+    pick("days","recycleDays",90,"保留 90 天"),
+    {group:"按月删除（超期自动删）"},
+    pick("months","recycleMonths",1,"保留 1 个月"),
+    pick("months","recycleMonths",3,"保留 3 个月"),
+    pick("months","recycleMonths",6,"保留 6 个月")
+  ]);
+}
 function historySettingItems(refresh){
     return [
       {group:"记录"},
@@ -6033,7 +6223,10 @@ function historySettingItems(refresh){
       {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再自动记入历史（适合复制敏感内容）。已有历史不删。历史页点「从剪贴板粘贴并保存」是手动保存不受这个开关影响。\n关闭：恢复自动记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
       {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除单条历史、点历史页顶部「清空」、或在这里清空历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
-      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清错了不能撤销。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history=S.history.filter(function(h){return h.pin});clearClipboardQueue();maybeClearClipboard();save();goTab("history")})}},
+      {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认，清掉的进回收站可还原。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清掉的同样进回收站。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？清掉的进回收站，可还原。",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history.slice().reverse().forEach(function(h,i,arr){if(!h.pin)recycleAdd("history",h.text,"复制历史（清空）",h,{index:arr.length-1-i})});S.history=S.history.filter(function(h){return h.pin});clearClipboardQueue();maybeClearClipboard();save();goTab("history")})}},
+      {group:"回收站"},
+      {label:"打开回收站",desc:"删除的内容都在这，可还原（现 "+((S.recycle&&S.recycle.length)||0)+" 条）",help:"删除的主标题、二级、备注、便签、模板和历史先到回收站，分类显示。点「还原」回到删除前的位置；「彻底删除」和「清空回收站」删掉后不能恢复。\n历史页顶部左边的「回收站」按钮也能打开。",fn:function(){recycleSheet()}},
+      {label:"回收站保留规则",desc:recycleRuleLabel(),help:"四选一：永不自动删除（默认）；保留数量（最近 50/100/200 条，超了自动清最旧的）；按天删除（保留 7/30/90 天）；按月删除（保留 1/3/6 个月）。\n打开 App、进回收站、删除东西时都会按规则清理超限的最旧内容。规则随全部备份保存。",fn:function(){recycleRuleSheet(refresh)}},
       {group:"页面背景"},
       pageBgSettingItem("history",refresh)
     ];
@@ -6338,10 +6531,11 @@ var MANUAL=[
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
-  ["顶部清空（没有确认框）","历史页顶部一排三个按钮：「历史（数量）」「📋 从剪贴板粘贴并保存」「清空」（粘贴保存按钮在中间）。点「清空」直接清掉全部历史，置顶的也清，没有确认框、不弹提示，清错了不能撤销，点之前想清楚；没有历史时「清空」变淡点不了。单条 ⋮ 删除仍先确认、不可撤销。"],
-  ["从剪贴板粘贴并保存（多点依次保存）","在别处（微信、浏览器等）复制文字，回到历史页点顶部和「历史」「清空」同一排的橙色按钮「📋 从剪贴板粘贴并保存」，保存进历史最前，之后点这条就能再复制。外部连续复制多条时，App 会把系统允许读到的最近复制收集成队列（去重、最多20条、保留24小时，自己在 App 里复制的不算）：点一次保存最新一条，再点依次保存上一条，相同内容已在历史里自动跳过，并提示还剩几条；都保存完提示没有新的。安卓10以后系统限制后台读剪贴板：没打开「连续复制收集」时，连续复制的前几条系统不给后台 App，回来只能拿到最后一条。想连续收集：去「我的」→「历史页」点「连续复制收集（无障碍）」，按提示在系统无障碍里打开「快捷短语连续复制收集」（个别手机先去设置→应用→快捷短语→右上角⋮→允许受限设置）；打开后在别的 App 点复制会依次收集（屏幕可能极短闪一下），只读你复制的这一条、不读屏幕内容。剪贴板是空的会提示先在别处复制；超过2万字不保存；清空历史会同时清掉最近复制队列。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
+  ["回收站（删除先到这里）","历史页顶部一排三个按钮：「回收站（数量）」「📋 从剪贴板粘贴并保存」「清空」（粘贴保存按钮在中间）。删除的主标题、二级、备注、便签、模板和历史先到回收站，点「回收站」打开，按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类、删除时间。点「还原」回到删除前的位置；原主标题已不存在的二级/备注会还原到未分类新标题。「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。保留规则在「我的」→「历史页」→「回收站」里改：永不自动删除（默认）、保留数量 50/100/200 条、按天 7/30/90 天、按月 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存，分享导出不带。"],
+  ["顶部清空（没有确认框）","点「清空」直接清掉全部历史，置顶的也清，没有确认框，清掉的历史进回收站、可以还原；没有历史时「清空」变淡点不了。单条 ⋮ 删除先确认，删掉的也进回收站。"],
+  ["从剪贴板粘贴并保存（多点依次保存）","在别处（微信、浏览器等）复制文字，回到历史页点顶部和「回收站」「清空」同一排的橙色按钮「📋 从剪贴板粘贴并保存」，保存进历史最前，之后点这条就能再复制。外部连续复制多条时，App 会把系统允许读到的最近复制收集成队列（去重、最多20条、保留24小时，自己在 App 里复制的不算）：点一次保存最新一条，再点依次保存上一条，相同内容已在历史里自动跳过，并提示还剩几条；都保存完提示没有新的。安卓10以后系统限制后台读剪贴板：没打开「连续复制收集」时，连续复制的前几条系统不给后台 App，回来只能拿到最后一条。想连续收集：去「我的」→「历史页」点「连续复制收集（无障碍）」，按提示在系统无障碍里打开「快捷短语连续复制收集」（个别手机先去设置→应用→快捷短语→右上角⋮→允许受限设置）；打开后在别的 App 点复制会依次收集（屏幕可能极短闪一下），只读你复制的这一条、不读屏幕内容。剪贴板是空的会提示先在别处复制；超过2万字不保存；清空历史会同时清掉最近复制队列。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
   ["历史列表（收藏在标题页）","点底部「历史」看复制历史列表，顶部搜索搜历史。历史按复制时间新到旧排，置顶的在最前。收藏在标题页分类行「置顶收藏▾」菜单里，点开选「收藏」只显示已收藏标题，顶部一行是「已收藏 N 个标题」后面跟「全部取消收藏」（先确认）；置顶视图顶部显示已置顶数量，后面跟「全部取消置顶」（先确认）；收藏标题在标题页：点标题卡第二行灰色⭐，或顶部「编辑」多选后批量收藏（置顶和收藏点标题卡第二行图标即可），标题卡第二行所有标题都显示📌⭐：灰色是未置顶/未收藏，点一下置顶/收藏变彩色，彩色点一下取消；长按📌跳置顶页、长按⭐跳收藏页（灰色长按也跳）。"],
-  ["置顶与设置","条目 ⋮ 可置顶/删除。连续复制收集（无障碍，连续复制多条依次收集要先打开它）、暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
+  ["置顶与设置","条目 ⋮ 可置顶/删除。连续复制收集（无障碍，连续复制多条依次收集要先打开它）、暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」、回收站和保留规则在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口，清掉的都进回收站可还原；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
   ["这页干什么","便签存长文本：顶部「菜单」在搜索框左边、和搜索框同一排，搜索框占右边绝大部分；点「菜单」按顺序可添加便签、编辑多选、选择排序（菜单里显示当前排序）、改分割线样式，编辑多选时菜单按钮显示「编辑中」。点「菜单」→「＋添加便签」新建，标题可不填（自动取正文第一行），点一条打开查看/编辑，点空白或返回自动保存。顶部可按标题/正文搜索，列表显示字数。"],
   ["小眼睛（隐私）","每条便签前面有小眼睛，点切换睁眼/闭眼，默认睁眼。闭眼便签仍可正常使用，只在「只导出睁眼」分享时不带出去。便签 ⋮ 菜单里也能切换；一键睁眼/一键闭眼在标题页长按小眼睛调出（标题和便签一起，带数量确认）。"],
@@ -6683,15 +6877,24 @@ function batchDelete(){
   var items=multiNeedSel();if(!items)return;
   var isNotes=multiEdit.kind==="notes",isTpl=multiEdit.kind==="templates";
   var names=items.slice(0,3).map(function(x){return isNotes?noteTitle(x):isTpl?(findRemarkTemplate(x.id)?remarkTemplateDisplayName(x):templateDisplayName(x)):x.name}).join("、");
-  var msg="删除选中的 "+items.length+(isNotes?" 条便签":isTpl?" 个模板（已生成的信息不受影响）":" 个标题及其全部短语")+"？\n"+names+(items.length>3?" 等":"")+"\n删了不能恢复。";
+  var msg="删除选中的 "+items.length+(isNotes?" 条便签":isTpl?" 个模板（已生成的信息不受影响）":" 个标题及其全部短语")+"？\n"+names+(items.length>3?" 等":"")+"\n删除后进回收站，可还原。";
   confirmSheet(msg,function(){
     var ids={};items.forEach(function(x){ids[x.id]=1});
+    /* 先按原顺序倒序进回收站，回收站里保持原来的先后 */
+    items.slice().reverse().forEach(function(x){
+      if(isNotes)recycleAdd("note",noteTitle(x),String(x.body||"").slice(0,40),x,{index:S.notes.indexOf(x)});
+      else if(isTpl){
+        if(findRemarkTemplate(x.id))recycleAdd("template",remarkTemplateDisplayName(x),"通用模板（"+generalTemplateKindLabel(x)+"）",x,{tplKind:"general",index:S.remarkTemplates.indexOf(x)});
+        else recycleAdd("template",templateDisplayName(x),"标题模板",x,{tplKind:"title",index:S.templates.indexOf(x)});
+      }
+      else recycleAdd("group",x.name,(x.catId&&findCategory(x.catId)?"原分类「"+findCategory(x.catId).name+"」":"未分类"),x,{index:S.groups.indexOf(x)});
+    });
     if(isNotes)S.notes=(S.notes||[]).filter(function(n){return !ids[n.id]});
     else if(isTpl){S.templates=(S.templates||[]).filter(function(t){return !ids[t.id]});S.remarkTemplates=(S.remarkTemplates||[]).filter(function(t){return !ids[t.id]})} /* 标题模板+通用模板一起删 */
     else{S.groups=S.groups.filter(function(g){return !ids[g.id]});items.forEach(function(g){delete expanded[g.id]})}
     multiEdit.selected={};
     save();render();
-    showToast("已删除 "+items.length+(isNotes?" 条便签":isTpl?" 个模板":" 个标题"),true);
+    showToast("已删除 "+items.length+(isNotes?" 条便签":isTpl?" 个模板":" 个标题")+"，可在回收站还原",true);
   });
 }
 function renderMultiBar(){
@@ -6776,9 +6979,9 @@ function render(){
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
   $("topHeader").classList.toggle("noSearch",tab==="mine");
-  /* 历史页顶部一排：历史（计数）/从剪贴板粘贴并保存/清空（清空占原排序▾位），收藏在标题页分类行 */
+  /* 历史页顶部一排：回收站（计数，点开回收站）/从剪贴板粘贴并保存/清空（清空占原排序▾位），收藏在标题页分类行 */
   $("topHistBtn").style.display=tab==="history"?"":"none";
-  $("topHistBtn").textContent="历史"+(S.history.length?" "+S.history.length:"");
+  $("topHistBtn").textContent="回收站"+((S.recycle&&S.recycle.length)?" "+S.recycle.length:"");
   $("topHistBtn").classList.toggle("on",tab==="history");
   normalizeCatFilter();
   var _tplMenuView=(tab==="groups"&&catFilter==="template"); /* 模板页「菜单」小块在搜索框左边同一排（0.0.115） */
@@ -6835,7 +7038,7 @@ document.querySelectorAll("nav button").forEach(function(b){
 });
 $("topMenuBtn").onclick=function(){if(tab==="notes")openNotesMenu();else if(tab==="groups"&&catFilter==="template")openTemplateMenu();else openTitleMenu()};
 $("topDividerBtn").onclick=function(){titleMenuReturn=false;notesMenuReturn=false;tplMenuReturn=false;openDividerMenu()};
-$("topHistBtn").onclick=function(){window.scrollTo(0,0)};
+$("topHistBtn").onclick=function(){recycleSheet()};
 $("topHistPasteBtn").onclick=function(){saveClipboardToHistory()};
 $("topSortBtn").onclick=function(){titleMenuReturn=false;notesMenuReturn=false;tplMenuReturn=false;openSortMenu()};
 $("topExpandBtn").onclick=function(){titleMenuReturn=false;openExpandMenu()};
@@ -6875,7 +7078,9 @@ $("topAddBtn").onclick=function(){topAddAction()};
 $("topHistClearBtn").onclick=function(){
   if(tab!=="history"||!S.history.length)return;
   histUndoSnapshot=JSON.parse(JSON.stringify(S.history));
+  S.history.slice().reverse().forEach(function(h,i,arr){recycleAdd("history",h.text,"复制历史（清空）",h,{index:arr.length-1-i})});
   S.history=[];clearClipboardQueue();maybeClearClipboard();save();render();
+  showToast("历史已清空，可在回收站还原",true);
 };
 $("toTop").onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
 window.addEventListener("scroll",function(){
