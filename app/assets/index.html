@@ -202,6 +202,19 @@ main{padding:14px 12px 6px}
 .rcBtns button{flex:1;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 4px;font-size:14px;font-weight:650}
 .rcBtns button.pri{background:var(--pri-grad);color:#fff;border-color:transparent}
 .rcBtns button.danger{color:var(--danger);border-color:#efc4c2}
+.selCircle{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);background:var(--card);color:#fff;font-size:15px;font-weight:800;line-height:1;padding:0;margin-top:1px}
+.selCircle.on{background:var(--pri-grad);border-color:transparent}
+.rcTopBar{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.rcTopBar button{flex:1 1 28%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 2px;font-size:13.5px;font-weight:650}
+.rcTopBar button.pri{background:var(--pri-grad);color:#fff;border-color:transparent}
+.rcTopBar button.danger{color:var(--danger);border-color:#efc4c2}
+.rcTopBar .selCount{flex:1 1 28%;min-width:0;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:650;color:var(--muted)}
+.rcItem{display:flex;gap:9px;align-items:flex-start}
+.rcBody{flex:1;min-width:0}
+.histTopBar{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 10px}
+.histTopBar button{flex:1 1 22%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 2px;font-size:13.5px;font-weight:650}
+.histTopBar button.danger{color:var(--danger);border-color:#efc4c2}
+.histTopBar .selCount{flex:1 1 22%;min-width:0;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:650;color:var(--muted)}
 .catRow .nm{flex:1;font-size:16px;font-weight:600;word-break:break-all}
 .catRow button{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:6px 12px;font-size:13.5px}
 .catRow button.danger{color:var(--danger)}
@@ -597,7 +610,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
     <button class="hbtn editBtn" id="topEditBtn" style="display:none">编辑</button>
     <button class="hbtn tplDelBtn" id="topTplDelBtn" style="display:none">删除</button>
     <button class="hbtn histBtn" id="topHistBtn" style="display:none">回收站</button>
-    <button class="hbtn histPasteBtn" id="topHistPasteBtn" style="display:none" title="先在别处复制，再点这里保存到历史；连续复制多条时多点几次依次保存">📋 从剪贴板粘贴并保存</button>
+    <button class="hbtn histPasteBtn" id="topHistPasteBtn" style="display:none" title="先在别处复制，再点这里保存到历史；连续复制多条时多点几次依次保存">📋 粘贴保存</button>
     <button class="hbtn sortBtn" id="topSortBtn" style="display:none">排序▾</button>
     <button class="hbtn histClearBtn" id="topHistClearBtn" style="display:none">清空</button>
     <button class="hbtn dividerBtn" id="topDividerBtn" style="display:none">分割线▾</button>
@@ -660,8 +673,8 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.12"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=182; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.13"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=183; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
   "修复菜单穿透：以前点开顶部「菜单」下拉后，背景主标题还能左右滑动、置顶和点击，菜单像没锁住；进「展开与收起」「排序」「分割线样式」子菜单不做修改，滑屏返回后下拉菜单还留在页面上。现在菜单打开时背景完全锁定，滑动、置顶、点击都不响应，点菜单外面只关闭菜单、这一下不会误触背景；子菜单里滑屏或按返回直接关闭整个下拉菜单，不残留。各种 ⋮ 菜单、选择分类等下拉同样处理。"
 ];
@@ -682,6 +695,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.13","回收站和历史页支持小圈多选：回收站每条前面加小圈，可全选、反选，选中后批量彻底删除或批量还原；「清空回收站」移到回收站顶部，不用滑到底。批量还原不包括历史，回收站「全部」也不包括历史、数量不算历史，历史只在「历史」分类里看和单独还原。历史页每条记录前面也加小圈，可全选、反选后批量删除（进回收站）；顶部「从剪贴板粘贴并保存」改名「粘贴保存」。"],
   ["0.1.12","修复腾讯地图冷启动唤起：以前腾讯地图没打开时点「导航」选腾讯地图，会停在本 App 没跳过去，提前打开腾讯地图才能跳。现在点导航会先拉起腾讯地图、再直接进公司名搜索，腾讯地图关着也能打开。打开失败时会提示，并可换高德地图、百度地图或复制公司名自己粘贴搜索。"],
   ["0.1.11","修复菜单穿透：以前点开顶部「菜单」下拉后，背景主标题还能左右滑动、置顶和点击，菜单像没锁住；进「展开与收起」「排序」「分割线样式」子菜单不做修改，滑屏返回后下拉菜单还留在页面上。现在菜单打开时背景完全锁定，滑动、置顶、点击都不响应，点菜单外面只关闭菜单、这一下不会误触背景；子菜单里滑屏或按返回直接关闭整个下拉菜单，不残留。各种 ⋮ 菜单、选择分类等下拉同样处理。"],
   ["0.1.10","修复菜单返回要按两次：上一版点「查找替换」打开整页后，按返回会先冒出主菜单、再按一次才回列表；展开与收起、排序、分割线样式等子菜单选完动作后也残留菜单状态。现在点菜单项直接打开对应页面、菜单关闭，在整页按返回一次就回列表；进子菜单没选动作时按返回回主菜单、再按关闭，选完子菜单里的动作后菜单直接关闭、不残留，取消不用再按两次。"],
@@ -699,7 +713,7 @@ var VERSION_HISTORY=[
   ["0.0.126","收藏功能取消：标题卡第二行原来的收藏⭐位置换成「模板」按钮（只保留这一个，点它选择通用模板套用，长按跳转模板页；显示/隐藏仍可在顶部「菜单」→「展开与收起」里一次开关，也可长按一级更多按钮逐个开关）。分类行「置顶收藏▾」改成「置顶▾」，点一下直接只看已置顶的标题（带数量）；「常用」改成置顶的标题加归入「常用」分类的标题。编辑多选、排序菜单、便签菜单和设置里的收藏入口全部去掉，排序不再有收藏优先；以前收藏过的标题和便签数据保留不删，只是不再显示星标、不再单独成页，标题短语内容都不受影响。展开标题后点底部「＋标题短语」「＋备注」「＋分割线」，添加界面直接出现在这个标题展开区下方内嵌显示，不再弹大框，被点的按钮变虚线高亮；保存、取消、完成或按返回后收起，再点同一个按钮也可收起，点别的按钮切换。菜单里的添加、向上插入和编辑仍是弹窗。点「☰ 菜单」改成下拉面板：从菜单按钮下方展开，图标加文字行、子项带 ›，点外面或再点菜单收起；排序、分割线样式、展开与收起等子菜单和各种 ⋮ 菜单、选择分类也都是下拉面板。确认类改小弹窗；说明书、查找替换、添加/编辑等复杂界面整页显示，不再是底部大框。"],
   ["0.0.125","复制开关按颜色分清：主标题和便签的隐私开关打开是红色（管隐私和分享导出），一级备注复制开关打开是黑色，二级备注和自定义条目复制开关打开是青色（只管能不能复制）；所有复制开关关闭时都是灰色。顶部「菜单」→「展开与收起」按种类分组：主标题、说明与照片、备注、开关、更多按钮与模板；「开关」里可一次展开或关闭全部隐私开关、一级备注复制开关、二级复制开关，遵守「只对当前分类生效」勾选。隐私开关批量开关影响分享导出，操作前会先确认；一级备注复制开关、二级复制开关关闭后对应内容不能复制，批量复制跳过、悬浮窗不显示。"],
   ["0.0.124","二级标题本身不再响应点击和双击，点标题没反应。说明、备注、照片三个标记各自可点击：点哪个展开或收起哪个，说明区、这条下面的备注区、照片区分别独立切换、状态记住；展开时标记文字加粗带下划线，收起时文字变细带删除线。没有对应内容的标记不显示。备注原来的快捷动作取消：长按二级标题、长按二级更多按钮显示/隐藏备注、长按一级「备注」/「无」添加备注全部去掉，备注显隐只靠点「备注」标记，添加备注走展开底部「＋备注」和菜单。"],
-  ["0.0.123","新增回收站：删除的主标题、二级短语/自定义条目/分割线、备注、便签、模板和历史（单删、多选删、清空历史都算）先到回收站，不直接消失。历史页顶部左边的「历史」改名「回收站」并显示条数，点开按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类和删除时间；点「还原」回到删除前的位置（原主标题已不存在的二级/备注会还原到未分类新标题），「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。照片随删除的内容一起进回收站。「我的」→「历史页」→「回收站」可打开回收站、改保留规则：永不自动删除（默认）、保留数量 50/100/200 条、按天保留 7/30/90 天、按月保留 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存和导入，分享导出（只导出睁眼）不带回收站。二级标题格上的小标记改成全称「说明、备注、照片」，不显示数量，有就显示、没有不显示。手势调整：长按二级短语/自定义条目内容框改成拖动排序，松手不误复制；长按二级更多按钮改成显示/隐藏这条下面的备注，短按 3 个点仍开菜单；长按二级标题显隐备注保留。备注拖动仍是长按备注自己的 3 个点，分割线换位置用 ⋮ 菜单上移/下移。"],
+  ["0.0.123","新增回收站：删除的主标题、二级短语/自定义条目/分割线、备注、便签、模板和历史（单删、多选删、清空历史都算）先到回收站，不直接消失。历史页顶部左边的「历史」改名「回收站」并显示条数，点开按全部/主标题/二级/备注/便签/模板/历史分类看，「全部」不包括历史、数量也不算历史，历史只在「历史」分类里看，每条显示名称、原属标题或分类和删除时间；点「还原」回到删除前的位置（原主标题已不存在的二级/备注会还原到未分类新标题），「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。照片随删除的内容一起进回收站。「我的」→「历史页」→「回收站」可打开回收站、改保留规则：永不自动删除（默认）、保留数量 50/100/200 条、按天保留 7/30/90 天、按月保留 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存和导入，分享导出（只导出睁眼）不带回收站。二级标题格上的小标记改成全称「说明、备注、照片」，不显示数量，有就显示、没有不显示。手势调整：长按二级短语/自定义条目内容框改成拖动排序，松手不误复制；长按二级更多按钮改成显示/隐藏这条下面的备注，短按 3 个点仍开菜单；长按二级标题显隐备注保留。备注拖动仍是长按备注自己的 3 个点，分割线换位置用 ⋮ 菜单上移/下移。"],
   ["0.0.122","主标题左右滑动更顺手：左滑显示一级更多按钮时，这个标题的二级更多按钮一起显示，提示「已显示更多」；右滑收回一级更多按钮时，二级更多按钮一起隐藏，提示「已关闭更多」（单条、选看里同样）。长按「批量复制」不再切换二级更多按钮，点「批量复制」合并复制不变；二级更多按钮还可以在一级更多按钮菜单里显示/隐藏，或在顶部「菜单」→「展开与收起」里一次显示/隐藏全部。"],
   ["0.0.121","一级和二级备注标题前面都加了「复制开关」：复制开关打开时内容框变白色编辑框、点内容能复制；复制开关关闭时变备注虚线框、不能复制，点复制开关即时切换（和备注菜单里的启用/关闭复制是同一个开关）。二级左边标题格改成备注虚线框样式，照/说/备标记保留。悬浮窗只显示能复制的内容：复制开关关闭的、关闭复制的备注和空内容不进悬浮窗，能复制时左边标题和右边内容一起显示。"],
   ["0.0.120","主标题展开时右上角的条数改名为「批量复制」：点一下把这个标题下的二级内容按从上到下的顺序合并复制（换行连接，一次粘贴多行），分割线、空内容、复制开关关闭的和关闭复制的备注自动跳过，复制完下方提示「复制成功，共 X 条」；长按「批量复制」仍是显示或隐藏二级更多按钮。展开标题底部按钮改成四个等大：＋标题短语、＋备注、＋分割线、悬浮窗，备注和分割线换了位置，点「悬浮窗」直接把当前标题展开订到桌面。"],
@@ -1126,29 +1140,33 @@ function recycleRuleLabel(){
   return "永不自动删除";
 }
 var recycleFilter="all";
+var recycleSel={}; /* 0.1.13：回收站小圈多选（仅本次会话） */
 function recycleSheet(filter){
   if(filter)recycleFilter=filter;
   normalizeRecycle();
   if(pruneRecycle())save();
-  var counts={all:S.recycle.length};
+  var counts={all:S.recycle.filter(function(e){return e.kind!=="history"}).length}; /* 0.1.13：「全部」不包括历史，数量也不算历史 */
   RECYCLE_KINDS.forEach(function(k){counts[k[0]]=0});
   S.recycle.forEach(function(e){if(counts[e.kind]!=null)counts[e.kind]++});
   var h="<h2>回收站（"+S.recycle.length+" 条）</h2>"
-    +'<div class="hint">删除的主标题、二级、备注、便签、模板和历史都在这里。点「还原」回到删除前的位置；「彻底删除」和「清空回收站」删掉后不能恢复。保留规则：'+esc(recycleRuleLabel())+'（在「我的」→「历史页」→「回收站」里改）。</div>'
+    +'<div class="hint">删除的主标题、二级、备注、便签和模板在「全部」里；历史只在「历史」分类里看和单独还原，「全部」不包括历史。点「还原」回到删除前的位置；「彻底删除」和「清空回收站」删掉后不能恢复。保留规则：'+esc(recycleRuleLabel())+'（在「我的」→「历史页」→「回收站」里改）。</div>'
     +'<div class="rcChips"><button data-rcf="all"'+(recycleFilter==="all"?' class="on"':"")+'>全部 '+counts.all+"</button>"
     +RECYCLE_KINDS.map(function(k){
       return '<button data-rcf="'+k[0]+'"'+(recycleFilter===k[0]?' class="on"':"")+">"+k[1]+" "+counts[k[0]]+"</button>";
     }).join("")+"</div>";
-  var list=S.recycle.filter(function(e){return recycleFilter==="all"||e.kind===recycleFilter});
+  var list=S.recycle.filter(function(e){return recycleFilter==="all"?e.kind!=="history":e.kind===recycleFilter});
+  Object.keys(recycleSel).forEach(function(id){if(!S.recycle.some(function(e){return e.id===id}))delete recycleSel[id]});
+  var selN=Object.keys(recycleSel).length;
+  if(S.recycle.length)h+='<div class="rcTopBar"><button id="rcSelAll">全选</button><button id="rcSelInvert">反选</button><span class="selCount">已选 '+selN+' 条</span></div>'
+    +'<div class="rcTopBar"><button class="pri" id="rcBatchRestore">批量还原</button><button class="danger" id="rcBatchDel">批量彻底删除</button><button class="danger" id="rcClear">清空回收站</button></div>';
   if(!list.length)h+='<div class="empty" style="padding:18px">'+(S.recycle.length?"这个分类里还没有删除的内容":"回收站是空的<br>删除的内容会先到这里，还可以还原")+"</div>";
   list.forEach(function(e){
-    h+='<div class="rcItem"><div class="rcName"><span class="rcTag">'+esc(recycleKindLabel(e.kind))+"</span>"+esc(e.name||"（无名称）")+"</div>"
+    h+='<div class="rcItem"><button class="selCircle'+(recycleSel[e.id]?" on":"")+'" data-rcsel="'+e.id+'" aria-label="选择这条">'+(recycleSel[e.id]?"✓":"")+'</button><div class="rcBody"><div class="rcName"><span class="rcTag">'+esc(recycleKindLabel(e.kind))+"</span>"+esc(e.name||"（无名称）")+"</div>"
       +'<div class="rcMeta">'+(e.origin?esc(e.origin)+" · ":"")+"删除于 "+fmtTime(e.deletedAt)+"</div>"
       +'<div class="rcBtns"><button class="pri" data-rcrestore="'+e.id+'">还原</button>'
-      +'<button class="danger" data-rcdel="'+e.id+'">彻底删除</button></div></div>';
+      +'<button class="danger" data-rcdel="'+e.id+'">彻底删除</button></div></div></div>';
   });
-  h+='<div class="btnRow">'+(S.recycle.length?'<button class="btn danger" id="rcClear">清空回收站</button>':"")
-    +'<button class="btn sec" id="rcClose">关闭</button></div>';
+  h+='<div class="btnRow"><button class="btn sec" id="rcClose">关闭</button></div>';
   openSheet(h);
   sheetDismiss=function(){closeSheet();render()};
   $("sheet").querySelectorAll("[data-rcf]").forEach(function(b){
@@ -1164,14 +1182,42 @@ function recycleSheet(filter){
       save();render();showToast("已彻底删除，不能恢复",true);recycleSheet();
     };
   });
+  $("sheet").querySelectorAll("[data-rcsel]").forEach(function(b){
+    b.onclick=function(){if(recycleSel[b.dataset.rcsel])delete recycleSel[b.dataset.rcsel];else recycleSel[b.dataset.rcsel]=1;recycleSheet()};
+  });
+  if($("rcSelAll"))$("rcSelAll").onclick=function(){list.forEach(function(e){recycleSel[e.id]=1});recycleSheet()};
+  if($("rcSelInvert"))$("rcSelInvert").onclick=function(){list.forEach(function(e){if(recycleSel[e.id])delete recycleSel[e.id];else recycleSel[e.id]=1});recycleSheet()};
+  if($("rcBatchDel"))$("rcBatchDel").onclick=function(){
+    var ids=Object.keys(recycleSel);
+    if(!ids.length){showToast("先点小圈选中要彻底删除的条目",true);return}
+    confirmSheet("彻底删除选中的 "+ids.length+" 条？删掉后不能恢复。",function(){
+      S.recycle=S.recycle.filter(function(x){return !recycleSel[x.id]});
+      recycleSel={};save();render();showToast("已彻底删除 "+ids.length+" 条，不能恢复",true);recycleSheet();
+    },"批量彻底删除");
+  };
+  if($("rcBatchRestore"))$("rcBatchRestore").onclick=function(){
+    var ids=Object.keys(recycleSel);
+    if(!ids.length){showToast("先点小圈选中要还原的条目",true);return}
+    var histN=0,doneN=0;
+    ids.slice().forEach(function(id){
+      var e=S.recycle.filter(function(x){return x.id===id})[0];
+      if(!e)return;
+      if(e.kind==="history"){histN++;return} /* 历史只能在「历史」分类里单独还原 */
+      recycleRestore(id,true);doneN++;
+    });
+    ids.forEach(function(id){if(!S.recycle.some(function(x){return x.id===id}))delete recycleSel[id]});
+    save();render();
+    showToast(doneN?("已批量还原 "+doneN+" 条"+(histN?"；历史 "+histN+" 条未还原，请在「历史」分类里单独还原":"")):("历史不能批量还原，请在回收站「历史」分类里单独还原"),true);
+    recycleSheet();
+  };
   if($("rcClear"))$("rcClear").onclick=function(){
     confirmSheet("清空回收站全部 "+S.recycle.length+" 条？清空后不能恢复。",function(){
-      S.recycle=[];save();render();showToast("回收站已清空",true);recycleSheet();
+      S.recycle=[];recycleSel={};save();render();showToast("回收站已清空",true);recycleSheet();
     },"清空回收站");
   };
   $("rcClose").onclick=function(){closeSheet();render()};
 }
-function recycleRestore(id){
+function recycleRestore(id,batch){
   var i=(S.recycle||[]).findIndex(function(e){return e.id===id});
   if(i<0)return;
   var e=S.recycle[i],d=cloneJson(e.data),m=e.meta||{},msg="已还原到删除前的位置";
@@ -1210,6 +1256,7 @@ function recycleRestore(id){
   }
   S.recycle.splice(i,1);
   normalizeGroupsData();normalizeNotes();normalizeNoteGroups(); /* 还原便签的分组已删则变未分组 */
+  if(batch)return msg;
   save();render();showToast(msg,true);recycleSheet();
 }
 normalizeRecycle();pruneRecycle();
@@ -1415,7 +1462,7 @@ function addHistory(text,force){
   if(S.history.length>500)S.history=S.history.slice(0,500);
   return save();
 }
-/* 历史页「从剪贴板粘贴并保存」进化（0.0.85）：外部连续复制多条时，
+/* 历史页「粘贴保存」进化（0.0.85）：外部连续复制多条时，
    原生层把系统允许读到的最近外部复制收集成队列（去重、最新在前）。
    点一次保存队列里第一条还没进历史的，再点依次保存上一条；
    已在历史里的自动跳过，都保存完提示没有新的，不再重复最后一条。
@@ -4812,16 +4859,18 @@ function fmtTime(ts){var d=new Date(ts),now=new Date();var p=function(n){return 
   var hm=p(d.getHours())+":"+p(d.getMinutes());
   if(d.toDateString()===now.toDateString())return "今天 "+hm;
   return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm}
+var histSel={}; /* 0.1.13：历史小圈多选（仅本次会话） */
+function histVisibleList(){var list=S.history.filter(function(h){return !query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0});list=list.slice().sort(function(a,b){return b.ts-a.ts});list.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});return list}
 function renderHistory(){
   /* 0.0.59 起历史页无排序入口：固定按复制时间新到旧、置顶最前，全部显示
      （旧设置 historySort/onlyPin 不再读取，选过按字数/只看置顶也恢复全部按时间排） */
-  var list=S.history.filter(function(h){return !query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0});
-  list=list.slice().sort(function(a,b){return b.ts-a.ts});
-  list.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});
+  var list=histVisibleList();
+  Object.keys(histSel).forEach(function(id){if(!S.history.some(function(x){return x.id===id}))delete histSel[id]});
   var h="";
-  if(!list.length)return '<div class="empty">'+(query?"没有搜到这条历史":"还没有复制历史<br>复制任意短语后会自动记录在这里<br>也可以先在别处复制，再点上面「从剪贴板粘贴并保存」")+'</div>';
+  if(list.length)h+='<div class="histTopBar"><button data-act="histSelAll">全选</button><button data-act="histSelInvert">反选</button><span class="selCount">已选 '+Object.keys(histSel).length+' 条</span><button class="danger" data-act="histBatchDel">批量删除</button></div>';
+  if(!list.length)return '<div class="empty">'+(query?"没有搜到这条历史":"还没有复制历史<br>复制任意短语后会自动记录在这里<br>也可以先在别处复制，再点上面「粘贴保存」")+'</div>';
   list.forEach(function(it){
-    h+='<div class="card"><div class="ghead" style="flex-direction:row;align-items:flex-start;gap:8px;padding:15px 14px">'+(it.pin?'<span class="pin">📌</span>':"")
+    h+='<div class="card"><div class="ghead" style="flex-direction:row;align-items:flex-start;gap:8px;padding:15px 14px"><button class="selCircle'+(histSel[it.id]?" on":"")+'" data-act="histSel" data-id="'+it.id+'" aria-label="选择这条历史">'+(histSel[it.id]?"✓":"")+'</button>'+(it.pin?'<span class="pin">📌</span>':"")
       +'<div class="histText" data-act="copyHist" data-id="'+it.id+'">'+esc(it.text)+'<div class="meta">'+it.text.length+" 字 · "+fmtTime(it.ts)+"</div></div>"
       +'<button class="menuBtn" data-act="hmenu" data-id="'+it.id+'">⋮</button></div></div>';
   });
@@ -6588,8 +6637,8 @@ function recycleRuleSheet(refresh){
 function historySettingItems(refresh){
     return [
       {group:"记录"},
-      {label:"连续复制收集（无障碍）",desc:clipboardAccessibilityOn()?"已打开：在别的 App 连续复制会依次收集":"未打开：点这里去开启，连续复制才能依次收集",help:"安卓10以后，后台 App 不能直接读剪贴板，没打开这个时，在别的 App 连续复制多条，回来只能拿到最后一条。\n打开方法：点这一项跳到系统「无障碍」设置，找到「快捷短语连续复制收集」打开。个别手机会先拦一下：去系统设置→应用→快捷短语→右上角⋮→「允许受限设置」，再回无障碍打开。\n打开后，你在微信、浏览器等 App 里点「复制」时，快捷短语会把这一条收集起来（屏幕可能极短闪一下）；连续复制5条就收集5条，回到历史页多点「从剪贴板粘贴并保存」依次保存，重复自动跳过。只在你点复制后读这一条，不读屏幕内容；系统标记敏感的内容不收集。不想用了在无障碍设置里关掉即可。",fn:function(){if(clipboardAccessibilityOn()){showToast("连续复制收集已打开，去别的 App 连续复制试试",true);refresh();return}try{if(window.Android&&Android.openAccessibilitySettings)Android.openAccessibilitySettings()}catch(e){}showToast("在无障碍里找到「快捷短语连续复制收集」打开",true)}},
-      {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再自动记入历史（适合复制敏感内容）。已有历史不删。历史页点「从剪贴板粘贴并保存」是手动保存不受这个开关影响。\n关闭：恢复自动记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
+      {label:"连续复制收集（无障碍）",desc:clipboardAccessibilityOn()?"已打开：在别的 App 连续复制会依次收集":"未打开：点这里去开启，连续复制才能依次收集",help:"安卓10以后，后台 App 不能直接读剪贴板，没打开这个时，在别的 App 连续复制多条，回来只能拿到最后一条。\n打开方法：点这一项跳到系统「无障碍」设置，找到「快捷短语连续复制收集」打开。个别手机会先拦一下：去系统设置→应用→快捷短语→右上角⋮→「允许受限设置」，再回无障碍打开。\n打开后，你在微信、浏览器等 App 里点「复制」时，快捷短语会把这一条收集起来（屏幕可能极短闪一下）；连续复制5条就收集5条，回到历史页多点「粘贴保存」依次保存，重复自动跳过。只在你点复制后读这一条，不读屏幕内容；系统标记敏感的内容不收集。不想用了在无障碍设置里关掉即可。",fn:function(){if(clipboardAccessibilityOn()){showToast("连续复制收集已打开，去别的 App 连续复制试试",true);refresh();return}try{if(window.Android&&Android.openAccessibilitySettings)Android.openAccessibilitySettings()}catch(e){}showToast("在无障碍里找到「快捷短语连续复制收集」打开",true)}},
+      {label:"暂停记录历史",desc:"复制敏感内容前先打开",help:"打开：之后复制的内容不再自动记入历史（适合复制敏感内容）。已有历史不删。历史页点「粘贴保存」是手动保存不受这个开关影响。\n关闭：恢复自动记录。",checked:S.settings.pauseHistory,keepOpen:true,fn:function(){S.settings.pauseHistory=!S.settings.pauseHistory;save();refresh()}},
       {group:"清理"},
       {label:"删除历史记录时同时清空剪贴板",desc:"删历史时剪贴板也一并清空",help:"打开：删除单条历史、点历史页顶部「清空」、或在这里清空历史时，系统剪贴板也一并清空，别处粘贴就粘不出刚删的内容。\n关闭：只删历史记录，剪贴板里的内容保留。",checked:S.settings.clearClipOnHistClear,keepOpen:true,fn:function(){S.settings.clearClipOnHistClear=!S.settings.clearClipOnHistClear;save();refresh()}},
       {label:"清空历史（保留置顶）",desc:"清未置顶历史，点后回历史页",help:"清空全部未置顶的历史，置顶的保留，点后先确认，清掉的进回收站可还原。\n和历史页顶部「清空」不一样：顶部那个没有确认框、连置顶一起全清，清掉的同样进回收站。",danger:true,fn:function(){confirmSheet("清空全部未置顶历史？清掉的进回收站，可还原。",function(){histUndoSnapshot=JSON.parse(JSON.stringify(S.history));S.history.slice().reverse().forEach(function(h,i,arr){if(!h.pin)recycleAdd("history",h.text,"复制历史（清空）",h,{index:arr.length-1-i})});S.history=S.history.filter(function(h){return h.pin});clearClipboardQueue();maybeClearClipboard();save();goTab("history")})}},
@@ -6900,9 +6949,10 @@ var MANUAL=[
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
-  ["回收站（删除先到这里）","历史页顶部一排三个按钮：「回收站（数量）」「📋 从剪贴板粘贴并保存」「清空」（粘贴保存按钮在中间）。删除的主标题、二级、备注、便签、模板和历史先到回收站，点「回收站」打开，按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类、删除时间。点「还原」回到删除前的位置；原主标题已不存在的二级/备注会还原到未分类新标题。「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。保留规则在「我的」→「历史页」→「回收站」里改：永不自动删除（默认）、保留数量 50/100/200 条、按天 7/30/90 天、按月 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存，分享导出不带。"],
+  ["回收站（删除先到这里）","历史页顶部一排三个按钮：「回收站（数量）」「📋 粘贴保存」「清空」（粘贴保存按钮在中间）。删除的主标题、二级、备注、便签、模板和历史先到回收站，点「回收站」打开，按全部/主标题/二级/备注/便签/模板/历史分类看，每条显示名称、原属标题或分类、删除时间。每条前面有小圈可多选，顶部可全选、反选，选中后批量彻底删除或批量还原；批量还原不包括历史，历史只能在「历史」分类里单独还原。「清空回收站」在回收站顶部，不用滑到底。点「还原」回到删除前的位置；原主标题已不存在的二级/备注会还原到未分类新标题。「彻底删除」点两次确认，清空回收站先确认，彻底删掉后不能恢复。保留规则在「我的」→「历史页」→「回收站」里改：永不自动删除（默认）、保留数量 50/100/200 条、按天 7/30/90 天、按月 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存，分享导出不带。"],
+  ["历史多选批量删除","每条历史前面有小圈，点小圈选中，顶部可全选、反选，点「批量删除」先确认，删掉的进回收站、可在回收站「历史」分类里单独还原。"],
   ["顶部清空（没有确认框）","点「清空」直接清掉全部历史，置顶的也清，没有确认框，清掉的历史进回收站、可以还原；没有历史时「清空」变淡点不了。单条 ⋮ 删除先确认，删掉的也进回收站。"],
-  ["从剪贴板粘贴并保存（多点依次保存）","在别处（微信、浏览器等）复制文字，回到历史页点顶部和「回收站」「清空」同一排的橙色按钮「📋 从剪贴板粘贴并保存」，保存进历史最前，之后点这条就能再复制。外部连续复制多条时，App 会把系统允许读到的最近复制收集成队列（去重、最多20条、保留24小时，自己在 App 里复制的不算）：点一次保存最新一条，再点依次保存上一条，相同内容已在历史里自动跳过，并提示还剩几条；都保存完提示没有新的。安卓10以后系统限制后台读剪贴板：没打开「连续复制收集」时，连续复制的前几条系统不给后台 App，回来只能拿到最后一条。想连续收集：去「我的」→「历史页」点「连续复制收集（无障碍）」，按提示在系统无障碍里打开「快捷短语连续复制收集」（个别手机先去设置→应用→快捷短语→右上角⋮→允许受限设置）；打开后在别的 App 点复制会依次收集（屏幕可能极短闪一下），只读你复制的这一条、不读屏幕内容。剪贴板是空的会提示先在别处复制；超过2万字不保存；清空历史会同时清掉最近复制队列。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
+  ["粘贴保存（多点依次保存）","在别处（微信、浏览器等）复制文字，回到历史页点顶部和「回收站」「清空」同一排的橙色按钮「📋 粘贴保存」，保存进历史最前，之后点这条就能再复制。外部连续复制多条时，App 会把系统允许读到的最近复制收集成队列（去重、最多20条、保留24小时，自己在 App 里复制的不算）：点一次保存最新一条，再点依次保存上一条，相同内容已在历史里自动跳过，并提示还剩几条；都保存完提示没有新的。安卓10以后系统限制后台读剪贴板：没打开「连续复制收集」时，连续复制的前几条系统不给后台 App，回来只能拿到最后一条。想连续收集：去「我的」→「历史页」点「连续复制收集（无障碍）」，按提示在系统无障碍里打开「快捷短语连续复制收集」（个别手机先去设置→应用→快捷短语→右上角⋮→允许受限设置）；打开后在别的 App 点复制会依次收集（屏幕可能极短闪一下），只读你复制的这一条、不读屏幕内容。剪贴板是空的会提示先在别处复制；超过2万字不保存；清空历史会同时清掉最近复制队列。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
   ["历史列表","点底部「历史」看复制历史列表，顶部搜索搜历史。历史按复制时间新到旧排，置顶的在最前。置顶标题在标题页分类行「置顶▾」，点一下只显示已置顶标题，顶部一行是「已置顶 N 个标题」后面跟「全部取消置顶」（先确认）；置顶标题在标题页：点标题卡第二行灰色📌，或顶部「编辑」多选后批量置顶，标题卡第二行所有标题都显示📌：灰色是未置顶，点一下置顶变彩色，彩色点一下取消；长按📌跳置顶页（灰色长按也跳）。收藏功能已取消，以前收藏过的标题内容保留、不再单独成页。"],
   ["置顶与设置","条目 ⋮ 可置顶/删除。连续复制收集（无障碍，连续复制多条依次收集要先打开它）、暂停记录历史、删历史同时清剪贴板、「清空历史（保留置顶）」、回收站和保留规则在「我的」→「历史页」里：设置里那个清空先确认、只清未置顶，和顶部「清空」不确认、连置顶一起清是两个入口，清掉的都进回收站可还原；勾了删历史同时清剪贴板时点顶部「清空」也会一并清剪贴板。复制敏感内容前可先暂停记录。历史页背景颜色在「我的」→「历史页」→「页面背景」里换，只对历史页生效，不影响其它页。"] ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
@@ -7418,7 +7468,7 @@ function render(){
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
   $("topHeader").classList.toggle("noSearch",tab==="mine");
-  /* 历史页顶部一排：回收站（计数，点开回收站）/从剪贴板粘贴并保存/清空（清空占原排序▾位） */
+  /* 历史页顶部一排：回收站（计数，点开回收站）/粘贴保存/清空（清空占原排序▾位） */
   $("topHistBtn").style.display=tab==="history"?"":"none";
   $("topHistBtn").textContent="回收站"+((S.recycle&&S.recycle.length)?" "+S.recycle.length:"");
   $("topHistBtn").classList.toggle("on",tab==="history");
@@ -7689,6 +7739,18 @@ $("main").addEventListener("click",function(e){
   else if(act==="addRemark"){openInlineAdd(gid,"remark")}
   else if(act==="copySymbol"){doCopy(el.dataset.sym,null,{noAccum:true})} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
   else if(act==="hmenu"){e.stopPropagation();historyMenu(el.dataset.id)}
+  else if(act==="histSel"){e.stopPropagation();if(histSel[el.dataset.id])delete histSel[el.dataset.id];else histSel[el.dataset.id]=1;render()}
+  else if(act==="histSelAll"){histVisibleList().forEach(function(x){histSel[x.id]=1});render()}
+  else if(act==="histSelInvert"){histVisibleList().forEach(function(x){if(histSel[x.id])delete histSel[x.id];else histSel[x.id]=1});render()}
+  else if(act==="histBatchDel"){
+    var _ids=Object.keys(histSel);
+    if(!_ids.length){showToast("先点小圈选中要删除的历史",true)}
+    else confirmSheet("删除选中的 "+_ids.length+" 条历史？删除后进回收站，可还原。",function(){
+      S.history.slice().reverse().forEach(function(x){if(histSel[x.id])recycleAdd("history",x.text,"复制历史（批量删除）",x,{index:S.history.indexOf(x)})});
+      S.history=S.history.filter(function(x){return !histSel[x.id]});
+      histSel={};maybeClearClipboard();save();render();showToast("已删除 "+_ids.length+" 条历史，可在回收站还原",true);
+    });
+  }
   else if(act==="pinOffAll"){var pins=pinnedGroups();confirmSheet("把 "+pins.length+" 个标题全部取消置顶？标题和短语都保留，只是不再置顶。",function(){pins.forEach(function(g){g.pin=false});S.settings.exactOrder=false;save();render();showToast("已全部取消置顶，标题保留",true)},"全部取消置顶")}
 });
 /* ---------- long-press drag reorder (with resistance) ----------
