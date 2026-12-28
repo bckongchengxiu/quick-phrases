@@ -405,7 +405,7 @@ nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,15
 label.lab{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:600}
 input[type=text],textarea,select{width:100%;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;font-family:inherit}
 input[type=text]:focus,textarea:focus,select:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(245,158,11,.22)}
-textarea{min-height:64px;resize:vertical}
+textarea{min-height:var(--inputH);height:var(--inputH);resize:none;overflow-y:hidden;line-height:1.35;box-sizing:border-box} /* 0.1.25 单行起步自动长高 */
 .rowLR{display:flex;gap:8px;margin-bottom:8px}
 .rowLR .tIn{width:96px;flex:none}
 .rowLR .cIn{flex:1}
@@ -447,7 +447,7 @@ body.pageBgCustom main>.empty,body.pageBgCustom main>.hint{color:var(--pageOnBg,
 /* 查找替换（0.0.107）：范围三选一、匹配列表、预览 */
 .frSwapRow{display:flex;justify-content:center;margin:6px 0 -4px}
 .frSwapBtn{width:56px;height:var(--inputH);min-height:var(--inputH);border:1px solid var(--line2);background:var(--card);color:var(--pri);border-radius:999px;font-size:22px;line-height:1;font-weight:700}
-#frFind,#frRepl{height:var(--inputH);min-height:var(--inputH);max-height:var(--inputH);overflow-y:auto;overflow-x:hidden;resize:none;padding:11px 12px;line-height:1.35} /* 0.1.8 查找/替换框收低到模板主标题框高度，多行框内滚动 */
+#frFind,#frRepl{height:var(--inputH);min-height:var(--inputH);overflow-y:hidden;overflow-x:hidden;resize:none;padding:11px 12px;line-height:1.35} /* 0.1.8 查找/替换框收低到模板主标题框高度，多行框内滚动 */
 .frSeg{display:flex;gap:8px;margin:8px 0}
 .frSeg button{flex:1;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 4px;font-size:14.5px;white-space:nowrap}
 .frSeg button.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:700}
@@ -700,9 +700,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.24"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=194; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.25"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=195; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "输入框单行起步：「需要复制的内容」「这条的解释」等输入框默认只有一行高，按回车换行自动变两行、多行继续长高，删掉换行自动收回；其他多行输入框同样。",
   "添加标题短语时每组可直接选「单内容」或「双内容」：单内容就是一层内容；双内容是双层内容，解释和内容上下两层，可选解释在上/在下、解释不复制/解释可复制，每组单独选、多组一次保存。按钮改名更短：「不保留标题框」改「备注框」，「复制开关打开」改「复制开」，「复制开关关闭」改「复制关」，添加、编辑、备注各处统一，按钮文字不再溢出裁切。界面说明文字大幅精简，说明书也精简，只留操作要点。",
   "悬浮窗双层内容按编辑框来：解释在上的条目，悬浮窗里也解释在上、内容在下；解释在下的条目，悬浮窗里也内容在上、解释在下。点一下只复制点到的那一层，解释复制关闭时点解释层不复制、打开后点解释层复制解释；长按双层任一层把上下两层按当前顺序合并复制成同一行，和主程序一致。",
   "左边标题第二行小字标记统一顺序：照片、说明、备注；照片和说明颜色互换，照片改紫色、说明改蓝色（说明条目也改蓝色），备注还是橙色，深色模式同步。",
@@ -728,6 +729,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.25","输入框单行起步：「需要复制的内容」「这条的解释」等输入框默认只有一行高，按回车换行自动变两行、多行继续长高，删掉换行自动收回；其他多行输入框同样。"],
   ["0.1.24","添加标题短语时每组可直接选「单内容」或「双内容」：单内容就是一层内容；双内容是双层内容，解释和内容上下两层，可选解释在上/在下、解释不复制/解释可复制，每组单独选、多组一次保存。按钮改名更短：「不保留标题框」改「备注框」，「复制开关打开」改「复制开」，「复制开关关闭」改「复制关」，添加、编辑、备注各处统一，按钮文字不再溢出裁切。界面说明文字大幅精简，说明书也精简，只留操作要点。"],
   ["0.1.23","悬浮窗双层内容按编辑框来：解释在上的条目，悬浮窗里也解释在上、内容在下；解释在下的条目，悬浮窗里也内容在上、解释在下。点一下只复制点到的那一层，解释复制关闭时点解释层不复制、打开后点解释层复制解释；长按双层任一层把上下两层按当前顺序合并复制成同一行，和主程序一致。"],
   ["0.1.22","左边标题第二行小字标记统一顺序：照片、说明、备注；照片和说明颜色互换，照片改紫色、说明改蓝色（说明条目也改蓝色），备注还是橙色，深色模式同步。"],
@@ -7128,7 +7130,7 @@ var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条，点「单条」或返回退出。"],
   ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
-  ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。"],
+  ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。复制开关开能复制、关不能复制。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，每条有青色复制开关和更多按钮。左边小字顺序：照片、说明、备注，点标记展开/收起。照片一排横排左右滑，点看大图。"],
@@ -8916,6 +8918,27 @@ window.addEventListener("focus",function(){refreshUpdatePermission(true)});
 window.addEventListener("pageshow",function(){refreshUpdatePermission(true)});
 maybeShowUpdateNotes();
 setTimeout(function(){maybeCheckUpdate()},2500); /* 每次打开必查（失败静默） */
+
+/* 0.1.25 输入框单行起步自动长高：回车换行变两行，多行继续长，删行收回 */
+function autoGrowTa(el){
+  if(!el||el.tagName!=="TEXTAREA")return;
+  if(el.id==="noteBody"||el.closest(".toolOverlay"))return; /* 整页编辑器保持原样 */
+  el.rows=1;
+  el.style.height="auto";
+  var h=Math.max(48,el.scrollHeight+2);
+  var cap=Math.round(window.innerHeight*0.45);
+  if(h>cap){h=cap;el.style.overflowY="auto";}else{el.style.overflowY="hidden";}
+  el.style.height=h+"px";
+}
+function autoGrowAll(root){(root||document).querySelectorAll("textarea").forEach(autoGrowTa);}
+document.addEventListener("input",function(e){autoGrowTa(e.target);},true);
+new MutationObserver(function(muts){
+  muts.forEach(function(m){m.addedNodes.forEach(function(n){
+    if(n.nodeType!==1)return;
+    if(n.tagName==="TEXTAREA")autoGrowTa(n);
+    else if(n.querySelectorAll)n.querySelectorAll("textarea").forEach(autoGrowTa);
+  });});
+}).observe(document.documentElement,{childList:true,subtree:true});
 </script>
 </body>
 </html>
