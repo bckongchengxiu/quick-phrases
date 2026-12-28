@@ -917,7 +917,33 @@ public class MainActivity extends Activity {
                         | Intent.FLAG_ACTIVITY_NEW_TASK);
                 suppressRelock = true; // 系统安装弹窗期间不触发重新锁定
                 runOnUiThread(() -> {
-                    try { startActivity(intent); } catch (Exception ignored) {}
+                    // 先关悬浮窗、停服务，再拉起系统安装程序；
+                    // 安装程序一打开就清掉本 App 的最近任务并强退后台，
+                    // 装完不残留旧任务。进程稍晚结束，留时间让安装器
+                    // 打开更新包；之后再读包时系统会按临时授权重新拉起
+                    // UpdateFileProvider，不影响安装。
+                    exiting = true;
+                    try {
+                        if (biometricCancel != null) biometricCancel.cancel();
+                    } catch (Exception ignored) {}
+                    try {
+                        stopService(new Intent(MainActivity.this, FloatingService.class));
+                    } catch (Exception ignored) {}
+                    try {
+                        startActivity(intent);
+                    } catch (Exception ignored) {
+                        exiting = false;
+                        return;
+                    }
+                    try {
+                        finishAndRemoveTask();
+                    } catch (Exception ignored) {
+                        try { finish(); } catch (Exception ignored2) {}
+                    }
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        try { Process.killProcess(Process.myPid()); } catch (Exception ignored) {}
+                        System.exit(0);
+                    }, 1200);
                 });
                 return true;
             } catch (Exception e) {
