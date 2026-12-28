@@ -740,9 +740,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.34"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=204; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.35"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=205; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "悬浮窗显示说明：每条短语、自定义条目和备注下面的说明在悬浮窗里单行显示，太长省略。说明能不能复制看有没有启用复制：启用复制的点说明复制，未启用复制的灰色显示、点不动。",
   "说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。二级备注不能复制时文字橙色（随备注标记颜色），能复制时黑色。",
   "照片和备注同时展开时，隐藏备注的更多按钮；照片和说明同时展开时，隐藏说明的更多按钮。新建标题模板和通用模板时，每条可选择单内容或双内容，双内容可填解释、选解释在上/在下和解释复制，解释可留空；套用模板生成的条目保留双层内容，解释为空显示「待填写」。",
   "照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。",
@@ -778,6 +779,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.35","悬浮窗显示说明：每条短语、自定义条目和备注下面的说明在悬浮窗里单行显示，太长省略。说明能不能复制看有没有启用复制：启用复制的点说明复制，未启用复制的灰色显示、点不动。"],
   ["0.1.34","说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。二级备注不能复制时文字橙色（随备注标记颜色），能复制时黑色。"],
   ["0.1.33","照片和备注同时展开时，隐藏备注的更多按钮；照片和说明同时展开时，隐藏说明的更多按钮。新建标题模板和通用模板时，每条可选择单内容或双内容，双内容可填解释、选解释在上/在下和解释复制，解释可留空；套用模板生成的条目保留双层内容，解释为空显示「待填写」。"],
   ["0.1.32","照片改存大容量本地存储（IndexedDB），不再占普通本地空间，添加照片不再因空间不足保存失败；旧照片打开 App 后自动迁移不丢失，新照片压缩后存。备份导出含照片，导入恢复照片。保存失败会明确提示，已有数据不丢。有标题的二级备注单独一行显示，不参与说明备注同排排列。"],
@@ -1582,25 +1584,28 @@ function floatingPayload(groups){
   return JSON.stringify({remark1Color:gc.remark1||"",remark2Color:gc.remark2||"",titles:(groups||[]).map(function(g){
     /* 0.0.121：悬浮窗只显示能复制的内容——复制开关关闭、关闭复制的备注、空内容不进快照；能复制时左边标题一起显示 */
     var _fp=[];
+    /* 0.1.35 悬浮窗显示说明：单行，启用复制可点复制、未启用灰色不复制；父条目不进悬浮窗时说明单独显示 */
+    function _sm(x){return (x.shuoming||[]).filter(function(y){return y&&String(y.text||"").trim()}).map(function(y){return {text:y.text,copy:!!y.copy}})}
+    function _smOnly(x){var l=_sm(x);if(l.length)_fp.push({type:"shuoming",shuoming:l})}
     normalizeGroupRemarks(g).forEach(function(r){
-      if(r.noCopy||!String(r.text||"").trim())return;
-      if(r.hideTitle)_fp.push({type:"free",text:r.text||"",eyeClosed:false});
-      else _fp.push({type:"remark",scope:"group",title:r.title||"",text:r.text||"",hideTitle:false,noCopy:false});
+      if(r.noCopy||!String(r.text||"").trim()){_smOnly(r);return}
+      if(r.hideTitle)_fp.push({type:"free",text:r.text||"",eyeClosed:false,shuoming:_sm(r)});
+      else _fp.push({type:"remark",scope:"group",title:r.title||"",text:r.text||"",hideTitle:false,noCopy:false,shuoming:_sm(r)});
     });
     (g.phrases||[]).forEach(function(p){
       if(p.type==="divider"){_fp.push({type:"divider",label:p.label||""});return}
       if(p.type==="remark"){
-        if(p.noCopy||!String(p.text||"").trim())return;
-        if(p.hideTitle)_fp.push({type:"free",text:p.text||"",eyeClosed:false});
-        else _fp.push({type:"remark",scope:"secondary",title:p.title||"",text:p.text||"",hideTitle:false,noCopy:false});
+        if(p.noCopy||!String(p.text||"").trim()){_smOnly(p);return}
+        if(p.hideTitle)_fp.push({type:"free",text:p.text||"",eyeClosed:false,shuoming:_sm(p)});
+        else _fp.push({type:"remark",scope:"secondary",title:p.title||"",text:p.text||"",hideTitle:false,noCopy:false,shuoming:_sm(p)});
         return;
       }
       if(p.type==="free"||p.hideTitle){
-        if(p.eyeClosed||!String(p.text||"").trim())return;
-        _fp.push({type:"free",text:p.text||"",eyeClosed:false,explain:p.explain||"",explainOpen:!!p.explainOpen,explainPos:p.explainPos||"",explainCopy:!!p.explainCopy});return;
+        if(p.eyeClosed||!String(p.text||"").trim()){_smOnly(p);return}
+        _fp.push({type:"free",text:p.text||"",eyeClosed:false,explain:p.explain||"",explainOpen:!!p.explainOpen,explainPos:p.explainPos||"",explainCopy:!!p.explainCopy,shuoming:_sm(p)});return;
       }
-      if(!String(p.text||"").trim())return;
-      _fp.push({title:p.title||"",text:p.text||"",explain:p.explain||"",explainOpen:!!p.explainOpen,explainPos:p.explainPos||"",explainCopy:!!p.explainCopy}); /* 0.1.23 悬浮窗双层按编辑框上下顺序 */
+      if(!String(p.text||"").trim()){_smOnly(p);return}
+      _fp.push({title:p.title||"",text:p.text||"",explain:p.explain||"",explainOpen:!!p.explainOpen,explainPos:p.explainPos||"",explainCopy:!!p.explainCopy,shuoming:_sm(p)}); /* 0.1.23 悬浮窗双层按编辑框上下顺序 */
     });
     return {id:g.id,name:g.name,phrases:_fp};
   })});
@@ -7367,7 +7372,7 @@ var MANUAL=[
   ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
   ["编辑多选","菜单→编辑，勾选后批量隐私开关/置顶/分类/复制/删除/查看/悬浮。"],
   ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关、更多按钮，可只对当前分类生效。"],
-  ["悬浮窗","展开后点「悬浮窗」订到桌面。点内容复制，双层按解释上下。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
+  ["悬浮窗","展开后点「悬浮窗」订到桌面。点内容复制，双层按解释上下。说明单行显示，启用复制的点说明复制，未启用的灰色点不动。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
  ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["历史列表","点记录复制。置顶在前，其余按时间。"],

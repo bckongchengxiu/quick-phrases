@@ -584,6 +584,29 @@ public class FloatingService extends Service {
         }
     }
 
+    /** 0.1.35 悬浮窗说明：单行省略，启用复制正常色可点复制，未启用灰色点不动。 */
+    private void addShuomingRows(LinearLayout content, JSONObject p) {
+        JSONArray list = p.optJSONArray("shuoming");
+        if (list == null) return;
+        for (int k = 0; k < list.length(); k++) {
+            JSONObject item = list.optJSONObject(k);
+            if (item == null) continue;
+            final String smText = item.optString("text", "");
+            if (smText.trim().isEmpty()) continue;
+            final boolean smCopy = item.optBoolean("copy", false);
+            TextView sm = text(smText.replaceAll("\\s*\\n\\s*", " "), 12.5f,
+                    smCopy ? Color.parseColor("#1E293B") : Color.parseColor("#8A97AD"), false);
+            sm.setSingleLine(true);
+            sm.setEllipsize(TextUtils.TruncateAt.END);
+            sm.setPadding(dp(18), dp(3), dp(10), dp(3));
+            LinearLayout.LayoutParams smp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            smp.topMargin = dp(2);
+            if (smCopy) sm.setOnClickListener(v -> copyViaActivity(smText));
+            content.addView(sm, smp);
+        }
+    }
+
     private void buildContent(LinearLayout content) {
         content.removeAllViews();
         for (int i = 0; i < titles.length(); i++) {
@@ -597,7 +620,7 @@ public class FloatingService extends Service {
                 JSONObject pp = phrases.optJSONObject(j);
                 if (pp == null) continue;
                 String tt = pp.optString("type", "");
-                if (!"divider".equals(tt) && !"remark".equals(tt)) realCount++;
+                if (!"divider".equals(tt) && !"remark".equals(tt) && !"shuoming".equals(tt)) realCount++;
             }
             boolean open = expandedIdx.contains(idx);
 
@@ -625,6 +648,7 @@ public class FloatingService extends Service {
             for (int j = 0; j < count; j++) {
                 JSONObject p = phrases.optJSONObject(j);
                 if (p == null) continue;
+                if ("shuoming".equals(p.optString("type", ""))) { addShuomingRows(content, p); continue; }
                 if ("free".equals(p.optString("type", ""))) {
                     // 自由标题（0.0.118）：左边眼睛状态、右边一整行内容；眼睛闭上点不动（只管复制，不是隐私）
                     final String freeText = p.optString("text", "");
@@ -648,6 +672,7 @@ public class FloatingService extends Service {
                     freeRow.addView(freeLayers, new LinearLayout.LayoutParams(
                             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                     content.addView(freeRow, frp);
+                    addShuomingRows(content, p);
                     continue;
                 }
                 if ("remark".equals(p.optString("type", ""))) {
@@ -704,6 +729,7 @@ public class FloatingService extends Service {
                         copyViaActivity(remarkText);
                     });
                     content.addView(remarkRow, rmp);
+                    addShuomingRows(content, p);
                     continue;
                 }
                 if ("divider".equals(p.optString("type", ""))) {
@@ -729,6 +755,7 @@ public class FloatingService extends Service {
                 }
                 addDualLayers(row, p, copyText);
                 content.addView(row, rp);
+                addShuomingRows(content, p);
             }
         }
     }
