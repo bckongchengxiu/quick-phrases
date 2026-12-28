@@ -139,21 +139,75 @@ public class MainActivity extends Activity {
             return "";
         }
 
-        /** 导航（0.1.3）：geo intent 唤起手机导航/地图 App，目的地为主标题全文；无可用 App 返回 false。 */
+        /** 导航（0.1.4）：检测已装地图 App，返回 JSON 数组字符串，如 ["tencent","amap"]。
+         *  通用 geo: 链接只有公司名没坐标时腾讯地图打不开、会退回本 App，
+         *  所以改用各地图自己的 scheme 唤起搜索，目的地为主标题全文。 */
         @JavascriptInterface
-        public boolean openNavigation(String destination) {
+        public String getNavigationApps() {
+            JSONArray arr = new JSONArray();
+            String[][] known = {
+                {"tencent", "com.tencent.map"},
+                {"amap", "com.autonavi.minimap"},
+                {"baidu", "com.baidu.BaiduMap"}
+            };
+            for (String[] k : known) {
+                try {
+                    getPackageManager().getPackageInfo(k[1], 0);
+                    arr.put(k[0]);
+                } catch (Exception ignored) {}
+            }
+            return arr.toString();
+        }
+
+        /** 按指定地图 App 唤起搜索/导航；appKey 为 tencent/amap/baidu，
+         *  空或 geo 走通用 geo: 链接。唤起失败返回 false，由页面提示，不静默退回。 */
+        @JavascriptInterface
+        public boolean openNavigationApp(String destination, String appKey) {
             try {
                 if (destination == null || destination.trim().isEmpty()) return false;
-                Intent intent = new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("geo:0,0?q=" + Uri.encode(destination.trim())));
+                String dest = destination.trim();
+                String enc = Uri.encode(dest);
+                String url;
+                String pkg = null;
+                if ("tencent".equals(appKey)) {
+                    url = "qqmap://map/search?keyword=" + enc;
+                    pkg = "com.tencent.map";
+                } else if ("amap".equals(appKey)) {
+                    url = "androidamap://poi?sourceApplication=" + Uri.encode("快捷短语")
+                        + "&keywords=" + enc + "&dev=0";
+                    pkg = "com.autonavi.minimap";
+                } else if ("baidu".equals(appKey)) {
+                    url = "baidumap://map/place/search?query=" + enc + "&src=" + Uri.encode("快捷短语");
+                    pkg = "com.baidu.BaiduMap";
+                } else {
+                    url = "geo:0,0?q=" + enc;
+                }
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                if (pkg != null) intent.setPackage(pkg);
                 if (intent.resolveActivity(getPackageManager()) == null) return false;
+                final Intent toStart = intent;
+                final boolean[] started = {false};
+                // 在 UI 线程同步启动，失败要能报回页面提示，不能异步吞掉
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    startActivity(toStart);
+                    return true;
+                }
                 runOnUiThread(() -> {
-                    try { startActivity(intent); } catch (Exception ignored) {}
+                    try { startActivity(toStart); started[0] = true; }
+                    catch (Exception ignored) {}
+                    synchronized (started) { started.notifyAll(); }
                 });
-                return true;
+                synchronized (started) { started.wait(1500); }
+                return started[0];
             } catch (Exception e) {
                 return false;
             }
+        }
+
+        /** 兼容旧调用：通用 geo: 唤起。 */
+        @JavascriptInterface
+        public boolean openNavigation(String destination) {
+            return openNavigationApp(destination, "geo");
         }
 
         /** 企业查询：用系统浏览器打开平台网页。 */
