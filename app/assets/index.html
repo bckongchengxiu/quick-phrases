@@ -365,9 +365,7 @@ main{padding:14px 12px 6px}
 .apGroupHead .segRow{flex:1;margin:0}
 .apDelGroup{flex:none;border:0;background:none;color:var(--danger);font-size:13px;padding:6px 2px}
 .apAddWrap{position:relative;margin-top:8px}
-.apAddMenu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:5}
-.apAddMenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 10px;font-size:15px;color:var(--ink);border-radius:10px}
-.apAddMenu button:active{background:var(--soft)}
+.apAddSplit{display:flex;gap:8px}.apAddSplit .addPhraseBtn{flex:1 1 0;width:auto;min-width:0}
 .remarkRow .freeEye{margin-right:2px}
 .freeRow .menuBtn{align-self:center;flex:none;font-size:22px;min-width:38px;width:38px;min-height:44px;padding:6px 2px;margin-right:-4px}
 /* 备注不保留标题（0.0.118）：不生成左边标题框，内容一整行，四角圆角、无中间分隔线 */
@@ -751,9 +749,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.36"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=206; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.37"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=207; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "添加标题短语时取消「＋添加」菜单，原位置分开两个按钮：「＋加一条」和「＋分割线」；添加说明、添加照片、双层内容入口从添加里去掉（双内容仍在每组单内容/双内容里选，说明、照片在条目 ⋮ 里加）。内容为空时「保存」置灰点不了，加一条的每组内容都填了才能保存。点「＋分割线」填好保存后直接关闭，并定位到刚加的分割线。",
   "悬浮窗不显示分割线。添加标题短语按钮改成「取消 / 保存」：点保存保存并收起，点取消不保存收起；保存完成后自动滚动定位到刚添加的条目并高亮。双内容组合排版：添加、编辑、模板里选双内容时，左边标题框占上下两行，右边解释框和内容框上下排，解释在上时解释框在内容上面，解释在下时解释框在内容下面，点「解释在上/解释在下」即时互换。",
   "悬浮窗显示说明：每条短语、自定义条目和备注下面的说明在悬浮窗里单行显示，太长省略。说明能不能复制看有没有启用复制：启用复制的点说明复制，未启用复制的灰色显示、点不动。悬浮窗里能复制的内容高亮显示，不能复制的灰色。",
   "说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。二级备注不能复制时文字橙色（随备注标记颜色），能复制时黑色。",
@@ -791,6 +790,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.37","添加标题短语时取消「＋添加」菜单，原位置分开两个按钮：「＋加一条」和「＋分割线」；添加说明、添加照片、双层内容入口从添加里去掉（双内容仍在每组单内容/双内容里选，说明、照片在条目 ⋮ 里加）。内容为空时「保存」置灰点不了，加一条的每组内容都填了才能保存。点「＋分割线」填好保存后直接关闭，并定位到刚加的分割线。"],
   ["0.1.36","悬浮窗不显示分割线。添加标题短语按钮改成「取消 / 保存」：点保存保存并收起，点取消不保存收起；保存完成后自动滚动定位到刚添加的条目并高亮。双内容组合排版：添加、编辑、模板里选双内容时，左边标题框占上下两行，右边解释框和内容框上下排，解释在上时解释框在内容上面，解释在下时解释框在内容下面，点「解释在上/解释在下」即时互换。"],
   ["0.1.35","悬浮窗显示说明：每条短语、自定义条目和备注下面的说明在悬浮窗里单行显示，太长省略。说明能不能复制看有没有启用复制：启用复制的点说明复制，未启用复制的灰色显示、点不动。悬浮窗里能复制的内容高亮显示，不能复制的灰色。"],
   ["0.1.34","说明、备注、内容保存时去掉开头和结尾的空格，中间的空格保留，显示和复制都保留。有标题的备注可以添加说明：点备注 ⋮ 更多菜单「添加说明」，说明小字标记放进备注标题框（和二级标题框一样），点标记展开/收起、长按切换能不能复制；说明在备注下面单行显示。所有说明都是单行显示，太长省略，不再多行或两行。双层内容不能复制的那层文字变灰色，能复制的正常色。二级备注不能复制时文字橙色（随备注标记颜色），能复制时黑色。"],
@@ -3708,9 +3708,9 @@ function addGroupSheet(insertAt,insertLabel){
   setTimeout(function(){$("gName").focus()},50);
 }
 /* 添加标题短语（0.0.119）：默认保留标题左标题右内容快速打字；每组可切不保留标题
-   （左边复制开关：打开=编辑框可复制，关闭=备注框不能复制）；「＋添加」聚合
-   分割线/说明/添加照片/加一条，加一条多组一次保存，说明/照片加到当前组
-   （光标所在组，没点过为最后一组），每组一份。insertAt 为插入位置。 */
+   （左边复制开关：打开=编辑框可复制，关闭=备注框不能复制）。0.1.37 取消「＋添加」
+   菜单（添加说明/添加照片/双层内容入口去掉），原位置分开「＋加一条」「＋分割线」
+   两个按钮；加一条多组一次保存，每组内容都不能为空才可保存。insertAt 为插入位置。 */
 function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   count=count||0;
   var g=findGroup(gid);if(!g)return;
@@ -3722,11 +3722,8 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   }
   openAddForm("<h2>"+(insertAt==null?"新增标题短语":insertLabel)+" · "+esc(g.name)+"</h2>"
         +'<div id="apGroups"></div>'
-    +'<div class="apAddWrap"><button class="addPhraseBtn" id="apAddBtn">＋添加</button>'
-    +'<div class="apAddMenu" id="apAddMenu" style="display:none">'
-    +'<button data-add="divider">＋ 分割线</button><button data-add="explain">＋ 双层内容（解释）</button>'
-    +'<button data-add="shuoming">＋ 说明</button><button data-add="photo">＋ 添加照片</button><button data-add="row">＋ 加一条</button></div></div>'
-    +'<div class="btnRow"><button class="btn sec" id="apDone">取消</button><button class="btn pri" id="apSave">保存</button></div>',inline);
+    +'<div class="apAddWrap apAddSplit"><button class="addPhraseBtn" id="apAddRow">＋加一条</button><button class="addPhraseBtn" id="apAddDivider">＋分割线</button></div>'
+    +'<div class="btnRow"><button class="btn sec" id="apDone">取消</button><button class="btn pri" id="apSave" disabled>保存</button></div>',inline);
   function groupHTML(gr,i){
     return '<div class="apGroup" data-i="'+i+'">'
       +'<div class="apGroupHead"><div class="segRow">'
@@ -3791,19 +3788,27 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       var inp=el&&el.querySelector(focusSel);
       if(inp)setTimeout(function(){inp.focus()},50);
     }
+    updateSaveBtn();
   }
+  /* 0.1.37 内容为空保存点不了：每组内容都填了才亮 */
+  function updateSaveBtn(){
+    var ok=groups.length>0;
+    formRoot().querySelectorAll(".apGroup").forEach(function(el){
+      var gr=groups[+el.dataset.i];if(!gr)return;
+      var v=gr.keep?el.querySelector(".cIn").value:el.querySelector(".fIn").value;
+      if(!v.trim())ok=false;
+    });
+    var b=$("apSave");if(b)b.disabled=!ok;
+  }
+  $("apGroups").addEventListener("input",updateSaveBtn);
   renderGroups(".tIn");
-  $("apAddBtn").onclick=function(){
-    var m=$("apAddMenu");m.style.display=m.style.display==="none"?"block":"none";
-  };
   function buildPhrases(){
     collect();
     var out=[];
     for(var i=0;i<groups.length;i++){
       var gr=groups[i],t=gr.title.trim(),c=gr.keep?gr.text:gr.text.replace(/\s*\n\s*/g," ").trim(),explain=gr.explainOpen?gr.explain.trim():"",shuoming=gr.shuoming.map(function(x){return {text:x.trim(),copy:false}}).filter(function(x){return x.text});
       if(!t&&!c.trim()&&!explain&&!shuoming.length&&!gr.photos.length)continue; /* 空组不保存 */
-      if(!gr.keep&&!c.trim()){showToast("备注框时内容不能为空",true);cur=i;renderGroups(".fIn");return null}
-      if(gr.keep&&!t&&!c.trim()){showToast("短语标题和内容不能都为空，填上短语标题再保存",true);cur=i;renderGroups(".tIn");return null}
+      if(!c.trim()){showToast("内容不能为空，填上内容再保存",true);cur=i;renderGroups(gr.keep?".cIn":".fIn");return null} /* 0.1.37 每组内容必填 */
       var ph={id:uid(),title:t,text:c,pin:false,explain:explain,shuoming:shuoming,photos:gr.photos.slice()};
       if(explain){if(gr.explainPos==="bottom")ph.explainPos="bottom";if(gr.explainCopy)ph.explainCopy=true} /* 双层内容解释设置随条目保存；说明独立多条 */
       if(!gr.keep){ph.hideTitle=true;if(gr.eyeClosed)ph.eyeClosed=true}
@@ -3822,37 +3827,23 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   $("apDone").onclick=function(){closeAddForm()}; /* 0.1.36「取消」不保存收起 */
   sheetDismiss=finishAddPhrase;
   $("apSave").onclick=finishAddPhrase; /* 0.1.36「保存」保存并收起、定位到刚加条目 */
-  $("apAddMenu").querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){
-    $("apAddMenu").style.display="none";
-    var kind=b.dataset.add;
-    if(kind==="row"){
-      collect();groups.push({keep:true,eyeClosed:false,photos:[],title:"",text:"",explain:"",explainOpen:false,explainPos:"",explainCopy:false,shuoming:[],shuomingOpen:false});
-      cur=groups.length-1;renderGroups(".tIn");return;
-    }
-    if(kind==="explain"){
-      collect();var gr=groups[cur];gr.explainOpen=!gr.explainOpen;renderGroups(gr.explainOpen?".apExplain":null);return;
-    }
-    if(kind==="shuoming"){
-      collect();var gr2=groups[cur];gr2.shuomingOpen=!gr2.shuomingOpen;if(gr2.shuomingOpen&&!gr2.shuoming.length)gr2.shuoming=[""];renderGroups(gr2.shuomingOpen?".apShuoming":null);return;
-    }
-    if(kind==="photo"){
-      var idx=cur;
-      pickPhotos(function(list){
-        if(!list.length)return;
-        collect();groups[idx].photos=groups[idx].photos.concat(list);cur=idx;renderGroups();
-      });return;
-    }
-    if(kind==="divider"){
-      var list=buildPhrases();
-      if(list===null)return;
-      var added=count+list.length,divAt=insertAt,nextAt=insertAt;
-      if(list.length){putPhrases(list);if(insertAt!=null){divAt=insertAt+list.length;nextAt=divAt+1}}
-      else if(insertAt!=null)nextAt=insertAt+1;
-      if(inline&&inlineAdd)inlineAdd.kind="divider";
-      save();render();
-      dividerSheet(gid,null,function(){if(inline&&inlineAdd)inlineAdd.kind="phrase";render();addPhraseSheet(gid,added,nextAt,insertLabel,inline)},divAt,null,inline);
-    }
-  }});
+  $("apAddRow").onclick=function(){
+    collect();groups.push({keep:true,eyeClosed:false,photos:[],title:"",text:"",explain:"",explainOpen:false,explainPos:"",explainCopy:false,shuoming:[],shuomingOpen:false});
+    cur=groups.length-1;renderGroups(".tIn");
+  };
+  $("apAddDivider").onclick=function(){
+    var list=buildPhrases();
+    if(list===null)return;
+    var added=count+list.length,divAt=insertAt,nextAt=insertAt;
+    if(list.length){putPhrases(list);if(insertAt!=null){divAt=insertAt+list.length;nextAt=divAt+1}}
+    else if(insertAt!=null)nextAt=insertAt+1;
+    if(inline&&inlineAdd)inlineAdd.kind="divider";
+    save();render();
+    dividerSheet(gid,null,function(savedId){
+      if(savedId){closeAddForm();locatePhrase(gid,savedId);return} /* 0.1.37 分割线保存完成关闭并定位到分割线 */
+      if(inline&&inlineAdd)inlineAdd.kind="phrase";render();addPhraseSheet(gid,added,nextAt,insertLabel,inline);
+    },divAt,null,inline);
+  };
 }
 /* 自定义条目（0.0.118）：一整行内容，左边「复制开关」只管能不能复制（不是隐私，
    主标题前面的「隐私开关」才管隐私和分享导出）。内容必填、单行不能换行，
@@ -3926,16 +3917,16 @@ function dividerSheet(gid,pid,after,insertAt,titleLabel,inline){
     +'<input type="text" id="dvLabel" maxlength="30" placeholder="如：常用 / 地址" value="'+esc(p?p.label||"":"")+'">'
     +'<div class="hint">样式在顶部「菜单」→「分割线样式」改。</div>'
     +'<div class="btnRow"><button class="btn sec" id="dvCancel">取消</button><button class="btn pri" id="dvSave">保存分割线</button></div>',inline);
-  function done(){if(after)after();else closeAddForm()}
+  function done(savedId){if(after)after(savedId||null);else closeAddForm()}
   $("dvCancel").onclick=done;
   sheetDismiss=done;
   $("dvSave").onclick=function(){
-    var label=$("dvLabel").value.trim();
+    var label=$("dvLabel").value.trim(),divId=p?p.id:uid();
     if(p)p.label=label;
-    else if(insertAt==null)g.phrases.push({id:uid(),type:"divider",label:label});
-    else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,{id:uid(),type:"divider",label:label});g.exactOrder=true}
+    else if(insertAt==null)g.phrases.push({id:divId,type:"divider",label:label});
+    else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,{id:divId,type:"divider",label:label});g.exactOrder=true}
     save();render();showToast(p?"已保存":"已添加分割线",true);
-    done();
+    done(divId); /* 0.1.37 把分割线 id 交回，保存后关闭并定位 */
   };
   setTimeout(function(){$("dvLabel").focus()},50);
 }
@@ -7387,7 +7378,7 @@ var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条，点「单条」或返回退出。"],
   ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
-  ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存，点「保存」保存收起并定位到刚加条目，点「取消」不保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
+  ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋加一条」「＋分割线」两个按钮分开：加一条多组一次保存，每组内容都不能为空，内容为空时「保存」置灰点不了；点「＋分割线」填好保存后关闭并定位到分割线。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层；添加/编辑/模板选双内容时标题框占上下两行，解释框按解释在上/下放在内容上/下面。点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。二级备注不能复制时文字橙色，能复制时黑色。"],
