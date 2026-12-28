@@ -139,6 +139,23 @@ public class MainActivity extends Activity {
             return "";
         }
 
+        /** 导航（0.1.3）：geo intent 唤起手机导航/地图 App，目的地为主标题全文；无可用 App 返回 false。 */
+        @JavascriptInterface
+        public boolean openNavigation(String destination) {
+            try {
+                if (destination == null || destination.trim().isEmpty()) return false;
+                Intent intent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("geo:0,0?q=" + Uri.encode(destination.trim())));
+                if (intent.resolveActivity(getPackageManager()) == null) return false;
+                runOnUiThread(() -> {
+                    try { startActivity(intent); } catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         /** 企业查询：用系统浏览器打开平台网页。 */
         @JavascriptInterface
         public boolean openUrl(String url) {
