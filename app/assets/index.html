@@ -384,6 +384,7 @@ textarea{min-height:64px;resize:vertical}
 .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:650}
 .btn.pri{background:var(--pri-grad);color:#fff;box-shadow:0 6px 16px rgba(15,118,110,.35)}
 .btn.sec{background:var(--soft2);color:var(--sub);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
 .btn.danger{background:linear-gradient(135deg,#e05a55,#c93e3a);color:#fff}
 .mi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 6px;font-size:14.5px;text-align:left;color:var(--ink);border-radius:8px}
 .mi:active{background:var(--soft2)}
@@ -670,10 +671,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.15"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=185; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.16"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=186; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "App 内更新安装时，先关闭悬浮窗、强退快捷短语后台并清掉最近任务，再打开系统安装程序，装完打开就是新版，最近任务里不残留旧任务。自己在文件管理器里点 APK 文件安装时，系统不会让旧版 App 自己关后台，装完旧任务可能还在最近任务里，手动划掉即可，数据不受影响。"
+  "回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。"
 ];
 var UPDATE_NOTES_PREV0=[
   "统一输入框高度：查找替换的「查找内容」「替换为」两个框收低，和新建标题模板「主标题」框一样高，中间上下箭头互换按钮同高；各页顶部搜索框也收低到同一高度，左边的「菜单」按钮和搜索框同高对齐。其他单行输入框一并统一这个高度。查找/替换内容多行时在框内上下滚动，互换、勾选、全选、反选和替换功能不变，界面不左右滑屏。"
@@ -692,6 +693,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.16","回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。"],
   ["0.1.15","App 内更新安装时，先关闭悬浮窗、强退快捷短语后台并清掉最近任务，再打开系统安装程序，装完打开就是新版，最近任务里不残留旧任务。自己在文件管理器里点 APK 文件安装时，系统不会让旧版 App 自己关后台，装完旧任务可能还在最近任务里，手动划掉即可，数据不受影响。"],
   ["0.1.14","回收站和历史页的多选小圈改成小一点的正圆；回收站历史条目改成正常白色卡片；取消每条下面的「还原」「彻底删除」大按钮，统一点小圈选中后用顶部批量还原、批量彻底删除，历史在「历史记录」分类里点条目右边小「还原」单独还原；回收站「历史」分类改名「历史记录」。"],
   ["0.1.13","回收站和历史页支持小圈多选：回收站每条前面加小圈，可全选、反选，选中后批量彻底删除或批量还原；「清空回收站」移到回收站顶部，不用滑到底。批量还原不包括历史，回收站「全部」也不包括历史、数量不算历史，历史只在「历史」分类里看和单独还原。历史页每条记录前面也加小圈，可全选、反选后批量删除（进回收站）；顶部「从剪贴板粘贴并保存」改名「粘贴保存」。"],
@@ -1140,6 +1142,14 @@ function recycleRuleLabel(){
 }
 var recycleFilter="all";
 var recycleSel={}; /* 0.1.13：回收站小圈多选（仅本次会话） */
+var recycleUndoStack=[]; /* 0.1.16：回收站撤销栈（操作前整份数据快照，仅本次会话，最多 20 步） */
+function recyclePushUndo(){try{recycleUndoStack.push(cloneJson(S));if(recycleUndoStack.length>20)recycleUndoStack.shift()}catch(e){}}
+function recycleUndo(){
+  if(!recycleUndoStack.length){showToast("没有可撤销的操作",true);return}
+  S=recycleUndoStack.pop();recycleSel={};
+  normalizeGroupsData();normalizeNotes();normalizeNoteGroups();normalizeRecycle();
+  save();render();showToast("已撤销上一步",true);recycleSheet();
+}
 function recycleSheet(filter){
   if(filter)recycleFilter=filter;
   normalizeRecycle();
@@ -1148,7 +1158,7 @@ function recycleSheet(filter){
   RECYCLE_KINDS.forEach(function(k){counts[k[0]]=0});
   S.recycle.forEach(function(e){if(counts[e.kind]!=null)counts[e.kind]++});
   var h="<h2>回收站（"+S.recycle.length+" 条）</h2>"
-    +'<div class="hint">删除的主标题、二级、备注、便签和模板在「全部」里；历史只在「历史记录」分类里看和单独还原，「全部」不包括历史。点小圈选中后用顶部「批量还原」「批量彻底删除」；历史在「历史记录」分类里点条目右边小「还原」单独还原。彻底删掉后不能恢复。保留规则：'+esc(recycleRuleLabel())+'（在「我的」→「历史页」→「回收站」里改）。</div>'
+    +'<div class="hint">删除的主标题、二级、备注、便签和模板在「全部」里；历史只在「历史记录」分类里看和单独还原，「全部」不包括历史。点小圈选中后用顶部「批量还原」「批量彻底删除」；历史在「历史记录」分类里点条目右边小「还原」单独还原。操作后点底部「撤销」可退回上一步（可连续撤销多步，本次打开 App 期间有效）。保留规则：'+esc(recycleRuleLabel())+'（在「我的」→「历史页」→「回收站」里改）。</div>'
     +'<div class="rcChips"><button data-rcf="all"'+(recycleFilter==="all"?' class="on"':"")+'>全部 '+counts.all+"</button>"
     +RECYCLE_KINDS.map(function(k){
       return '<button data-rcf="'+k[0]+'"'+(recycleFilter===k[0]?' class="on"':"")+">"+k[1]+" "+counts[k[0]]+"</button>";
@@ -1164,14 +1174,14 @@ function recycleSheet(filter){
       +'<div class="rcMeta">'+(e.origin?esc(e.origin)+" · ":"")+"删除于 "+fmtTime(e.deletedAt)+"</div>"
       +'</div>'+(e.kind==="history"?'<button class="rcRestoreSmall" data-rcrestore="'+e.id+'">还原</button>':"")+'</div>';
   });
-  h+='<div class="btnRow"><button class="btn sec" id="rcClose">关闭</button></div>';
+  h+='<div class="btnRow"><button class="btn sec" id="rcUndo"'+(recycleUndoStack.length?"":" disabled")+'>撤销</button><button class="btn sec" id="rcClose">关闭</button></div>';
   openSheet(h);
   sheetDismiss=function(){closeSheet();render()};
   $("sheet").querySelectorAll("[data-rcf]").forEach(function(b){
     b.onclick=function(){recycleSheet(b.dataset.rcf)};
   });
   $("sheet").querySelectorAll("[data-rcrestore]").forEach(function(b){
-    b.onclick=function(){recycleRestore(b.dataset.rcrestore)};
+    b.onclick=function(){confirmSheet("还原这 1 条历史记录？还原后可用底部「撤销」退回。",function(){recycleRestore(b.dataset.rcrestore)},"还原",function(){recycleSheet()})};
   });
   $("sheet").querySelectorAll("[data-rcsel]").forEach(function(b){
     b.onclick=function(){if(recycleSel[b.dataset.rcsel])delete recycleSel[b.dataset.rcsel];else recycleSel[b.dataset.rcsel]=1;recycleSheet()};
@@ -1181,36 +1191,45 @@ function recycleSheet(filter){
   if($("rcBatchDel"))$("rcBatchDel").onclick=function(){
     var ids=Object.keys(recycleSel);
     if(!ids.length){showToast("先点小圈选中要彻底删除的条目",true);return}
-    confirmSheet("彻底删除选中的 "+ids.length+" 条？删掉后不能恢复。",function(){
+    confirmSheet("彻底删除选中的 "+ids.length+" 条？删掉后可用底部「撤销」退回。",function(){
+      recyclePushUndo();
       S.recycle=S.recycle.filter(function(x){return !recycleSel[x.id]});
-      recycleSel={};save();render();showToast("已彻底删除 "+ids.length+" 条，不能恢复",true);recycleSheet();
-    },"批量彻底删除");
+      recycleSel={};save();render();showToast("已彻底删除 "+ids.length+" 条，可点撤销退回",true);recycleSheet();
+    },"批量彻底删除",function(){recycleSheet()});
   };
   if($("rcBatchRestore"))$("rcBatchRestore").onclick=function(){
     var ids=Object.keys(recycleSel);
     if(!ids.length){showToast("先点小圈选中要还原的条目",true);return}
     var histN=0,doneN=0;
-    ids.slice().forEach(function(id){
-      var e=S.recycle.filter(function(x){return x.id===id})[0];
-      if(!e)return;
-      if(e.kind==="history"){histN++;return} /* 历史只能在「历史记录」分类里单独还原 */
-      recycleRestore(id,true);doneN++;
-    });
-    ids.forEach(function(id){if(!S.recycle.some(function(x){return x.id===id}))delete recycleSel[id]});
-    save();render();
-    showToast(doneN?("已批量还原 "+doneN+" 条"+(histN?"；历史 "+histN+" 条未还原，请在「历史记录」分类里单独还原":"")):("历史不能批量还原，请在回收站「历史记录」分类里单独还原"),true);
-    recycleSheet();
+    var restorable=ids.filter(function(id){var e=S.recycle.filter(function(x){return x.id===id})[0];return e&&e.kind!=="history"});
+    if(!restorable.length){showToast("历史不能批量还原，请在回收站「历史记录」分类里单独还原",true);return}
+    confirmSheet("批量还原选中的 "+restorable.length+" 条？还原后可用底部「撤销」退回。",function(){
+      recyclePushUndo();
+      ids.slice().forEach(function(id){
+        var e=S.recycle.filter(function(x){return x.id===id})[0];
+        if(!e)return;
+        if(e.kind==="history"){histN++;return} /* 历史只能在「历史记录」分类里单独还原 */
+        recycleRestore(id,true);doneN++;
+      });
+      ids.forEach(function(id){if(!S.recycle.some(function(x){return x.id===id}))delete recycleSel[id]});
+      save();render();
+      showToast("已批量还原 "+doneN+" 条"+(histN?"；历史 "+histN+" 条未还原，请在「历史记录」分类里单独还原":""),true);
+      recycleSheet();
+    },"批量还原",function(){recycleSheet()});
   };
   if($("rcClear"))$("rcClear").onclick=function(){
-    confirmSheet("清空回收站全部 "+S.recycle.length+" 条？清空后不能恢复。",function(){
+    confirmSheet("清空回收站全部 "+S.recycle.length+" 条？清空后可用底部「撤销」退回。",function(){
+      recyclePushUndo();
       S.recycle=[];recycleSel={};save();render();showToast("回收站已清空",true);recycleSheet();
-    },"清空回收站");
+    },"清空回收站",function(){recycleSheet()});
   };
+  $("rcUndo").onclick=function(){recycleUndo()};
   $("rcClose").onclick=function(){closeSheet();render()};
 }
 function recycleRestore(id,batch){
   var i=(S.recycle||[]).findIndex(function(e){return e.id===id});
   if(i<0)return;
+  if(!batch)recyclePushUndo(); /* 单独还原可撤销；批量还原在批量入口统一入栈一步 */
   var e=S.recycle[i],d=cloneJson(e.data),m=e.meta||{},msg="已还原到删除前的位置";
   function clampIdx(arr){var n=typeof m.index==="number"?m.index:arr.length;return Math.max(0,Math.min(n,arr.length))}
   if(e.kind==="group"){
@@ -1807,10 +1826,10 @@ function bindSettingButton(b,it,onClick,helpFn){
   b.addEventListener("pointercancel",cancel);
   b.addEventListener("pointerleave",cancel);
 }
-function confirmSheet(msg,fn,yesLabel){
+function confirmSheet(msg,fn,yesLabel,onCancel){
   openSheet("<h2>确认</h2><p>"+esc(msg)+'</p><div class="btnRow"><button class="btn sec" id="cfNo">取消</button><button class="btn '+(yesLabel?"pri":"danger")+'" id="cfYes">'+esc(yesLabel||"删除")+'</button></div>');
   $("sheetWrap").classList.add("smallConfirm"); /* 确认类小弹窗，不占大框 */
-  $("cfNo").onclick=closeSheet;
+  $("cfNo").onclick=function(){closeSheet();if(onCancel)onCancel()};
   $("cfYes").onclick=function(){closeSheet();fn()};
 }
 
@@ -6940,7 +6959,7 @@ var MANUAL=[
   ["复制后滚动","逐条复制到屏幕中间以下会自动下滚一格，复制最后一条自动回顶部，方便循环复制；可在「我的」→「通用复制」关闭。"] ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
   ["这页干什么","复制过的内容自动记在这里，点一条即可再复制。顶部可搜索历史。"],
-  ["回收站（删除先到这里）","历史页顶部一排三个按钮：「回收站（数量）」「📋 粘贴保存」「清空」（粘贴保存按钮在中间）。删除的主标题、二级、备注、便签、模板和历史先到回收站，点「回收站」打开，按全部/主标题/二级/备注/便签/模板/历史记录分类看，每条显示名称、原属标题或分类、删除时间。每条前面有小圈可多选，顶部可全选、反选，选中后批量彻底删除或批量还原；批量还原不包括历史，历史只能在「历史记录」分类里单独还原。「清空回收站」在回收站顶部，不用滑到底。选中后点顶部「批量还原」回到删除前的位置（历史点条目右边小「还原」单独还原）；原主标题已不存在的二级/备注会还原到未分类新标题。批量彻底删除先确认，清空回收站先确认，彻底删掉后不能恢复。保留规则在「我的」→「历史页」→「回收站」里改：永不自动删除（默认）、保留数量 50/100/200 条、按天 7/30/90 天、按月 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存，分享导出不带。"],
+  ["回收站（删除先到这里）","历史页顶部一排三个按钮：「回收站（数量）」「📋 粘贴保存」「清空」（粘贴保存按钮在中间）。删除的主标题、二级、备注、便签、模板和历史先到回收站，点「回收站」打开，按全部/主标题/二级/备注/便签/模板/历史记录分类看，每条显示名称、原属标题或分类、删除时间。每条前面有小圈可多选，顶部可全选、反选，选中后批量彻底删除或批量还原；批量还原不包括历史，历史只能在「历史记录」分类里单独还原。「清空回收站」在回收站顶部，不用滑到底。选中后点顶部「批量还原」回到删除前的位置（历史点条目右边小「还原」单独还原）；原主标题已不存在的二级/备注会还原到未分类新标题。批量和单独的删除、还原、清空都先弹小确认框写清条数，确认后再执行。回收站底部「关闭」前面有「撤销」按钮：批量彻底删除、批量还原、清空回收站、单独还原后点「撤销」可退回上一步，可连续撤销多步，没有可撤销时置灰；撤销只在本次打开 App 期间有效。保留规则在「我的」→「历史页」→「回收站」里改：永不自动删除（默认）、保留数量 50/100/200 条、按天 7/30/90 天、按月 1/3/6 个月，超限自动清最旧的。回收站随全部备份保存，分享导出不带。"],
   ["历史多选批量删除","每条历史前面有小圈，点小圈选中，顶部可全选、反选，点「批量删除」先确认，删掉的进回收站、可在回收站「历史记录」分类里单独还原。"],
   ["顶部清空（没有确认框）","点「清空」直接清掉全部历史，置顶的也清，没有确认框，清掉的历史进回收站、可以还原；没有历史时「清空」变淡点不了。单条 ⋮ 删除先确认，删掉的也进回收站。"],
   ["粘贴保存（多点依次保存）","在别处（微信、浏览器等）复制文字，回到历史页点顶部和「回收站」「清空」同一排的橙色按钮「📋 粘贴保存」，保存进历史最前，之后点这条就能再复制。外部连续复制多条时，App 会把系统允许读到的最近复制收集成队列（去重、最多20条、保留24小时，自己在 App 里复制的不算）：点一次保存最新一条，再点依次保存上一条，相同内容已在历史里自动跳过，并提示还剩几条；都保存完提示没有新的。安卓10以后系统限制后台读剪贴板：没打开「连续复制收集」时，连续复制的前几条系统不给后台 App，回来只能拿到最后一条。想连续收集：去「我的」→「历史页」点「连续复制收集（无障碍）」，按提示在系统无障碍里打开「快捷短语连续复制收集」（个别手机先去设置→应用→快捷短语→右上角⋮→允许受限设置）；打开后在别的 App 点复制会依次收集（屏幕可能极短闪一下），只读你复制的这一条、不读屏幕内容。剪贴板是空的会提示先在别处复制；超过2万字不保存；清空历史会同时清掉最近复制队列。「暂停记录历史」只管自动记录，点这个按钮手动保存照常。"],
