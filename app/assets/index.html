@@ -3774,7 +3774,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       +'<div class="rowLR phraseRow dblCombo'+(gr.keep?"":" noTitle")+(gr.explainOpen?"":" single")+(gr.explainPos==="bottom"?" posBottom":"")+'"><input type="text" class="tIn" maxlength="100" placeholder="短语标题" value="'+esc(gr.title)+'"'+(gr.keep?"":' style="display:none"')+'>'
       +'<textarea class="apExplain dblExplain" maxlength="5000" placeholder="解释"'+(gr.explainOpen?"":' style="display:none"')+'>'+esc(gr.explain)+'</textarea>'
       +'<textarea class="cIn dblContent" maxlength="20000" placeholder="需要复制的内容"'+(gr.keep?"":' style="display:none"')+'>'+esc(gr.text)+'</textarea>'
-      +'<input type="text" class="fIn dblContent" maxlength="20000" placeholder="一整行内容（必填，单行）" value="'+esc(gr.text.replace(/\s*\n\s*/g," "))+'"'+(gr.keep?' style="display:none"':"")+'>'
+      +'<input type="text" class="fIn dblContent" maxlength="20000" placeholder="'+(gr.mode==="single"&&!gr.keep?"说明":"一整行内容（必填，单行）")+'" value="'+esc(gr.text.replace(/\s*\n\s*/g," "))+'"'+(gr.keep?' style="display:none"':"")+'>'
       +'</div>'
       +'<div class="apShuomingWrap"'+(gr.shuomingOpen?"":' style="display:none"')+'><label class="lab">说明（可多条）</label>'
       +(gr.shuoming.length?gr.shuoming:[""]).map(function(x,si){return '<div class="rowLR"><textarea class="apShuoming" rows="2" maxlength="5000" placeholder="一条说明（单行显示）">'+esc(x)+'</textarea><button type="button" class="apDelGroup" data-delshuoming="'+si+'">删</button></div>'}).join("")
@@ -3934,6 +3934,7 @@ function freeSheet(gid,pid,insertAt,titleLabel){
   function syncFr(){
     optGridSync($("sheet"),frMode,keepTitle,eyeClosed);
     $("frTitleWrap").style.display=keepTitle?"":"none";
+    $("frText").placeholder=(frMode==="single"&&!keepTitle)?"说明":"写一整行内容，如一句话、一个号码";
     $("frExplainWrap").style.display=frExplainOpen?"":"none";
     $("frTop").classList.toggle("on",frPos!=="bottom");
     $("frBottom").classList.toggle("on",frPos==="bottom");
@@ -4179,6 +4180,7 @@ function editPhraseSheet(gid,pid){
   function syncEp(){
     optGridSync($("sheet"),epMode,keepTitle,eyeClosed);
     $("epExplainOpts").style.display=epExplainOpen?"":"none";
+    $("sheet").querySelector(".cIn").placeholder=(epMode==="single"&&!keepTitle)?"说明":"需要复制的内容";
     $("epNote").style.display=epExplainOpen?"":"none";
     var row=$("sheet").querySelector(".phraseRow");
     row.querySelector(".tIn").style.display=keepTitle?"":"none";
