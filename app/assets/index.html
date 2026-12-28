@@ -276,6 +276,14 @@ main{padding:14px 12px 6px}
 .ptitle.empty{background:transparent;color:var(--muted);font-weight:400;padding:10px 7px;line-height:normal;text-align:left} /* 防全局 .empty 大内边距把留空标题撑高（0.0.81） */
 .ptext{flex:1;min-width:0;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:15px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;box-shadow:var(--shadow-sm)}
 .ptext:active{background:var(--soft)}
+/* 双层内容区（0.1.17）：说明进内容框与内容上下两层，颜色不变，整行两行高 */
+.ptext.dual,.freeText.dual{flex-direction:column;align-items:stretch;padding:0;white-space:normal}
+.dualLayer{padding:5px 10px;min-width:0;overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.dualLayer+.dualLayer{border-top:1px solid var(--line)}
+.dualNote{font-size:13.5px;cursor:default}
+.dualNote.copyable{cursor:pointer}
+.freeText.remarkLike.dual .dualLayer{padding:4px 9px}
+.freeText.remarkLike.dual .dualLayer+.dualLayer{border-top:1px dashed var(--line2)}
 .marquee{display:block;width:100%;max-width:100%;overflow:hidden;white-space:nowrap}
 .marqueeInner{display:inline-block;min-width:100%;white-space:nowrap;will-change:transform}
 /* 二级行标准比例（0.0.56）：左格 92px 够 3 字标题+第二行照片/说明，中间内容 flex:1 占剩余大头，右三点 38px 宽贴右（负右边距吃掉右侧空白、点按区不缩），间隔 6px；一级标题三点保持 28px/52px 不变 */
@@ -331,6 +339,7 @@ main{padding:14px 12px 6px}
 .groupRemarkRow .freeText{height:38px;min-height:38px;padding:6px 9px}
 .remarkText:active{opacity:.75} /* 按下只变淡反馈，不另出一种底色 */
 .groupRemarkRow .remarkTitle,.groupRemarkRow .remarkText{height:38px;min-height:38px;max-height:38px}
+.groupRemarkRow .remarkTitle{width:68px} /* 0.1.17：一级备注标题框收短，空间分给内容 */
 .groupRemarkRow .remarkText{white-space:nowrap;overflow:hidden} /* 一级备注单行显示：左右格固定矮行高度，右边长了走动，不撑高（0.0.81） */
 .remarkRow .menuBtn{align-self:center;flex:none;font-size:20px;min-width:34px;width:34px;min-height:38px;padding:4px 2px;margin-left:4px;margin-right:-4px;color:var(--muted)}
 .halfRow{display:flex;gap:8px}
@@ -674,10 +683,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.16"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=186; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.17"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=187; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。回收站「历史记录」分类文字改成橙色，和其他分类一眼分清。"
+  "双层内容区：二级条目有说明时，说明不再单独占一行，而是进右边内容框里和内容上下排成两层（默认说明在上、内容在下，颜色和内容一样，左边标题还是两行、第二行只剩备注/照片标记，整行两行高）。点一下只复制点到的那一层：点内容层复制内容；说明复制默认关闭、点说明层不复制，在这条的 ⋮ 更多菜单里打开「说明复制」后点说明层复制说明。长按双层内容区（任一层）把上下两层按当前顺序合并复制成同一行，中间用一个空格隔开（说明在上就是「说明 内容」，说明在下就是「内容 说明」）。说明位置可在 ⋮ 更多菜单里随时上下互换，两个设置都随这条保存、进备份；点「＋标题短语」添加时在「＋添加」里选「双层内容区（说明）」就能一起填说明位置和说明复制，编辑时同样可选。没有说明时内容框还是单层照常。顶部「菜单」→「展开与收起」里展开/收起所有说明照常管双层里的说明层。主标题下面一级备注的标题框收短了，省下的宽度分给备注内容。"
 ];
 var UPDATE_NOTES_PREV0=[
   "统一输入框高度：查找替换的「查找内容」「替换为」两个框收低，和新建标题模板「主标题」框一样高，中间上下箭头互换按钮同高；各页顶部搜索框也收低到同一高度，左边的「菜单」按钮和搜索框同高对齐。其他单行输入框一并统一这个高度。查找/替换内容多行时在框内上下滚动，互换、勾选、全选、反选和替换功能不变，界面不左右滑屏。"
@@ -696,6 +705,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.17","双层内容区：二级条目有说明时，说明不再单独占一行，而是进右边内容框里和内容上下排成两层（默认说明在上、内容在下，颜色和内容一样，左边标题还是两行、第二行只剩备注/照片标记，整行两行高）。点一下只复制点到的那一层：点内容层复制内容；说明复制默认关闭、点说明层不复制，在这条的 ⋮ 更多菜单里打开「说明复制」后点说明层复制说明。长按双层内容区（任一层）把上下两层按当前顺序合并复制成同一行，中间用一个空格隔开（说明在上就是「说明 内容」，说明在下就是「内容 说明」）。说明位置可在 ⋮ 更多菜单里随时上下互换，两个设置都随这条保存、进备份；点「＋标题短语」添加时在「＋添加」里选「双层内容区（说明）」就能一起填说明位置和说明复制，编辑时同样可选。没有说明时内容框还是单层照常。顶部「菜单」→「展开与收起」里展开/收起所有说明照常管双层里的说明层。主标题下面一级备注的标题框收短了，省下的宽度分给备注内容。"],
   ["0.1.16","回收站底部「关闭」前面新增「撤销」按钮：在回收站里批量彻底删除、批量还原、清空回收站或单独还原后，删除、还原、清空前都会先小确认框写清条数，确认后再执行；执行后点「撤销」可退回上一步，可连续撤销多步；没有可撤销的操作时按钮置灰。撤销只在本次打开 App 期间有效，关掉 App 后不能再撤销以前的操作。回收站「历史记录」分类文字改成橙色，和其他分类一眼分清。"],
   ["0.1.15","App 内更新安装时，先关闭悬浮窗、强退快捷短语后台并清掉最近任务，再打开系统安装程序，装完打开就是新版，最近任务里不残留旧任务。自己在文件管理器里点 APK 文件安装时，系统不会让旧版 App 自己关后台，装完旧任务可能还在最近任务里，手动划掉即可，数据不受影响。"],
   ["0.1.14","回收站和历史页的多选小圈改成小一点的正圆；回收站历史条目改成正常白色卡片；取消每条下面的「还原」「彻底删除」大按钮，统一点小圈选中后用顶部批量还原、批量彻底删除，历史在「历史记录」分类里点条目右边小「还原」单独还原；回收站「历史」分类改名「历史记录」。"],
@@ -3034,6 +3044,25 @@ function visibleGroups(){
 }
 /* 备注行（0.0.80）：左边标题（留空保存时自动填真实「备注」，0.0.111）、右边备注内容、后面自己的 ⋮；
    整行灰色小字矮行，点右边只复制备注内容。编辑多选/悬浮点选时不绑复制和菜单，点卡片只勾选/加入。 */
+/* 双层内容区（0.1.17）：说明层进内容框，默认说明在上、内容在下；
+   p.notePos="bottom" 时说明在下；p.noteCopy 打开时说明层点一下复制说明，关时不复制。
+   noteOpen===false（收起所有说明）时说明层不显示，内容恢复单层。 */
+function dualNoteHTML(gid,p){
+  if(!p.note||noteOpen[p.id]===false)return "";
+  return '<div class="dualLayer dualNote'+(p.noteCopy?" copyable":"")+'"'+(p.noteCopy?' data-act="copyNote" data-gid="'+gid+'" data-pid="'+p.id+'"':"")+' title="'+(p.noteCopy?"说明层：点复制说明，长按合并复制两层":"说明层：不复制，在 ⋮ 菜单可打开说明复制")+'"><span class="marquee"><span class="marqueeInner">'+esc(p.note)+"</span></span></div>";
+}
+/* 长按双层区：上下两层按当前顺序合并成一行，中间一个空格（0.1.17） */
+function dualCopyText(p){
+  var note=String(p.note||"").replace(/\s*\n\s*/g," ").trim(),text=String(p.text||"").replace(/\s*\n\s*/g," ").trim();
+  if(!note)return p.text;
+  if(!text)return note;
+  return p.notePos==="bottom"?text+" "+note:note+" "+text;
+}
+function dualWrapHTML(gid,p,contentLayer){
+  var note=dualNoteHTML(gid,p);
+  if(!note)return contentLayer;
+  return p.notePos==="bottom"?contentLayer+note:note+contentLayer;
+}
 function remarkRowHTML(gid,r,scope,gc,hideMenu){
   var copied=!!(gc&&gc.copyChange&&copiedPhrases[r.id]&&r.text);
   var remColor=gc?(scope==="group"?gc.remark1:gc.remark2):""; /* 一级/二级备注颜色（0.0.101）：文字+虚线框+中间分隔线一起变，不是背景色 */
@@ -3277,38 +3306,33 @@ function renderGroups(){
           var _fcopied=!!(gc.copyChange&&copiedPhrases[p.id]&&p.text);
           var _rb2=remarksBelow(g,pIdx),_phN2=phrasePhotos(p).length;
           var _tags2="";
-          if(p.note)_tags2+='<span class="noteTag'+(noteOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="note" data-gid="'+g.id+'" data-pid="'+p.id+'">说明</span>';
           if(_rb2.length)_tags2+='<span class="noteTag'+(_rb2.some(function(r){return remarkClosed[r.id]!==true})?" on":" off")+'" data-act="tagToggle" data-kind="remark" data-gid="'+g.id+'" data-pid="'+p.id+'">备注</span>';
           if(_phN2)_tags2+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
+          var _dual2=!!dualNoteHTML(g.id,p);
+          var _freeLayer='<span class="marquee"><span class="marqueeInner">'+(_fcopied?"✓ ":"")+esc(p.text||"")+"</span></span>";
+          if(_dual2)_freeLayer='<div class="dualLayer dualContent" data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"复制开关闭上：点内容不能复制":"点内容复制")+'">'+_freeLayer+"</div>";
           h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow freeRow">'
             +freeEyeHTML(g.id,p)
-            +'<div class="freeText'+(p.eyeClosed?" eyeClosed remarkLike":"")+'"'+(_fcopied?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+' data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"复制开关闭上：点内容不能复制":"点内容复制")+'"><span class="marquee"><span class="marqueeInner">'+(_fcopied?"✓ ":"")+esc(p.text||"")+'</span></span></div>'
+            +'<div class="freeText'+(p.eyeClosed?" eyeClosed remarkLike":"")+(_dual2?" dual":"")+'"'+(_fcopied?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+(_dual2?"":' data-act="copyFree" data-gid="'+g.id+'" data-pid="'+p.id+'" title="'+(p.eyeClosed?"复制开关闭上：点内容不能复制":"点内容复制")+'"')+">"+dualWrapHTML(g.id,p,_freeLayer)+"</div>"
             +(_tags2?'<span class="noteTags">'+_tags2+"</span>":"")
             +(_hideSecondaryDots?"":'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button>')+'</div>'
-            +(((p.note&&noteOpen[p.id]===true)||(_phN2&&photoOpen[p.id]===true))?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
-              +(_phN2&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
-              +(p.note&&noteOpen[p.id]===true?'<div class="pnote"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(p.note)+"</div>":"")
-              +"</div>":"")+"</div>";
+            +((_phN2&&photoOpen[p.id]===true)?'<div class="pmeta onlyPhoto"><div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div></div>":"")+"</div>";
           return;
         }
         /* 0.0.123：标题框第二行三项同排全称小标记——说明/备注/照片，不显示数量，有才显示；
            放得开标题框保持原宽，放不开才把这一条的标题框拉长（内容框相应变窄） */
         var _rb=remarksBelow(g,pIdx),_phN=phrasePhotos(p).length;
         var _tags="";
-        if(p.note)_tags+='<span class="noteTag'+(noteOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="note" data-gid="'+g.id+'" data-pid="'+p.id+'">说明</span>';
         if(_rb.length)_tags+='<span class="noteTag'+(_rb.some(function(r){return remarkClosed[r.id]!==true})?" on":" off")+'" data-act="tagToggle" data-kind="remark" data-gid="'+g.id+'" data-pid="'+p.id+'">备注</span>';
         if(_phN)_tags+='<span class="noteTag'+(photoOpen[p.id]===true?" on":" off")+'" data-act="tagToggle" data-kind="photo" data-gid="'+g.id+'" data-pid="'+p.id+'">照片</span>';
-        var _tagN=(_phN?1:0)+(p.note?1:0)+(_rb.length?1:0);
+        var _tagN=(_phN?1:0)+(_rb.length?1:0); /* 0.1.17：说明进双层内容区，左边只剩备注/照片标记 */
         var _tagW=22*_tagN+(_tagN>1?4*(_tagN-1):0); /* 全称标记每项约22px（0.0.123） */
         var _ptStyle=(p.title&&gc.phraseTitleBg?"color:"+gc.phraseTitleBg+";border-color:"+gc.phraseTitleBg+";":"")+(_tagW>76?"width:"+Math.min(140,92+_tagW-76)+"px":"");
         h+='<div class="phrase" data-pid="'+p.id+'" data-gid="'+g.id+'"><div class="prow">'
           +'<div class="ptitle'+(p.title?"":" empty")+'"'+(_ptStyle?' style="'+_ptStyle+'"':"")+' data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+esc(p.title||"无短语标题")+(p.pin?" 📌":"")+"</span></span>"+(_tags?'<span class="noteTags">'+_tags+"</span>":"")+"</div>"
-          +'<div class="ptext"'+((gc.copyChange&&copiedPhrases[p.id])?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+' data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"><span class="marquee"><span class="marqueeInner">'+((gc.copyChange&&copiedPhrases[p.id]&&p.text)?"✓ ":"")+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span></div>"
+          +(function(){var _dual=!!dualNoteHTML(g.id,p);var _layer='<span class="marquee"><span class="marqueeInner">'+((gc.copyChange&&copiedPhrases[p.id]&&p.text)?"✓ ":"")+(p.text?esc(p.text):'<span style="color:#9aa7b1">待填写</span>')+"</span></span>";if(_dual)_layer='<div class="dualLayer dualContent" data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'" title="点内容复制">'+_layer+"</div>";return '<div class="ptext'+(_dual?" dual":"")+'"'+((gc.copyChange&&copiedPhrases[p.id])?' style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22"':(gc.text?' style="color:'+gc.text+'"':""))+(_dual?"":' data-act="copyPhrase" data-gid="'+g.id+'" data-pid="'+p.id+'"')+">"+dualWrapHTML(g.id,p,_layer)+"</div>"})()
           +(_hideSecondaryDots?"":'<button class="menuBtn" data-act="pmenu" data-gid="'+g.id+'" data-pid="'+p.id+'">⋮</button>')+'</div>'
-          +((p.note&&noteOpen[p.id]===true)||(phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta'+((p.note&&noteOpen[p.id]===true)?"":" onlyPhoto")+'">'
-            +(phrasePhotos(p).length&&photoOpen[p.id]===true?'<div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div>":"")
-            +(p.note&&noteOpen[p.id]===true?'<div class="pnote"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(p.note)+"</div>":"")
-            +"</div>":"")
+          +((phrasePhotos(p).length&&photoOpen[p.id]===true)?'<div class="pmeta onlyPhoto"><div class="pphoto"><div class="photoGrid">'+phrasePhotos(p).map(function(src,i){return '<div class="thumb" data-pidx="'+i+'"><img src="'+esc(src)+'" alt="短语照片'+(i+1)+'" data-act="viewPhoto" data-gid="'+g.id+'" data-pid="'+p.id+'" data-idx="'+i+'"></div>'}).join("")+"</div></div></div>":"")
           +"</div>";
       });
       var _ia=(inlineAdd&&inlineAdd.gid===g.id)?inlineAdd.kind:"";
@@ -3391,7 +3415,7 @@ function addGroupSheet(insertAt,insertLabel){
 function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
   count=count||0;
   var g=findGroup(gid);if(!g)return;
-  var groups=[{keep:true,eyeClosed:false,photos:[],title:"",text:"",note:"",noteOpen:false}];
+  var groups=[{keep:true,eyeClosed:false,photos:[],title:"",text:"",note:"",noteOpen:false,notePos:"",noteCopy:false}];
   var cur=0;
   function putPhrases(list){
     if(insertAt==null)list.forEach(function(ph){g.phrases.push(ph)});
@@ -3403,7 +3427,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
     +'<div id="apGroups"></div>'
     +'<div class="apAddWrap"><button class="addPhraseBtn" id="apAddBtn">＋添加</button>'
     +'<div class="apAddMenu" id="apAddMenu" style="display:none">'
-    +'<button data-add="divider">＋ 分割线</button><button data-add="note">＋ 说明</button>'
+    +'<button data-add="divider">＋ 分割线</button><button data-add="note">＋ 双层内容区（说明）</button>'
     +'<button data-add="photo">＋ 添加照片</button><button data-add="row">＋ 加一条</button></div></div>'
     +'<div class="btnRow"><button class="btn sec" id="apDone">完成</button><button class="btn pri" id="apSave">保存并继续添加</button></div>',inline);
   function groupHTML(gr,i){
@@ -3419,7 +3443,9 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       +'<textarea class="cIn" maxlength="20000" placeholder="需要复制的内容"'+(gr.keep?"":' style="display:none"')+'>'+esc(gr.text)+'</textarea>'
       +'<input type="text" class="fIn" maxlength="20000" placeholder="一整行内容（必填，单行）" value="'+esc(gr.text.replace(/\s*\n\s*/g," "))+'"'+(gr.keep?' style="display:none"':"")+'>'
       +'</div>'
-      +'<div class="apNoteWrap"'+(gr.noteOpen?"":' style="display:none"')+'><label class="lab">说明（可选，不参与复制）</label>'
+      +'<div class="apNoteWrap"'+(gr.noteOpen?"":' style="display:none"')+'><label class="lab">双层内容区：说明和内容上下两层，选说明位置和能不能复制</label>'
+      +'<div class="segRow"><button type="button" data-notepos=""'+(gr.notePos==="bottom"?"":' class="on"')+'>说明在上</button><button type="button" data-notepos="bottom"'+(gr.notePos==="bottom"?' class="on"':"")+'>说明在下</button></div>'
+      +'<div class="segRow"><button type="button" data-notecopy="0"'+(gr.noteCopy?"":' class="on"')+'>说明不复制</button><button type="button" data-notecopy="1"'+(gr.noteCopy?' class="on"':"")+'>说明可复制</button></div>'
       +'<textarea class="apNote" rows="3" maxlength="5000" placeholder="这条的说明（可多行）">'+esc(gr.note)+'</textarea></div>'
       +'<div class="apPhotoWrap"'+(gr.photos.length?"":' style="display:none"')+'><label class="lab">照片（不参与复制）</label>'
       +'<div class="photoPrev apPhotoPrev">'+photoGridHTML(gr.photos,"data-apdel")+'</div></div>'
@@ -3443,6 +3469,10 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
         collect();groups[i].keep=b.dataset.keep==="1";cur=i;renderGroups(groups[i].keep?".tIn":".fIn");};});
       el.querySelectorAll("[data-eye]").forEach(function(b){b.onclick=function(){
         collect();groups[i].eyeClosed=b.dataset.eye==="1";cur=i;renderGroups(".fIn");};});
+      el.querySelectorAll("[data-notepos]").forEach(function(b){b.onclick=function(){
+        collect();groups[i].notePos=b.dataset.notepos;cur=i;renderGroups(".apNote");};});
+      el.querySelectorAll("[data-notecopy]").forEach(function(b){b.onclick=function(){
+        collect();groups[i].noteCopy=b.dataset.notecopy==="1";cur=i;renderGroups(".apNote");};});
       var del=el.querySelector("[data-del]");
       if(del)del.onclick=function(){collect();groups.splice(i,1);cur=Math.max(0,Math.min(cur,groups.length-1));renderGroups(".tIn")};
       el.querySelectorAll("[data-apdel]").forEach(function(b){b.onclick=function(){
@@ -3467,6 +3497,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
       if(!gr.keep&&!c.trim()){showToast("不保留标题框时内容不能为空",true);cur=i;renderGroups(".fIn");return null}
       if(gr.keep&&!t&&!c.trim()){showToast("短语标题和内容不能都为空，填上短语标题再保存",true);cur=i;renderGroups(".tIn");return null}
       var ph={id:uid(),title:t,text:c,pin:false,note:note,photos:gr.photos.slice()};
+      if(note){if(gr.notePos==="bottom")ph.notePos="bottom";if(gr.noteCopy)ph.noteCopy=true} /* 双层内容区设置随条目保存 */
       if(!gr.keep){ph.hideTitle=true;if(gr.eyeClosed)ph.eyeClosed=true}
       out.push(ph);
     }
@@ -3493,7 +3524,7 @@ function addPhraseSheet(gid,count,insertAt,insertLabel,inline){
     $("apAddMenu").style.display="none";
     var kind=b.dataset.add;
     if(kind==="row"){
-      collect();groups.push({keep:true,eyeClosed:false,photos:[],title:"",text:"",note:"",noteOpen:false});
+      collect();groups.push({keep:true,eyeClosed:false,photos:[],title:"",text:"",note:"",noteOpen:false,notePos:"",noteCopy:false});
       cur=groups.length-1;renderGroups(".tIn");return;
     }
     if(kind==="note"){
@@ -3679,25 +3710,34 @@ function remarkSheet(gid,pid,after,insertAt,titleLabel,scope,inline){
 function noteSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
   openSheet("<h2>"+(p.note?"编辑说明":"添加说明")+"</h2>"
-    +'<label class="lab">说明（可多行换行，显示在照片右侧小字，不参与复制；点「说明」标记展开/收起）</label>'
+    +'<label class="lab">说明（显示在内容框里的双层内容区，默认在上、颜色不变；默认不复制，可在 ⋮ 菜单换上下、开说明复制）</label>'
+    +'<div class="segRow"><button type="button" id="ntTop">说明在上</button><button type="button" id="ntBottom">说明在下</button></div>'
+    +'<div class="segRow"><button type="button" id="ntNoCopy">说明不复制</button><button type="button" id="ntCopy">说明可复制</button></div>'
     +'<textarea id="ntText" rows="4" maxlength="5000" placeholder="如用途、注意事项（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
     +'<div class="btnRow">'+(p.note?'<button class="btn sec" id="ntClear">清空说明</button>':'<button class="btn sec" id="ntCancel">取消</button>')
     +'<button class="btn pri" id="ntSave">保存说明</button></div>');
-  function doSaveNote(){p.note=$("ntText").value.trim();noteOpen[pid]=true;save();closeSheet();render();showToast(p.note?"说明已保存":"说明已清空",true)}
+  var ntPos=p.notePos==="bottom"?"bottom":"",ntCopy=!!p.noteCopy;
+  function syncNt(){$("ntTop").classList.toggle("on",ntPos!=="bottom");$("ntBottom").classList.toggle("on",ntPos==="bottom");$("ntNoCopy").classList.toggle("on",!ntCopy);$("ntCopy").classList.toggle("on",ntCopy)}
+  $("ntTop").onclick=function(){ntPos="";syncNt()};$("ntBottom").onclick=function(){ntPos="bottom";syncNt()};
+  $("ntNoCopy").onclick=function(){ntCopy=false;syncNt()};$("ntCopy").onclick=function(){ntCopy=true;syncNt()};syncNt();
+  function doSaveNote(){p.note=$("ntText").value.trim();if(p.note){if(ntPos==="bottom")p.notePos="bottom";else delete p.notePos;if(ntCopy)p.noteCopy=true;else delete p.noteCopy}else{delete p.notePos;delete p.noteCopy}noteOpen[pid]=true;save();closeSheet();render();showToast(p.note?"说明已保存":"说明已清空",true)}
   $("ntSave").onclick=doSaveNote;
   sheetDismiss=doSaveNote;
   if($("ntCancel"))$("ntCancel").onclick=closeSheet;
-  if($("ntClear"))$("ntClear").onclick=function(){p.note="";save();closeSheet();render();showToast("说明已清空",true)};
+  if($("ntClear"))$("ntClear").onclick=function(){p.note="";delete p.notePos;delete p.noteCopy;save();closeSheet();render();showToast("说明已清空",true)};
   setTimeout(function(){$("ntText").focus()},50);
 }
 function editPhraseSheet(gid,pid){
   var g=findGroup(gid),p=g.phrases.filter(function(x){return x.id===pid})[0];
-  var keepTitle=!p.hideTitle,eyeClosed=!!p.eyeClosed;
+  var keepTitle=!p.hideTitle,eyeClosed=!!p.eyeClosed,notePos=p.notePos==="bottom"?"bottom":"",noteCopy=!!p.noteCopy;
   openSheet("<h2>编辑自定义条目</h2>"
     +'<div class="segRow"><button type="button" id="epKeep">保留标题框</button><button type="button" id="epNoKeep">不保留标题框</button></div>'
     +'<div class="segRow" id="epEyeRow"><button type="button" id="epEyeOpen">复制开关打开（能复制）</button><button type="button" id="epEyeClosed">复制开关关闭（备注框）</button></div>'
     +"<label class=\"lab\">短语标题（左） / 内容（右）</label>"+phraseRowHTML(p.title,p.text)
-    +'<label class="lab">说明（可选，可多行换行，显示在照片右侧小字，不参与复制）</label><textarea id="epNote" rows="4" maxlength="5000" placeholder="这条短语的说明（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
+    +'<label class="lab">双层内容区说明（可选）：说明和内容上下两层，选说明位置和能不能复制</label>'
+    +'<div class="segRow"><button type="button" id="epNoteTop">说明在上</button><button type="button" id="epNoteBottom">说明在下</button></div>'
+    +'<div class="segRow"><button type="button" id="epNoteNoCopy">说明不复制</button><button type="button" id="epNoteCopy">说明可复制</button></div>'
+    +'<textarea id="epNote" rows="4" maxlength="5000" placeholder="这条短语的说明（可多行，点回车换行）">'+esc(p.note||"")+"</textarea>"
     +'<label class="lab">照片（可选，可多张，不参与复制，点「照片」标记展开/收起）</label><div id="epPhotoWrap"></div>'
     +'<button class="addPhraseBtn addDivBtn" id="epPhotoBtn" style="margin-top:8px"></button>'
     +'<div class="btnRow"><button class="btn sec" id="epCancel">取消</button><button class="btn pri" id="epSave">保存</button></div>');
@@ -3718,11 +3758,19 @@ function editPhraseSheet(gid,pid){
     $("epEyeClosed").classList.toggle("on",eyeClosed);
     var row=$("sheet").querySelector(".phraseRow");
     row.querySelector(".tIn").style.display=keepTitle?"":"none";
+    $("epNoteTop").classList.toggle("on",notePos!=="bottom");
+    $("epNoteBottom").classList.toggle("on",notePos==="bottom");
+    $("epNoteNoCopy").classList.toggle("on",!noteCopy);
+    $("epNoteCopy").classList.toggle("on",noteCopy);
   }
   $("epKeep").onclick=function(){keepTitle=true;syncEp()};
   $("epNoKeep").onclick=function(){keepTitle=false;syncEp()};
   $("epEyeOpen").onclick=function(){eyeClosed=false;syncEp()};
   $("epEyeClosed").onclick=function(){eyeClosed=true;syncEp()};
+  $("epNoteTop").onclick=function(){notePos="";syncEp()};
+  $("epNoteBottom").onclick=function(){notePos="bottom";syncEp()};
+  $("epNoteNoCopy").onclick=function(){noteCopy=false;syncEp()};
+  $("epNoteCopy").onclick=function(){noteCopy=true;syncEp()};
   syncEp();
   $("epPhotoBtn").onclick=function(){pickPhotos(function(list){if(list.length){epPhotos=epPhotos.concat(list);epPhotoRender()}})};
   $("epCancel").onclick=closeSheet;
@@ -3733,7 +3781,7 @@ function editPhraseSheet(gid,pid){
     if(!keepTitle&&!c){showToast("不保留标题框时内容不能为空",true);return false}
     if(keepTitle&&!tv&&!c.trim()){showToast("短语标题和内容不能都为空",true);return false}
     p.title=tv;p.text=c;
-    if(keepTitle){delete p.hideTitle;delete p.eyeClosed}else{p.hideTitle=true;if(eyeClosed)p.eyeClosed=true;else delete p.eyeClosed}p.note=$("epNote").value.trim();p.photos=epPhotos;delete p.photo;if(!save())return false;closeSheet();render();
+    if(keepTitle){delete p.hideTitle;delete p.eyeClosed}else{p.hideTitle=true;if(eyeClosed)p.eyeClosed=true;else delete p.eyeClosed}p.note=$("epNote").value.trim();if(p.note){if(notePos==="bottom")p.notePos="bottom";else delete p.notePos;if(noteCopy)p.noteCopy=true;else delete p.noteCopy}else{delete p.notePos;delete p.noteCopy}p.photos=epPhotos;delete p.photo;if(!save())return false;closeSheet();render();
     return true;
   }
   $("epSave").onclick=doSavePhrase;
@@ -4367,6 +4415,10 @@ function phraseMenu(gid,pid,fromContent){
   if(!p)return;
   if(p.type==="remark"){remarkMenu(gid,pid,null);return} /* 备注自己的 ⋮（0.0.80） */
   var _below=remarksBelow(g,idx); /* 这条下面连着的备注：新备注接在它们后面，可连续添加多条 */
+  var _noteItems=p.note?[
+    {label:"说明位置："+(p.notePos==="bottom"?"下（点换到上）":"上（点换到下）"),fn:function(){if(p.notePos==="bottom")delete p.notePos;else p.notePos="bottom";noteOpen[pid]=true;save();render();showToast(p.notePos==="bottom"?"说明已换到内容下面":"说明已换到内容上面",true)}},
+    {label:"说明复制："+(p.noteCopy?"开（点关闭）":"关（点打开）"),fn:function(){if(p.noteCopy)delete p.noteCopy;else p.noteCopy=true;noteOpen[pid]=true;save();render();showToast(p.noteCopy?"说明复制已打开：点说明层复制说明":"说明复制已关闭：点说明层不复制",true)}}
+  ]:[]; /* 0.1.17 双层内容区：说明上下互换、说明复制开关，随条目保存 */
   if(p.type==="free"){
     var _fitems=[];
     if(freeCopyable(p))_fitems.push({label:"复制内容",fn:function(){markCopiedPhrase(p.id);doCopy(p.text);render()}});
@@ -4376,6 +4428,8 @@ function phraseMenu(gid,pid,fromContent){
         save();render();showToast(p.eyeClosed?"复制开关已闭上：点内容不能复制":"复制开关已睁开：点内容可复制",true);
       }},
       {label:"编辑自定义条目",fn:function(){freeSheet(gid,pid)}},
+      {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
+      ..._noteItems,
       {label:"添加备注",fn:function(){remarkSheet(gid,null,null,idx+1+_below.length)}},
       {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(p));c.id=uid();g.phrases.splice(idx+1,0,c);save();render()}},
       {label:"向上插入标题短语",fn:function(){insertPhraseAt(gid,pid,-1)}},
@@ -4415,6 +4469,7 @@ function phraseMenu(gid,pid,fromContent){
     {label:"编辑自定义条目",fn:function(){editPhraseSheet(gid,pid)}},
     {label:"添加备注",fn:function(){remarkSheet(gid,null,null,idx+1+_below.length)}},
     {label:p.note?"编辑说明":"添加说明",fn:function(){noteSheet(gid,pid)}},
+    ..._noteItems,
     {label:phrasePhotos(p).length?("添加照片（已有"+phrasePhotos(p).length+"张）"):"添加照片",fn:function(){pickPhotos(function(list){if(!list.length)return;var old=phrasePhotos(p).slice();p.photos=old.concat(list);photoOpen[pid]=true;if(!save()){p.photos=old;render();return}render();showToast("照片已保存，共"+p.photos.length+"张",true)})}},
     ...(phrasePhotos(p).length?[{label:"管理照片（长按换位 / 删除）",fn:function(){photoManageSheet(gid,pid)}}]:[]),
     {label:"复制一份",fn:function(){var c=JSON.parse(JSON.stringify(p));c.id=uid();g.phrases.splice(idx+1,0,c);save();render()}}
@@ -5687,11 +5742,11 @@ function openExpandMenu(){
        展开=展开对应标题+露出说明/照片，收起=只收说明/照片、标题保持展开；
        都遵守「只对当前分类生效」范围，noteOpen/photoOpen 由 render 的 persistExpand 记住 */
     items.push({group:"说明与照片"});
-    items.push({label:"展开所有说明",desc:"展开"+_scopeName+"标题并露出说明，点后回标题页",help:"点「展开所有说明」：展开"+_scopeName+"的标题，并露出其中所有短语的说明，不用逐条点「说明」标记。没有说明的短语不受影响。\n收起说明点下面单独的「收起所有说明」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。展开状态会记住。",fn:function(){
+    items.push({label:"展开所有说明",desc:"展开"+_scopeName+"标题并露出说明，点后回标题页",help:"点「展开所有说明」：展开"+_scopeName+"的标题，并露出其中所有短语的说明，说明在内容框双层里露出。没有说明的短语不受影响。\n收起说明点下面单独的「收起所有说明」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。展开状态会记住。",fn:function(){
       _scopeGroups.forEach(function(g){expanded[g.id]=true});_notePhrases.forEach(function(p){noteOpen[p.id]=true});
       render();showToast("已展开"+_scopeName+"说明",true)}});
     items.push({label:"收起所有说明",desc:"只收起"+_scopeName+"的说明，标题保持展开",help:"点「收起所有说明」：只收起"+_scopeName+"所有短语的说明，标题保持展开，照片状态不变。没有说明的短语不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。收起状态会记住。",fn:function(){
-      _notePhrases.forEach(function(p){delete noteOpen[p.id]});
+      _notePhrases.forEach(function(p){noteOpen[p.id]=false}); /* 0.1.17 双层：收起须显式 false，删状态会默认显示说明层 */
       render();showToast("已收起"+_scopeName+"说明",true)}});
     items.push({label:"展开所有照片",desc:"展开"+_scopeName+"标题并露出照片，点后回标题页",help:"点「展开所有照片」：展开"+_scopeName+"的标题，并露出其中所有短语的照片，不用逐条点「照片」标记。照片多时页面会变长、加载稍慢。没有照片的短语不受影响。\n收起照片点下面单独的「收起所有照片」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。展开状态会记住。",fn:function(){
       _scopeGroups.forEach(function(g){expanded[g.id]=true});_photoPhrases.forEach(function(p){photoOpen[p.id]=true});
@@ -6948,8 +7003,8 @@ var MANUAL=[
   ["隐私开关（隐私）","每个标题第二排有隐私开关（完整显示），打开时是红色、关闭时是灰色，点一下切换睁眼/闭眼，默认睁眼。闭眼标题仍可展开、复制、排序，只是在「只导出睁眼」分享时整条不带出去。切换闭眼点卡片第二行隐私开关；长按隐私开关调出「一键睁眼」「一键闭眼」（标题和便签一起，带数量确认）。"],
   ["添加与保存","点顶部「菜单」→「＋添加标题」新建标题，可选分类、一次加多条短语；展开标题后点底部「＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗」（四个按钮等宽等高、大小一样，点「悬浮窗」直接把当前标题展开订到桌面；点前三个添加界面直接出现在这个标题展开区下方内嵌显示、不弹大框，被点的按钮变虚线高亮，保存/取消/完成/返回后收起，再点同一个按钮也可收起；「☰ 菜单」是下拉面板，打开时背景锁定、主标题不能滑动或置顶，点外面或再点菜单收起，子菜单里按返回直接关闭整个下拉；点菜单项打开整页时菜单自动收起，不会浮在整页上面），或不展开、左滑主标题显示 3 个点后点 ⋮ 菜单「添加备注」直接加在一级标题下边（不进二级、收起也看得见，可连续添加多条）；短语/分割线 ⋮ 菜单也有「添加备注」，加在这条下面并可连续添加多条。保存并继续添加可连续加；点「完成」会先保存再关闭。标题/短语标题不为空就能保存，复制内容可先空着（显示「待填写」，点复制没反应，之后编辑填上）。二级短语、自定义条目、备注统一叫「自定义条目」，三种样子自由变化：保留标题框是左标题右内容；不保留标题框、复制开关打开是一整行编辑框，内容不能为空、单行显示、太长左右走动，点内容复制完整内容；复制开关关闭变成备注虚线框，点内容不能复制，点复制开关即时切换（内容照常显示，复制开关只管复制、不是隐私；主标题前面的「隐私开关」才管隐私和分享导出，不要混）。添加框打开默认保留标题、左标题右内容快速打字，每组可切保留/不保留和复制开关开/关；框里「＋添加」一个按钮聚合分割线、说明、添加照片、加一条，加一条点几下多几组、填完一次保存生成几条，空组不保存，说明和照片加到光标所在组（没点过为最后一组）、每组一份，每组可删除。编辑时切回保留标题框，原标题还在。备注按钮添加默认不保留标题、复制开关关闭的备注框样子。自定义条目计入批量复制，打开「搜索二级标题内容」可搜到，查找替换的「二级内容」也包含它；批量复制会跳过复制开关闭上的自定义条目，悬浮窗里显示复制开关状态、闭上点不动；分享导出带不带只看主标题的隐私开关，自定义条目随标题一起走。重命名时主标题必填、不能留空，清空时不能保存。新增/修改标题保存后会自动定位到它当前位置并高亮。"],
   ["查找替换","顶部「菜单」→「查找替换」可把标题里的文字批量换掉：输入查找内容（不能为空）和替换为（可以留空，留空就是删掉找到的文字），按原文精确查找、大小写不同算不同。两个框中间的上下箭头可以互换查找和替换内容，多行内容完整互换，不会自动执行替换；替换为原本留空时互换后查找内容变空，查看匹配时会提示查找内容不能为空。查找框、替换框和中间箭头按钮与各页搜索框、单行输入框统一高度，内容多行时在框内上下滚动。替换方式二选一：「只换找到的字」只把找到的那几个字换掉，框里其它文字不动，例如标题「某某公司」查找「公司」、替换为「客户」会变成「某某客户」；「整框替换」是编辑框里只要包含查找文字，就把整个编辑框换成替换内容，同一个例子整框会变成「客户」，替换为留空就是清空整个编辑框。范围三选一：「替换一条」会列出所有匹配（整框替换时列出包含查找文字的编辑框），你点哪一处或哪一框就只替换哪一处或哪一框；「替换一整类」先选分类（默认当前分类，未分类也可），只替换这一类下面标题里的所有匹配；「所有替换」替换所有主标题里的所有匹配。替换位置八项可勾选，按行排、十格等高且完整显示在一屏宽内（不需左右滑屏）：第一排一级标题｜二级标题，第二排一级备注名称｜二级备注名称，第三排一级备注内容｜二级备注内容，第四排全选｜二级内容，第五排反选｜二级说明，每格下面一行小字说明，备注名称是左边标题、留空保存时自动填「备注」。可多选、至少选一项、默认八项都选，左列下面的「全选」「反选」按钮可一键勾上八项或把勾选反过来，只改勾选的位置；分割线文字、历史、便签和模板不改，照片、分类、置顶和顺序都不变。一条按一个被尝试替换的编辑框计。执行前先显示共替换多少条、预计成功和失败多少条及失败原因（整框替换按编辑框预览原整框和新整框，只换找到的字另显示实际替换处数），点「完成替换」后能成功的先成功、会失败的跳过，随后弹出结果框显示共替换、成功、失败多少条，失败逐条列位置和原因（太多只列前 20 条并写还有多少条），全部成功也显示失败 0 条。会失败的情形：主标题替换后变空；短语的二级标题与二级内容、一级备注名称与内容、二级备注名称与内容替换后同时变空（这一对都不改）；备注名称替换后变空（留空会自动补回「备注」）。二级说明可以变空。保存失败会恢复原数据并在结果框说明。备注名称留空保存时会自动填成真实的「备注」两个字，勾选一级备注名称或二级备注名称后查找「备注」能直接找到，只换找到的字和整框替换都能换掉。只勾备注内容时不会把备注名称算进去。结果框可立即撤销一次，关闭后不能撤销，重要数据建议先导出备份。"],
-  ["备注","标题下面的备注：左边是标题，右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注标题前面都有复制开关（一级打开黑色、二级打开青色，关闭都是灰色），左边标题是虚线圆角格；复制开关打开右边内容是白色编辑框、复制开关关闭右边是虚线备注框，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空保存时左边会自动填上真实的「备注」两个字（以前留空的旧备注打开 App 后也会自动补上），查找替换能直接换掉它；添加/编辑备注时可选择「保留标题」或「不保留标题」：不保留时不生成左边标题框、只剩一整行内容（内容不能为空），原标题保留隐藏、切回保留标题时还在，查找替换的备注名称只对保留标题的备注生效；备注标题前面有「复制开关」：复制开关打开时内容框是白色编辑框、点内容能复制，复制开关关闭时变备注虚线框、不能复制，点复制开关即时切换，和 ⋮ 菜单里的「关闭复制/启用复制」是同一个开关；关闭后批量复制跳过、悬浮窗不显示；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部第二个按钮是「＋备注」，短语/自定义条目/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随二级更多按钮一起隐藏，一级备注的 ⋮ 随主标题更多按钮一起显示和隐藏：左滑主标题一起出现、右滑一起隐藏，展开与收起里批量开关一级更多按钮时也一起），二级备注还可向上插入标题短语/自定义条目/分割线/备注；长按备注的 3 个点拖动换位置（短按开菜单），长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时变灰色、显示时正常显示），点「无」提示暂无备注，长按「无」直接在标题下面内嵌添加第一条一级备注（不弹大框，保存后按钮变回「备注」）；二级备注只靠点「备注」标记显示或隐藏，长按二级标题、长按二级更多按钮都不再显隐备注（短按二级更多按钮仍开菜单，二级标题点击/双击/长按都无动作）；二级短语/自定义条目长按右边内容框拖动排序，松手不误复制；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「菜单」→「展开与收起」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题卡第二行置顶📌后面是「模板」按钮（原收藏⭐位置，只对主标题生效）：它跟一级更多按钮一块显示和隐藏，左滑主标题显示一级更多按钮时「模板」一起出现，右滑关闭更多时一起隐藏；长按一级更多按钮不再显示或隐藏「模板」，短按打开菜单。顶部「菜单」→「展开与收起」里还有「显示所有模板」「隐藏所有模板」，和展开、隐藏全部一级更多按钮同步同一状态，一次显示或隐藏全部主标题的「模板」和一级更多按钮，遵守「只对当前分类生效」勾选。点「模板」只显示通用模板、不显示标题模板，长按「模板」跳转到模板页：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到自定义条目内容、备注标题和内容（一级备注也能搜到，不保留标题的备注只搜内容）；悬浮窗只显示能复制的内容（复制开关关闭、关闭复制的备注和空内容不显示），能复制的备注左标题右内容一起显示、点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
-  ["说明和照片","短语可加说明（不参与复制）和多张照片（不参与复制）。默认收起：二级标题本身点击、双击都没反应，点「说明」标记展开/收起说明、点「照片」标记展开/收起照片、点「备注」标记显示/隐藏这条下面的备注，三个标记各自独立、状态记住，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。短语标题框下面第二行是全称小标记，三项放同一排、不显示数量：有说明显示「说明」、这条下面有备注时显示「备注」、有照片显示「照片」，没有就不显示；展开时标记文字加粗带下划线，收起时文字变细带删除线。放得开标题框保持原宽，放不开才把这一条的标题框拉长。"],
+  ["备注","标题下面的备注：左边是标题（标题框已收短，省下的宽度分给右边内容），右边是内容，整行灰色小字，单行显示，长了会走动；一级和二级备注标题前面都有复制开关（一级打开黑色、二级打开青色，关闭都是灰色），左边标题是虚线圆角格；复制开关打开右边内容是白色编辑框、复制开关关闭右边是虚线备注框，左右格拼成一个整体、中间没有间隔，交界处不露背景色，整行只显示一种颜色，统一跟随所在背景，换页面或卡片背景后仍是一种颜色。备注标题可以留空，留空保存时左边会自动填上真实的「备注」两个字（以前留空的旧备注打开 App 后也会自动补上），查找替换能直接换掉它；添加/编辑备注时可选择「保留标题」或「不保留标题」：不保留时不生成左边标题框、只剩一整行内容（内容不能为空），原标题保留隐藏、切回保留标题时还在，查找替换的备注名称只对保留标题的备注生效；备注标题前面有「复制开关」：复制开关打开时内容框是白色编辑框、点内容能复制，复制开关关闭时变备注虚线框、不能复制，点复制开关即时切换，和 ⋮ 菜单里的「关闭复制/启用复制」是同一个开关；关闭后批量复制跳过、悬浮窗不显示；点右边备注只复制备注内容、不复制左边标题，会记入历史，内容为空显示「待填写」、点复制没反应。一级标题右边的 ⋮ 菜单（先在主标题上左滑显示 3 个点再点它）里有「添加备注」，备注加在标题下面，标题收起时也看得见，可以添加多条；「删除标题」下面有「删除备注」，点它先确认条数，只删一级标题下边的全部备注，二级里的备注和短语保留。短语/分割线 ⋮ 菜单里也有「添加备注」，备注加在这条下面并可连续添加多条；展开标题后底部第二个按钮是「＋备注」，短语/自定义条目/分割线 ⋮ 也可向上插入备注（这些是二级里的备注，同样左标题、右备注、带 3 个点、灰色小行、可复制）。每条备注自己的 ⋮ 可复制备注、编辑备注、添加备注、复制一条备注、上移/下移、删除备注（二级备注的 ⋮ 可随二级更多按钮一起隐藏，一级备注的 ⋮ 随主标题更多按钮一起显示和隐藏：左滑主标题一起出现、右滑一起隐藏，展开与收起里批量开关一级更多按钮时也一起），二级备注还可向上插入标题短语/自定义条目/分割线/备注；长按备注的 3 个点拖动换位置（短按开菜单），长按右边备注打开备注菜单。一级标题下面的备注点分类框右边的「备注」按钮显示或隐藏，没有备注时这个按钮显示灰色的「无」，有备注时显示「备注」（备注隐藏时变灰色、显示时正常显示），点「无」提示暂无备注，长按「无」直接在标题下面内嵌添加第一条一级备注（不弹大框，保存后按钮变回「备注」）；二级备注只靠点「备注」标记显示或隐藏，长按二级标题、长按二级更多按钮都不再显隐备注（短按二级更多按钮仍开菜单，二级标题点击/双击/长按都无动作）；二级短语/自定义条目长按右边内容框拖动排序，松手不误复制；长按一级标题的 3 个点不再显示/隐藏备注。收起状态会记住、重开 App 还在；标题页顶部「菜单」→「展开与收起」里还有「展开所有备注」「收起所有备注」，遵守「只对当前分类生效」勾选。一级备注单行显示、二级备注可换行多行显示，不算短语条数，批量复制带备注，标题模板不生成备注。主标题卡第二行置顶📌后面是「模板」按钮（原收藏⭐位置，只对主标题生效）：它跟一级更多按钮一块显示和隐藏，左滑主标题显示一级更多按钮时「模板」一起出现，右滑关闭更多时一起隐藏；长按一级更多按钮不再显示或隐藏「模板」，短按打开菜单。顶部「菜单」→「展开与收起」里还有「显示所有模板」「隐藏所有模板」，和展开、隐藏全部一级更多按钮同步同一状态，一次显示或隐藏全部主标题的「模板」和一级更多按钮，遵守「只对当前分类生效」勾选。点「模板」只显示通用模板、不显示标题模板，长按「模板」跳转到模板页：通用模板用途选「备注」时，点它直接按模板标题和内容在当前主标题下边生成备注并返回主标题列表；用途选「子项」时不再生成备注，而是展开主标题、把每条生成添加为二级标题并定位到这个主标题（内容留空的显示「待填写」）。打开「搜索二级标题内容」时可搜到自定义条目内容、备注标题和内容（一级备注也能搜到，不保留标题的备注只搜内容）；悬浮窗只显示能复制的内容（复制开关关闭、关闭复制的备注和空内容不显示），能复制的备注左标题右内容一起显示、点右边复制；备份/导入照常带备注标题和内容，闭眼标题的备注随整条不进分享导出。"],
+  ["说明和照片（双层内容区）","短语可加说明和多张照片（照片不参与复制）。有说明时右边内容框变成双层内容区：说明和内容上下排成两层，默认说明在上、内容在下，颜色和内容一样，左边标题还是两行、第二行只剩备注/照片标记，整行两行高。点一下只复制点到的那一层：点内容层复制内容；说明复制默认关闭、点说明层不复制，在这条的 ⋮ 更多菜单里打开「说明复制」后点说明层复制说明。长按双层内容区（任一层）把上下两层按当前顺序合并复制成同一行，中间用一个空格隔开（说明在上就是「说明 内容」，说明在下就是「内容 说明」）。说明位置可在 ⋮ 更多菜单里随时上下互换，两个设置随这条保存、进备份。没有说明时内容框单层照常。顶部「菜单」→「展开与收起」里展开/收起所有说明可一次显示或隐藏双层里的说明层。二级标题本身点击、双击都没反应，点「照片」标记展开/收起照片、点「备注」标记显示/隐藏这条下面的备注，状态记住，点照片看大图；管理照片里长按拖动换位，大图长按可保存到相册或编辑。短语标题框下面第二行是全称小标记，不显示数量：这条下面有备注时显示「备注」、有照片显示「照片」，没有就不显示；展开时标记文字加粗带下划线，收起时文字变细带删除线。"],
   ["搜索与定位","顶部搜索按标题搜、跨全部分类（在「常用」里只搜常用标题、在「置顶」里只搜已置顶标题，模板里只搜模板），支持拼音全拼和首字母（如 zs 找张三）。「我的」→「标题页」可勾选模糊搜索（跳字匹配）和搜索二级标题内容（同时搜短语标题/内容/备注标题和内容）。搜到的标题点 📍 会退出搜索并居中滑到那一条。"],
   ["分类、排序、拖动","分类这一排 5 个等宽按钮：模板、置顶▾、全部、常用、分类▾，这一排固定在顶部、滑动列表时不消失。模板是固定灰色分类只放模板；「置顶▾」点一下直接只显示已经置顶的标题（带已置顶数量，就在标题页、不跳历史页），在置顶视图时这个按钮高亮；「全部」右边是「常用」（带数量，点一下直接进常用视图，选中高亮），再右边是「分类▾」；「全部」（选中高亮，在置顶里搜索只搜已置顶标题，编辑多选全选/反选只作用看得见的置顶标题，名称排序字母条可用；还没有置顶时有空说明，提示点标题卡第二行灰色📌，在置顶里点彩色📌取消后该标题从列表消失；置顶点标题卡第二行📌即可；置顶视图顶部显示「已置顶 N 个标题」，后面跟「全部取消置顶」按钮（先确认，标题保留，取消后列表立即更新）；置顶不是真分类，分类▾下拉里不列置顶，添加/编辑/移动/批量分类时也不能选置顶，不能自建名为「置顶」的分类）。点「分类▾」打开「选择分类」，里面是双排显示、每行 2 个等宽按钮：第一排左「添加分类」、右「管理分类」（新加的分类只排在第一排后面、不会把添加分类顶下去），其后其它分类、未分类；「常用」已放到分类行「全部」右边，分类菜单里不再重复放，每个按钮显示名称+数量，分类名太长会省略显示、不撑坏按钮，当前选中的分类高亮带 ✓；点「管理分类」可改名、删除和排序，删分类不删标题；管理分类里每个分类（包括「常用」）只显示名称、个数和上移/下移/改名/删除按钮，不再在「常用」下面挂说明文字；「常用」在选择分类、管理分类、移动分类里显示的数量一致，都是常用视图里实际显示的标题数（置顶＋归入常用分类）。旧数据/导入备份里若有真实「收藏」「置顶」分类或同名重复分类，打开 App 会自动整理（同名合并、旧收藏分类标题内容保留并归未分类、旧置顶分类标题变已置顶并归未分类），保证每个标题都算进一个看得见的分类或未分类、各分类数量加未分类等于全部。点分类行「常用」进入常用视图（置顶标题＋归入「常用」分类的标题），选中时「常用」按钮高亮；常用仍是可归入的真实分类，添加、编辑、移动分类时照常可选。左滑标题显示 3 个点后点 ⋮「移动到分类」，和编辑多选「移动分类」也是同样的双排（名称+数量、当前分类高亮），「＋ 新增分类并移入」在最下面整行。「全部」不显示模板，其它标题不能移动到模板。长按标题或短语左边拖动换位置；标题 ⋮ 菜单（左滑主标题显示 3 个点后点它）可上下移、向上插入标题、移动到分类、删除（置顶走第二行📌图标，菜单里不再放；向下插入标题已去掉）。二级短语/分割线 ⋮ 只保留向上插入短语、向上插入分割线、向上插入备注，向下插入都去掉；备注后面有自己的 ⋮（一级备注点分类框右边的「备注」按钮显示/隐藏，二级备注点「备注」标记显示或隐藏）。置顶最前。排序方式和置顶优先在顶部「菜单」→「排序」里选（单选打勾：按最近使用排序/按名称排序/按添加时间排序/手动排序；菜单里显示当前排序，如选名称排序显示「排序（当前：名称）」）。选「按名称排序」时右边有 ABCD 快速定位字母条（A–Z 和 #，中文按拼音首字母，A–Z 和 # 全部显示、字母条往下移了一点）：字母条滑动时显示、不滑不显示——上下滑列表时才出现，停下约1.2秒淡出，刚切到名称排序时会先亮一下；手指在字母条上上下滑动，中间显示大字母，列表跳到该首字母的第一条，没有该字母时跳到后面最近的字母，按住字母条时一直显示；自己滑列表时字母条高亮当前首字母；其它排序不显示。便签页选「名称排序」也一样，置顶/常用视图里选名称排序字母条也照常可用。二级行左边短语标题格收窄、中间内容格加宽能看更多字，右边三点区收窄贴右；一级标题右边的「⋮」三点平时隐藏、左滑主标题才显示，显示时点按范围加大好点，二级短语（和分割线）右边的三点小一点、点按范围仍保留好点；打开后的菜单文字改小一点。"],
   ["分割线、模板、一键粘贴","分割线用来分组，可带中间文字，上下留的空间很少、列表更紧凑，点它不复制，⋮ 可复制一条/插入/编辑，长按二级短语/自定义条目内容框拖动排序，备注显隐点「备注」标记（长按二级更多按钮无动作、短按开菜单），分割线换位置用 ⋮ 菜单上移/下移，样式在标题页、便签页顶部「菜单」→「分割线样式」里改。备注在展开标题底部「＋备注」添加，默认不保留标题、复制开关关闭的备注框样子，也可切保留标题（左边标题可留空，保存时自动填「备注」）或复制开关打开变成能复制的编辑框，右边备注可复制也可关闭复制（一级单行显示、二级可换行多行，见上面「备注」）。模板只放在分类行最左边固定灰色「模板」分类，模板页分「标题模板」和「通用模板」两个板块。刚创建的标题模板和左滑标题显示 3 个点后点 ⋮「存为模板」存入的模板只在标题模板板块显示，「全部」不显示，模板固定不可改名/删除、其它标题不能移入。点模板页顶部「菜单」→「＋添加模板」先选择添加标题模板还是通用模板：标题模板适合一整套信息；通用模板适合常用小项，先选加到备注还是子项，每条左边标题必填、右边内容可留空。通用模板点卡片或 ⋮ 可编辑/删除，卡片上标明备注还是子项，左滑主标题显示一级更多按钮后，点置顶📌后面的「模板」只显示通用模板、不显示标题模板，选备注类直接在当前主标题下生成备注，选子项类展开主标题生成二级标题，都不进入编辑模式（见上面「备注」）。编辑多选、批量删除、排序、搜索两个板块都管，拖动排序不跨板块；通用模板随导出保存，「只导出睁眼」也会带上。在模板点选模板填写，主标题可编辑，填写和编辑模板都不显示说明行；选了模板时要复制的内容可以留空（主标题和每条标题框仍不能为空），保存到选「模板」时按钮是「保存模板」，可另存新模板或覆盖当前模板，内容可留空；保存到其它分类时按钮是「保存为新标题」，每条内容都要填，模板本身不会被改动。模板 ⋮ 可编辑模板本身/删除模板。模板页顶部也做成「菜单」：菜单小块在搜索框左边、和搜索框同一排，搜索框占右边绝大部分，搜索框灰字提示「搜索模板（支持拼音，双击清空）」，搜索模板、双击清空照常；切回普通分类提示恢复「搜索标题」。点「菜单」依次可添加模板、编辑、删除、排序，只对应模板功能（管理分类在「分类▾」打开后第一排右边）：「＋添加模板」先选择新建标题模板还是通用模板；「编辑」进入点选模板模式（编辑时菜单按钮显示「编辑中」），选一个点底部「编辑」改模板本身，可全选/反选；「删除」删掉点选的模板（没点选时先进入点选，可多选批量删，先确认）；「排序」显示当前排序，可选手动排序（长按模板拖动换位）或按名称排序（带 ABCD 字母定位）。点模板卡片填写后生成新标题。一键粘贴打开后连续复制多条累积、粘一次全出来（符号不累积）。"],
@@ -7687,7 +7742,7 @@ $("main").addEventListener("click",function(e){
   else if(act==="nmenu"){e.stopPropagation();noteMenu(el.dataset.id)}
   else if(act==="copyPhrase"){
     var gg=findGroup(gid),p=gg.phrases.filter(function(x){return x.id===pid})[0];
-    if(!p||p.text==null||!String(p.text).trim())return; /* 空内容点复制无响应 */
+    if(!p||p.text==null||!String(p.text).trim())return; /* 空内容点复制无响应；点一下只复制内容层 */
     gg.lastUsed=Date.now();save();
     markCopiedPhrase(pid);
     if(S.settings.groupCopyChangeColor){
@@ -7701,6 +7756,12 @@ $("main").addEventListener("click",function(e){
     var isLast=copyable[copyable.length-1]===p; /* 分割线不算可复制条目；备注单独点右边复制；复制开关闭上的自定义条目不算最后一条 */
     var card=el.closest(".groupCard");
     doCopy(p.text,function(){autoScrollAfter(row,isLast,card)});
+  }
+  else if(act==="copyNote"){
+    e.stopPropagation();
+    var ng=findGroup(gid),np=ng?ng.phrases.filter(function(x){return x.id===pid})[0]:null;
+    if(!np||!np.noteCopy||!String(np.note||"").trim())return; /* 说明复制关时点说明层无响应 */
+    ng.lastUsed=Date.now();save();doCopy(np.note); /* 点一下只复制说明层 */
   }
   else if(act==="tagToggle"){
     /* 0.0.124：说明/备注/照片标记各自点击展开/收起，独立切换、状态记住；二级标题本身点击/双击无动作 */
@@ -7784,13 +7845,22 @@ $("main").addEventListener("click",function(e){
    分割线换位置用 ⋮ 菜单上移/下移；主标题行长按拖动不变。 */
 function phraseLongPressZone(el,target){
   if(el.classList.contains("remarkRow"))return target.closest(".remarkText")?"remarkMenu":"none"; /* 长按右边备注开菜单；拖动改长按备注 3 个点 */
-  if(el.classList.contains("freeRow"))return target.closest(".freeText")?"drag":"none"; /* 0.0.123：自定义条目内容框长按拖动排序 */
+  if(el.classList.contains("freeRow"))return target.closest(".freeText.dual")?"dualCopy":(target.closest(".freeText")?"drag":"none"); /* 0.0.123 拖动排序；0.1.17 双层长按合并复制 */
   if(!el.classList.contains("phrase")||el.classList.contains("dividerRow"))return "none";
   if(target.closest(".pphoto"))return "photo";
   if(target.closest(".ptitle"))return "none"; /* 0.0.124：长按二级标题显隐备注取消，标题点击/双击/长按都无动作 */
+  if(target.closest(".ptext.dual")||target.closest(".freeText.dual"))return "dualCopy"; /* 0.1.17：长按双层区合并复制两层 */
   if(target.closest(".ptext"))return "drag"; /* 0.0.123：长按二级内容框拖动排序，松手不误复制 */
   if(target.closest(".pnote"))return "menu";
   return "none";
+}
+/* 长按双层区合并复制（0.1.17）：按当前上下顺序拼一行，空格隔开；松手不误触点按复制 */
+function dualLongCopy(el){
+  var g=findGroup(el.dataset.gid);if(!g)return;
+  var p=g.phrases.filter(function(x){return x.id===el.dataset.pid})[0];
+  if(!p||!p.note)return;
+  g.lastUsed=Date.now();save();markCopiedPhrase(p.id);
+  doCopy(dualCopyText(p));
 }
 function bindDrag(){
   if(multiEdit||floatingAddPick)return; /* 编辑多选/悬浮窗点选时不长按拖动，避免误触 */
@@ -7814,6 +7884,7 @@ function bindDrag(){
       if(zone==="photo"||zone==="none")return;
       if(zone==="drag"){startDragSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return}
       if(zone==="menu"){startContentMenuSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch");return}
+      if(zone==="dualCopy"){startContentMenuSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch",function(){dualLongCopy(el)});return}
       if(zone==="remarkMenu"){startContentMenuSession(el,ev.touches[0].clientX,ev.touches[0].clientY,"touch",function(){remarkMenu(el.dataset.gid,el.dataset.pid,el.classList.contains("groupRemarkRow")?"group":null)});return}
     },{passive:true});
     el.addEventListener("mousedown",function(ev){
@@ -7833,6 +7904,7 @@ function bindDrag(){
       if(zone==="photo"||zone==="none")return;
       if(zone==="drag"){startDragSession(el,ev.clientX,ev.clientY,"mouse");return}
       if(zone==="menu"){startContentMenuSession(el,ev.clientX,ev.clientY,"mouse");return}
+      if(zone==="dualCopy"){startContentMenuSession(el,ev.clientX,ev.clientY,"mouse",function(){dualLongCopy(el)});return}
       if(zone==="remarkMenu"){startContentMenuSession(el,ev.clientX,ev.clientY,"mouse",function(){remarkMenu(el.dataset.gid,el.dataset.pid,el.classList.contains("groupRemarkRow")?"group":null)});return}
     });
   });
