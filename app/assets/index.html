@@ -368,8 +368,8 @@ main{padding:14px 12px 6px}
 .remarkRow .freeEye{margin-right:2px}
 .freeRow .menuBtn{align-self:center;flex:none;font-size:22px;min-width:38px;width:38px;min-height:44px;padding:6px 2px;margin-right:-4px}
 /* 备注不保留标题（0.0.118）：不生成左边标题框，内容一整行，四角圆角、无中间分隔线 */
-.remarkText.only{border-left:1px dashed var(--line2);border-radius:10px;box-shadow:none}
-.groupRemarkRow .remarkText.only{border-radius:10px}
+.remarkText.only{border:0;border-radius:0;box-shadow:none} /* 0.1.30 不保留标题备注也无边框 */
+.groupRemarkRow .remarkText.only{border-radius:0}
 /* 备注保留标题/不保留标题二选一（0.0.118） */
 .segRow{display:flex;gap:8px;margin:6px 0 2px}
 .segRow button{flex:1;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 4px;font-size:14.5px;white-space:nowrap}
@@ -381,13 +381,13 @@ main{padding:14px 12px 6px}
 /* 备注（0.0.80）：一级标题下备注模式，左边标题（可留空）、右边备注内容、后面自己的 ⋮；
    整行灰色、字号比普通短语小、高度更矮；点右边只复制备注内容，不复制左边标题 */
 .remarkRow{flex-direction:row;align-items:stretch;gap:0;margin-bottom:6px;background:transparent} /* 0.0.100：左右格拼成一个整体（中间无间隔、相邻角改直角），圆角交界处不再露弧形缝隙；行/区/左右格都不另铺底色，透明跟随所在卡片/展开区背景，只显示一种颜色，换页面或卡片背景后仍是一种颜色 */
-.groupRemarks{padding:8px 14px;display:flex;flex-direction:column;background:transparent} /* 一级备注区透明跟随卡片背景，不另出一种颜色 */
-.groupRemarkRow{margin-bottom:6px}
+.groupRemarks{padding:4px 14px 5px;display:flex;flex-direction:column;background:transparent} /* 0.1.30 一级备注贴合主标题，上下留适中间隙 */ /* 一级备注区透明跟随卡片背景，不另出一种颜色 */
+.groupRemarkRow{margin-bottom:4px}
 .groupRemarkRow:last-child{margin-bottom:0}
-.remarkTitle{width:92px;flex:none;min-width:0;min-height:38px;overflow:hidden;background:transparent;color:var(--sub);border:1px dashed var(--line2);border-right:0;border-radius:10px 0 0 10px;padding:6px 7px;font-size:12.5px;font-weight:600;display:flex;align-items:center;cursor:default}
+.remarkTitle{width:92px;flex:none;min-width:0;min-height:38px;overflow:hidden;background:transparent;color:var(--sub);border:0;border-radius:0; /* 0.1.30 一级/二级备注无边框 */padding:6px 7px;font-size:12.5px;font-weight:600;display:flex;align-items:center;cursor:default}
 .remarkTitle.empty{color:var(--muted);font-weight:400;padding:6px 7px;line-height:normal;text-align:left} /* 标题留空也单行矮行，防全局 .empty 大内边距撑成多行高框（0.0.81） */
-.remarkText{flex:1;min-width:0;min-height:38px;margin-left:0;background:transparent;border:1px dashed var(--line2);border-left:0;box-shadow:inset 3px 0 0 var(--muted); /* 0.0.101：中间粗分隔线改内阴影，裁在框内不再上下冒出虚线框 */border-radius:0 10px 10px 0;padding:6px 9px; /* 右格左角改直角、与左格无缝拼接，中间粗边是直的分隔线，上下虚线连成一条，交界处没有缝可露 */font-size:13px;line-height:1.45;color:var(--sub);white-space:pre-wrap;word-break:break-word;display:flex;align-items:center;cursor:pointer}
-.remarkText.editLike{background:var(--card);border:1px solid var(--line);border-left:0;box-shadow:var(--shadow-sm);color:var(--ink);font-size:15px} /* 0.0.121：备注复制开关打开=白色编辑框能复制，关闭=虚线备注框不能复制 */
+.remarkText{flex:1;min-width:0;min-height:38px;margin-left:0;background:transparent;border:0;box-shadow:none; /* 0.1.30 备注无边框，占位不变 */ /* 0.0.101：中间粗分隔线改内阴影，裁在框内不再上下冒出虚线框 */border-radius:0;padding:6px 9px; /* 无边框，占位不变、与左格无缝拼接，中间粗边是直的分隔线，上下虚线连成一条，交界处没有缝可露 */font-size:13px;line-height:1.45;color:var(--sub);white-space:pre-wrap;word-break:break-word;display:flex;align-items:center;cursor:pointer}
+.remarkText.editLike{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-sm);color:var(--ink);font-size:15px} /* 0.1.30：能复制时白色编辑框保留区分，不能复制无边框 */
 .groupRemarkRow .freeText{height:38px;min-height:38px;padding:6px 9px}
 .remarkText:active{opacity:.75} /* 按下只变淡反馈，不另出一种底色 */
 .groupRemarkRow .remarkTitle,.groupRemarkRow .remarkText{height:38px;min-height:38px;max-height:38px}
@@ -735,9 +735,10 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.29"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=199; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.30"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=200; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "一级备注、二级备注都改成无边框：去掉虚线框和背景框，文字大小和占位不变；能复制时仍是白色编辑框，一眼能分清能不能复制。一级备注贴合主标题，上下留适中间隙。",
   "说明单独展开时上下间隙缩小、紧贴合上。备注和说明一起展开时，说明居中显示。照片、备注、说明都展开时，照片高度按说明加备注的总高度放大，与说明、备注两行等高对齐。",
   "说明取消背景框改无边框，文字大小和占位与备注一样同宽高。说明和备注同时展开时，隐藏说明和备注的更多按钮。左边标题小字照片、说明、备注调整间隙变成一排显示。",
   "照片、说明、备注展开组合排版：只有照片和说明时说明位置不变，照片收起说明多行显示、照片展开说明最多两行；只有照片和备注时，照片收起备注一排长条占满标题和内容长度可多行，照片展开备注移到原来说明的位置最多两行；只有说明和备注都展开时，备注在原照片位置、说明右对齐，同排各自占一半长度，显示不全左右滚动；三者都有时，只备注展开整行多行，只说明展开位置不变，三者都展开备注在说明下面同长单行。说明和备注中间不再空一行。",
@@ -768,6 +769,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.30","一级备注、二级备注都改成无边框：去掉虚线框和背景框，文字大小和占位不变；能复制时仍是白色编辑框，一眼能分清能不能复制。一级备注贴合主标题，上下留适中间隙。"],
   ["0.1.29","说明单独展开时上下间隙缩小、紧贴合上。备注和说明一起展开时，说明居中显示。照片、备注、说明都展开时，照片高度按说明加备注的总高度放大，与说明、备注两行等高对齐。"],
   ["0.1.28","说明取消背景框改无边框，文字大小和占位与备注一样同宽高。说明和备注同时展开时，隐藏说明和备注的更多按钮。左边标题小字照片、说明、备注调整间隙变成一排显示。"],
   ["0.1.27","照片、说明、备注展开组合排版：只有照片和说明时说明位置不变，照片收起说明多行显示、照片展开说明最多两行；只有照片和备注时，照片收起备注一排长条占满标题和内容长度可多行，照片展开备注移到原来说明的位置最多两行；只有说明和备注都展开时，备注在原照片位置、说明右对齐，同排各自占一半长度，显示不全左右滚动；三者都有时，只备注展开整行多行，只说明展开位置不变，三者都展开备注在说明下面同长单行。说明和备注中间不再空一行。"],
@@ -3208,14 +3210,14 @@ function dualWrapHTML(gid,p,contentLayer){
 }
 function remarkRowHTML(gid,r,scope,gc,hideMenu,indentFree,layout){
   var copied=!!(gc&&gc.copyChange&&copiedPhrases[r.id]&&r.text);
-  var remColor=gc?(scope==="group"?gc.remark1:gc.remark2):""; /* 一级/二级备注颜色（0.0.101）：文字+虚线框+中间分隔线一起变，不是背景色 */
+  var remColor=gc?(scope==="group"?gc.remark1:gc.remark2):""; /* 一级/二级备注颜色：只改文字颜色（0.1.30 备注无边框） */
   var dispText=scope==="group"?String(r.text||"").replace(/\s*\n\s*/g," "):r.text; /* 一级备注单行：旧多行内容显示压成一行 */
   var inert=!!(multiEdit||floatingAddPick);
   var noTitle=!!r.hideTitle; /* 不保留标题：不生成左边标题框，内容一整行；原标题数据保留隐藏 */
   var canCopy=remarkCopyable(r);
   return '<div class="phrase remarkRow'+(scope==="group"?" groupRemarkRow":" secIndent"+(indentFree?" freeIndent":""))+'" data-pid="'+r.id+'" data-gid="'+gid+'">'
-    +(noTitle?"":'<div class="remarkTitle'+(r.title?"":" empty")+'"'+(remColor?' style="color:'+remColor+';border-color:'+remColor+'"':"")+' title="备注标题（留空保存时自动填「备注」）；长按右边 3 个点拖动换位置"><span class="marquee"><span class="marqueeInner">'+esc(r.title||"备注")+'</span></span></div>')
-    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+(remColor?';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor):"")+'"':(remColor&&!canCopy?' style="color:'+remColor+';border-color:'+remColor+(noTitle?"":';box-shadow:inset 3px 0 0 '+remColor)+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；":"不能复制，长按左边「备注」标记或点 3 个点「启用复制」")+'">'+'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+((scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))).trim()?esc(scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>'+'</div>'
+    +(noTitle?"":'<div class="remarkTitle'+(r.title?"":" empty")+'"'+(remColor?' style="color:'+remColor+'"':"")+' title="备注标题（留空保存时自动填「备注」）；长按右边 3 个点拖动换位置"><span class="marquee"><span class="marqueeInner">'+esc(r.title||"备注")+'</span></span></div>')
+    +'<div class="'+(noTitle&&canCopy?"freeText":"remarkText"+(noTitle?" only":(canCopy?" editLike":"")))+'"'+(inert||!canCopy?"":' data-act="copyRemark" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'"')+(copied?' data-copied-prefix="1" style="color:'+gc.copied+';font-weight:700;background:'+gc.copied+'22'+'"':(remColor&&!canCopy?' style="color:'+remColor+'"':""))+' title="'+(canCopy?"点右边复制备注内容（不复制左边标题）；":"不能复制，长按左边「备注」标记或点 3 个点「启用复制」")+'">'+'<span class="marquee"><span class="marqueeInner">'+(copied?"✓ ":"")+((scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))).trim()?esc(scope==="group"?dispText:(layout==="multi"||layout==="clamp2"?String(r.text||""):String(r.text||"").replace(/\s*\n\s*/g," "))):'<span style="color:#9aa7b1">待填写</span>')+'</span></span>'+'</div>'
     +((inert||hideMenu)?"":'<button class="menuBtn" data-act="rmenu" data-scope="'+scope+'" data-gid="'+gid+'" data-pid="'+r.id+'" aria-label="备注菜单">⋮</button>')
     +'</div>';
 }
@@ -7192,7 +7194,7 @@ var MANUAL=[
   ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
   ["添加与保存","展开后底部：＋标题短语 / ＋备注 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选保留标题框或备注框（复制开能复制、复制关不能复制）、单内容或双内容（解释+内容）。「＋添加」加分割线、双层内容、说明、照片、加一条，多组一次保存。内容可空（显示待填写）。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
-  ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。复制开关开能复制、关不能复制。长按备注更多按钮拖动排序。"],
+  ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层，点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变（照片收起多行、展开最多两行）；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
