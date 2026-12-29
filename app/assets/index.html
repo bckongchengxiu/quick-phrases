@@ -69,7 +69,12 @@ body.noteToolOn .sheet{padding-bottom:calc(238px + env(safe-area-inset-bottom))}
 /* 标题页普通视图/模板页/便签页（0.0.108/0.0.113/0.0.115）：「菜单」在左、搜索框在右同一排，搜索框占剩余宽度且可收缩，窄屏占位文字省略不挤坏菜单 */
 #topMenuBtn{flex:0 0 auto;min-width:0;height:var(--inputH);min-height:var(--inputH);max-height:var(--inputH);padding:0 16px;white-space:nowrap;background:#fff;color:#1e293b;border:1px solid rgba(255,255,255,.65);border-radius:999px;font-weight:800;font-size:16px;box-shadow:0 4px 14px rgba(15,23,42,.18)} /* 0.0.127 菜单按钮：白色胶囊、深色字、右侧箭头（展开朝上） */ /* 只占容纳文字的小块，不做宽按钮 */
 .searchbar input{flex:1 1 auto;min-width:0;height:var(--inputH);min-height:var(--inputH);max-height:var(--inputH);text-overflow:ellipsis;border:0;border-radius:999px;padding:0 16px;font-size:16px;outline:none;background:rgba(255,255,255,.96);color:#1e293b;box-shadow:inset 0 1px 3px rgba(30,41,59,.15)}
-.searchbar input::placeholder{color:#9db4b9}
+.searchbar input::placeholder,#locSearch::placeholder{color:transparent} /* 0.1.74 搜索提示改覆盖层，太长滚动显示 */
+.searchWrap{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.searchWrap input{width:100%}
+.searchHint{position:absolute;left:16px;right:16px;top:0;height:var(--inputH);line-height:var(--inputH);overflow:hidden;white-space:nowrap;pointer-events:none;color:#9db4b9;font-size:16px}
+.searchHintInner{display:inline-block;white-space:pre;will-change:transform}
+#locSearchHint{left:12px;right:12px}
 main{padding:14px 12px 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
@@ -135,6 +140,10 @@ main{padding:14px 12px 6px}
 .gname{flex:1;min-width:0;font-size:17px;font-weight:650;line-height:1.4;white-space:nowrap;overflow:hidden}
 .eyeBtn{flex:none;background:none;border:0;width:40px;height:44px;padding:6px 4px;color:var(--eyeRed); /* 0.0.125 隐私开关打开红色（标题/便签） */border-radius:50%;display:flex;align-items:center;justify-content:center}
 .eyeBtn svg{width:24px;height:24px;display:block}
+.customLocEyeBtn{flex:none;background:none;border:0;width:36px;height:36px;padding:5px 3px;margin:-6px 2px -6px -4px;color:var(--eyeRed);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;vertical-align:-8px} /* 0.1.77 坐标隐私开关，和标题红眼一样 */
+.customLocEyeBtn svg{width:24px;height:24px;display:block}
+.customLocEyeBtn.closed{color:var(--eyeGray)}
+.groupCard.eyeClosed .customLocName{color:var(--sub)}
 .eyeBtn.closed{color:var(--eyeGray)}
 .groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
@@ -712,7 +721,7 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <header id="topHeader">
   <div class="searchbar" id="searchbar">
     <button class="hbtn menuBtn" id="topMenuBtn" style="display:none" aria-label="菜单：添加、编辑、排序、分割线样式、展开与收起、查找替换">☰ 菜单 ∨</button>
-    <input id="search" type="text" placeholder="搜索标题（支持拼音，双击清空）">
+    <span class="searchWrap"><input id="search" type="text" placeholder="搜索标题（支持拼音，双击清空）"><span class="searchHint" id="searchHint" aria-hidden="true"><span class="searchHintInner" id="searchHintInner"></span></span></span>
   </div>
   <div class="hrow" id="topRow">
     <button class="hbtn addBtn" id="topAddBtn">＋添加</button>
@@ -782,11 +791,11 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.73"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=243;
+var APP_VERSION="0.1.83"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=253;
 var LOC_COMMON_GROUP_ID="__loc_common__"; /* 0.1.53 记录固定分组「常用」：虚拟分组不进 locGroups，记录 groupId 指它；常用分组在坐标分组面板里选，分类行「常用」只管常用分类 */ /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "修复坐标选分组显示不对：选「未分组」只显示未分组坐标，选「常用」只显示常用坐标，选自建分组只显示该分组，选「全部」才全部显示，数量和下面列表一致；坐标有内容时不再误显示「还没有自定义位置」空提示，只有当前分组真空或搜不到时才显示提示。"
+  "导出备份「全部导出」也按多选框：标题、便签、坐标、模板、历史、回收站可分别勾选，勾选的睁眼加闭眼都导出，没勾选的不导出；只导出睁眼仍不带历史和回收站。"
 ];
 var UPDATE_NOTES_0168=[
   "点坐标标题打开「地图选点」，地图自动跳到该标题对应的经纬度并居中标记，可搜索、点地图或拖标记改选，确认后更新这条坐标（标题、分组和来源不变）；双击标题仍可编辑标题和经纬度。没填所选地图 Key 时选点页会显示该坐标，可记录当前位置或先去填 Key。"
@@ -808,6 +817,16 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.83","导出备份「全部导出」也按范围多选框：标题、便签、坐标、模板、历史、回收站可分别勾选，默认全部勾选；勾选的种类睁眼加闭眼都导出（对应分类/分组一起带），没勾选的整类不导出，回收站里未勾选种类的条目也不带。只导出睁眼仍只带勾选的标题、便签、坐标、模板睁眼内容，不带历史和回收站。至少勾选一项才能导出。"],
+  ["0.1.82","导出备份「只导出睁眼」新增范围多选框：标题、便签、坐标、模板可分别勾选（模板含标题模板和通用模板），默认全部勾选，取消勾选的种类不进分享文件，对应分类/分组也不带；至少勾选一项才能导出。全部导出不受影响，仍包含全部内容。"],
+  ["0.1.81","修复导出备份没写坐标：导出页隐私开关计数新增坐标睁眼/闭眼条数，「只导出睁眼」及加密导出、导出完成说明都写明含睁眼坐标和睁眼便签，闭眼坐标、闭眼便签整条不进文件；实际导出与文案一致。"],
+  ["0.1.80","「菜单」→「展开与收起」里「更多按钮与模板」只保留「显示所有模板」「隐藏所有模板」两个：显示时模板按钮、一级更多按钮和二级更多按钮一起显示，隐藏时一起隐藏；主标题展开状态不变，仍遵守「只对当前分类生效」。"],
+  ["0.1.79","关闭全部隐私开关确认框右边按钮改成「隐私关闭」，和打开时的「隐私开启」对应；标题、坐标和便签一起关闭的范围不变。"],
+  ["0.1.78","「菜单」→「展开与收起」里展开或关闭全部隐私开关，现在对标题、坐标和便签一起生效：标题按所选分类范围，坐标和便签全部一起开关。打开确认框右边按钮改成「隐私开启」。"],
+  ["0.1.77","坐标卡片的红色眼睛现在是隐私开关，和标题红眼一样：点一下切换睁眼/闭眼，睁眼的坐标会带进分享导出，闭眼的不带；全部备份始终带全部坐标。旧坐标和新坐标默认睁眼，从闭眼标题复制位置生成的坐标默认闭眼。"],
+  ["0.1.76","导入备份时同标题内容过多，逐条列表默认收起，点「展开」再看和逐条选择，点「收起」收回；「全部同上」和确认导入不用展开也能用。"],
+  ["0.1.75","坐标卡片标题前的定位图标换成红色眼睛图标，和隐私开关同款红色，表示坐标是隐私内容；自定义位置和坐标分组仍只进全部备份，分享导出不带。"],
+  ["0.1.74","全应用搜索框都支持拼音搜索：标题、模板、坐标、历史、便签、嫑酱的搜索框输入拼音全拼或首字母都能找，原来按文字搜索不变。搜索框提示太长显示不全时，提示文字会自动滚动显示完整内容。"],
   ["0.1.73","修复坐标选分组显示不对：选「未分组」只显示未分组坐标，选「常用」只显示常用坐标，选自建分组只显示该分组，选「全部」才全部显示，数量和下面列表一致；坐标有内容时不再误显示「还没有自定义位置」空提示，只有当前分组真空或搜不到时才显示提示。"],
   ["0.1.72","修复常用和未分类点进去标题全显示：点「常用」或在分类里选「未分类」等分类时，先清掉搜索框里残留的搜索词，只显示该分类的标题，数量和下面列表一致；在某个分类里搜索也只搜这个分类，想跨分类找先点「全部」再搜。"],
   ["0.1.71","常用坐标分组迁移到坐标分组里：单击「坐标」打开分组面板，里面显示「常用」分组，点「常用」看常用坐标，选中后坐标按钮显示「常用▾」并高亮。分类行「常用」取消长按，只管常用分类，点它看常用标题；管理分组里「常用」是固定分组显示，不可改名删除。坐标更多里选择常用分组保留，坐标仍全部显示、分组只是标记。从标题「复制位置」生成坐标时，标题所在分类按对应关系迁到同名坐标分组：常用分类进常用分组，其它分类有同名分组直接进、没有自动新建同名分组，未分类保持未分组；已有坐标和标题数据不改。"],
@@ -1311,12 +1330,12 @@ function normalizeLocGroups(){
   });
 }
 normalizeLocGroups();
-/* 自定义位置（0.1.45）：不挂主标题，S.customLocs=[{id,name,lat,lng,placeName,addr,source,groupId,created,updated}]，坐标 GCJ-02；source=manual手动/copy复制/auto自动（0.1.51，旧数据默认auto）；groupId=坐标分组（0.1.52） */
+/* 自定义位置（0.1.45）：不挂主标题，S.customLocs=[{id,name,lat,lng,placeName,addr,source,groupId,eyeClosed,created,updated}]，坐标 GCJ-02；source=manual手动/copy复制/auto自动（0.1.51，旧数据默认auto）；groupId=坐标分组（0.1.52） */
 function normalizeCustomLocs(){
   if(!Array.isArray(S.customLocs))S.customLocs=[];
   var alive={};(S.locGroups||[]).forEach(function(c){alive[c.id]=1});alive[LOC_COMMON_GROUP_ID]=1;
   S.customLocs=S.customLocs.filter(function(c){return c&&isFinite(Number(c.lat))&&isFinite(Number(c.lng))&&Math.abs(Number(c.lat))<=90&&Math.abs(Number(c.lng))<=180})
-    .map(function(c){var o={id:c.id||uid(),name:String(c.name||"自定义位置"),lat:Number(c.lat),lng:Number(c.lng),placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};if(c.groupId&&alive[c.groupId])o.groupId=c.groupId;return o});
+    .map(function(c){var o={id:c.id||uid(),name:String(c.name||"自定义位置"),lat:Number(c.lat),lng:Number(c.lng),placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};if(c.eyeClosed)o.eyeClosed=true;if(c.groupId&&alive[c.groupId])o.groupId=c.groupId;return o});
 }
 normalizeCustomLocs();
 
@@ -2329,32 +2348,64 @@ window.addEventListener("scroll",function(){
   });
 },{passive:true});
 /* ---------- 导出备份 / 导入恢复 ---------- */
-/* 导出范围：all=全部导出（含闭眼标题/便签、历史、模板、回收站，自己备份）；
-   open=只导出睁眼（分享用）：含睁眼标题（短语/说明/照片/所用分类）、睁眼便签和模板；
-   闭眼标题/便签整条不进文件，历史和回收站也不进文件（历史 0.0.89 起）。 */
-function exportDataForScope(scope){
+/* 导出范围多选框 sel（标题/便签/坐标/模板/历史/回收站，默认全勾）：
+   open=只导出睁眼（分享用）：只含勾选的标题/便签/坐标/模板睁眼内容（模板含标题模板+通用模板），
+   闭眼整条不进文件，历史和回收站勾了也不进文件（历史 0.0.89 起）；
+   all=全部导出（自己备份）：勾选种类睁眼加闭眼都导出、对应分类/分组一起带，
+   没勾选的整类不进文件；回收站勾选时只带已勾选种类的条目。 */
+function normExportSel(sel){
+  sel=sel||{};
+  return {titles:sel.titles!==false,notes:sel.notes!==false,locs:sel.locs!==false,templates:sel.templates!==false,history:sel.history!==false,recycle:sel.recycle!==false};
+}
+function exportSelNames(sel,plain){
+  sel=normExportSel(sel);var a=[],pre=plain?"":"睁眼";
+  if(sel.titles)a.push(pre+"标题");if(sel.notes)a.push(pre+"便签");
+  if(sel.locs)a.push(pre+"坐标");if(sel.templates)a.push("模板");
+  if(plain&&sel.history)a.push("历史");if(plain&&sel.recycle)a.push("回收站");
+  return a.join("、");
+}
+function exportDataForScope(scope,sel){
   var data=JSON.parse(JSON.stringify(S));
   walkPhotoStrings(data,function(v){return isPhotoRef(v)&&photoCache[v]?photoCache[v]:null}); /* 备份含完整照片 */
-  if(scope!=="open")return data;
-  data.groups=(data.groups||[]).filter(function(g){return !g.eyeClosed});
+  sel=normExportSel(sel);
+  if(scope!=="open"){ /* 0.1.83 全部导出按多选框：勾选种类睁眼+闭眼都带，没勾选整类不带 */
+    if(!sel.titles){data.groups=[];data.categories=[]}
+    if(!sel.notes){data.notes=[];data.noteGroups=[]}
+    if(!sel.locs){data.customLocs=[];data.locGroups=[]}
+    if(!sel.templates){data.templates=[];data.remarkTemplates=[]}
+    if(!sel.history)data.history=[];
+    data.recycle=!sel.recycle?[]:(data.recycle||[]).filter(function(e){
+      if(e.kind==="group"||e.kind==="phrase"||e.kind==="remark")return sel.titles;
+      if(e.kind==="note")return sel.notes;
+      if(e.kind==="template")return sel.templates;
+      if(e.kind==="history")return sel.history;
+      return false;
+    });
+    return data;
+  }
+  data.groups=sel.titles?(data.groups||[]).filter(function(g){return !g.eyeClosed}):[];
   var usedCats={};
   data.groups.forEach(function(g){if(g.catId)usedCats[g.catId]=1});
   data.categories=(data.categories||[]).filter(function(c){return usedCats[c.id]});
-  data.notes=(data.notes||[]).filter(function(n){return !n.eyeClosed});
+  data.notes=sel.notes?(data.notes||[]).filter(function(n){return !n.eyeClosed}):[];
   var usedNoteGroups={};
   data.notes.forEach(function(n){if(n.groupId)usedNoteGroups[n.groupId]=1});
   data.noteGroups=(data.noteGroups||[]).filter(function(c){return usedNoteGroups[c.id]}); /* 分享导出只带睁眼便签用到的分组（0.1.2） */
   data.history=[];
-  data.customLocs=[];data.locGroups=[]; /* 自定义位置和坐标分组不进分享导出，全部备份才带（0.1.45/0.1.52） */
+  data.customLocs=sel.locs?(data.customLocs||[]).filter(function(c){return !c.eyeClosed}):[]; /* 0.1.77 坐标隐私开关和标题红眼一样，分享只带睁眼坐标 */
+  var usedLocGroups={};
+  data.customLocs.forEach(function(c){if(c.groupId)usedLocGroups[c.groupId]=1});
+  data.locGroups=(data.locGroups||[]).filter(function(c){return usedLocGroups[c.id]}); /* 分享只带睁眼坐标用到的分组 */
+  if(!sel.templates){data.templates=[];data.remarkTemplates=[]} /* 模板多选框含标题模板+通用模板 */
   data.recycle=[]; /* 分享导出不带回收站（全部备份才带） */
   return data;
 }
-function backupPayloadJson(scope){
-  return JSON.stringify({app:"quick-phrases",backupVersion:1,exportScope:scope==="open"?"open-eyes-only":"all",exportedAt:new Date().toISOString(),data:exportDataForScope(scope)});
+function backupPayloadJson(scope,sel){
+  return JSON.stringify({app:"quick-phrases",backupVersion:1,exportScope:scope==="open"?"open-eyes-only":"all",exportSelection:normExportSel(sel),exportedAt:new Date().toISOString(),data:exportDataForScope(scope,sel)});
 }
 var pendingExportInfo=null; /* 本次导出范围/数量，等保存结果回来弹完成提醒 */
 function exportCountsText(c){
-  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、坐标分组 "+(c.locGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
+  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、坐标 "+(c.customLocs||0)+" 条、坐标分组 "+(c.locGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
 }
 function showResultSheet(title,body){
   openSheet("<h2>"+esc(title)+"</h2><p>"+body+"</p>"
@@ -2362,11 +2413,11 @@ function showResultSheet(title,body){
   sheetDismiss=closeSheet;
   $("resultOk").onclick=closeSheet;
 }
-function doExportFile(json,namePrefix,scope,encrypted){
+function doExportFile(json,namePrefix,scope,encrypted,sel){
   var d=new Date(),p=function(n){return (n<10?"0":"")+n};
   var name=namePrefix+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json";
-  pendingExportInfo={scope:scope,encrypted:!!encrypted,name:name,
-    counts:backupCounts(exportDataForScope(scope))};
+  pendingExportInfo={scope:scope,sel:normExportSel(sel),encrypted:!!encrypted,name:name,
+    counts:backupCounts(exportDataForScope(scope,sel))};
   if(window.Android&&Android.exportBackup){
     if(Android.exportBackup(json,name))return; /* 保存完原生回调 __onExportDone 弹完成提醒 */
     pendingExportInfo=null;
@@ -2467,41 +2518,69 @@ function decryptBackupText(rawEnv,password,cb){
     .then(function(buf){cb(new TextDecoder().decode(buf))})
     .catch(function(){cb(null)});
 }
-function exportBackup(){
+function exportBackup(sel){
+  sel=normExportSel(sel); /* 0.1.83 范围多选默认全勾、两种导出都生效；从格式页返回时保留已勾选 */
   var closed=S.groups.filter(function(g){return g.eyeClosed}).length;
   var open=S.groups.length-closed;
   var noteClosed=(S.notes||[]).filter(function(n){return n.eyeClosed}).length;
   var noteOpen=(S.notes||[]).length-noteClosed;
+  var locClosed=(S.customLocs||[]).filter(function(c){return c.eyeClosed}).length; /* 0.1.81 导出计数含坐标 */
+  var locOpen=(S.customLocs||[]).length-locClosed;
+  function selCell(key,label,desc){
+    return '<label><input type="checkbox" data-expsel="'+key+'"'+(sel[key]?" checked":"")+'><span>'+label+'<span class="miDesc">'+desc+'</span></span></label>';
+  }
   openSheet("<h2>导出备份</h2>"
-    +"<p>先选导出范围。隐私开关：标题睁眼 "+open+" 个、闭眼 "+closed+" 个；便签睁眼 "+noteOpen+" 条、闭眼 "+noteClosed+" 条（点复制开关可切换，闭眼仍可正常使用）。</p>"
+    +"<p>先选导出范围。隐私开关：标题睁眼 "+open+" 个、闭眼 "+closed+" 个；便签睁眼 "+noteOpen+" 条、闭眼 "+noteClosed+" 条；坐标睁眼 "+locOpen+" 条、闭眼 "+locClosed+" 条（点隐私开关可切换，闭眼仍可正常使用）。</p>"
+    +'<label class="lab">导出范围（可多选，至少选一项）</label>'
+    +'<div class="frPos" id="expSelRow">'
+    +selCell("titles","标题","共 "+S.groups.length+" 个，睁眼 "+open+"、闭眼 "+closed)
+    +selCell("notes","便签","共 "+(S.notes||[]).length+" 条，睁眼 "+noteOpen+"、闭眼 "+noteClosed)
+    +selCell("locs","坐标","共 "+(S.customLocs||[]).length+" 条，睁眼 "+locOpen+"、闭眼 "+locClosed)
+    +selCell("templates","模板",templateTotalCount()+" 个")
+    +selCell("history","历史",(S.history||[]).length+" 条")
+    +selCell("recycle","回收站",(S.recycle||[]).length+" 条")
+    +'</div>'
+    +'<div class="hint" id="expSelHint">默认全部勾选；「只导出睁眼」只带勾选的标题/便签/坐标/模板睁眼内容，不带历史和回收站；「全部导出」带勾选种类的睁眼加闭眼，没勾选的都不导出。</div>'
     +'<div class="btnRow" style="flex-direction:column">'
     +'<button class="btn pri" id="expOpen">👁 只导出睁眼（分享用，不带闭眼隐私）</button>'
     +'<button class="btn sec" id="expAll">全部导出（含闭眼，自己备份/换手机）</button>'
     +'<button class="btn sec" id="expCancel">取消</button></div>'
-    +"<p>只导出睁眼：含睁眼标题（短语/说明/照片）、睁眼便签和模板；闭眼的整条不进文件，历史也不带。全部导出则什么都包含。</p>");
+    +"<p>只导出睁眼：只含上面勾选的睁眼标题（短语/说明/照片）、睁眼便签、睁眼坐标和模板；闭眼整条不进文件，历史也不带。全部导出：上面勾选的种类睁眼加闭眼都包含，历史、回收站勾选才带，没勾选的不导出。</p>");
   sheetDismiss=closeSheet;
   $("expCancel").onclick=closeSheet;
-  $("expOpen").onclick=function(){exportFormatSheet("open")};
-  $("expAll").onclick=function(){exportFormatSheet("all")};
+  function readSel(openOnly){
+    var cur={};
+    $("expSelRow").querySelectorAll("[data-expsel]").forEach(function(b){cur[b.dataset.expsel]=b.checked});
+    var any=openOnly?(cur.titles||cur.notes||cur.locs||cur.templates)
+      :(cur.titles||cur.notes||cur.locs||cur.templates||cur.history||cur.recycle);
+    if(!any){
+      $("expSelHint").textContent=openOnly?"只导出睁眼至少勾选标题、便签、坐标、模板中的一项。":"至少勾选一项才能导出。";
+      $("expSelHint").style.color="var(--danger)";
+      return null;
+    }
+    return cur;
+  }
+  $("expOpen").onclick=function(){var cur=readSel(true);if(cur)exportFormatSheet("open",cur)};
+  $("expAll").onclick=function(){var cur=readSel(false);if(cur)exportFormatSheet("all",cur)};
 }
-function exportFormatSheet(scope){
+function exportFormatSheet(scope,sel){
   var openOnly=scope==="open";
   openSheet("<h2>"+(openOnly?"只导出睁眼":"全部导出")+"</h2>"
-    +"<p>"+(openOnly?"这份文件含睁眼标题、睁眼便签和模板，不带闭眼标题、闭眼便签和历史。朋友导入时选「合并导入」不会覆盖他自己的内容。分享前请确认模板里没有不想发出的内容。":"这份文件包含全部内容（含闭眼标题/便签、历史、模板），自己备份/换手机用，不要随便发给别人。")+"</p>"
+    +"<p>"+(openOnly?"这份文件只含勾选的"+exportSelNames(sel)+"，不带没勾选的种类，也不带闭眼标题、闭眼便签、闭眼坐标和历史。朋友导入时选「合并导入」不会覆盖他自己的内容。分享前请确认勾选内容里没有不想发出的。":"这份文件包含勾选的"+exportSelNames(sel,true)+"（睁眼加闭眼都带），没勾选的种类不导出，回收站里未勾选种类的条目也不带，自己备份/换手机用，不要随便发给别人。")+"</p>"
     +"<p>普通导出是明文 JSON；加密导出要设密码，文件用 AES-GCM 加密，导入时输密码解密。</p>"
     +'<div class="btnRow" style="flex-direction:column">'
     +'<button class="btn sec" id="expPlain">普通导出</button>'
     +'<button class="btn pri" id="expEnc">🔐 加密导出（设密码）</button>'
     +'<button class="btn sec" id="expBack">返回选范围</button></div>');
   sheetDismiss=closeSheet;
-  $("expBack").onclick=exportBackup;
-  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(scope),openOnly?"快捷短语分享-只含睁眼":"快捷短语备份",scope,false)};
-  $("expEnc").onclick=function(){encryptedExportSheet(scope)};
+  $("expBack").onclick=function(){exportBackup(sel)};
+  $("expPlain").onclick=function(){closeSheet();doExportFile(backupPayloadJson(scope,sel),openOnly?"快捷短语分享-只含睁眼":"快捷短语备份",scope,false,sel)};
+  $("expEnc").onclick=function(){encryptedExportSheet(scope,sel)};
 }
-function encryptedExportSheet(scope){
+function encryptedExportSheet(scope,sel){
   var openOnly=scope==="open";
   openSheet("<h2>加密导出备份"+(openOnly?"（只含睁眼）":"（全部）")+"</h2>"
-    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。"+(openOnly?"这份含睁眼标题/便签和模板，闭眼标题/便签和历史不进文件。":"这份包含全部内容（含闭眼标题/便签）。")+"</p>"
+    +"<p>设置加密密码（至少 6 位），导入这份备份时要输入这个密码解密。"+(openOnly?"这份只含勾选的"+exportSelNames(sel)+"，没勾选的种类、闭眼标题/便签/坐标和历史不进文件。":"这份包含勾选的"+exportSelNames(sel,true)+"（睁眼加闭眼），没勾选的种类不进文件。")+"</p>"
     +"<p style=\"color:var(--danger);font-weight:650\">⚠ 密码忘了无法恢复，这份加密备份就打不开了，请牢记密码。</p>"
     +'<label class="lab">加密密码</label><input type="password" id="encPw1" autocomplete="new-password" placeholder="至少 6 位">'
     +'<label class="lab">再次输入密码</label><input type="password" id="encPw2" autocomplete="new-password" placeholder="再输一遍确认">'
@@ -2515,9 +2594,9 @@ function encryptedExportSheet(scope){
     if(p1.length<6){$("encErr").textContent="密码至少 6 位";return}
     if(p1!==p2){$("encErr").textContent="两次输入的密码不一致";return}
     closeSheet();showToast("正在加密备份…",true);
-    encryptBackupText(backupPayloadJson(scope),p1,function(env){
+    encryptBackupText(backupPayloadJson(scope,sel),p1,function(env){
       if(!env){showResultSheet("导出失败","加密没有成功，备份没有导出。请重试。");return}
-      doExportFile(env,openOnly?"快捷短语加密分享-只含睁眼":"快捷短语加密备份",scope,true);
+      doExportFile(env,openOnly?"快捷短语加密分享-只含睁眼":"快捷短语加密备份",scope,true,sel);
     });
   };
 }
@@ -2526,7 +2605,7 @@ window.__onExportDone=function(ok){
   if(!ok){showToast("已取消导出，备份没有保存",true);return}
   if(!info){showResultSheet("✅ 导出完成","备份已保存。");return}
   showResultSheet("✅ 导出完成",
-    (info.scope==="open"?"只导出睁眼（分享用，闭眼标题/便签和历史没带，模板已带）":"全部导出（含闭眼标题/便签）")
+    (info.scope==="open"?"只导出睁眼（分享用，只带勾选的"+exportSelNames(info.sel)+"，闭眼标题/便签/坐标和历史没带）":"全部导出（带勾选的"+exportSelNames(info.sel,true)+"，睁眼加闭眼，没勾选的没带）")
     +(info.encrypted?"，已加密":"")
     +"。<br>文件里有："+exportCountsText(info.counts)
     +"。<br>文件名："+esc(info.name));
@@ -2607,7 +2686,7 @@ function backupCounts(data){
     templates:(Array.isArray(data.templates)?data.templates.length:0)+(Array.isArray(data.remarkTemplates)?data.remarkTemplates.length:0),
     notes:Array.isArray(data.notes)?data.notes.length:0,
     noteGroups:Array.isArray(data.noteGroups)?data.noteGroups.length:0,
-    locGroups:Array.isArray(data.locGroups)?data.locGroups.length:0,
+    locGroups:Array.isArray(data.locGroups)?data.locGroups.length:0,customLocs:Array.isArray(data.customLocs)?data.customLocs.length:0,
     history:(data.history||[]).length,
     recycle:Array.isArray(data.recycle)?data.recycle.length:0};
 }
@@ -2709,7 +2788,8 @@ function chooseMergeConflicts(data,conflicts){
     +'<button class="btn sec" id="impAllReplace">全部同上：按备份替换</button>'
     +'<button class="btn sec" id="impAllMerge">全部同上：保留我的合并</button>'
     +'<button class="btn sec" id="impAllSkip">全部同上：跳过同标题</button></div>'
-    +"<p>复制开关隐私：我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开。</p>";
+    +"<p>复制开关隐私：我的或备份任一是闭眼，替换或合并后都保持闭眼，不会把隐私睁开。</p>"
+    +(conflicts.length>5?'<div class="btnRow"><button class="btn sec" id="impConflictToggle">展开同标题列表（'+conflicts.length+' 个）</button></div><div id="impConflictList" style="display:none">':"");
   var nameTotals={};
   conflicts.forEach(function(x){var k=x.kind+"\u0001"+x.name;nameTotals[k]=(nameTotals[k]||0)+1});
   var nameSeen={};
@@ -2726,6 +2806,7 @@ function chooseMergeConflicts(data,conflicts){
       +'<option value="merge" selected>'+(isGroup?"保留我的，备份短语合并进来":"保留我的，备份另存一条")+"</option>"
       +'<option value="skip">跳过这条，不导入</option></select>';
   });
+  if(conflicts.length>5)h+="</div>";
   h+='<div class="btnRow" style="flex-direction:column;margin-top:14px">'
     +'<button class="btn pri" id="impConflictYes">按上面选择合并导入</button>'
     +'<button class="btn sec" id="impConflictBack">返回</button>'
@@ -2735,6 +2816,12 @@ function chooseMergeConflicts(data,conflicts){
   function setAll(v){
     conflicts.forEach(function(x,i){var el=$("impChoice"+i);if(el)el.value=v});
   }
+  var impToggle=$("impConflictToggle");
+  if(impToggle)impToggle.onclick=function(){
+    var list=$("impConflictList"),open=list.style.display!=="none";
+    list.style.display=open?"none":"";
+    impToggle.textContent=open?("展开同标题列表（"+conflicts.length+" 个）"):"收起同标题列表";
+  };
   $("impAllReplace").onclick=function(){setAll("replace")};
   $("impAllMerge").onclick=function(){setAll("merge")};
   $("impAllSkip").onclick=function(){setAll("skip")};
@@ -2963,8 +3050,9 @@ function mergeImportedData(data,choices){
     var dupLoc=null;
     S.customLocs.forEach(function(x){if(!dupLoc&&Math.abs(x.lat-lat)<1e-9&&Math.abs(x.lng-lng)<1e-9&&(x.name||"")===(c.name||"自定义位置"))dupLoc=x});
     var mappedLocGroupId=c.groupId===LOC_COMMON_GROUP_ID?LOC_COMMON_GROUP_ID:(c.groupId&&locGroupMap[c.groupId]?locGroupMap[c.groupId]:null);
-    if(dupLoc){if(mappedLocGroupId&&!dupLoc.groupId)dupLoc.groupId=mappedLocGroupId;stats.skipped++;return}
+    if(dupLoc){if(c.eyeClosed)dupLoc.eyeClosed=true;if(mappedLocGroupId&&!dupLoc.groupId)dupLoc.groupId=mappedLocGroupId;stats.skipped++;return} /* 任一为闭眼就保持闭眼 */
     var newLoc={id:uid(),name:String(c.name||"自定义位置"),lat:lat,lng:lng,placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};
+    if(c.eyeClosed)newLoc.eyeClosed=true;
     if(mappedLocGroupId)newLoc.groupId=mappedLocGroupId;
     S.customLocs.push(newLoc);stats.customLocs=(stats.customLocs||0)+1;
   });
@@ -3071,7 +3159,7 @@ function copyGroupLocToRecord(gid){
   var loc=groupLoc(g);if(!loc)return;
   if(!Array.isArray(S.customLocs))S.customLocs=[];
   var mapped=locGroupForTitleCategory(g);
-  var item={id:uid(),name:String(g.name||"自定义位置"),lat:Number(loc.lat),lng:Number(loc.lng),placeName:String(loc.name||""),addr:String(loc.addr||""),source:"copy",created:Date.now(),updated:Date.now()};
+  var item={id:uid(),name:String(g.name||"自定义位置"),lat:Number(loc.lat),lng:Number(loc.lng),placeName:String(loc.name||""),addr:String(loc.addr||""),source:"copy",created:Date.now(),updated:Date.now()};if(g.eyeClosed)item.eyeClosed=true; /* 从闭眼标题复制默认闭眼，避免分享泄露 */
   if(mapped.id)item.groupId=mapped.id;
   S.customLocs.unshift(item);
   if(!save()){S.customLocs.shift();if(mapped.created)S.locGroups=S.locGroups.filter(function(c){return c.id!==mapped.created.id});showToast("保存失败，本地空间不足",true);return}
@@ -3195,31 +3283,39 @@ function toggleNoteEye(id){
   save();render();
   showToast(n.eyeClosed?"已闭眼：只导出睁眼时不带这条便签":"已睁眼：分享导出时会包含这条便签",true);
 }
+function toggleCustomLocEye(id){
+  var c=findCustomLoc(id);if(!c)return;
+  if(c.eyeClosed)delete c.eyeClosed;else c.eyeClosed=true;
+  save();render();
+  showToast(c.eyeClosed?"已闭眼：只导出睁眼时不带这条坐标":"已睁眼：分享导出时会包含这条坐标",true);
+}
 function eyeCounts(){
-  var g=S.groups||[],n=S.notes||[];
-  return {g:g.length,n:n.length,
+  var g=S.groups||[],n=S.notes||[],l=S.customLocs||[];
+  return {g:g.length,n:n.length,l:l.length,
     gClosed:g.filter(function(x){return x.eyeClosed}).length,
-    nClosed:n.filter(function(x){return x.eyeClosed}).length};
+    nClosed:n.filter(function(x){return x.eyeClosed}).length,
+    lClosed:l.filter(function(x){return x.eyeClosed}).length};
 }
 function setAllEyes(closed,refresh){
   var c=eyeCounts();
-  if(!c.g&&!c.n){showToast("还没有标题和便签",true);return}
+  if(!c.g&&!c.n&&!c.l){showToast("还没有标题、坐标和便签",true);return}
   var msg=closed
-    ? "把全部标题和便签都闭眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n闭眼后仍可展开、复制，只是「只导出睁眼」分享时都不带出去；之后可逐个点隐私开关睁眼要分享的。"
-    : "把全部标题和便签都睁眼？标题 "+c.g+" 个、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、便签 "+c.nClosed+" 条）。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题和便签，隐私内容也会带出去，分享前请再检查。";
+    ? "把全部标题、坐标和便签都闭眼？标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、坐标 "+c.lClosed+" 条、便签 "+c.nClosed+" 条）。\n闭眼后仍可正常使用，只是「只导出睁眼」分享时都不带出去；之后可逐个点隐私开关睁眼要分享的。"
+    : "把全部标题、坐标和便签都睁眼？标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、坐标 "+c.lClosed+" 条、便签 "+c.nClosed+" 条）。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题、坐标和便签，隐私内容也会带出去，分享前请再检查。";
   confirmSheet(msg,function(){
     (S.groups||[]).forEach(function(g){if(closed)g.eyeClosed=true;else delete g.eyeClosed});
     (S.notes||[]).forEach(function(n){if(closed)n.eyeClosed=true;else delete n.eyeClosed});
+    (S.customLocs||[]).forEach(function(n){if(closed)n.eyeClosed=true;else delete n.eyeClosed});
     save();if(refresh)refresh();else render();
-    showToast(closed?("已一键闭眼：标题 "+c.g+" 个、便签 "+c.n+" 条"):("已一键睁眼：标题 "+c.g+" 个、便签 "+c.n+" 条"),true);
-  },closed?"一键闭眼":"一键睁眼");
+    showToast(closed?("已一键闭眼：标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条"):("已一键睁眼：标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条"),true);
+  },closed?"一键闭眼":"隐私开启");
 }
 /* 标题页长按隐私开关调出一键菜单（原「我的」→数据与安全的隐私开关一键整组已删） */
 function openAllEyesMenu(){
   var c=eyeCounts();
   menuSheet("隐私开关",[
-    {label:"👁 一键睁眼（标题 "+c.g+" 个 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(false)}},
-    {label:"🙈 一键闭眼（标题 "+c.g+" 个 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(true)}}
+    {label:"👁 一键睁眼（标题 "+c.g+" 个 · 坐标 "+c.l+" 条 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(false)}},
+    {label:"🙈 一键闭眼（标题 "+c.g+" 个 · 坐标 "+c.l+" 条 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(true)}}
   ]);
 }
 /* 只绑标题页标题的隐私开关（便签页不绑）；短按切换不变，长按约550ms调出一键菜单，
@@ -3727,11 +3823,11 @@ function renderGroups(){
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   /* 置顶视图顶部（0.0.61）：「已置顶 N 个标题」文字后面跟「全部取消置顶」按钮（编辑多选/悬浮点选时不显示） */
-  var _customLocs=(catFilter==="pinned"&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)?sortedCustomLocs((S.customLocs||[]).filter(function(c){var _lg=c.groupId?locGroupName(c.groupId):"";return locMatchesGroup(c)&&(!query||(c.name+" "+(c.placeName||"")+" "+(c.addr||"")+" "+_lg+" "+c.lat+" "+c.lng).indexOf(query)>=0)})):[];
+  var _customLocs=(catFilter==="pinned"&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)?sortedCustomLocs((S.customLocs||[]).filter(function(c){var _lg=c.groupId?locGroupName(c.groupId):"";return locMatchesGroup(c)&&(!query||nameMatches(c.name,query)||nameMatches(c.placeName||"",query)||nameMatches(c.addr||"",query)||nameMatches(_lg,query)||String(c.lat).indexOf(query)>=0||String(c.lng).indexOf(query)>=0) /* 0.1.74 坐标拼音搜索 */})):[];
   if(catFilter==="pinned"&&locCount()&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px"><span>📍 '+(locGroupFilter==="all"?("已保存坐标 "+locCount()+" 条"):("本分组 "+_customLocs.length+" 条（共 "+locCount()+" 条）"))+'</span><span style="color:var(--sub)">点分组名看分组</span></div>'; /* 0.1.73 数量与当前分组列表一致 */
   _customLocs.forEach(function(c){
-    h+='<div class="card groupCard" data-clid="'+c.id+'"><div class="ghead"><div class="gTitleRow"><div class="gname" data-act="customLocTitle" data-id="'+c.id+'" title="点开地图选点，双击编辑" style="display:flex;align-items:baseline"><span class="marquee" style="width:auto;flex:1;min-width:0"><span class="marqueeInner">📍 '+esc(c.name||"自定义位置")+'</span></span><span style="font-size:12px;font-weight:400;color:var(--sub);margin-left:auto;padding-left:8px;white-space:nowrap;text-align:right">'+fmtTime(c.updated||c.created)+'</span></div>'
+    h+='<div class="card groupCard'+(c.eyeClosed?" eyeClosed":"")+'" data-clid="'+c.id+'"><div class="ghead"><div class="gTitleRow"><button class="customLocEyeBtn'+(c.eyeClosed?" closed":"")+'" data-act="customLocEyeToggle" data-id="'+c.id+'" title="'+(c.eyeClosed?"闭眼：分享导出时不带这条坐标，点切换为睁眼":"睁眼：分享导出时包含这条坐标，点切换为闭眼")+'" aria-label="'+(c.eyeClosed?"闭眼，点切换为睁眼":"睁眼，点切换为闭眼")+'">'+eyeSvgHTML(!!c.eyeClosed)+'</button><div class="gname" data-act="customLocTitle" data-id="'+c.id+'" title="点开地图选点，双击编辑" style="display:flex;align-items:baseline;flex:1;min-width:0"><span class="marquee" style="width:auto;flex:1;min-width:0"><span class="marqueeInner customLocName">'+esc(c.name||"自定义位置")+'</span></span><span style="font-size:12px;font-weight:400;color:var(--sub);margin-left:auto;padding-left:8px;white-space:nowrap;text-align:right">'+fmtTime(c.updated||c.created)+'</span></div>'
       +'<button class="gCountTop" data-act="customLocNav" data-id="'+c.id+'" aria-label="导航">导航</button></div>'
       +(c.addr?'<div style="color:var(--sub);font-size:13px;padding:0 2px 2px">'+esc(c.addr)+'</div>':"")
       +'<div class="gMetaRow fixedMeta customLocMetaRow"><span class="customLocSourceGroup"><span class="customLocGroupRow" data-cl-group="'+(c.groupId||"none")+'" title="长按跳到这个分组">📁 '+esc((c.groupId&&locGroupName(c.groupId))?locGroupName(c.groupId):"未分组")+'</span>'+(c.placeName?'<span class="customLocPlace" data-act="customLocPlace" data-id="'+c.id+'" title="当前位置">'+esc(c.placeName)+'</span>':"")+'<span class="customLocSource">'+customLocSourceLabel(c)+'</span></span>'
@@ -5616,7 +5712,7 @@ function fmtTime(ts){var d=new Date(ts),now=new Date();var p=function(n){return 
   if(d.toDateString()===now.toDateString())return "今天 "+hm;
   return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm}
 var histSel={}; /* 0.1.13：历史小圈多选（仅本次会话） */
-function histVisibleList(){var list=S.history.filter(function(h){return !query||h.text.toLowerCase().indexOf(query.toLowerCase())>=0});list=list.slice().sort(function(a,b){return b.ts-a.ts});list.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});return list}
+function histVisibleList(){var list=S.history.filter(function(h){return !query||nameMatches(h.text,query)}); /* 0.1.74 历史拼音搜索 */list=list.slice().sort(function(a,b){return b.ts-a.ts});list.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});return list}
 function renderHistory(){
   /* 0.0.59 起历史页无排序入口：固定按复制时间新到旧、置顶最前，全部显示
      （旧设置 historySort/onlyPin 不再读取，选过按字数/只看置顶也恢复全部按时间排） */
@@ -5714,7 +5810,7 @@ return h;
 var cats=SYMBOL_CATS.filter(function(c){return query||c[0]===symCat});
 cats.forEach(function(c){
 var list=symList(c[1]);
-if(query&&c[0].indexOf(query)<0)list=list.filter(function(ch){return ch===query||query.indexOf(ch)>=0});
+if(query&&!nameMatches(c[0],query))list=list.filter(function(ch){return ch===query||query.indexOf(ch)>=0}); /* 0.1.74 符号分类拼音搜索 */
 if(!list.length)return;
 shown+=list.length;
 var cap=600;
@@ -5728,7 +5824,7 @@ if(showList.length<list.length)h+='<button class="symMore" data-symmore="'+esc(c
 });
 if(query){
 EMOJI_CATS.forEach(function(c){
-var list=c[1].filter(function(e){return c[0].indexOf(query)>=0||e.indexOf(query)>=0});
+var list=c[1].filter(function(e){return nameMatches(c[0],query)||nameMatches(e,query)}); /* 0.1.74 表情拼音搜索 */
 if(!list.length)return;
 shown+=list.length;
 var gc2=list.every(function(e){return Array.from(e).length<=6&&e.indexOf(" ")<0})?"symGrid":"emoGrid",bc2=gc2==="symGrid"?"symBtn":"emoBtn";
@@ -5880,9 +5976,8 @@ function toggleNoteFav(id){
 }
 function sortedNotes(){
   normalizeNoteFilter();
-  var q=query.toLowerCase();
   var list=(S.notes||[]).filter(function(n){
-    return noteMatchesFilter(n)&&(!q||noteTitle(n).toLowerCase().indexOf(q)>=0||String(n.body||"").toLowerCase().indexOf(q)>=0);
+    return noteMatchesFilter(n)&&(!query||nameMatches(noteTitle(n),query)||nameMatches(String(n.body||""),query)||nameMatches((findNoteGroup(n.groupId)||{}).name||"",query)); /* 0.1.74 便签拼音搜索 */
   });
   /* 排序协调：置顶组最前（任何排序方式下都成立），
      组内按便签页顶部排序按钮选的排序方式：手动顺序（长按拖动，没拖过的按更新时间倒序）/
@@ -6413,21 +6508,23 @@ function setEyeBatch(groups,kind,open,scopeName){
     else (g.phrases||[]).forEach(function(p){if(p.type==="remark"||p.type==="free"||p.hideTitle)targets.push(p)});
   });
   var name=kind==="red"?"隐私开关":kind==="black"?"一级备注复制开关":"二级复制开关";
-  if(!targets.length){showToast(scopeName+"暂无"+name,true);return}
+  var redNotes=kind==="red"?(S.notes||[]):[],redLocs=kind==="red"?(S.customLocs||[]):[]; /* 0.1.78 展开红眼对坐标和便签一样生效：标题按分类范围，坐标/便签全部 */
+  if(!targets.length&&!redNotes.length&&!redLocs.length){showToast(scopeName+"暂无"+name,true);return}
   var apply=function(){
     targets.forEach(function(t){
       if(kind==="cyan"&&t.type!=="remark"){if(open)delete t.eyeClosed;else t.eyeClosed=true}
       else if(kind==="red"){if(open)delete t.eyeClosed;else t.eyeClosed=true}
       else{if(open)delete t.noCopy;else t.noCopy=true}
     });
+    if(kind==="red"){redNotes.concat(redLocs).forEach(function(t){if(open)delete t.eyeClosed;else t.eyeClosed=true})}
     save();render();
-    showToast((open?"已展开":"已关闭")+scopeName+"全部"+name+"（"+targets.length+" 个）",true);
+    showToast(kind==="red"?((open?"隐私已开启":"隐私已关闭")+"：标题 "+targets.length+" 个、坐标 "+redLocs.length+" 条、便签 "+redNotes.length+" 条"):((open?"已展开":"已关闭")+scopeName+"全部"+name+"（"+targets.length+" 个）"),true);
   };
   if(kind==="red"){
     confirmSheet(open
-      ? "把"+scopeName+"全部隐私开关（主标题隐私开关）打开？共 "+targets.length+" 个标题。\n⚠ 隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，分享前请再检查。便签隐私开关不在这里。"
-      : "把"+scopeName+"全部隐私开关（主标题隐私开关）关闭？共 "+targets.length+" 个标题。\n关闭后仍可展开、复制，只是「只导出睁眼」分享时这些标题整条不带出去。便签隐私开关不在这里。",
-      apply,open?"展开全部隐私开关":"关闭全部隐私开关");
+      ? "把"+scopeName+"标题、全部坐标和全部便签的隐私开关打开？共标题 "+targets.length+" 个、坐标 "+redLocs.length+" 条、便签 "+redNotes.length+" 条。\n⚠ 隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题、坐标和便签，隐私内容也会带出去，分享前请再检查。"
+      : "把"+scopeName+"标题、全部坐标和全部便签的隐私开关关闭？共标题 "+targets.length+" 个、坐标 "+redLocs.length+" 条、便签 "+redNotes.length+" 条。\n关闭后仍可正常使用，只是「只导出睁眼」分享时这些标题、坐标和便签整条不带出去。",
+      apply,open?"隐私开启":"隐私关闭");
   }else apply();
 }
 /* ---------- 展开与收起下拉（标题页顶部；「我的」里不再放） ---------- */
@@ -6439,7 +6536,7 @@ function openExpandMenu(){
     var _scopeOnly=!!S.settings.expandCurrentCatOnly;
     var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return isCommonGroup(g);if(catFilter==="pinned")return false;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
     var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
-    items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注、展开全部一级更多按钮、隐藏全部一级更多按钮、展开全部二级更多按钮、隐藏全部二级更多按钮、显示所有模板、隐藏所有模板、展开/关闭全部隐私开关一级备注复制开关二级复制开关，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,wide:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
+    items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注、显示所有模板、隐藏所有模板、展开/关闭全部隐私开关一级备注复制开关二级复制开关，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,wide:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
     items.push({group:"主标题"});
     items.push({label:"展开全部主标题",desc:"只展开"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"的主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，不会改变、不会改变。标题很多时页面会变长。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){expanded[g.id]=true});render();showToast("已展开"+_scopeName+"主标题",true)}});
     items.push({label:"收起全部主标题",desc:"只收起"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"展开的主标题收起，只显示标题列表，方便快速找标题。只对主标题生效：说明和照片的展开状态不会改变、不会改变，再展开主标题时还是原来的样子。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，其他分类保持展开；不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){delete expanded[g.id]});render();showToast("已收起"+_scopeName+"主标题",true)}});
@@ -6476,39 +6573,22 @@ function openExpandMenu(){
        隐私开关批量开关影响分享导出，先确认；黑/青只管能不能复制，直接执行。 */
     items.push({group:"开关"});
     var _eyeFn=function(kind,open){return function(){setEyeBatch(_scopeGroups,kind,open,_scopeName)}};
-    items.push({label:"展开全部隐私开关",desc:"打开"+_scopeName+"主标题隐私开关（红色，管隐私）",help:"点「展开全部隐私开关」：把"+_scopeName+"每个主标题的隐私开关全部打开（红色）。隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，所以点后先确认。便签隐私开关不在这里，仍在便签页逐条点或长按标题隐私开关一键切换。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("red",true)});
-    items.push({label:"关闭全部隐私开关",desc:"闭上"+_scopeName+"主标题隐私开关（变灰色）",help:"点「关闭全部隐私开关」：把"+_scopeName+"每个主标题的隐私开关全部闭上（变灰色）。闭眼后仍可展开、复制，只是「只导出睁眼」分享时这些标题整条不带出去。影响分享导出范围，点后先确认。便签隐私开关不在这里。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("red",false)});
+    items.push({label:"展开全部隐私开关",desc:"打开"+_scopeName+"标题及全部坐标、便签隐私开关",help:"点「展开全部隐私开关」：把"+_scopeName+"标题、全部坐标和全部便签的隐私开关全部打开（红色）。隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题、坐标和便签，隐私内容也会带出去，所以点后先确认，确认框右边按钮是「隐私开启」。\n标题范围由上面「只对当前分类生效」决定，坐标和便签全部一起生效。",fn:_eyeFn("red",true)});
+    items.push({label:"关闭全部隐私开关",desc:"闭上"+_scopeName+"标题及全部坐标、便签隐私开关",help:"点「关闭全部隐私开关」：把"+_scopeName+"标题、全部坐标和全部便签的隐私开关全部闭上（变灰色）。闭眼后仍可正常使用，只是「只导出睁眼」分享时这些标题、坐标和便签整条不带出去。影响分享导出范围，点后先确认，确认框右边按钮是「隐私关闭」。\n标题范围由上面「只对当前分类生效」决定，坐标和便签全部一起生效。",fn:_eyeFn("red",false)});
     items.push({label:"展开全部一级备注复制",desc:"打开"+_scopeName+"一级备注复制（能复制）",help:"点「展开全部一级备注复制」：把"+_scopeName+"标题下所有一级备注的复制开关全部打开（黑色），内容框变白色编辑框、点内容能复制。一级备注复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",true)});
     items.push({label:"关闭全部一级备注复制",desc:"闭上"+_scopeName+"一级备注复制（不能复制）",help:"点「关闭全部一级备注复制」：把"+_scopeName+"标题下所有一级备注的复制开关全部闭上（变灰色），内容变备注虚线框、不能复制，批量复制跳过、悬浮窗不显示。一级备注复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",false)});
     items.push({label:"展开全部二级复制开关",desc:"打开"+_scopeName+"二级备注和自定义条目复制",help:"点「展开全部二级复制开关」：把"+_scopeName+"标题下所有二级备注和自定义条目的复制开关全部打开（青色），点内容能复制。二级复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",true)});
     items.push({label:"关闭全部二级复制开关",desc:"闭上"+_scopeName+"二级备注和自定义条目复制（不能复制）",help:"点「关闭全部二级复制开关」：把"+_scopeName+"标题下所有二级备注和自定义条目的复制开关全部闭上（变灰色），点内容不能复制，批量复制跳过、悬浮窗不显示。二级复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",false)});
-    /* 0.0.96：展开/隐藏全部一级更多按钮（主标题自己的 3 个点），遵守当前分类范围；
-       只改一级更多按钮显示，主标题展开状态和二级更多按钮不变；本次打开内有效，
-       右滑某条只收回它一个，返回键全部收回 */
+    /* 0.1.80：更多按钮与模板只保留显示/隐藏所有模板两个，
+       同时显示/隐藏一级、二级更多按钮，遵守当前分类范围；
+       一级/模板本次打开内有效，二级状态记住，主标题展开状态不变 */
     items.push({group:"更多按钮与模板"});
-    items.push({label:"展开全部一级更多按钮",desc:"显示"+_scopeName+"每个主标题自己的 3 个点和「模板」按钮",help:"点「展开全部一级更多按钮」："+_scopeName+"每个主标题自己的 3 个点和「模板」按钮全部显示出来，不用逐条左滑。主标题原来展开还是收起不变，二级更多按钮不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。本次打开内有效，重新打开恢复平时隐藏、左滑显示一条；右滑某条只收回它一个。",fn:function(){
-      _scopeGroups.forEach(function(g){groupMenuOpenIds[g.id]=true});
-      render();showToast("已展开"+_scopeName+"一级更多按钮",true)}});
-    items.push({label:"隐藏全部一级更多按钮",desc:"隐藏"+_scopeName+"每个主标题自己的 3 个点和「模板」按钮",help:"点「隐藏全部一级更多按钮」："+_scopeName+"每个主标题自己的 3 个点和「模板」按钮全部隐藏，回到平时清爽样子。主标题原来展开还是收起不变，二级更多按钮不变；想再显示点上面「展开全部一级更多按钮」或「显示所有模板」，或左滑某条只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){
-      _scopeGroups.forEach(function(g){hideGroupDot(g.id)});
-      render();showToast("已隐藏"+_scopeName+"一级更多按钮",true)}});
-    /* 0.0.96：展开/隐藏全部二级更多按钮（二级短语、分割线、二级备注的 3 个点），
-       和主标题左右滑逐个显隐同一状态，遵守当前分类范围、记住；只改 3 个点，
-       主标题展开/收起状态不变，一级备注自己的 3 个点不受影响 */
-    items.push({label:"展开全部二级更多按钮",desc:"显示"+_scopeName+"标题下二级短语、分割线、备注的 3 个点",help:"点「展开全部二级更多按钮」："+_scopeName+"每个标题下二级短语、分割线和二级备注的 3 个点全部显示出来，不用逐个左滑主标题。主标题原来展开还是收起不变，展开主标题后就能看到；一级备注自己的 3 个点不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
-      _scopeGroups.forEach(function(g){delete secondaryDotsHidden[g.id]});
-      persistExpand();render();showToast("已展开"+_scopeName+"二级更多按钮",true)}});
-    items.push({label:"隐藏全部二级更多按钮",desc:"隐藏"+_scopeName+"标题下二级短语、分割线、备注的 3 个点",help:"点「隐藏全部二级更多按钮」："+_scopeName+"每个标题下二级短语、分割线和二级备注的 3 个点全部隐藏，二级内容占满宽度，不用逐个左滑主标题。主标题原来展开还是收起不变；想再显示点上面「展开全部二级更多按钮」，或左滑某个主标题只显示它一个。一级备注自己的 3 个点不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。状态会记住。",fn:function(){
-      _scopeGroups.forEach(function(g){secondaryDotsHidden[g.id]=true});
-      persistExpand();render();showToast("已隐藏"+_scopeName+"二级更多按钮",true)}});
-    /* 0.1.0：显示/隐藏所有模板与一级更多按钮同步同一状态，遵守当前分类范围；
-       本次打开内有效，主标题展开状态和备注不变 */
-    items.push({label:"显示所有模板",desc:"显示"+_scopeName+"每个主标题卡上的「模板」按钮和一级更多按钮",help:"点「显示所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮和一级更多按钮一起显示出来，不用逐条左滑。点「模板」选择通用模板套用，长按「模板」跳转模板页。主标题原来展开还是收起不变，备注不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。本次打开内有效，重新打开恢复平时隐藏、左滑显示一条。",fn:function(){
-      _scopeGroups.forEach(function(g){groupMenuOpenIds[g.id]=true});
-      render();showToast("已显示"+_scopeName+"所有模板",true)}});
-    items.push({label:"隐藏所有模板",desc:"隐藏"+_scopeName+"每个主标题卡上的「模板」按钮和一级更多按钮",help:"点「隐藏所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮和一级更多按钮一起隐藏，标题卡更清爽。主标题原来展开还是收起不变，备注不变；想再显示点上面「显示所有模板」，或左滑某个主标题只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){
-      _scopeGroups.forEach(function(g){hideGroupDot(g.id)});
-      render();showToast("已隐藏"+_scopeName+"所有模板",true)}});
+    items.push({label:"显示所有模板",desc:"显示"+_scopeName+"模板按钮、一级和二级更多按钮",help:"点「显示所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮、一级更多按钮和标题下二级短语、分割线、备注的二级更多按钮一起显示出来，不用逐条左滑。点「模板」选择通用模板套用，长按「模板」跳转模板页。主标题原来展开还是收起不变，备注不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。一级更多按钮和模板本次打开内有效，二级更多按钮状态会记住；左滑某条只显示它一个。",fn:function(){
+      _scopeGroups.forEach(function(g){groupMenuOpenIds[g.id]=true;delete secondaryDotsHidden[g.id]});
+      persistExpand();render();showToast("已显示"+_scopeName+"所有模板和更多按钮",true)}});
+    items.push({label:"隐藏所有模板",desc:"隐藏"+_scopeName+"模板按钮、一级和二级更多按钮",help:"点「隐藏所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮、一级更多按钮和标题下二级短语、分割线、备注的二级更多按钮一起隐藏，标题卡更清爽、二级内容占满宽度。主标题原来展开还是收起不变，备注不变；想再显示点上面「显示所有模板」，或左滑某个主标题只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。二级更多按钮状态会记住。",fn:function(){
+      _scopeGroups.forEach(function(g){hideGroupDot(g.id);secondaryDotsHidden[g.id]=true});
+      persistExpand();render();showToast("已隐藏"+_scopeName+"所有模板和更多按钮",true)}});
     menuSheet("展开与收起",items,{backFn:openExpandMenu,pairGrid:true,acted:menuActed,
       menuBackFn:titleMenuReturn?openTitleMenu:null}); /* 双列：关联的展开/隐藏同排 */
 }
@@ -6535,7 +6615,7 @@ function openTitleMenu(){
      help:"把标题里的文字批量换掉：替换方式可选「只换找到的字」或「整框替换」（编辑框里只要包含查找文字，整框换成替换内容）；可只替换你选定的一条、替换一整类，或所有替换。替换位置拆细为八项：一级标题、二级标题、二级内容（短语复制内容）、二级解释、一级备注名称、二级备注名称、一级备注内容、二级备注内容，只改勾选的位置；分割线文字、历史、便签和模板不改。备注名称留空保存时会自动填成真实的「备注」，查找「备注」能直接找到并换掉。执行前先看预计成功和失败条数，点「完成替换」后弹出结果框，显示共替换、成功、失败多少条和逐条失败原因；能成功的先成功、会失败的跳过。",
      fn:function(){openFindReplace()}},
     {label:"展开与收起",sub:true,desc:"一次展开或收起主标题、说明、照片、备注、更多按钮和模板按钮",
-     help:"一次展开或收起主标题、说明、照片、备注、一级更多按钮、二级更多按钮，或显示、隐藏所有模板；可勾选只对当前分类生效。",
+     help:"一次展开或收起主标题、说明、照片、备注，或显示、隐藏所有模板（同时显示、隐藏一级和二级更多按钮）；可勾选只对当前分类生效。",
      fn:function(){openExpandMenu()}},
     {label:"排序（当前："+sortName+"）",sub:true,desc:"按最近使用、名称、添加时间或手动顺序排列",
      help:"选择标题排序方式，菜单里显示当前排序。",
@@ -7683,7 +7763,7 @@ function commonSettingItems(refresh){
 function dataSettingItems(refresh){
     var items=[];
     items.push({group:"备份与恢复"});
-    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：含睁眼标题（短语/说明/照片）、睁眼便签和模板，闭眼的整条不进文件，历史也不带。\n全部导出：含闭眼标题/便签、历史、模板，自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签前面的隐私开关点一下切换睁眼/闭眼，闭眼仍可正常使用。",fn:function(){exportBackup()}});
+    items.push({label:"导出备份（全部 / 只导出睁眼）",desc:"分享选只导出睁眼；自己备份选全部导出",help:"先选范围：\n👁 只导出睁眼（分享用）：标题、便签、坐标、模板、历史、回收站可多选勾选，默认全部勾选，只含勾选的标题/便签/坐标/模板睁眼内容（模板含标题模板和通用模板），取消勾选的不进文件，闭眼的整条不进文件，历史和回收站勾了也不带，至少勾选标题/便签/坐标/模板中的一项。\n全部导出：也按多选框，勾选种类睁眼加闭眼都带，历史、回收站勾选才带，没勾选的不导出；自己备份/换手机用，不要随便发人。\n两种范围都可选普通导出或加密导出（设密码，AES-GCM 加密）。⚠ 加密密码忘了备份无法恢复。标题/便签/坐标前面的隐私开关点一下切换睁眼/闭眼，闭眼仍可正常使用。",fn:function(){exportBackup()}});
     items.push({label:"导入备份（合并或覆盖）",desc:"朋友分享的选合并；同标题逐条确认",help:"选备份文件后可选合并导入或覆盖导入。\n合并导入：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖——朋友分享的备份选这个。遇到同标题会先列出数量，多条同名逐条确认、或全部同上统一选按备份替换我的/保留我的合并/跳过，任一闭眼导入后保持闭眼。\n覆盖导入：替换当前全部数据，有警告确认。加密备份先输密码解密，以前导出的备份也能导入。",fn:function(){importBackup()}});
     items.push({group:"安全"});
     items.push({label:"🔒 安全锁屏（"+(lockCfg.enabled?"已开启":"未开启")+"）",desc:"数字密码或指纹解锁，忘记无法找回",help:"打开 App 时先解锁：4-6 位数字密码，或指纹解锁（需手机已录入指纹）。切后台回来可设立即/1 分钟后重新锁定。\n⚠ 忘记密码无法找回，只能清除应用数据（数据会丢失），开启前先导出备份。锁屏密码不进备份。",fn:function(){lockSettingsSheet()}});
@@ -7709,12 +7789,12 @@ var MANUAL=[
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层；添加/编辑/模板选双内容时标题框占上下两行，解释框按解释在上/下放在内容上/下面。点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。二级备注不能复制时文字橙色，能复制时黑色。"],
-  ["搜索与定位","搜索框支持拼音，双击清空。在某个分类里只搜这个分类，跨分类找先点「全部」再搜。保存后自动定位高亮。"],
+  ["搜索与定位","全应用搜索框都支持拼音（全拼或首字母），双击清空，提示太长显示不全时自动滚动显示。在某个分类里只搜这个分类，跨分类找先点「全部」再搜。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜坐标｜全部｜常用｜分类。坐标只看自定义位置；点「常用」只看归入「常用」分类的标题（长按已取消），分类里选「未分类」只看没分类的标题，点分类会清掉搜索词，数量和列表一致。添加分类和分组不能带「常用」两个字。坐标没选中时按钮显示「坐标」，单击「坐标」进入坐标并显示分组功能和分组，默认显示「全部」；选中坐标后该按钮显示当前分组名称，点它再打开分组面板切换。坐标分组面板里显示「常用」分组，点它看常用坐标，选中后坐标按钮显示「常用▾」并高亮。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
-  ["坐标与导航","主标题第二行📍长按记录位置，点图标有记录显示经纬度、没记录没反应。位置挂在主标题上，坐标页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点📍按所选地图进选点页搜索/拖动/点地图选点确认保存；没填所选地图 Key 可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。坐标页「菜单」第一项「地图选点」用地图key所选地图搜索、点地图选点保存坐标（来源显示「自动」，默认未分组；没填所选地图 Key 时可在选点页记录当前位置）；「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、打开腾讯地图、修改、复制坐标、删除；点坐标标题打开地图选点并自动跳到该坐标居中标记，改选确认后更新这条坐标，双击标题可编辑，「打开腾讯地图」只在更多菜单里，长按卡片上的分组可跳到对应坐标分组，时间放在标题后面右对齐，分组左对齐、当前位置挨着分组同排、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标，菜单里「复制位置」会在坐标里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去，标题所在分类按对应关系迁到同名坐标分组（常用分类进常用分组，没有同名分组自动新建，未分类保持未分组，已有坐标不改）；坐标菜单里「排序」可按时间（新的在前）或按名称排序并记住。坐标有专用分组：单击分类行「坐标」显示分组功能和分组，可添加分组、管理分组（改名、删除、上移/下移），默认显示「全部」，选中后坐标按钮显示分组名称；最右边「分类▾」只管分类，不再长按显示分组；坐标分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删坐标、里面的坐标变未分组；坐标分组面板里显示「常用」分组，点它看常用坐标；管理分组里「常用」是固定分组，不可改名删除；分类行「常用」只管常用分类、没有长按。坐标按分组显示：选「全部」才全部显示，选「常用」只显示常用坐标，选「未分组」只显示未分组坐标，选自建分组只显示该分组，数量和列表一致，当前分组真空时才显示空提示；坐标卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新坐标默认未分组，坐标更多里「选择分组」可移到常用分组或自建分组。自定义位置和坐标分组进全部备份、分享导出不带。"],
+  ["坐标与导航","主标题第二行📍长按记录位置，点图标有记录显示经纬度、没记录没反应。位置挂在主标题上，坐标页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点📍按所选地图进选点页搜索/拖动/点地图选点确认保存；没填所选地图 Key 可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。坐标页「菜单」第一项「地图选点」用地图key所选地图搜索、点地图选点保存坐标（来源显示「自动」，默认未分组；没填所选地图 Key 时可在选点页记录当前位置）；「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、打开腾讯地图、修改、复制坐标、删除；点坐标标题打开地图选点并自动跳到该坐标居中标记，改选确认后更新这条坐标，双击标题可编辑，「打开腾讯地图」只在更多菜单里，长按卡片上的分组可跳到对应坐标分组，时间放在标题后面右对齐，分组左对齐、当前位置挨着分组同排、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标，菜单里「复制位置」会在坐标里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去，标题所在分类按对应关系迁到同名坐标分组（常用分类进常用分组，没有同名分组自动新建，未分类保持未分组，已有坐标不改）；坐标菜单里「排序」可按时间（新的在前）或按名称排序并记住。坐标有专用分组：单击分类行「坐标」显示分组功能和分组，可添加分组、管理分组（改名、删除、上移/下移），默认显示「全部」，选中后坐标按钮显示分组名称；最右边「分类▾」只管分类，不再长按显示分组；坐标分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删坐标、里面的坐标变未分组；坐标分组面板里显示「常用」分组，点它看常用坐标；管理分组里「常用」是固定分组，不可改名删除；分类行「常用」只管常用分类、没有长按。坐标按分组显示：选「全部」才全部显示，选「常用」只显示常用坐标，选「未分组」只显示未分组坐标，选自建分组只显示该分组，数量和列表一致，当前分组真空时才显示空提示；坐标卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新坐标默认未分组，坐标更多里「选择分组」可移到常用分组或自建分组。坐标卡片标题前红色眼睛是隐私开关，和标题红眼一样：点一下切换睁眼/闭眼，睁眼坐标带进分享导出（只带用到的坐标分组），闭眼不带；旧坐标和新坐标默认睁眼，从闭眼标题复制位置生成的坐标默认闭眼；全部导出勾选坐标时带全部坐标和坐标分组（睁眼加闭眼），没勾选坐标则不带。"],
   ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空，组合排版同添加。标题卡「模板」按钮点选通用模板，长按进模板页。"],
   ["编辑多选","菜单→编辑，勾选后批量隐私开关/分类/复制/删除/查看/悬浮。"],
-  ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关、更多按钮，可只对当前分类生效。"],
+  ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关；「更多按钮与模板」只保留显示所有模板、隐藏所有模板，同时显示或隐藏一级、二级更多按钮，可只对当前分类生效；隐私开关展开或关闭时，标题按分类范围，坐标和便签全部一起生效；确认框右边按钮打开时是「隐私开启」、关闭时是「隐私关闭」。"],
   ["悬浮窗","展开后点「悬浮窗」订到桌面。悬浮窗不显示分割线。点内容复制，双层按解释上下。说明单行显示，启用复制的点说明复制，未启用的灰色点不动。能复制的内容高亮，不能复制的灰色。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
  ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
@@ -7733,7 +7813,7 @@ var MANUAL=[
  ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
   ["设置","按页分类，点分类只看这一类，单击操作、长按看说明。"],
-  ["备份","分享导出只带隐私开关打开的内容和模板，不带历史、回收站。完整备份带全部（含照片）。导入可选合并/覆盖，同名逐条确认。加密备份需密码。"],
+  ["备份","导出备份里标题、便签、坐标、模板、历史、回收站可多选勾选，默认全部勾选。只导出睁眼只带勾选的标题/便签/坐标/模板隐私开关打开内容，取消勾选的不带，历史、回收站勾了也不带。全部导出也按多选框：勾选种类睁眼加闭眼都带（含照片），历史、回收站勾选才带，没勾选的不带。至少勾选一项。导入可选合并/覆盖，同名逐条确认，同标题过多时列表默认收起、点展开看。加密备份需密码。"],
   ["安全锁屏","数字/指纹解锁，密码忘记无法找回。"],
   ["更新与版本","自动检测更新，也可手动检查/去 GitHub 下载。App 内安装会先关悬浮窗、清最近任务再装。"],
   ["数据存哪","只存本机，不和空间版同步。卸载清数据，卸载前先备份。"]
@@ -7909,9 +7989,35 @@ function scheduleMarquees(){
   var token=++marqueeSetupToken;
   requestAnimationFrame(function(){if(token===marqueeSetupToken)setupMarquees()});
 }
+/* 0.1.74 全应用搜索框提示显示不全滚动显示 */
+function syncOneSearchHint(inp,hint,inner){
+  if(!inp||!hint||!inner)return;
+  if(hint._anim){try{hint._anim.cancel()}catch(e){}hint._anim=null}
+  var txt=inp.placeholder||"";
+  inner.textContent=txt;
+  hint.style.display=(!inp.value&&txt)?"":"none";
+  if(!txt||inp.value)return;
+  requestAnimationFrame(function(){
+    if(inp.value||inner.textContent!==txt)return;
+    var dist=Math.ceil(inner.getBoundingClientRect().width-hint.clientWidth);
+    if(dist<=1||!inner.animate)return;
+    var travel=Math.max(1200,Math.min(20000,dist/45*1000)),total=4000+travel;
+    hint._anim=inner.animate([
+      {transform:"translateX(0)",offset:0},
+      {transform:"translateX(0)",offset:2000/total},
+      {transform:"translateX(-"+dist+"px)",offset:(2000+travel)/total},
+      {transform:"translateX(-"+dist+"px)",offset:1}
+    ],{duration:total,iterations:Infinity,easing:"linear"});
+    if(document.hidden&&hint._anim.pause)hint._anim.pause();
+  });
+}
+function syncSearchHints(){
+  syncOneSearchHint($("search"),$("searchHint"),$("searchHintInner"));
+  syncOneSearchHint($("locSearch"),$("locSearchHint"),$("locSearchHintInner"));
+}
 window.addEventListener("resize",function(){
   clearTimeout(marqueeResizeTimer);
-  marqueeResizeTimer=setTimeout(function(){fitMetaRows();scheduleMarquees()},200);
+  marqueeResizeTimer=setTimeout(function(){fitMetaRows();syncSearchHints();scheduleMarquees()},200);
 });
 document.addEventListener("visibilitychange",function(){
   document.querySelectorAll(".marquee").forEach(function(box){
@@ -8066,7 +8172,7 @@ function openLocPicker(gid,customMode,customId){
   openSheet("<h2>📍 "+(customLoc?"地图选点 · "+esc(customLoc.name||"自定义位置"):customMode?"地图选点":"记录位置 · "+esc(g.name||""))+"</h2>"
     +(key?(pickMap==="tencent"
       ?'<div id="locMap" style="height:52vh;border-radius:12px;overflow:hidden;background:#e8eef2"></div>'
-      :'<div style="display:flex;gap:8px"><input type="text" id="locSearch" placeholder="搜索公司名或地点" value="'+esc(customLoc?customLoc.name||"":g?g.name||"":"")+'" style="flex:1"><button class="btn pri" id="locSearchBtn" style="width:auto;padding:0 18px">搜索</button></div>'
+      :'<div style="display:flex;gap:8px"><span class="searchWrap"><input type="text" id="locSearch" placeholder="搜索公司名或地点（支持拼音）" value="'+esc(customLoc?customLoc.name||"":g?g.name||"":"")+'" style="flex:1"><span class="searchHint" id="locSearchHint" aria-hidden="true"><span class="searchHintInner" id="locSearchHintInner"></span></span></span><button class="btn pri" id="locSearchBtn" style="width:auto;padding:0 18px">搜索</button></div>'
       +'<div id="locResults" style="max-height:22vh;overflow:auto;margin:8px 0"></div>'
       +'<div id="locMap" style="height:42vh;border-radius:12px;overflow:hidden;background:#e8eef2;display:flex;align-items:center;justify-content:center;color:#64748b">地图加载中…</div>')
       :'<p style="color:#64748b">还没填'+MAP_PICK_NAMES[pickMap]+'的 Key，不能地图选点。可记录当前位置，或去「我的」→标题页→导航→地图key 填自己的 Key（只存手机本地）。</p>')
@@ -8075,6 +8181,7 @@ function openLocPicker(gid,customMode,customId){
     +((g&&groupLoc(g))?'<button class="btn sec" id="locDel">删除记录</button>':"")
     +'<button class="btn sec" id="locCancel">取消</button><button class="btn pri" id="locSave">'+(customMode?"确认保存":"确认记录")+'</button></div>');
   sheetDismiss=closeSheet;
+  if($("locSearch")){$("locSearch").addEventListener("input",syncSearchHints);syncSearchHints()}
   $("locCancel").onclick=closeSheet;
   $("locGps").onclick=function(){
     showToast("正在定位…",true);
@@ -8600,7 +8707,7 @@ function renderMultiBar(){
 }
 /* ---------- render & events ---------- */
 var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签",mine:"我的"};
-var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜索历史记录（双击清空）",symbols:"搜索符号、表情或分类名（双击清空）",notes:"搜索便签标题或正文（双击清空）",mine:""};
+var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜索历史记录（支持拼音，双击清空）",symbols:"搜索符号、表情或分类名（支持拼音，双击清空）",notes:"搜索便签标题或正文（支持拼音，双击清空）",mine:""};
 /* 分类排 sticky 的 top 跟顶栏实测高度走（搜索框/按钮显隐、字号、横竖屏变化时重新量） */
 function syncHeaderH(){
   var h=$("topHeader");if(h)document.documentElement.style.setProperty("--headerH",h.offsetHeight+"px");
@@ -8610,7 +8717,7 @@ function syncHeaderH(){
 function render(){
   persistExpand();
   applyPageBg(); /* 标题/历史/便签页各自的页面背景色，只对当前页生效 */
-  $("search").placeholder=tab==="notes"?(noteFilter==="pinned"?"搜索置顶的便签（双击清空）":noteFilter==="fav"?"搜索收藏的便签（双击清空）":noteFilter==="none"?"搜索未分组的便签（双击清空）":findNoteGroup(noteFilter)?"搜索分组「"+findNoteGroup(noteFilter).name+"」的便签（双击清空）":PLACE.notes):tab!=="groups"?PLACE[tab]:catFilter==="template"?"搜索模板（支持拼音，双击清空）":catFilter==="pinned"?"搜索坐标（双击清空）":PLACE.groups; /* 模板页提示搜索模板（0.0.116），切回普通分类恢复搜索标题 */
+  $("search").placeholder=tab==="notes"?(noteFilter==="pinned"?"搜索置顶的便签（支持拼音，双击清空）":noteFilter==="fav"?"搜索收藏的便签（支持拼音，双击清空）":noteFilter==="none"?"搜索未分组的便签（支持拼音，双击清空）":findNoteGroup(noteFilter)?"搜索分组「"+findNoteGroup(noteFilter).name+"」的便签（支持拼音，双击清空）":PLACE.notes):tab!=="groups"?PLACE[tab]:catFilter==="template"?"搜索模板（支持拼音，双击清空）":catFilter==="pinned"?"搜索坐标（支持拼音，双击清空）":PLACE.groups; /* 模板页提示搜索模板（0.0.116），切回普通分类恢复搜索标题 */
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
@@ -8652,6 +8759,7 @@ function render(){
   bindMetaLongPress(); /* 第二行长按📌跳置顶页（灰色也跳）、长按分类跳转、长按「模板」跳转模板页；长按「无」内嵌添加一级备注；短按📌切换置顶 */
   bindGroupSwipe(); /* 主标题左右滑：左滑显示 3 个点、右滑收回；3 个点隐藏时右滑单条显示、单条时左滑返回全部（0.0.90） */
   bindInlinePhotoDrag();
+  syncSearchHints();
   scheduleMarquees();
 }
 /* 展开的照片网格长按拖动换位（复用管理照片的 bindPhotoDrag，松手保存顺序） */
@@ -8786,6 +8894,7 @@ $("main").addEventListener("click",function(e){
   }
   else if(act==="countInfo"){e.stopPropagation();groupBatchCopy(gid)}
   else if(act==="groupNav"){e.stopPropagation();openGroupNavigation(gid)}
+  else if(act==="customLocEyeToggle"){e.stopPropagation();toggleCustomLocEye(el.dataset.id)}
   else if(act==="customLocNav"){var _cl=findCustomLoc(el.dataset.id);if(_cl)navByLocObj(_cl,_cl.name||"自定义位置")}
   else if(act==="customLocMenu"){customLocMenu(el.dataset.id)}
   else if(act==="customLocPlace"){e.stopPropagation()} /* 0.1.67 打开腾讯地图只在更多菜单，点当前位置不唤起 */

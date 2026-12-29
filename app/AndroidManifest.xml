@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="243"
-    android:versionName="0.1.73">
+    android:versionCode="253"
+    android:versionName="0.1.83">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 记录当前位置（0.1.44）：没填高德 Key 时长按📍记录 GPS 位置 -->
