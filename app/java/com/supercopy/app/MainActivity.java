@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private static final int IMPORT_REQUEST = 1003;
     private static final int SAVE_IMAGE_PERMISSION_REQUEST = 1004;
     private static final int INSTALL_PERMISSION_REQUEST = 1005;
+    private static final int LOCATION_PERMISSION_REQUEST = 1006;
     private String pendingSaveDataUrl;
     private String pendingSaveFilename;
     private WebView web;
@@ -221,6 +222,85 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openNavigation(String destination) {
             return openNavigationApp(destination, "geo");
+        }
+
+        /** 按记录坐标导航（0.1.44）：坐标已由页面按目标地图转换
+         *  （腾讯/高德 GCJ-02，百度 BD-09）。 */
+        @JavascriptInterface
+        public boolean openNavigationCoord(double lat, double lng, String name, String appKey) {
+            try {
+                String encName = Uri.encode(name == null ? "" : name.trim());
+                String url;
+                String pkg = null;
+                if ("tencent".equals(appKey)) {
+                    url = "qqmap://map/routeplan?type=drive&to=" + encName
+                        + "&tocoord=" + lat + "," + lng
+                        + "&referer=" + Uri.encode("快捷短语");
+                    pkg = "com.tencent.map";
+                } else if ("amap".equals(appKey)) {
+                    url = "androidamap://route/plan/?sourceApplication=" + Uri.encode("快捷短语")
+                        + "&dlat=" + lat + "&dlon=" + lng + "&dname=" + encName + "&dev=0&t=0";
+                    pkg = "com.autonavi.minimap";
+                } else if ("baidu".equals(appKey)) {
+                    url = "baidumap://map/direction?destination=name:" + encName
+                        + "|latlng:" + lat + "," + lng
+                        + "&coord_type=bd09ll&mode=driving&src=" + Uri.encode("快捷短语");
+                    pkg = "com.baidu.BaiduMap";
+                } else {
+                    url = "geo:" + lat + "," + lng + "?q=" + lat + "," + lng + "(" + encName + ")";
+                }
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                if (pkg != null) intent.setPackage(pkg);
+                if (intent.resolveActivity(getPackageManager()) == null) return false;
+                Intent[] stack = new Intent[]{intent};
+                if ("tencent".equals(appKey)) {
+                    Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        stack = new Intent[]{launch, intent};
+                    }
+                }
+                final Intent[] toStart = stack;
+                final boolean[] started = {false};
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    startActivities(toStart);
+                    return true;
+                }
+                runOnUiThread(() -> {
+                    try { startActivities(toStart); started[0] = true; }
+                    catch (Exception ignored) {}
+                    synchronized (started) { started.notifyAll(); }
+                });
+                synchronized (started) { started.wait(1500); }
+                return started[0];
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** 记录当前位置（0.1.44）：原生 GPS/网络定位，结果经
+         *  window.__onCurrentLocation(lat,lng,acc) 回调，坐标 WGS-84，页面转 GCJ-02。 */
+        @JavascriptInterface
+        public void requestCurrentLocation() {
+            runOnUiThread(() -> {
+                try {
+                    if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                                != PackageManager.PERMISSION_GRANTED
+                            && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                != PackageManager.PERMISSION_GRANTED) {
+                        suppressRelock = true;
+                        requestPermissions(new String[]{
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION},
+                                LOCATION_PERMISSION_REQUEST);
+                        return;
+                    }
+                    fetchCurrentLocation();
+                } catch (Exception e) {
+                    notifyCurrentLocation(null, null, null);
+                }
+            });
         }
 
         /** 企业查询：用系统浏览器打开平台网页。 */
@@ -1043,10 +1123,70 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void notifyCurrentLocation(Double lat, Double lng, Double acc) {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript("window.__onCurrentLocation && window.__onCurrentLocation("
+                        + (lat == null ? "null" : lat.toString()) + ","
+                        + (lng == null ? "null" : lng.toString()) + ","
+                        + (acc == null ? "null" : acc.toString()) + ")", null);
+            }
+        });
+    }
+
+    private void fetchCurrentLocation() {
+        try {
+            android.location.LocationManager lm =
+                    (android.location.LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) { notifyCurrentLocation(null, null, null); return; }
+            String provider = null;
+            if (lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER))
+                provider = android.location.LocationManager.GPS_PROVIDER;
+            else if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER))
+                provider = android.location.LocationManager.NETWORK_PROVIDER;
+            if (provider == null) { notifyCurrentLocation(null, null, null); return; }
+            android.location.Location last = null;
+            try { last = lm.getLastKnownLocation(provider); } catch (Exception ignored) {}
+            final boolean[] done = {false};
+            android.location.LocationListener listener = new android.location.LocationListener() {
+                @Override public void onLocationChanged(android.location.Location loc) {
+                    if (done[0]) return; done[0] = true;
+                    try { lm.removeUpdates(this); } catch (Exception ignored) {}
+                    notifyCurrentLocation(loc.getLatitude(), loc.getLongitude(),
+                            loc.hasAccuracy() ? (double) loc.getAccuracy() : null);
+                }
+                @Override public void onProviderDisabled(String p) {
+                    if (done[0]) return; done[0] = true;
+                    notifyCurrentLocation(null, null, null);
+                }
+            };
+            lm.requestLocationUpdates(provider, 0, 0, listener, Looper.getMainLooper());
+            // 15 秒还没新定位：有最近位置就用最近的，没有就报失败
+            final android.location.Location lastFinal = last;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (done[0]) return; done[0] = true;
+                try { lm.removeUpdates(listener); } catch (Exception ignored) {}
+                if (lastFinal != null && System.currentTimeMillis() - lastFinal.getTime() < 10 * 60 * 1000L)
+                    notifyCurrentLocation(lastFinal.getLatitude(), lastFinal.getLongitude(),
+                            lastFinal.hasAccuracy() ? (double) lastFinal.getAccuracy() : null);
+                else notifyCurrentLocation(null, null, null);
+            }, 15000);
+        } catch (Exception e) {
+            notifyCurrentLocation(null, null, null);
+        }
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST) {
+            boolean granted = false;
+            for (int r : grantResults) if (r == PackageManager.PERMISSION_GRANTED) granted = true;
+            if (granted) fetchCurrentLocation();
+            else notifyCurrentLocation(null, null, null);
+            return;
+        }
         if (requestCode != SAVE_IMAGE_PERMISSION_REQUEST) return;
         boolean granted = grantResults.length > 0
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED;

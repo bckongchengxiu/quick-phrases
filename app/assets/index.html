@@ -427,13 +427,20 @@ nav button.on{color:var(--pri);font-weight:700}
 nav button.on .navIco{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 2px 6px rgba(245,158,11,.55))}
 nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,158,11,.75),0 0 14px 4px rgba(245,158,11,.35)}
 @media (prefers-reduced-motion:reduce){nav button,nav button .navIco,nav button::after{transition:none}}
-#toTop{position:fixed;right:26px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(21,94,117,.2);display:none}
+#toTop{position:fixed;right:26px;bottom:calc(154px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(21,94,117,.2);display:none}
+.customLocGroupRow,.customLocCoordRow{color:var(--sub);font-size:14px;padding:1px 2px;line-height:1.45;overflow-wrap:anywhere} /* 0.1.60 坐标在分组下边一行 */
+.customLocMetaRow{justify-content:space-between} /* 0.1.64 分组左对齐、来源右对齐，⋮ 仍在最右 */
+.customLocSourceGroup{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 auto;min-width:0;color:var(--sub);font-size:14px}
+.customLocSource{flex:none;white-space:nowrap;margin-left:auto;text-align:right}
+.customLocGroupRow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;background:rgba(15,23,42,.94);color:#fff;padding:11px 24px;border-radius:999px;font-size:15px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14)}
 .sheetWrap{position:fixed;inset:0;background:var(--card);z-index:40;display:none;align-items:stretch;overscroll-behavior:contain} /* 0.0.126 去大框：复杂表单整页显示，不做底部/居中大框 */
 .sheetWrap.open{display:flex}
 .sheet{background:var(--card);width:100%;height:100dvh;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:0;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
 .sheetWrap.smallConfirm{background:rgba(15,23,42,.45);align-items:center;justify-content:center;padding:24px} /* 确认类改小弹窗 */
 .sheetWrap.smallConfirm .sheet{height:auto;max-height:60vh;border-radius:18px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.3)}
+.sheetWrap.bottomAdd{background:rgba(15,23,42,.45);align-items:flex-end;justify-content:center} /* 0.1.61 点添加后的界面在对应界面下方悬浮打开，遮罩盖满全屏不穿透背景 */
+.sheetWrap.bottomAdd .sheet{height:auto;max-height:92dvh;border-radius:22px 22px 0 0;box-shadow:0 -18px 44px rgba(0,0,0,.3)}
 #menuMask{position:fixed;inset:0;z-index:45;background:rgba(15,23,42,.18);display:none;touch-action:none;overscroll-behavior:contain} /* 0.1.11 菜单遮罩：菜单打开时背景完全锁定，滑动/置顶/点击不穿透，点遮罩关闭 */
 #menuMask.open{display:block}
 #menuDrop{position:fixed;left:12px;top:calc(var(--headerH,118px) + 8px);width:min(330px,calc(100vw - 24px));max-height:min(72vh,640px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.28);padding:8px;z-index:46;display:none}
@@ -580,6 +587,17 @@ body.drag-lock{overscroll-behavior:none}
 .mdPreview pre code{background:none;padding:0}
 .mdPreview blockquote{border-left:3px solid var(--pri2);margin:8px 0;padding:2px 12px;color:var(--sub)}
 .mdPreview ul,.mdPreview ol{padding-left:22px}
+.noteReadPage{display:flex;flex-direction:column;height:calc(100dvh - 42px - env(safe-area-inset-bottom));min-height:0} /* 0.1.59 阅读适应整个屏幕：标题/信息/按钮固定，正文占满剩余高度 */
+.noteReadPage>h2,.noteReadPage>.noteReadMeta,.noteReadPage>.btnRow{flex:none}
+.noteReadPage>.btnRow{margin-top:12px}
+.noteReadMeta{color:var(--sub);font-size:13px;margin:2px 2px 12px}
+.noteReadScroll{flex:1;min-height:0;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)} /* 0.1.59 阅读页例外：显示不开可左右滑屏看宽内容 */
+.noteReadBody{line-height:1.75;word-break:normal;overflow-wrap:normal;white-space:pre-wrap;min-width:100%}
+.noteReadBody.md{white-space:normal}
+.noteReadBody pre{white-space:pre;width:max-content;min-width:100%;margin:0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.noteReadBody.md pre{background:var(--soft2);padding:12px;border-radius:10px}
+.noteReadBody.md table{display:block;width:max-content;max-width:none;border-collapse:collapse}
+.noteReadBody.md img{max-width:100%;height:auto}
 .noteStylePreview{margin-left:auto;flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--line2);line-height:1.35}
 .colorDot{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);box-shadow:inset 0 0 0 2px var(--card)}
 .colorDot.def{background:linear-gradient(135deg,var(--card) 0 48%,var(--line2) 49% 51%,var(--soft2) 52%)}
@@ -623,6 +641,9 @@ button{min-height:40px}
 .triRow .addPhraseBtn{padding:13px 6px}
 nav button{min-height:54px;padding:5px 0 4px;white-space:nowrap}
 .btn{min-height:52px;padding:14px 16px}
+.noteBtnRow{margin-top:14px;gap:8px;align-items:stretch} /* 0.1.62 便签添加/编辑下方按钮收成正常一行 */
+.noteBtnRow .btn{min-width:0;height:48px;min-height:48px;padding:0 6px;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px}
+.noteBtnRow #noteToolToggle{flex:1.25 1 0}.noteBtnRow #noteCopy{flex:1.15 1 0}.noteBtnRow #noteSave{flex:.85 1 0}
 .mi{min-height:46px;padding:12px 8px}
 .seg button{min-height:40px;padding:9px 16px;font-size:14.5px}
 .symMenu select{min-height:48px}
@@ -761,10 +782,11 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.43"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=213; /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
+var APP_VERSION="0.1.64"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=234;
+var LOC_COMMON_GROUP_ID="__loc_common__"; /* 0.1.53 记录固定分组「常用」：虚拟分组不进 locGroups，记录 groupId 指它；长按分类行「常用」进记录常用，点「常用」回分类常用 */ /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "标题短语添加里面取消「＋分割线」按钮，展开标题底部的「＋分割线」保留。「＋加一条」不再分组：填好点「＋加一条」直接添加当前条目，提示「添加成功」，清空标题和内容，标题短语框不关、继续填下一条；内容为空或保留标题框没填标题时提示、不添加。点「保存」保存并收起定位，点「取消」不保存收起。"
+  "记录卡片分组改左对齐、来源改右对齐，坐标仍在分组下边一行；时间仍在标题后面右对齐。"
 ];
 var UPDATE_NOTES_PREV0=[
   "统一输入框高度：查找替换的「查找内容」「替换为」两个框收低，和新建标题模板「主标题」框一样高，中间上下箭头互换按钮同高；各页顶部搜索框也收低到同一高度，左边的「菜单」按钮和搜索框同高对齐。其他单行输入框一并统一这个高度。查找/替换内容多行时在框内上下滚动，互换、勾选、全选、反选和替换功能不变，界面不左右滑屏。"
@@ -783,6 +805,27 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.64","记录卡片分组改左对齐、来源改右对齐，坐标仍在分组下边一行；时间仍在标题后面右对齐。"],
+  ["0.1.63","记录卡片的来源和分组改到同一排右对齐，坐标仍在分组下边一行；时间仍在标题后面右对齐。"],
+  ["0.1.62","便签添加界面下方「工具栏、复制全文、保存」按钮缩小到正常一行高度，文字不换行。"],
+  ["0.1.61","纠正上一版：去掉各页下方悬浮添加按钮，添加恢复到各页菜单里；点菜单里的添加后，添加界面在对应界面下方悬浮打开，背景有遮罩盖住，点击和滑动不穿透、不会误触下面的卡片。记录卡片坐标在分组下边一行保留。"],
+  ["0.1.60","记录卡片的坐标改到分组下边一行显示。标题、记录、模板、便签的添加从菜单移到对应界面下方悬浮按钮，点它添加对应内容；悬浮按钮和菜单点击不穿透背景，不会误触下面的卡片。"],
+  ["0.1.59","便签阅读适应整个屏幕：阅读页标题和按钮固定，正文占满屏幕剩余高度；长行、代码、表格等宽内容显示不开时，可在阅读页左右滑屏查看（阅读页例外允许横滑）。"],
+  ["0.1.58","进常用记录时，右边「分组▾」不再选中高亮，只高亮左边「常用」；单点「分组▾」进分组面板不变。便签新建保存后，点便签先进阅读模式看全文，不直接编辑；阅读页点「编辑」才改，⋮ 菜单里也可直接选「编辑」。"],
+  ["0.1.57","长按「常用」进常用记录后，分类行右边按钮显示「分组▾」，不再和左边「常用」重复显示两个常用；点「常用」回常用标题不变。右边显示「分组▾」时单点它直接进分组面板。"],
+  ["0.1.56","记录分组面板里不再显示「常用」分组；长按「常用」进常用记录、记录更多里选择常用分组保留。"],
+  ["0.1.55","选记录分组时只选中分组，记录按钮不再同时选中；再点「记录」回到全部记录，分组名不再显示，分类行恢复显示「分类▾」。"],
+  ["0.1.54","分类左滑打不开记录分组，改成长按分类按钮变分组：长按分类行最右边的「分类▾」直接打开记录分组，可添加分组、管理分组和按分组看记录；再长按「分类▾」或点一下「分类▾」返回分类。分类左右滑已取消，只用长按分类变分组。记录里放全部，分不分组都全显示，分组只是标记信息。"],
+  ["0.1.53","长按分类行「常用」切换到记录分组的「常用」只看常用记录，点「常用」回分类的常用看常用标题；记录更多里「选择分组」可移到常用分组，新记录默认未分组（手动添加、记录当前位置、复制位置都不自动归入当前分组）。添加分组和分类不能创建带「常用」两个字的名字；「常用」分类自动补齐为固定分类、不可改名删除，记录常用是固定分组。"],
+  ["0.1.52","记录新增专用分组：记录页点「分类▾」打开分类面板后左滑切到记录分组，可添加分组、管理分组和按分组筛选记录，右滑返回分类；分组只存放记录的分组信息，不影响标题分类/便签分组，删分组记录变未分组。记录更多里可选择分组。记录分组随全部备份导入导出，分享导出不带。"],
+  ["0.1.51","点有记录位置的标题📍图标，菜单里在「重新记录位置」上面新增「复制位置」，点后在记录里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去。记录时间前面显示来源：手动添加位置显示「手动」，复制生成显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」；旧记录默认自动。"],
+  ["0.1.50","记录菜单新增「排序」，可按时间（新的在前）或按名称排序，选好会记住；记录时间放在标题后面并右对齐。"],
+  ["0.1.49","记录更多里「更改位置」改名「修改」；记录里双击自定义位置标题可编辑；记录标题框显示记录/修改时间，修改后更新。"],
+  ["0.1.48","「地图key」统一只填 Key：百度标签和提示由 AK 改 Key，高德安全密钥输入框去掉。旧 Key 保留，旧安全密钥自动清理。高德新 Key 无安全密钥时选点或搜索可能失败，可记录当前位置或换腾讯、百度选点。"],
+  ["0.1.47","设置里的「高德地图 Key」改名「地图key」，能自己选用哪个地图的 Key 和密钥：高德、腾讯、百度三选一，分别填对应 Key，只存手机本地，不进备份和分享文件。记录位置选点页按所选地图加载对应地图选点，保存坐标统一转换后存放；没填所选地图 Key 时提示并可记录当前位置。以前填的高德 Key 保留。"],
+  ["0.1.46","记录里只放自定义位置，不再存放带记录位置的标题（标题上长按📍记录的位置还在，导航照常用，只是不进记录页）。手动添加位置时坐标上面新增标题框，填标题加经度、纬度保存，记录卡片显示这个标题；更多里更改位置也能改标题。"],
+  ["0.1.45","记录页菜单全换成记录相关：在分类行点「记录」，顶部菜单里有「手动添加位置」，打开后上下两个框分别输入经度、纬度，保存后在记录里存一条自定义位置（不挂公司标题）；经度要在 -180 到 180 之间、纬度要在 -90 到 90 之间，填错会提示。自定义位置右边有更多按钮，点开能导航、更改位置、复制坐标、删除；导航按默认地图打开并自动转换坐标系。记录页菜单里也能记录当前位置为自定义位置、填高德地图 Key。自定义位置进全部备份，分享导出不带。"],
+  ["0.1.44","标题置顶取消，改名「记录」：分类行「记录」只看记了位置的标题，「常用」只剩归入「常用」分类的标题，编辑多选去掉置顶，排序去掉置顶优先（便签、历史、二级短语置顶不变，展开置顶不变；以前置顶过的标题数据保留，只是不再靠前）。主标题第二行原置顶图标改定位记录：长按记录这个标题的位置，点图标有记录显示经纬度坐标、没记录没反应；记录挂在主标题上，分类行「记录」点开只看有位置的。设置→标题页→导航可填自己的高德地图 Key 和安全密钥（只存手机本地，不进备份和分享文件，别人没 Key 不能选点但能记录当前位置），点记录进 App 内高德地图选点页，可搜索公司名、拖动地图或点地图选点，确认后保存坐标、地点名和地址；没填 Key 时可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有，会让你选按公司名还是按记录位置；按记录位置打开默认地图并自动转换坐标系（腾讯/高德、百度各用自己的）。"],
   ["0.1.43","标题短语添加里面取消「＋分割线」按钮，展开标题底部的「＋分割线」保留。「＋加一条」不再分组：填好点「＋加一条」直接添加当前条目，提示「添加成功」，清空标题和内容，标题短语框不关、继续填下一条；内容为空或保留标题框没填标题时提示、不添加。点「保存」保存并收起定位，点「取消」不保存收起。"],
   ["0.1.42","展开标题底部取消「＋备注」按钮，只剩「＋标题短语」「＋分割线」「悬浮窗」三个；备注仍可从一级更多菜单「添加备注」、二级条目 ⋮「添加备注」和长按灰色「无」添加。标题短语选项里的「备注框」改名「备注」（单内容/双内容/备注三选一，规则不变：保留标题框选中按有标题的备注，左边标题右边内容、标题必填；没选中按没有标题的备注，内容一整行；复制开能复制、复制关不能复制）。开屏最近更新只显示当前版本对应的更新信息，不再把以前版本的一起列出来；历史版本仍可在「历史更新版本信息」里看。"],
   ["0.1.41","复制开、复制关改成单选框（和单内容、双内容、备注框一样的圆形标记），保留标题框仍是多选框。选择备注框时不再和保留标题框互斥：保留标题框选中按有标题的备注框规则，左边标题、右边内容，标题必填，复制开能复制、复制关不能复制；保留标题框没选中按没有标题的备注框规则，内容一整行，复制开/关决定能不能复制。单内容加保留标题框时复制关不能点、自动回到复制开；双内容必须保留标题框（保留标题框变单选框选中、不能取消，切到单内容或备注框变回多选框可勾选取消），双内容加保留标题框时复制开/关管解释能不能复制。条目后面的更多菜单里点编辑，也能自由更换形态：单内容、双内容、备注框、保留标题框、复制开/关自由切换，标题数据保留不丢。"],
@@ -989,7 +1032,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装。"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],categories:[],templates:[],remarkTemplates:[],notes:[],noteGroups:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,noteToolBarOn:true,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0f766e",divWidth:2,noteDivLine:"solid",noteDivColor:"#0f766e",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3}}};
+var defaultState=function(){return {groups:[],customLocs:[],locGroups:[],categories:[],templates:[],remarkTemplates:[],notes:[],noteGroups:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,noteToolBarOn:true,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0f766e",divWidth:2,noteDivLine:"solid",noteDivColor:"#0f766e",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},customLocSort:"time",recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -1105,7 +1148,7 @@ function groupTplBtnVisible(g){return groupDotShown(g.id)}
 function toggleGroupRemarks(gid){
   var g=findGroup(gid);if(!g)return;
   var list=normalizeGroupRemarks(g);
-  if(!list.length){showToast("这个标题暂无备注，长按「无」快速添加",true);return}
+  if(!list.length&&!_customLocs.length){showToast("这个标题暂无备注，长按「无」快速添加",true);return}
   var allClosed=list.every(function(r){return remarkClosed[r.id]===true});
   toggleRemarksClosed(list);
   showToast(allClosed?"已显示备注":"已隐藏备注，点「备注」再显示",true);
@@ -1117,7 +1160,7 @@ function togglePhraseRemarks(gid,pid){
   var idx=g.phrases.findIndex(function(p){return p.id===pid});
   if(idx<0)return;
   var list=remarksBelow(g,idx);
-  if(!list.length){showToast("这条下面还没有备注，点右边 3 个点「添加备注」",true);return}
+  if(!list.length&&!_customLocs.length){showToast("这条下面还没有备注，点右边 3 个点「添加备注」",true);return}
   var allClosed=list.every(function(r){return remarkClosed[r.id]===true});
   toggleRemarksClosed(list);
   showToast(allClosed?"已显示备注":"已隐藏备注，点「备注」标记再显示",true);
@@ -1147,6 +1190,7 @@ function normalizeCategories(){
     if(c.name==="收藏"||c.name==="置顶"){reserved[c.id]=c.name;return false}
     return true;
   });
+  if(!S.categories.some(function(c){return c.name==="常用"}))S.categories.unshift({id:uid(),name:"常用"}); /* 0.1.53「常用」固定分类自动补齐：不能自建带「常用」的名字，常用视图/归入常用靠它 */
   var alive={};S.categories.forEach(function(c){alive[c.id]=1});
   (S.groups||[]).forEach(function(g){
     if(g.catId&&remap[g.catId])g.catId=remap[g.catId];
@@ -1231,6 +1275,38 @@ function normalizeNoteGroups(){
   });
 }
 normalizeNoteGroups();
+/* 记录分组（0.1.52）：只存放记录的分组信息，独立数组 locGroups [{id,name}]，
+   与标题分类 categories、便签分组 noteGroups 完全隔离；自定义位置 groupId 指向记录分组，
+   删分组记录变未分组不删内容。同名合并、保留名改名加（导入）、失效 groupId 清掉。 */
+function normalizeLocGroups(){
+  if(!Array.isArray(S.locGroups))S.locGroups=[];
+  var seen={};
+  S.locGroups=S.locGroups.filter(function(c){if(!c||!c.id||!c.name||seen[c.id])return false;seen[c.id]=1;return true});
+  S.locGroups.forEach(function(c){
+    c.name=String(c.name).trim();
+    if(["记录","全部","未分组","分类","常用","模板"].indexOf(c.name)>=0)c.name=c.name+"（导入）";
+  });
+  S.locGroups=S.locGroups.filter(function(c){return !!c.name});
+  var byName={},remap={};
+  S.locGroups=S.locGroups.filter(function(c){
+    if(byName[c.name]){remap[c.id]=byName[c.name].id;return false}
+    byName[c.name]=c;return true;
+  });
+  var alive={};S.locGroups.forEach(function(c){alive[c.id]=1});
+  (S.customLocs||[]).forEach(function(c){
+    if(c.groupId&&remap[c.groupId])c.groupId=remap[c.groupId];
+    if(c.groupId&&c.groupId!==LOC_COMMON_GROUP_ID&&!alive[c.groupId])delete c.groupId; /* 固定常用分组不进 locGroups，不能当失效清掉 */
+  });
+}
+normalizeLocGroups();
+/* 自定义位置（0.1.45）：不挂主标题，S.customLocs=[{id,name,lat,lng,placeName,addr,source,groupId,created,updated}]，坐标 GCJ-02；source=manual手动/copy复制/auto自动（0.1.51，旧数据默认auto）；groupId=记录分组（0.1.52） */
+function normalizeCustomLocs(){
+  if(!Array.isArray(S.customLocs))S.customLocs=[];
+  var alive={};(S.locGroups||[]).forEach(function(c){alive[c.id]=1});alive[LOC_COMMON_GROUP_ID]=1;
+  S.customLocs=S.customLocs.filter(function(c){return c&&isFinite(Number(c.lat))&&isFinite(Number(c.lng))&&Math.abs(Number(c.lat))<=90&&Math.abs(Number(c.lng))<=180})
+    .map(function(c){var o={id:c.id||uid(),name:String(c.name||"自定义位置"),lat:Number(c.lat),lng:Number(c.lng),placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};if(c.groupId&&alive[c.groupId])o.groupId=c.groupId;return o});
+}
+normalizeCustomLocs();
 
 /* ---------- 回收站（0.0.123）：删除的主标题/二级/备注/便签/模板/历史先进回收站，
    分类显示、可还原到删除前位置；彻底删除/清空回收站才真删。
@@ -1284,7 +1360,7 @@ function recyclePushUndo(){try{recycleUndoStack.push(cloneJson(S));if(recycleUnd
 function recycleUndo(){
   if(!recycleUndoStack.length){showToast("没有可撤销的操作",true);return}
   S=recycleUndoStack.pop();recycleSel={};
-  normalizeGroupsData();normalizeNotes();normalizeNoteGroups();normalizeRecycle();
+  normalizeGroupsData();normalizeNotes();normalizeNoteGroups();normalizeCustomLocs();normalizeRecycle();
   save();render();showToast("已撤销上一步",true);recycleSheet();
 }
 function recycleSheet(filter){
@@ -1511,7 +1587,9 @@ var singlePrevScrollY=0; /* 进入单条显示前的滚动位置，左滑返回�
 var pickGroupIds=null; /* 0.0.92：编辑多选「查看」只显示选中的几条主标题（选看），上排「全部」变「选看」；仅本次会话 */
 var pickPrevScrollY=0;
 var multiEdit=null; /* 编辑多选：{kind:"groups"|"notes"|"templates",selected:{id:1}}，仅本次会话 */
-var catFilter="all"; /* 标题分类筛选：template=固定模板（只放模板），pinned=置顶（只显示已置顶），all=全部（不显示模板），common=常用（分类行「全部」右边：置顶＋归入「常用」分类），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模板，置顶/常用内只搜该视图）。收藏已取消（0.0.126） */
+var catFilter="all";
+var locGroupFilter="all";
+var catDropMode="cat"; /* 分类面板当前模式（0.1.54）：cat=分类，locGroup=记录分组；长按分类按钮在两者间切换 */ /* 记录分组筛选（0.1.52）：all=全部记录，none=未分组，其余为 locGroups 的 id；只在记录视图生效 */ /* 标题分类筛选：template=固定模板（只放模板），pinned=置顶（只显示已置顶），all=全部（不显示模板），common=常用（分类行「全部」右边：置顶＋归入「常用」分类），none=未分类，其余为分类 id；搜索时跨全部分类（模板内只搜模板，置顶/常用内只搜该视图）。收藏已取消（0.0.126） */
 var EXPAND_KEY="supercopy_expand_v1";
 var noteOpen={},photoOpen={},remarkClosed={},tplBtnOpen={},tplBtnHide={},secondaryDotsHidden={},copiedPhrases={},copiedTimers={}; /* tplBtnOpen：没有一级备注时主标题「模板」按钮显示状态（0.0.82）；secondaryDotsHidden：隐藏该标题二级更多按钮（主标题左右滑/一级菜单/展开菜单，0.0.94 起） */ /* 复制完变色标记：只在本次打开内保留 */ /* 说明/照片展开状态：记录保存，===true 才展开；备注相反：remarkClosed===true 才收起，默认展开（0.0.74） */
 try{var _ex=JSON.parse(localStorage.getItem(EXPAND_KEY)||"null");if(_ex){noteOpen=_ex.noteOpen||{};photoOpen=_ex.photoOpen||{};remarkClosed=_ex.remarkClosed||{};tplBtnOpen=_ex.tplBtnOpen||{};tplBtnHide=_ex.tplBtnHide||{};secondaryDotsHidden=_ex.secondaryDotsHidden||{}}}catch(e){}
@@ -1881,8 +1959,8 @@ if(window.MutationObserver){
   overlayObserver.observe(document.body,{childList:true});
 }
 syncOverlayLock();
-function openSheet(html){closeMenuDrop();noteToolFocus=false; /* 0.1.9 打开整页先清菜单浮层，不叠层 */$("sheet").innerHTML=html;$("sheetWrap").classList.add("open");sheetOpen=true;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
-function closeSheet(){noteToolFocus=false;$("sheetWrap").classList.remove("open");$("sheetWrap").classList.remove("smallConfirm");sheetOpen=false;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
+function openSheet(html,bottomAdd){closeMenuDrop();noteToolFocus=false; /* 0.1.9 打开整页先清菜单浮层，不叠层；0.1.61 bottomAdd=添加界面下方悬浮，遮罩不穿透 */$("sheet").innerHTML=html;$("sheetWrap").classList.toggle("bottomAdd",!!bottomAdd);$("sheetWrap").classList.remove("smallConfirm");$("sheetWrap").classList.add("open");sheetOpen=true;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
+function closeSheet(){noteToolFocus=false;$("sheetWrap").classList.remove("open");$("sheetWrap").classList.remove("smallConfirm");$("sheetWrap").classList.remove("bottomAdd");sheetOpen=false;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
 /* 点空白处/返回键关闭表单时，先让表单自己处理（如已填内容先保存），避免填了却丢失 */
 function dismissSheet(){if(sheetDismiss){var f=sheetDismiss;sheetDismiss=null;f()}else closeSheet()}
 /* 内嵌添加区（0.0.126）：展开底部＋标题短语/＋备注/＋分割线点完不弹大框，
@@ -1910,7 +1988,7 @@ function openInlineAdd(gid,kind){
 }
 var menuGuardUntil=0; /* 长按弹菜单后，松手产生的 click 在此时间前一律忽略 */
 var metaLongPressClickGuard=null; /* 0.0.96：触摸长按松手时 preventDefault 阻止合成 click，不再设守卫吃下一次点击；此守卫只剩鼠标长按用（mouseup 后 click 无法阻止），只拦松手原位置紧接着的那一下 */
-$("sheetWrap").addEventListener("click",function(e){if(Date.now()<menuGuardUntil)return;if(e.target===this)dismissSheet()});
+$("sheetWrap").addEventListener("click",function(e){e.stopPropagation();if(Date.now()<menuGuardUntil)return;if(e.target===this)dismissSheet()}); /* 0.1.61 添加界面遮罩不穿透背景 */
 $("photoViewer").addEventListener("click",function(e){
   if(photoMenuJustShown){photoMenuJustShown=false;return}
   if($("photoViewerMenu").classList.contains("open")){closePhotoMenu();return}
@@ -2255,6 +2333,7 @@ function exportDataForScope(scope){
   data.notes.forEach(function(n){if(n.groupId)usedNoteGroups[n.groupId]=1});
   data.noteGroups=(data.noteGroups||[]).filter(function(c){return usedNoteGroups[c.id]}); /* 分享导出只带睁眼便签用到的分组（0.1.2） */
   data.history=[];
+  data.customLocs=[];data.locGroups=[]; /* 自定义位置和记录分组不进分享导出，全部备份才带（0.1.45/0.1.52） */
   data.recycle=[]; /* 分享导出不带回收站（全部备份才带） */
   return data;
 }
@@ -2263,7 +2342,7 @@ function backupPayloadJson(scope){
 }
 var pendingExportInfo=null; /* 本次导出范围/数量，等保存结果回来弹完成提醒 */
 function exportCountsText(c){
-  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
+  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、记录分组 "+(c.locGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
 }
 function showResultSheet(title,body){
   openSheet("<h2>"+esc(title)+"</h2><p>"+body+"</p>"
@@ -2516,6 +2595,7 @@ function backupCounts(data){
     templates:(Array.isArray(data.templates)?data.templates.length:0)+(Array.isArray(data.remarkTemplates)?data.remarkTemplates.length:0),
     notes:Array.isArray(data.notes)?data.notes.length:0,
     noteGroups:Array.isArray(data.noteGroups)?data.noteGroups.length:0,
+    locGroups:Array.isArray(data.locGroups)?data.locGroups.length:0,
     history:(data.history||[]).length,
     recycle:Array.isArray(data.recycle)?data.recycle.length:0};
 }
@@ -2527,7 +2607,7 @@ function chooseImportMode(data){
   var cg=conflicts.filter(function(x){return x.kind==="group"}).length;
   var cn=conflicts.length-cg;
   openSheet("<h2>导入备份</h2>"
-    +"<p>这份备份里有：标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条。</p>"
+    +"<p>这份备份里有：标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、记录分组 "+(c.locGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条。</p>"
     +(conflicts.length?"<p>发现<b>同标题 "+conflicts.length+" 个</b>（标题 "+cg+" 个、便签 "+cn+" 条，内容和我的不一样）。点合并导入后，有多条同名逐条确认，或全部同上统一选择：按备份替换我的、保留我的合并、或跳过。</p>":"")
     +"<p><b>合并导入</b>：自己存的内容保留，备份内容加进来，重复的自动跳过，设置不覆盖。朋友分享的备份选这个。</p>"
     +"<p><b>覆盖导入</b>：用备份替换当前全部数据（标题、短语、照片、便签、历史、设置），自己的内容会被清掉。</p>"
@@ -2666,7 +2746,7 @@ function mergeImportedData(data,choices){
   if(!choices.group)choices.group={};
   if(!choices.note)choices.note={};
   var hasChoices=Object.keys(choices.group).length>0||Object.keys(choices.note).length>0;
-  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,noteGroups:0,history:0,recycle:0,skipped:0,replaced:0};
+  var stats={groups:0,phrases:0,categories:0,templates:0,notes:0,noteGroups:0,locGroups:0,history:0,recycle:0,skipped:0,replaced:0};
   if(!Array.isArray(S.categories))S.categories=[];
   if(!Array.isArray(S.templates))S.templates=[];
   if(!Array.isArray(S.notes))S.notes=[];
@@ -2688,6 +2768,7 @@ function mergeImportedData(data,choices){
       return;
     }
     var name=String(c.name).trim();if(!name)return;
+    if(name!=="常用"&&name.indexOf("常用")>=0)name=name+"（导入）"; /* 带「常用」不能自建，导入的改名和固定常用分开 */
     var ex=null;
     S.categories.forEach(function(x){if(!ex&&String(x.name).trim()===name)ex=x});
     if(ex){catMap[c.id]=ex.id;stats.skipped++}
@@ -2793,7 +2874,7 @@ function mergeImportedData(data,choices){
   (Array.isArray(data.noteGroups)?data.noteGroups:[]).forEach(function(c){
     if(!c||!c.name)return;
     var name=String(c.name).trim();if(!name)return;
-    if(["置顶","全部","收藏","未分组"].indexOf(name)>=0)name=name+"（导入）";
+    if(["置顶","全部","收藏","未分组"].indexOf(name)>=0||name.indexOf("常用")>=0)name=name+"（导入）";
     var ex=null;
     S.noteGroups.forEach(function(x){if(!ex&&String(x.name).trim()===name)ex=x});
     if(ex){noteGroupMap[c.id]=ex.id;stats.skipped++}
@@ -2851,6 +2932,30 @@ function mergeImportedData(data,choices){
   });
   S.history.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
   if(S.history.length>500)S.history=S.history.slice(0,500);
+  if(!Array.isArray(S.locGroups))S.locGroups=[];
+  var locGroupMap={};
+  (Array.isArray(data.locGroups)?data.locGroups:[]).forEach(function(c){
+    if(!c||!c.name)return;
+    var name=String(c.name).trim();if(!name)return;
+    if(["记录","全部","未分组","分类","模板"].indexOf(name)>=0||name.indexOf("常用")>=0)name=name+"（导入）";
+    var ex=null;
+    S.locGroups.forEach(function(x){if(!ex&&String(x.name).trim()===name)ex=x});
+    if(ex){locGroupMap[c.id]=ex.id;stats.skipped++}
+    else{var nc={id:uid(),name:name};S.locGroups.push(nc);locGroupMap[c.id]=nc.id;stats.locGroups++}
+  });
+  if(!Array.isArray(S.customLocs))S.customLocs=[];
+  (Array.isArray(data.customLocs)?data.customLocs:[]).forEach(function(c){
+    if(!c||!isFinite(Number(c.lat))||!isFinite(Number(c.lng)))return;
+    var lat=Number(c.lat),lng=Number(c.lng);
+    if(Math.abs(lat)>90||Math.abs(lng)>180)return;
+    var dupLoc=null;
+    S.customLocs.forEach(function(x){if(!dupLoc&&Math.abs(x.lat-lat)<1e-9&&Math.abs(x.lng-lng)<1e-9&&(x.name||"")===(c.name||"自定义位置"))dupLoc=x});
+    var mappedLocGroupId=c.groupId===LOC_COMMON_GROUP_ID?LOC_COMMON_GROUP_ID:(c.groupId&&locGroupMap[c.groupId]?locGroupMap[c.groupId]:null);
+    if(dupLoc){if(mappedLocGroupId&&!dupLoc.groupId)dupLoc.groupId=mappedLocGroupId;stats.skipped++;return}
+    var newLoc={id:uid(),name:String(c.name||"自定义位置"),lat:lat,lng:lng,placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};
+    if(mappedLocGroupId)newLoc.groupId=mappedLocGroupId;
+    S.customLocs.push(newLoc);stats.customLocs=(stats.customLocs||0)+1;
+  });
   if(!Array.isArray(S.recycle))S.recycle=[];
   (Array.isArray(data.recycle)?data.recycle:[]).forEach(function(e){
     if(!e||!e.kind||!e.data)return;
@@ -2879,12 +2984,12 @@ function applyImportedData(data,mode,choices){
       S=data;
     }
     normalizeGroupsData();
-    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();normalizeNoteGroups();normalizeRecycle();pruneRecycle();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
-    expanded={};query="";catFilter="all";$("search").value="";
+    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();normalizeNoteGroups();normalizeLocGroups();normalizeCustomLocs();normalizeRecycle();pruneRecycle();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
+    expanded={};query="";catFilter="all";locGroupFilter="all";$("search").value="";
     if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
     tab="groups";closeSheet();render();hydratePhotos();
     if(stats)showResultSheet("✅ 导入完成（合并导入）",
-      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、便签分组 "+(stats.noteGroups||0)+" 个、历史 "+stats.history+" 条、回收站 "+(stats.recycle||0)+" 条"
+      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、便签分组 "+(stats.noteGroups||0)+" 个、记录分组 "+(stats.locGroups||0)+" 个、历史 "+stats.history+" 条、回收站 "+(stats.recycle||0)+" 条"
       +(stats.replaced?"；按备份替换同标题 "+stats.replaced+" 条":"")
       +"；重复/跳过 "+stats.skipped+" 条。自己原有的内容保留，设置没有被覆盖。");
     else showResultSheet("✅ 导入完成（覆盖导入）",
@@ -2905,7 +3010,6 @@ function sortedGroups(){
   else if(mode==="created")arr.sort(function(a,b){return a.created-b.created});
   else if(mode==="recent")arr.sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0)});
   /* 与便签一致：置顶优先（可在标题页顶部排序菜单里开关），组内按所选排序方式；收藏已取消（0.0.126），旧 fav 字段保留不用 */
-  if(S.settings.pinFirst)arr.sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)});
   return arr;
 }
 function findGroup(id){return S.groups.filter(function(g){return g.id===id})[0]}
@@ -2916,10 +3020,33 @@ function commonCategory(){
 }
 function isCommonGroup(g){
   var common=commonCategory();
-  return !!(g.pin||(common&&g.catId===common.id)); /* 常用=置顶＋归入常用分类（0.0.126 收藏取消） */
+  return !!(common&&g.catId===common.id); /* 常用=只归入常用分类（0.1.44 置顶取消改记录） */
 }
 function commonCount(){return S.groups.filter(isCommonGroup).length}
-function pinCount(){return S.groups.filter(function(g){return !!g.pin}).length}
+function locCount(){return Array.isArray(S.customLocs)?S.customLocs.length:0} /* 记录只放自定义位置（0.1.46），标题位置不进记录 */
+/* 记录分组（0.1.52）：只存放记录的分组信息，与标题分类/便签分组隔离 */
+function findLocGroup(id){return (S.locGroups||[]).filter(function(c){return c.id===id})[0]}
+function locGroupName(id){return id===LOC_COMMON_GROUP_ID?"常用":((findLocGroup(id)||{}).name||"")} /* 固定常用分组名 */
+function locGroupCount(id){return (S.customLocs||[]).filter(function(c){return id==="none"?!c.groupId:c.groupId===id}).length}
+function locCommonCount(){return locGroupCount(LOC_COMMON_GROUP_ID)}
+function normalizeLocGroupFilter(){
+  if(locGroupFilter==="all"||locGroupFilter==="none"||locGroupFilter===LOC_COMMON_GROUP_ID)return;
+  if(!findLocGroup(locGroupFilter))locGroupFilter="all";
+}
+function locMatchesGroup(c){
+  return true; /* 0.1.54 记录里放全部：分不分组全显示，分组只是标记信息，不把记录藏起来 */
+}
+function customLocSourceLabel(c){return c&&c.source==="manual"?"手动":c&&c.source==="copy"?"复制":"自动"} /* 0.1.51 来源：手动添加=手动，复制生成=复制（修改不变），其它=自动 */
+function copyGroupLocToRecord(gid){
+  var g=findGroup(gid);if(!g)return;
+  var loc=groupLoc(g);if(!loc)return;
+  if(!Array.isArray(S.customLocs))S.customLocs=[];
+  S.customLocs.unshift({id:uid(),name:String(g.name||"自定义位置"),lat:Number(loc.lat),lng:Number(loc.lng),placeName:String(loc.name||""),addr:String(loc.addr||""),source:"copy",created:Date.now(),updated:Date.now()});
+  if(!save()){S.customLocs.shift();showToast("保存失败，本地空间不足",true);return}
+  render();showToast("✓ 已复制位置到记录",true);
+}
+function sortedCustomLocs(list){var a=(list||[]).slice();if(S.settings&&S.settings.customLocSort==="name")a.sort(function(x,y){return String(x.name||"").localeCompare(String(y.name||""),"zh")||((y.updated||y.created||0)-(x.updated||x.created||0))});else a.sort(function(x,y){return (y.updated||y.created||0)-(x.updated||x.created||0)});return a} /* 0.1.50 记录排序只改显示，不改数据顺序 */
+function groupLoc(g){return (g&&g.loc&&isFinite(g.loc.lat)&&isFinite(g.loc.lng))?g.loc:null}
 /* catFilter 归一：真实「常用」分类 id 统一成 common 视图（分类行「常用」按钮高亮）；
    收藏已取消（0.0.126），旧 fav 视图回全部；失效 id 回全部 */
 function normalizeCatFilter(){
@@ -2943,37 +3070,59 @@ function selectableCategories(){
 function catBarHTML(extraStyle){
   normalizeCatFilter();
   var dropLabel="分类▾",dropOn=false;
-  if(catFilter==="none"){dropLabel="未分类▾";dropOn=true}
+  if(catFilter==="pinned"){normalizeLocGroupFilter();
+    if(locGroupFilter==="none"){dropLabel="未分组▾";dropOn=true}
+    else if(locGroupFilter===LOC_COMMON_GROUP_ID){dropLabel="分组▾";dropOn=false} /* 0.1.58 常用记录时右边显示分组▾但不选中高亮，只高亮左边常用 */
+    else if(locGroupFilter!=="all"&&findLocGroup(locGroupFilter)){dropLabel=findLocGroup(locGroupFilter).name+"▾";dropOn=true}
+  }
+  else if(catFilter==="none"){dropLabel="未分类▾";dropOn=true}
   else if(catFilter!=="template"&&catFilter!=="pinned"&&catFilter!=="all"&&catFilter!=="common"&&findCategory(catFilter)){
     dropLabel=findCategory(catFilter).name+"▾";dropOn=true;
   }
   var h='<div class="catBar"'+(extraStyle?' style="'+extraStyle+'"':"")+'>';
   h+='<button class="catChip tplCat'+(catFilter==="template"?" on":"")+'" data-act="catFilter" data-cat="template">模板<span class="n">'+templateTotalCount()+"</span></button>";
-  h+='<button class="catChip'+(catFilter==="pinned"?" on":"")+'" data-act="catFilter" data-cat="pinned" aria-label="置顶：只显示已置顶的标题">置顶▾<span class="n">'+pinCount()+"</span></button>";
+  h+='<button class="catChip'+((catFilter==="pinned"&&locGroupFilter==="all")?" on":"")+'" data-act="catFilter" data-cat="pinned" aria-label="记录：只显示自定义位置">记录<span class="n">'+locCount()+"</span></button>";
   if(pickGroupIds&&pickGroupIds.length) /* 选看时上排「全部」变「选看」（0.0.92），点它收起这几条并返回全部 */
     h+='<button class="catChip on" data-act="pickExit" title="只显示选中的这几条，点收起并返回全部">选看<span class="n">'+pickGroupIds.length+'</span></button>';
   else if(singleGroupId) /* 单条显示时上排「全部」变「单条」（0.0.91），点它收起当前主标题并返回全部 */
     h+='<button class="catChip on" data-act="singleExit" title="只显示这一条，点收起并返回全部">单条<span class="n">1</span></button>';
   else
     h+='<button class="catChip'+(catFilter==="all"?" on":"")+'" data-act="catFilter" data-cat="all">全部<span class="n">'+S.groups.length+"</span></button>";
-  h+='<button class="catChip'+(catFilter==="common"?" on":"")+'" data-act="catFilter" data-cat="common">常用<span class="n">'+commonCount()+"</span></button>";
-  h+='<button class="catChip'+(dropOn?" on":"")+'" data-act="catDropdown">'+esc(dropLabel)+"</button></div>";
+  var _locCommonOn=(catFilter==="pinned"&&locGroupFilter===LOC_COMMON_GROUP_ID); /* 长按常用=记录常用，点常用=分类常用；记录常用时数量显示常用记录数 */
+  h+='<button class="catChip'+((catFilter==="common"||_locCommonOn)?" on":"")+'" data-act="catFilter" data-cat="common" data-common-chip="1" title="点看常用标题，长按看常用记录" aria-label="常用：点看常用标题，长按看常用记录">常用<span class="n">'+(_locCommonOn?locCommonCount():commonCount())+"</span></button>";
+  var _dropIsGroup=(catFilter==="pinned"&&locGroupFilter===LOC_COMMON_GROUP_ID); /* 0.1.57 右边显示分组▾时单点进分组面板 */
+  h+='<button class="catChip'+(dropOn?" on":"")+'" data-act="catDropdown" data-cat-chip="1" title="'+(_dropIsGroup?"点看记录分组":"点看分类，长按看记录分组")+'" aria-label="'+(_dropIsGroup?"分组：点看记录分组":"分类：点看分类，长按看记录分组")+'">'+esc(dropLabel)+"</button></div>";
   return h;
 }
-function openCategoryDropdown(){
-  normalizeCatFilter();
-  function pick(v){return function(){singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};catFilter=v;if(multiEdit&&(v==="template")!==(multiEdit.kind==="templates"))multiEdit=null;window.scrollTo(0,0);render()}}
-  /* 「添加分类」永远固定双排网格第一个，后面再排已有/新加的分类，
-     新分类绝不把「添加分类」顶下去；「常用」已放到分类行「全部」右边，
-     下拉里不再重复列；旧「收藏」分类已整理掉、不在下拉里列 */
-  var items=[{label:"添加分类",fn:function(){categorySheet(null,function(){render()})}},{label:"管理分类",fn:function(){categoryManageSheet()}}];
-  (S.categories||[]).forEach(function(c){
-    var nm=String(c.name).trim();
-    if(nm==="常用"||nm==="收藏")return;
-    items.push({label:c.name+"（"+catCount(c.id)+"）",checked:catFilter===c.id,fn:pick(c.id)});
-  });
-  items.push({label:"未分类（"+catCount("none")+"）",checked:catFilter==="none",fn:pick("none")});
-  menuSheet("选择分类",items,{catGrid:true}); /* 双排：第一排左添加分类、右管理分类，其后分类/未分类；常用在分类行，不在下拉重复 */
+function openCategoryDropdown(mode){
+  normalizeCatFilter();normalizeLocGroupFilter();
+  mode=mode==="locGroup"?"locGroup":"cat";catDropMode=mode;
+  var items,title;
+  if(mode==="locGroup"){
+    title="记录分组 · 长按分类返回分类";
+    function pickLoc(v){return function(){locGroupFilter=v;catFilter="pinned";window.scrollTo(0,0);render()}}
+    items=[{label:"添加分组",fn:function(){locGroupSheet(null,function(){render()})}},{label:"管理分组",fn:function(){locGroupManageSheet()}},
+      {label:"全部记录（"+locCount()+"）",checked:locGroupFilter==="all",fn:pickLoc("all")}]; /* 0.1.56 分组面板不显示常用分组，长按常用/更多选常用保留 */
+    (S.locGroups||[]).forEach(function(c){
+      items.push({label:c.name+"（"+locGroupCount(c.id)+"）",checked:locGroupFilter===c.id,fn:pickLoc(c.id)});
+    });
+    items.push({label:"未分组（"+locGroupCount("none")+"）",checked:locGroupFilter==="none",fn:pickLoc("none")});
+  }else{
+    title="选择分类 · 长按分类看记录分组";
+    function pick(v){return function(){singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};catFilter=v;locGroupFilter="all";catDropMode="cat";if(multiEdit&&(v==="template")!==(multiEdit.kind==="templates"))multiEdit=null;window.scrollTo(0,0);render()}}
+    /* 「添加分类」永远固定双排网格第一个，后面再排已有/新加的分类，
+       新分类绝不把「添加分类」顶下去；「常用」已放到分类行「全部」右边，
+       下拉里不再重复列；旧「收藏」分类已整理掉、不在下拉里列 */
+    items=[{label:"添加分类",fn:function(){categorySheet(null,function(){render()})}},{label:"管理分类",fn:function(){categoryManageSheet()}}];
+    (S.categories||[]).forEach(function(c){
+      var nm=String(c.name).trim();
+      if(nm==="常用"||nm==="收藏")return;
+      items.push({label:c.name+"（"+catCount(c.id)+"）",checked:catFilter===c.id,fn:pick(c.id)});
+    });
+    items.push({label:"未分类（"+catCount("none")+"）",checked:catFilter==="none",fn:pick("none")});
+  }
+  menuSheet(title,items,{catGrid:true}); /* 双排：第一排左添加、右管理，其后分类/分组；长按分类按钮切换分类/记录分组（0.1.54，左右滑已取消） */
+
 }
 /* 选择分类时不显示模板/置顶：只列未分类和可归入的自定义分类（含常用） */
 function categorySelectHTML(id,selected){
@@ -3106,22 +3255,17 @@ function bindEyeLongPress(){
    长按约550ms、移动超10px取消，松手抑制 click 不误触短按取消/展开。
    编辑多选/悬浮点选时不绑长按、点卡片仍只勾选/加入（短按取消也被多选/点选分支先拦下）；
    图标/分类都是 button，长按拖动排序本来就跳过 button，长按卡片其它区域仍拖动。 */
-function toggleGroupPin(gid){
+function showGroupLoc(gid){
   var g=findGroup(gid);if(!g)return;
-  g.pin=!g.pin;S.settings.exactOrder=false;save();render();
-  showToast(g.pin?("已置顶「"+(g.name||"")+"」"):("已取消置顶「"+(g.name||"")+"」"),true);
-}
-function jumpToPinnedView(gid){
-  var g=findGroup(gid);if(!g)return;
-  catFilter="pinned"; /* 置顶页（标题页分类行视图） */
-  query="";var si=$("search");if(si)si.value="";
-  tab="groups";render();
-  showToast("已跳到置顶",true);
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-    var card=document.querySelector('.groupCard[data-gid="'+gid+'"]');if(!card)return;
-    card.scrollIntoView({block:"center",behavior:"smooth"});
-    card.classList.add("locateHi");setTimeout(function(){card.classList.remove("locateHi")},1800);
-  })});
+  var loc=groupLoc(g);if(!loc)return; /* 没记录点图标什么都不做 */
+  var coord=loc.lat.toFixed(6)+", "+loc.lng.toFixed(6);
+  menuSheet("记录位置 · "+(g.name||""),[
+    {label:"经纬度 "+coord,desc:(loc.name||"")+(loc.addr?" · "+loc.addr:""),fn:function(){writeClipboard(coord);addHistory(coord);showToast("✓ 已复制经纬度",true)}},
+    {label:"按记录位置导航",fn:function(){navByLoc(g)}},
+    {label:"复制位置",desc:"在记录里生成一条自定义位置",fn:function(){copyGroupLocToRecord(gid)}},
+    {label:"重新记录位置",fn:function(){openLocPicker(gid)}},
+    {label:"删除记录",danger:true,fn:function(){confirmSheet("删除「"+(g.name||"")+"」的记录位置？标题和短语保留。",function(){delete g.loc;save();render();showToast("已删除记录位置",true)},"删除记录")}}
+  ]);
 }
 function jumpToGroupCategory(gid){
   var g=findGroup(gid);if(!g)return;
@@ -3137,6 +3281,66 @@ function jumpToGroupCategory(gid){
     card.scrollIntoView({block:"center",behavior:"smooth"});
     card.classList.add("locateHi");setTimeout(function(){card.classList.remove("locateHi")},1800);
   })});
+}
+/* 长按分类行「常用」切记录分组常用（0.1.53）；点「常用」走点击分发回分类常用。长按松手抑制 click，不误回分类。 */
+function bindCommonLongPress(){
+  if(tab!=="groups"||multiEdit||floatingAddPick)return;
+  var b=document.querySelector('[data-common-chip="1"]');if(!b)return;
+  b.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+  function start(sx,sy,kind){
+    var finished=false,fired=false,timer=null;
+    function cleanup(){clearTimeout(timer);document.removeEventListener("touchmove",onTouchMove);document.removeEventListener("touchend",onEnd);document.removeEventListener("touchcancel",onEnd);document.removeEventListener("mousemove",onMouseMove);document.removeEventListener("mouseup",onEnd)}
+    function pendingMove(x,y){if(fired)return;if(Math.abs(y-sy)>10||Math.abs(x-sx)>10){finished=true;cleanup()}}
+    function onTouchMove(ev){if(!finished&&ev.touches.length===1)pendingMove(ev.touches[0].clientX,ev.touches[0].clientY)}
+    function onMouseMove(ev){if(!finished)pendingMove(ev.clientX,ev.clientY)}
+    function onEnd(ev){
+      if(finished)return;finished=true;cleanup();
+      if(fired){
+        if(kind==="touch"&&ev&&ev.type==="touchend"&&ev.cancelable)ev.preventDefault();
+        if(kind==="mouse"&&ev&&typeof ev.clientX==="number")metaLongPressClickGuard={until:Date.now()+400,x:ev.clientX,y:ev.clientY};
+        menuGuardUntil=Date.now()+500;
+        singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};
+        if(multiEdit)multiEdit=null;
+        catFilter="pinned";locGroupFilter=LOC_COMMON_GROUP_ID;window.scrollTo(0,0);render();
+        showToast("常用记录：点「常用」回常用标题",true);
+      }
+    }
+    timer=setTimeout(function(){if(finished)return;fired=true;menuGuardUntil=Date.now()+600;try{if(window.Android&&Android.vibrate)Android.vibrate(40)}catch(e){}},550);
+    if(kind==="touch"){document.addEventListener("touchmove",onTouchMove,{passive:true});document.addEventListener("touchend",onEnd,{passive:false});document.addEventListener("touchcancel",onEnd)}
+    else{document.addEventListener("mousemove",onMouseMove);document.addEventListener("mouseup",onEnd)}
+  }
+  var lastTouchAt=0;
+  b.addEventListener("touchstart",function(ev){if(ev.touches.length!==1)return;lastTouchAt=Date.now();start(ev.touches[0].clientX,ev.touches[0].clientY,"touch")},{passive:true});
+  b.addEventListener("mousedown",function(ev){if(ev.button!==0||Date.now()-lastTouchAt<=800)return;start(ev.clientX,ev.clientY,"mouse")});
+}
+/* 长按分类按钮变分组（0.1.54）：分类左滑打不开记录分组，改长按「分类▾」直接打开记录分组，
+   再长按返回分类；点「分类▾」走点击分发打开分类面板。长按松手抑制 click，不误开分类。 */
+function bindCatLongPress(){
+  if(tab!=="groups"||multiEdit||floatingAddPick)return;
+  var b=document.querySelector('[data-cat-chip="1"]');if(!b)return;
+  b.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+  function start(sx,sy,kind){
+    var finished=false,fired=false,timer=null;
+    function cleanup(){clearTimeout(timer);document.removeEventListener("touchmove",onTouchMove);document.removeEventListener("touchend",onEnd);document.removeEventListener("touchcancel",onEnd);document.removeEventListener("mousemove",onMouseMove);document.removeEventListener("mouseup",onEnd)}
+    function pendingMove(x,y){if(fired)return;if(Math.abs(y-sy)>10||Math.abs(x-sx)>10){finished=true;cleanup()}}
+    function onTouchMove(ev){if(!finished&&ev.touches.length===1)pendingMove(ev.touches[0].clientX,ev.touches[0].clientY)}
+    function onMouseMove(ev){if(!finished)pendingMove(ev.clientX,ev.clientY)}
+    function onEnd(ev){
+      if(finished)return;finished=true;cleanup();
+      if(fired){
+        if(kind==="touch"&&ev&&ev.type==="touchend"&&ev.cancelable)ev.preventDefault();
+        if(kind==="mouse"&&ev&&typeof ev.clientX==="number")metaLongPressClickGuard={until:Date.now()+400,x:ev.clientX,y:ev.clientY};
+        menuGuardUntil=Date.now()+500;
+        openCategoryDropdown(catDropMode==="locGroup"?"cat":"locGroup");
+      }
+    }
+    timer=setTimeout(function(){if(finished)return;fired=true;menuGuardUntil=Date.now()+600;try{if(window.Android&&Android.vibrate)Android.vibrate(40)}catch(e){}},550);
+    if(kind==="touch"){document.addEventListener("touchmove",onTouchMove,{passive:true});document.addEventListener("touchend",onEnd,{passive:false});document.addEventListener("touchcancel",onEnd)}
+    else{document.addEventListener("mousemove",onMouseMove);document.addEventListener("mouseup",onEnd)}
+  }
+  var lastTouchAt=0;
+  b.addEventListener("touchstart",function(ev){if(ev.touches.length!==1)return;lastTouchAt=Date.now();start(ev.touches[0].clientX,ev.touches[0].clientY,"touch")},{passive:true});
+  b.addEventListener("mousedown",function(ev){if(ev.button!==0||Date.now()-lastTouchAt<=800)return;start(ev.clientX,ev.clientY,"mouse")});
 }
 function bindMetaLongPress(){
   if(tab!=="groups"||catFilter==="template"||multiEdit||floatingAddPick)return;
@@ -3179,7 +3383,7 @@ function bindMetaLongPress(){
         menuGuardUntil=Date.now()+600;
         try{if(window.Android&&Android.vibrate)Android.vibrate(40)}catch(e){}
         var act=b.dataset.act,gid=b.dataset.gid;
-        if(act==="pinInfo")pendingAction=function(){jumpToPinnedView(gid)};
+        if(act==="pinInfo")pendingAction=function(){openLocPicker(gid)};
         else if(act==="catInfo")pendingAction=function(){jumpToGroupCategory(gid)};
         else if(act==="groupRemark"){ /* 0.0.127：长按「无」恢复快速添加一级备注（内嵌，不弹大框）；有备注时「备注」长按仍无动作 */
           var _g=findGroup(gid);
@@ -3249,8 +3453,8 @@ function visibleGroups(){
   normalizeCatFilter();
   if(catFilter==="template")return []; /* 模板只显示模板，不显示标题 */
   var list;
-  if(catFilter==="common")list=sortedGroups().filter(function(g){return isCommonGroup(g)&&(!query||groupMatches(g,query))}); /* 常用：置顶＋归入常用分类，搜索只在常用内 */
-  else if(catFilter==="pinned")list=sortedGroups().filter(function(g){return g.pin&&(!query||groupMatches(g,query))}); /* 置顶：只显示已置顶，搜索只在置顶内；取消置顶后 render 即消失 */
+  if(catFilter==="common")list=sortedGroups().filter(function(g){return isCommonGroup(g)&&(!query||groupMatches(g,query))}); /* 常用：只归入常用分类，搜索只在常用内 */
+  else if(catFilter==="pinned")list=[]; /* 记录只放自定义位置（0.1.46），不显示带记录位置的标题 */
   else list=sortedGroups().filter(function(g){
     /* 搜索跨全部分类（不含模板）；无搜索词时按当前分类筛选 */
     if(query)return groupMatches(g,query);
@@ -3523,13 +3727,22 @@ function renderGroups(){
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   /* 置顶视图顶部（0.0.61）：「已置顶 N 个标题」文字后面跟「全部取消置顶」按钮（编辑多选/悬浮点选时不显示） */
-  if(catFilter==="pinned"&&pinCount()&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)
-    h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px"><span>📌 已置顶 '+pinCount()+' 个标题</span><button class="addPhraseBtn" style="width:auto;padding:4px 14px;border-color:#efc4c2;color:var(--danger)" data-act="pinOffAll">全部取消置顶</button></div>';
+  var _customLocs=(catFilter==="pinned"&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)?sortedCustomLocs((S.customLocs||[]).filter(function(c){var _lg=c.groupId?locGroupName(c.groupId):"";return locMatchesGroup(c)&&(!query||(c.name+" "+(c.placeName||"")+" "+(c.addr||"")+" "+_lg+" "+c.lat+" "+c.lng).indexOf(query)>=0)})):[];
+  if(catFilter==="pinned"&&locCount()&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)
+    h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px"><span>📍 '+"已记录位置 "+locCount()+" 条"+'</span><span style="color:var(--sub)">长按分类▾分组</span></div>';
+  _customLocs.forEach(function(c){
+    h+='<div class="card groupCard" data-clid="'+c.id+'"><div class="ghead"><div class="gTitleRow"><div class="gname" data-act="customLocTitle" data-id="'+c.id+'" title="双击编辑" style="display:flex;align-items:baseline"><span class="marquee" style="width:auto;flex:1;min-width:0"><span class="marqueeInner">📍 '+esc(c.name||"自定义位置")+'</span></span><span style="font-size:12px;font-weight:400;color:var(--sub);margin-left:auto;padding-left:8px;white-space:nowrap;text-align:right">'+fmtTime(c.updated||c.created)+'</span></div>'
+      +'<button class="gCountTop" data-act="customLocNav" data-id="'+c.id+'" aria-label="导航">导航</button></div>'
+      +((c.placeName||c.addr)?'<div style="color:var(--sub);font-size:13px;padding:0 2px 2px">'+esc([c.placeName,c.addr].filter(Boolean).join(" · "))+'</div>':"")
+      +'<div class="gMetaRow fixedMeta customLocMetaRow"><span class="customLocSourceGroup"><span class="customLocGroupRow">📁 '+esc((c.groupId&&locGroupName(c.groupId))?locGroupName(c.groupId):"未分组")+'</span><span class="customLocSource">'+customLocSourceLabel(c)+'</span></span>'
+      +'<button class="menuBtn" data-act="customLocMenu" data-id="'+c.id+'" aria-label="自定义位置更多">⋮</button></div>'
+      +'<div class="customLocCoordRow">经度 '+Number(c.lng).toFixed(6)+' · 纬度 '+Number(c.lat).toFixed(6)+'</div></div></div>'; /* 0.1.64 分组左对齐、来源右对齐，坐标仍在分组下边 */
+  });
   if(!list.length){
-    var emptyMsg=query?(catFilter==="pinned"?"没有搜到这个标题（只在已置顶标题里搜）":catFilter==="common"?"没有搜到这个标题（只在常用标题里搜）":"没有搜到这个标题（已跨全部分类搜索）")
-      :(catFilter==="all"?"还没有标题<br>点顶部「菜单」→「＋添加标题」新建一个"
-      :catFilter==="pinned"?"还没有置顶的标题<br>点标题卡第二行灰色📌置顶，置顶的标题会显示在这里"
-      :catFilter==="common"?"还没有常用标题<br>置顶的标题，或归入「常用」分类的标题会显示在这里"
+    var emptyMsg=query?(catFilter==="pinned"?"没有搜到这个位置（只在记录里搜）":catFilter==="common"?"没有搜到这个标题（只在常用标题里搜）":"没有搜到这个标题（已跨全部分类搜索）")
+      :(catFilter==="all"?"还没有标题<br>点「菜单」→「＋添加标题」新建一个，添加界面在下方悬浮打开"
+      :catFilter==="pinned"?("还没有自定义位置<br>点「菜单」→「＋手动添加位置」填标题和经纬度，添加界面在下方悬浮打开")
+      :catFilter==="common"?"还没有常用标题<br>归入「常用」分类的标题会显示在这里"
       :"这个分类下还没有标题<br>添加时选这个分类，或左滑标题显示 3 个点、在 ⋮ 里移动到分类");
     return h+'<div class="empty">'+emptyMsg+"</div>";
   }
@@ -3546,9 +3759,9 @@ function renderGroups(){
     var _cnt=g.phrases.filter(isRealPhrase).length; /* 分割线/备注不算条数 */
     var _grAll=normalizeGroupRemarks(g);var _grShown=_grAll.some(function(r){return remarkClosed[r.id]!==true}); /* 0.0.104：「备注」按钮有备注且显示时正常显示，没有备注或备注隐藏时灰色；0.0.114：没有一级备注时文字显示「无」、灰色不变 */
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
-      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname" data-act="copyGroupName" data-gid="'+g.id+'" title="点名字复制标题名字"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div>'+(editing?"":(expanded[g.id]?'<button class="gCountTop" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点批量复制这个标题下的二级内容（共 '+_cnt+' 条短语）" aria-label="批量复制">批量复制</button>':(/公司\s*$/.test(g.name||"")?'<button class="gCountTop" data-act="groupNav" data-gid="'+g.id+'" title="点导航到这个公司" aria-label="导航">导航</button>':"")))+'</div>'
+      +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname" data-act="copyGroupName" data-gid="'+g.id+'" title="点名字复制标题名字"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div>'+(editing?"":(expanded[g.id]?'<button class="gCountTop" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点批量复制这个标题下的二级内容（共 '+_cnt+' 条短语）" aria-label="批量复制">批量复制</button>':((/公司\s*$/.test(g.name||"")||groupLoc(g))?'<button class="gCountTop" data-act="groupNav" data-gid="'+g.id+'" title="点导航到这个公司" aria-label="导航">导航</button>':"")))+'</div>'
       +'<div class="gMetaRow fixedMeta"><span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>'
-      +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(g.pin?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(g.pin?"已置顶：短按取消置顶，长按跳到置顶页":"未置顶：短按置顶，长按跳到置顶页")+'" aria-label="'+(g.pin?"已置顶，短按取消置顶，长按跳到置顶页":"未置顶，短按置顶，长按跳到置顶页")+'">📌</button></span>'
+      +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(groupLoc(g)?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(groupLoc(g)?"已记录位置：点看经纬度，长按重新记录":"长按记录位置")+'" aria-label="'+(groupLoc(g)?"已记录位置，点看经纬度，长按重新记录":"未记录位置，长按记录")+'">📍</button></span>'
       +((!editing&&!floatingAddPick&&groupTplBtnVisible(g))?'<button class="groupTplBtn" data-act="groupTpl" data-gid="'+g.id+'" title="点选择已保存的通用模板套用，长按跳转模板页">模板</button>':"")
       +'<span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
       +((!editing&&!floatingAddPick)?'<button class="groupRemarkBtn'+(_grShown?" on":"")+'" data-act="groupRemark" data-gid="'+g.id+'" aria-pressed="'+(_grShown?"true":"false")+'" title="'+(_grShown?"备注显示中：点隐藏这个标题的备注":(_grAll.length?"备注已隐藏：点显示这个标题的备注":"这个标题暂无备注：长按「无」快速添加一级备注"))+'" aria-label="'+(_grAll.length?"备注":"暂无备注")+'">'+(_grAll.length?"备注":"无")+'</button>':"")
@@ -3661,7 +3874,7 @@ function locateGroup(gid){
   if(expandPinOn()&&expanded[gid])expandPinId=gid; /* 定位打开的标题同样展开置顶 */
   query="";var si=$("search");if(si)si.value="";
   normalizeCatFilter();
-  if(catFilter==="pinned"&&g.pin){/* 已置顶标题定位时留在置顶视图 */}
+  if(catFilter==="pinned"&&groupLoc(g)){/* 已记录标题定位时留在记录视图 */}
   else if(catFilter==="common"&&isCommonGroup(g)){/* 常用标题定位时留在常用视图 */}
   else if(catFilter!=="all"&&catFilter!==(g.catId||"none"))catFilter=g.catId||"all";
   tab="groups";render();
@@ -3677,7 +3890,7 @@ function addGroupSheet(insertAt,insertLabel){
     +'<label class="lab">分类（可不选）</label>'+categorySelectHTML("gCat",catFilter==="common"?(commonCategory()?commonCategory().id:""):(catFilter!=="all"&&catFilter!=="none"&&catFilter!=="template"&&catFilter!=="pinned")?catFilter:"")
     +'<label class="lab">快捷短语</label><div id="gRows">'+phraseRowHTML("","")+"</div>"
     +'<button class="addPhraseBtn" id="gAddRow">＋ 再加一条短语</button>'
-    +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>');
+    +'<div class="btnRow"><button class="btn sec" id="gCancel">取消</button><button class="btn pri" id="gSave">保存</button></div>',true); /* 0.1.61 添加界面下方悬浮 */
   $("gAddRow").onclick=function(){$("gRows").insertAdjacentHTML("beforeend",phraseRowHTML("",""))};
   $("gCancel").onclick=closeSheet;
   function doSaveGroup(){
@@ -4248,13 +4461,15 @@ function categorySheet(cid,afterCreate){
   var c=cid?findCategory(cid):null;
   openSheet("<h2>"+(c?"改分类名":"新增分类")+"</h2>"
     +'<label class="lab">分类名称</label><input type="text" id="catName" maxlength="30" placeholder="如：工作 / 生活 / 车辆" value="'+esc(c?c.name:"")+'">'
-    +'<div class="btnRow"><button class="btn sec" id="catCancel">取消</button><button class="btn pri" id="catSave">保存</button></div>');
+    +'<div class="btnRow"><button class="btn sec" id="catCancel">取消</button><button class="btn pri" id="catSave">保存</button></div>',!c);
   $("catCancel").onclick=function(){if(afterCreate)closeSheet();else categoryManageSheet()};
   function doSaveCat(){
     var v=$("catName").value.trim();if(!v){showToast("分类名称不能为空",true);return false}
     if(v==="模版"||v==="模板"){showToast("「模版」是固定分类，只放模版，不能自建",true);return false}
-    if(v==="置顶"){showToast("「置顶」在分类行「置顶▾」里，只显示已置顶标题，不是分类，不能自建",true);return false}
+    if(v==="记录"||v==="置顶"){showToast("「记录」在分类行里，只显示记了位置的标题，不是分类，不能自建",true);return false}
     if(v==="收藏"){showToast("收藏功能已取消，不能自建名为「收藏」的分类，换个名字试试",true);return false}
+    if(c&&String(c.name).trim()==="常用"&&v!=="常用"){showToast("「常用」是固定分类，不能改名",true);return false}
+    if(v.indexOf("常用")>=0&&!(c&&v===c.name)){showToast("分类名称不能带「常用」两个字，「常用」是固定分类，换个名字试试",true);return false}
     var dup=S.categories.filter(function(x){return x.name===v&&(!c||x.id!==c.id)})[0];
     if(dup){showToast("已有同名分类",true);return false}
     if(c)c.name=v;else{var nc={id:uid(),name:v};S.categories.push(nc);catFilter=v==="常用"?"common":nc.id;if(afterCreate)afterCreate(nc)}
@@ -4273,7 +4488,7 @@ function categorySheet(cid,afterCreate){
     if(!v||(c&&v===c.name)){if(afterCreate)closeSheet();else categoryManageSheet();return}
     if(!doSaveCat())sheetDismiss=dismissCategory;
   };
-  setTimeout(function(){$("catName").focus()},50);
+  setTimeout(function(){var _fe=$("catName");if(_fe)_fe.focus()},50);
 }
 function categoryManageSheet(){
   var h="<h2>管理分类</h2>";
@@ -4299,6 +4514,7 @@ function categoryManageSheet(){
   bindAttr("data-catrename",function(id){categorySheet(id)});
   bindAttr("data-catdel",function(id){
     var c=findCategory(id);if(!c)return;
+    if(String(c.name).trim()==="常用"){showToast("「常用」是固定分类，不能删除",true);return}
     confirmSheet("删除分类「"+c.name+"」？里面的 "+catCount(id)+" 个标题不会被删除，会变成未分类。",function(){
       S.groups.forEach(function(g){if(g.catId===id)delete g.catId});
       S.categories=S.categories.filter(function(x){return x.id!==id});
@@ -4351,10 +4567,14 @@ function visibleRemarkTemplates(){
   return list;
 }
 function addTemplateKindSheet(returnTo){
-  menuSheet("添加模板",[
-    {label:"标题模板",desc:"适合一整套信息：填好主标题和内容，生成一条新标题",fn:function(){templateEditSheet(null,returnTo)}},
-    {label:"通用模板",desc:"适合常用小项：选备注或子项，点一下加到主标题下面",fn:function(){remarkTemplateEditSheet(null,returnTo)}}
-  ]);
+  openSheet("<h2>添加模板</h2>"
+    +'<button class="addPhraseBtn" id="tplKindTitle">标题模板<br><span class="hint">适合一整套信息：填好主标题和内容，生成一条新标题</span></button>'
+    +'<button class="addPhraseBtn" id="tplKindGeneral">通用模板<br><span class="hint">适合常用小项：选备注或子项，点一下加到主标题下面</span></button>'
+    +'<div class="btnRow"><button class="btn sec" id="tplKindCancel">取消</button></div>',true); /* 0.1.61 添加界面下方悬浮 */
+  $("tplKindTitle").onclick=function(){templateEditSheet(null,returnTo)};
+  $("tplKindGeneral").onclick=function(){remarkTemplateEditSheet(null,returnTo)};
+  $("tplKindCancel").onclick=closeSheet;
+  sheetDismiss=closeSheet;
 }
 
 /* 模板双层内容（0.1.33）：新建/编辑/填写模板每条可选单内容或双内容，解释可留空，空解释也保留双层选择 */
@@ -4412,7 +4632,7 @@ function remarkTemplateEditSheet(tid,returnTo){
     +'<label class="lab">每条内容（左边标题必填，右边内容可留空）</label><div id="remarkTplRows">'+rows+"</div>"
     +'<div class="hint">在主标题点「模板」选它，就会按上面选的位置添加。内容留空会显示「待填写」，之后可再填。删一行：先点进那一行，再点「删除当前行」。</div>'
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="remarkTplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="remarkTplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
-    +'<div class="btnRow"><button class="btn sec" id="remarkTplCancel">取消</button><button class="btn pri" id="remarkTplSave">保存</button></div>');
+    +'<div class="btnRow"><button class="btn sec" id="remarkTplCancel">取消</button><button class="btn pri" id="remarkTplSave">保存</button></div>',!t);
   bindTplExplainRows("remarkTplRows");
   var lastFocusRow=null;
   $("remarkTplRows").onfocusin=function(e){
@@ -4518,12 +4738,12 @@ function renderTemplateCategory(){
   /* 模板页分两个板块（0.0.84）：以前生成的模板在「标题模板」，通用模板单独板块；顶部说明取消 */
   var list=visibleTemplates(),rlist=visibleRemarkTemplates();
   if(!list.length&&!rlist.length){
-    return h+'<div class="empty">'+(query?"没有搜到这个模板":"还没有模板<br>点顶部「菜单」→「＋添加模板」，选择添加标题模板或通用模板；或左滑标题显示 3 个点、在 ⋮ 里「存为模板」存入标题模板")+'</div>';
+    return h+'<div class="empty">'+(query?"没有搜到这个模板":"还没有模板<br>点「菜单」→「＋添加模板」，选择添加标题模板或通用模板，添加界面在下方悬浮打开；或左滑标题显示 3 个点、在 ⋮ 里「存为模板」存入标题模板")+'</div>';
   }
   h+=alphaRailHTML(list,function(t){return t.name});
   var gc=groupColors();
   h+='<div class="tplSectionTitle">标题模板<span class="n">'+list.length+' 个</span></div>';
-  if(!list.length)h+='<div class="empty" style="padding:14px">还没有标题模板，点顶部「菜单」→「＋添加模板」选择标题模板新建</div>';
+  if(!list.length)h+='<div class="empty" style="padding:14px">还没有标题模板，点「菜单」→「＋添加模板」选择标题模板新建</div>';
   list.forEach(function(t){
     var titles=cleanTemplatePhrases(t.phrases,false).map(function(x){return x.title}).filter(Boolean);
     h+='<div class="card groupCard tplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'" data-tplkind="title"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
@@ -4536,7 +4756,7 @@ function renderTemplateCategory(){
       +'</div>';
   });
   h+='<div class="tplSectionTitle">通用模板<span class="n">'+rlist.length+' 个</span></div>';
-  if(!rlist.length)h+='<div class="empty" style="padding:14px">还没有通用模板，点顶部「菜单」→「＋添加模板」选择通用模板新建</div>';
+  if(!rlist.length)h+='<div class="empty" style="padding:14px">还没有通用模板，点「菜单」→「＋添加模板」选择通用模板新建</div>';
   rlist.forEach(function(t){
     var titles=t.items.map(function(x){return x.title}).filter(Boolean);
     h+='<div class="card groupCard tplCard remarkTplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'" data-tplkind="remark"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
@@ -4624,7 +4844,7 @@ function templateEditSheet(tid,returnTo){
     +'<label class="lab">每条内容（左边标题，右边要复制的内容）</label><div id="tplRows">'+rows+"</div>"
     +'<div class="hint">内容可以先留空，套用时再填。删一行：先点进那一行，再点「删除当前行」。</div>'
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
-    +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模板</button></div>');
+    +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模板</button></div>',!t);
   /* 记住光标最后所在位置：主标题 / 某条短语行（点删除按钮后光标会离开输入框，靠这个判断删哪行） */
   bindTplExplainRows("tplRows");
   var lastFocusMain=true,lastFocusRow=null;
@@ -4811,6 +5031,7 @@ function groupMenu(gid){
     {label:secondaryDotsHidden[gid]===true?"显示二级更多按钮":"隐藏二级更多按钮",fn:function(){toggleSecondaryDots(gid)}}, /* 0.0.118：一级菜单也能显隐二级更多按钮，与主标题左右滑/展开菜单同一状态 */
     /* 一级备注（0.0.80）：加在一级标题下边、二级菜单外面，不进二级；「添加备注」一直保留，可添加多条 */
     {label:"添加备注",fn:function(){remarkSheet(gid,null,null,null,null,"group")}},
+    {label:groupLoc(g)?"📍 记录位置（已记录）":"📍 记录位置",fn:function(){openLocPicker(gid)}},
     {label:"向上插入标题",fn:function(){insertGroupAt(gid,-1)}},
     {label:"上移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,-1)){save();render()}}},
     {label:"下移一位",fn:function(){S.settings.groupSort="manual";S.settings.exactOrder=true;if(moveIn(S.groups,idx,1)){save();render()}}},
@@ -5419,10 +5640,6 @@ function historyMenu(id){
     {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？删除后可在回收站还原。",function(){var _i=S.history.indexOf(it);recycleAdd("history",it.text,"复制历史",it,{index:_i});S.history.splice(_i,1);maybeClearClipboard();save();render();showToast("已删除，可在回收站还原",true)})}}
   ]);
 }
-/* 置顶标题列表：置顶视图在标题页（分类行），这里供「全部取消置顶」取数 */
-function pinnedGroups(){
-  return sortedGroups().filter(function(g){return !!g.pin});
-}
 /* ---------- symbols ---------- */
 function symRange(a,b){var out="";for(var c=a;c<=b;c++)out+=String.fromCodePoint(c);return out}
 var SYMBOL_CATS=[
@@ -5588,11 +5805,12 @@ function noteGroupSheet(cid,afterCreate){
   var c=cid?findNoteGroup(cid):null;
   openSheet("<h2>"+(c?"改分组名":"新增分组")+"</h2>"
     +'<label class="lab">分组名称</label><input type="text" id="ngName" maxlength="30" placeholder="如：工作 / 生活 / 备忘" value="'+esc(c?c.name:"")+'">'
-    +'<div class="btnRow"><button class="btn sec" id="ngCancel">取消</button><button class="btn pri" id="ngSave">保存</button></div>');
+    +'<div class="btnRow"><button class="btn sec" id="ngCancel">取消</button><button class="btn pri" id="ngSave">保存</button></div>',!c);
   $("ngCancel").onclick=function(){if(afterCreate)closeSheet();else noteGroupManageSheet()};
   function doSaveNg(){
     var v=$("ngName").value.trim();if(!v){showToast("分组名称不能为空",true);return false}
     if(["置顶","全部","收藏","未分组"].indexOf(v)>=0){showToast("「"+v+"」是便签页上面的按钮，不是分组，不能自建，换个名字试试",true);return false}
+    if(v.indexOf("常用")>=0&&!(c&&v===c.name)){showToast("分组名称不能带「常用」两个字，换个名字试试",true);return false}
     var dup=(S.noteGroups||[]).filter(function(x){return x.name===v&&(!c||x.id!==c.id)})[0];
     if(dup){showToast("已有同名分组",true);return false}
     if(c)c.name=v;
@@ -5607,7 +5825,7 @@ function noteGroupSheet(cid,afterCreate){
     if(!v||(c&&v===c.name)){if(afterCreate)closeSheet();else noteGroupManageSheet();return}
     if(!doSaveNg())sheetDismiss=dismissNoteGroup;
   };
-  setTimeout(function(){$("ngName").focus()},50);
+  setTimeout(function(){var _fe=$("ngName");if(_fe)_fe.focus()},50);
 }
 function noteGroupManageSheet(){
   var h="<h2>管理分组</h2>";
@@ -5690,7 +5908,7 @@ function renderNotes(){
       :noteFilter==="fav"?"还没有收藏的便签<br>点便签卡上的星标收藏，收藏的便签会显示在这里"
       :noteFilter==="none"?"没有未分组的便签<br>还没选分组的便签会显示在这里"
       :noteFilter!=="all"?"这个分组还没有便签<br>新建便签会自动归入这个分组，也可在便签 ⋮ 里移动到分组"
-      :"还没有便签<br>点顶部「菜单」→「＋添加便签」新建一条，储存长文本";
+      :"还没有便签<br>点「菜单」→「＋添加便签」新建一条，添加界面在下方悬浮打开，储存长文本";
     return bar+'<div class="empty">'+emptyMsg+'</div>';
   }
   var h=bar+alphaRailHTML(list,function(n){return noteTitle(n)});
@@ -5737,7 +5955,8 @@ function moveNote(id,dir){
 function noteMenu(id){
   var n=findNote(id);if(!n)return;
   menuSheet(noteTitle(n),[
-    {label:"打开查看 / 编辑",fn:function(){memoSheet(id)}},
+    {label:"阅读",fn:function(){noteReadSheet(id)}},
+    {label:"编辑",fn:function(){memoSheet(id)}},
     {label:"复制全文",fn:function(){copyNote(n)}},
     {label:"🪟 悬浮窗",fn:function(){showFloatingForNote(n)}},
     {label:n.eyeClosed?"👁 睁眼（分享导出时包含）":"🙈 闭眼（分享导出时不带）",fn:function(){toggleNoteEye(id)}},
@@ -5922,6 +6141,30 @@ function openDrawBoard(onSave){
   };
 }
 
+/* 0.1.58 便签阅读模式：点已保存便签先看全文，点「编辑」才进编辑页；新建便签仍直接编辑 */
+function noteReadSheet(id){
+  var n=findNote(id);if(!n)return;
+  var nst=noteStyle();
+  var body=String(n.body||"");
+  var bodyHTML;
+  if(n.syntax==="markdown")bodyHTML='<div class="noteReadBody md" style="font-size:'+nst.fontSize+'px;line-height:'+nst.lineHeight+'">'+renderMarkdown(body)+'</div>';
+  else if(n.syntax==="code")bodyHTML='<div class="noteReadBody" style="font-size:'+Math.max(12,nst.fontSize-2)+'px"><pre>'+esc(body)+'</pre></div>';
+  else bodyHTML='<div class="noteReadBody" style="font-size:'+nst.fontSize+'px;line-height:'+nst.lineHeight+';text-align:'+nst.align+'">'+esc(body||"（没有正文）")+'</div>';
+  var imgs=(n.images&&n.images.length)?'<div class="noteImgs" style="margin-top:12px">'+n.images.map(function(im,i){
+    return '<div class="thumb"><img src="'+esc(photoSrc(im.src))+'" data-readimg="'+i+'" alt="便签图片'+(i+1)+'"><span class="kind">'+(im.kind==="draw"?"手绘":"图片")+'</span></div>';
+  }).join("")+'</div>':"";
+  var grp=(n.groupId&&findNoteGroup(n.groupId))?findNoteGroup(n.groupId).name:"未分组";
+  openSheet('<div class="noteReadPage"><h2>'+esc(noteTitle(n))+'</h2>'
+    +'<div class="noteReadMeta">'+esc(grp)+' · '+body.length+' 字 · '+fmtTime(n.updated||n.created)+'</div>'
+    +'<div class="noteReadScroll">'+bodyHTML+imgs+'</div>'
+    +'<div class="btnRow"><button class="btn sec" id="noteReadCopy">复制全文</button><button class="btn pri" id="noteReadEdit">编辑</button></div></div>'); /* 0.1.59 阅读全屏适配，宽内容在正文区左右滑 */
+  $("noteReadCopy").onclick=function(){copyNote(n)};
+  $("noteReadEdit").onclick=function(){memoSheet(id)};
+  $("sheet").querySelectorAll("[data-readimg]").forEach(function(el){
+    el.onclick=function(){showPhotoViewer(n.images[+el.dataset.readimg].src)};
+  });
+  sheetDismiss=function(){closeSheet();render()};
+}
 function memoSheet(id){
   var n=id?findNote(id):null;
   var deleted=false,saved=false;
@@ -5945,8 +6188,8 @@ function memoSheet(id){
     +'<button id="noteEncode">🔤 转化编码</button></div>'
     +'<div id="noteImgs"></div>'
     +'<div class="hint" id="noteCount"></div>'
-    +'<div class="btnRow"><button class="btn sec" id="noteToolToggle">工具栏</button><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
-    +(n?'<div class="btnRow"><button class="btn danger" id="noteDel">删除便签</button></div>':""));
+    +'<div class="btnRow noteBtnRow"><button class="btn sec" id="noteToolToggle">工具栏</button><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
+    +(n?'<div class="btnRow noteBtnRow"><button class="btn danger" id="noteDel">删除便签</button></div>':""),!n); /* 0.1.61 新建便签下方悬浮 */
   applyNoteEditStyle();
   /* 便签工具栏隐藏：标题/正文内容框获取焦点才在上层显示，失焦隐藏 */
   [$("noteTitle"),$("noteBody")].forEach(function(el){
@@ -6106,9 +6349,6 @@ function openSortMenu(){
     items.push({group:"排序方式（单选）"});
     sorts.forEach(function(x){items.push({label:x[1],help:x[2],checked:S.settings.groupSort===x[0],
       fn:function(){S.settings.groupSort=x[0];S.settings.exactOrder=false;save();render();showToast("标题排序："+x[3],true)}})});
-    items.push({group:"优先"});
-    items.push({label:"置顶优先",help:"打开：置顶的标题始终排在最前面。\n关闭：置顶标记保留，但不再靠前，按当前排序方式排。",checked:S.settings.pinFirst,keepOpen:true,
-      fn:function(){S.settings.pinFirst=!S.settings.pinFirst;S.settings.exactOrder=false;save();render();openSortMenu()}});
   }else if(tab==="notes"){ /* 历史页无排序入口（0.0.59 排序位换「清空」），不进这里 */
     title="便签排序";
     var noteSorts=[["manual","手动排序","便签按长按拖动排好的顺序显示，菜单里显示当前排序「手动」。置顶组最前，组内手动顺序优先；不跨组拖，搜索时不拖。","手动"],
@@ -6195,9 +6435,9 @@ function openExpandMenu(){
     var items=[];
     items.push({group:"展开与收起"}); /* 0.0.125 按种类分组：主标题/说明与照片/备注/复制开关/更多按钮与模板 */
     normalizeCatFilter();
-    var _curCatName=catFilter==="template"?"模板":(catFilter==="common"?"常用":(catFilter==="pinned"?"置顶":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")))));
+    var _curCatName=catFilter==="template"?"模板":(catFilter==="common"?"常用":(catFilter==="pinned"?"记录":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")))));
     var _scopeOnly=!!S.settings.expandCurrentCatOnly;
-    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return isCommonGroup(g);if(catFilter==="pinned")return !!g.pin;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
+    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return isCommonGroup(g);if(catFilter==="pinned")return false;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
     var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
     items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注、展开全部一级更多按钮、隐藏全部一级更多按钮、展开全部二级更多按钮、隐藏全部二级更多按钮、显示所有模板、隐藏所有模板、展开/关闭全部隐私开关一级备注复制开关二级复制开关，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,wide:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
     items.push({group:"主标题"});
@@ -6287,9 +6527,7 @@ function openTitleMenu(){
   var sortName={recent:"最近",name:"名称",created:"时间",manual:"手动"}[S.settings.groupSort]||"手动";
   /* 菜单顺序（0.0.108）：常用直接操作在前，查看/样式设置在后 */
   var items=[
-    {label:"＋添加标题",desc:"新建一个主标题，可选分类、一次加多条短语",
-     help:"新建一个主标题，可选分类、一次加多条短语。编辑多选中不能添加，先完成编辑。",
-     fn:function(){titleMenuReturn=false;topAddAction()}},
+    {label:"＋添加标题",desc:"新建一个主标题，添加界面在下方悬浮打开",fn:function(){titleMenuReturn=false;topAddAction()}},
     {label:editing?"完成编辑":"编辑",desc:editing?"退出编辑多选，返回普通列表":"进入编辑多选，可批量复制、删除、查看、悬浮等",
      help:editing?"退出编辑多选，返回普通列表。":"进入编辑多选：点选标题后，可在底部批量复制、删除、查看、悬浮、移动分类等。",
      fn:function(){titleMenuReturn=false;topEditAction()}},
@@ -6300,7 +6538,7 @@ function openTitleMenu(){
      help:"一次展开或收起主标题、说明、照片、备注、一级更多按钮、二级更多按钮，或显示、隐藏所有模板；可勾选只对当前分类生效。",
      fn:function(){openExpandMenu()}},
     {label:"排序（当前："+sortName+"）",sub:true,desc:"按最近使用、名称、添加时间或手动顺序排列",
-     help:"选择标题排序方式，菜单里显示当前排序；置顶优先也在这里开关。",
+     help:"选择标题排序方式，菜单里显示当前排序。",
      fn:function(){openSortMenu()}},
     {label:"分割线样式",sub:true,desc:"线型、颜色、粗细，只对标题页生效",
      help:"改标题页分割线的线型、颜色和粗细，只对标题页生效，便签页的分割线样式不受影响。",
@@ -6316,9 +6554,7 @@ function openNotesMenu(){
   var sortName={manual:"手动",updated:"更新",created:"创建",title:"名称"}[S.settings.noteSort||"manual"]||"手动";
   /* 菜单顺序：常用直接操作在前，排序/样式设置在后 */
   var items=[
-    {label:"＋添加便签",desc:"新建一条便签，储存长文本",
-     help:"新建一条便签，标题可不填（自动取正文第一行）。编辑多选中不能添加，先完成编辑。",
-     fn:function(){notesMenuReturn=false;topAddAction()}},
+    {label:"＋添加便签",desc:"新建一条便签，添加界面在下方悬浮打开",fn:function(){notesMenuReturn=false;topAddAction()}},
     {label:editing?"完成编辑":"编辑",desc:editing?"退出编辑多选，返回普通列表":"进入编辑多选，可批量复制、删除、置顶等",
      help:editing?"退出编辑多选，返回普通列表。":"进入编辑多选：点选便签后，可在底部批量复制、删除、置顶等。",
      fn:function(){notesMenuReturn=false;topEditAction()}},
@@ -6339,9 +6575,7 @@ function openTemplateMenu(){
   var sortName=(S.settings.tplSort||"manual")==="name"?"名称":"手动";
   /* 菜单顺序（0.0.115）：添加模板、编辑、删除、排序（显示当前排序） */
   var items=[
-    {label:"＋添加模板",desc:"新建标题模板或通用模板",
-     help:"新建模板：先选择添加标题模板（适合一整套信息）还是通用模板（适合常用小项）。编辑多选中不能添加，先完成编辑。",
-     fn:function(){tplMenuReturn=false;topAddAction()}},
+    {label:"＋添加模板",desc:"新建标题模板或通用模板，添加界面在下方悬浮打开",fn:function(){tplMenuReturn=false;topAddAction()}},
     {label:editing?"完成编辑":"编辑",desc:editing?"退出编辑多选，返回普通列表":"进入编辑多选，可批量删除模板",
      help:editing?"退出编辑多选，返回普通列表。":"进入编辑多选：点选模板后，可全选、反选，选一个点底部「编辑」改模板本身，或批量删除。",
      fn:function(){tplMenuReturn=false;topEditAction()}},
@@ -7091,6 +7325,9 @@ function groupSettingItems(refresh){
           }};
         }));
       }});
+    items.push({label:"地图key",desc:mapKeyFor(mapPick())?"已选"+MAP_PICK_NAMES[mapPick()]+"，已填写，可地图选点记录位置":"已选"+MAP_PICK_NAMES[mapPick()]+"，未填写 Key，只能记录当前位置；点这里填自己的 Key",
+      help:"记录位置选点用哪个地图的 Key：高德、腾讯、百度三选一，分别填对应 Key，在各地图开放平台申请。\n只存手机本地，不进备份和分享文件；没填所选地图 Key 时只能记录当前位置。\n长按主标题第二行📍记录位置，点图标看经纬度；记录页只放自定义位置。",
+      fn:function(){mapKeySheet(refresh)}});
     items.push({group:"展开置顶"});
     items.push({label:"展开置顶（一级）",desc:"点开的标题置顶显示，不收起一直置顶",
       help:"勾选：点开一个标题时，它临时移到当前列表最前置顶显示，标题头吸在顶栏和分类排下面，往下滑看二级短语时一直置顶；不收起就一直置顶，收起时取消置顶、回到原来位置。带「展开置顶」标记。\n勾上一级时，下面的二级定位默认自动打勾；关闭一级，二级定位也一起关闭，当前展开置顶立即取消。\n只改临时显示，不改标题原来的排序、分类和置顶标记；展开置顶期间一级标题长按拖动暂停（二级短语仍可拖动），收起或关掉一级后恢复。",
@@ -7426,7 +7663,7 @@ function renderNoteToolBar(){
 }
 function noteSettingItems(refresh){
     var nitems=[{group:"说明"}];
-    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「菜单」→「排序」里选（菜单里显示当前排序）",help:"置顶的便签最前、普通的在后；每一组里面按便签页顶部「菜单」→「排序」选的排序方式排（菜单里显示当前排序短名：手动/更新/创建/名称）。\n便签页搜索框下面一排置顶▾/全部/收藏/分组▾带数量，点收藏只看收藏便签（点卡上星标开关），分组和分类一样用法（添加/管理/删除分组，删分组便签变未分组）。长按便签可拖动换位置，⋮ 里可置顶/收藏/移动到分组/上移/下移/复制全文/悬浮窗/删除，点「悬浮窗」把这条便签订到桌面、点悬浮窗里的全文复制。新建便签点便签页顶部「菜单」→「＋添加便签」，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签时点标题或正文内容框获取焦点后，上层显示的工具栏里；便签列表页工具栏隐藏；编辑页「复制全文」左边有「工具栏」按钮，可开启或关闭工具栏，关掉后点内容框也不弹出，状态记住。长按工具栏约半秒可上下拖动移动位置，松手保存，点工具栏「默认」回到最下边。",fn:function(){refresh()}});
+    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「菜单」→「排序」里选（菜单里显示当前排序）",help:"置顶的便签最前、普通的在后；每一组里面按便签页顶部「菜单」→「排序」选的排序方式排（菜单里显示当前排序短名：手动/更新/创建/名称）。\n便签页搜索框下面一排置顶▾/全部/收藏/分组▾带数量，点收藏只看收藏便签（点卡上星标开关），分组和分类一样用法（添加/管理/删除分组，删分组便签变未分组）。长按便签可拖动换位置，⋮ 里可置顶/收藏/移动到分组/上移/下移/复制全文/悬浮窗/删除，点「悬浮窗」把这条便签订到桌面、点悬浮窗里的全文复制。新建便签点便签页「菜单」→「＋添加便签」，添加界面在下方悬浮打开，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签时点标题或正文内容框获取焦点后，上层显示的工具栏里；便签列表页工具栏隐藏；编辑页「复制全文」左边有「工具栏」按钮，可开启或关闭工具栏，关掉后点内容框也不弹出，状态记住。长按工具栏约半秒可上下拖动移动位置，松手保存，点工具栏「默认」回到最下边。",fn:function(){refresh()}});
     nitems.push({group:"页面背景"});
     nitems.push(pageBgSettingItem("notes",refresh));
     return nitems;
@@ -7468,14 +7705,15 @@ var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条，点「单条」或返回退出。"],
   ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
-  ["添加与保存","展开后底部：＋标题短语 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选项两列：左列单选单内容/双内容（解释+内容）/备注，右列保留标题框多选、复制开（能复制）/复制关（不能复制）单选；备注与保留标题框可同时选：保留标题框选中按有标题的备注（左标题右内容、标题必填），没选中按没有标题的备注（内容一整行），复制开/关决定能不能复制。保留标题框选中标题必填，不选中没有标题框；不保留加单内容保存生成说明条目。单内容加保留标题框复制关不能点自动复制开；双内容必须保留标题框（单选选中不能取消），复制开/关管解释能不能复制。编辑条目同样排版，更多菜单里编辑也能自由更换单内容/双内容/备注、保留标题框、复制开/关。「＋加一条」不再分组：填好点加一条直接添加当前条目，提示「添加成功」，清空标题和内容，标题短语框不关继续填下一条；单内容、双内容都内容必填（双内容解释可留空），内容为空或保留标题框没填标题时提示、不添加，内容为空时「保存」置灰点不了。标题短语添加里面没有分割线，分割线点展开底部的「＋分割线」添加。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
+  ["添加与保存","各页点「菜单」里的添加（标题页「＋添加标题」、记录页「＋手动添加位置」、模板页「＋添加模板」、便签页「＋添加便签」），点添加后添加界面在对应界面下方悬浮打开，背景遮罩盖住、点击滑动不穿透。展开后底部：＋标题短语 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选项两列：左列单选单内容/双内容（解释+内容）/备注，右列保留标题框多选、复制开（能复制）/复制关（不能复制）单选；备注与保留标题框可同时选：保留标题框选中按有标题的备注（左标题右内容、标题必填），没选中按没有标题的备注（内容一整行），复制开/关决定能不能复制。保留标题框选中标题必填，不选中没有标题框；不保留加单内容保存生成说明条目。单内容加保留标题框复制关不能点自动复制开；双内容必须保留标题框（单选选中不能取消），复制开/关管解释能不能复制。编辑条目同样排版，更多菜单里编辑也能自由更换单内容/双内容/备注、保留标题框、复制开/关。「＋加一条」不再分组：填好点加一条直接添加当前条目，提示「添加成功」，清空标题和内容，标题短语框不关继续填下一条；单内容、双内容都内容必填（双内容解释可留空），内容为空或保留标题框没填标题时提示、不添加，内容为空时「保存」置灰点不了。标题短语添加里面没有分割线，分割线点展开底部的「＋分割线」添加。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层；添加/编辑/模板选双内容时标题框占上下两行，解释框按解释在上/下放在内容上/下面。点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。二级备注不能复制时文字橙色，能复制时黑色。"],
   ["搜索与定位","搜索框支持拼音，双击清空。保存后自动定位高亮。"],
-  ["分类、排序、拖动","分类行：模板｜置顶｜全部｜常用｜分类。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
-  ["模板","模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空，组合排版同添加。标题卡「模板」按钮点选通用模板，长按进模板页。"],
-  ["编辑多选","菜单→编辑，勾选后批量隐私开关/置顶/分类/复制/删除/查看/悬浮。"],
+  ["分类、排序、拖动","分类行：模板｜记录｜全部｜常用｜分类。记录只看自定义位置；点「常用」看归入「常用」分类的标题，长按「常用」看记录分组的常用记录，再点「常用」回分类常用。添加分类和分组不能带「常用」两个字。选记录分组时只选中分组、记录不选中，再点「记录」分组不再显示、恢复「分类▾」。记录分组面板里不显示「常用」分组；长按「常用」进常用记录后右边按钮显示「分组▾」，不重复显示两个常用，右边显示「分组▾」时单点进分组面板，进常用记录时右边「分组▾」不选中高亮、只高亮左边「常用」。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
+  ["记录位置与导航","主标题第二行📍长按记录位置，点图标有记录显示经纬度、没记录没反应。记录挂在主标题上，记录页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点记录按所选地图进选点页搜索/拖动/点地图选点确认保存；没填所选地图 Key 可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。记录页「菜单」→「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、修改、复制坐标、删除；双击标题可编辑，时间放在标题后面右对齐，分组左对齐、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标，菜单里「复制位置」会在记录里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去；记录菜单里「排序」可按时间（新的在前）或按名称排序并记住。记录有专用分组：长按分类行最右边的「分类▾」直接打开记录分组，可添加分组、管理分组（改名、删除、上移/下移）和按分组看记录，再长按「分类▾」或点一下「分类▾」返回分类（分类左右滑已取消，只用长按分类变分组）；记录分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删记录、里面的记录变未分组。记录里放全部，分不分组都全显示，分组只是标记信息、不把记录藏起来；记录卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新记录默认未分组，记录更多里「选择分组」可移到常用分组或自建分组。自定义位置和记录分组进全部备份、分享导出不带。"],
+  ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空，组合排版同添加。标题卡「模板」按钮点选通用模板，长按进模板页。"],
+  ["编辑多选","菜单→编辑，勾选后批量隐私开关/分类/复制/删除/查看/悬浮。"],
   ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关、更多按钮，可只对当前分类生效。"],
   ["悬浮窗","展开后点「悬浮窗」订到桌面。悬浮窗不显示分割线。点内容复制，双层按解释上下。说明单行显示，启用复制的点说明复制，未启用的灰色点不动。能复制的内容高亮，不能复制的灰色。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
  ]},
@@ -7486,9 +7724,9 @@ var MANUAL=[
   ["粘贴保存","点「粘贴保存」把剪贴板内容存进历史。"]
  ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
-  ["基本操作","菜单添加便签。卡片第二行：隐私开关、置顶、收藏、分组。⋮ 里可悬浮窗、移动到分组。"],
+  ["基本操作","「菜单」→「＋添加便签」，添加界面在下方悬浮打开，新建时直接编辑保存。保存后点便签先进阅读模式看全文，不直接编辑；阅读页适应整个屏幕，正文占满剩余高度，宽内容显示不开可左右滑屏看；点「编辑」才改，也可复制全文。卡片第二行：隐私开关、置顶、收藏、分组。⋮ 里可阅读、编辑、悬浮窗、移动到分组。"],
   ["筛选","置顶｜全部｜收藏｜分组，带数量，搜索只搜当前视图。分组可添加/管理，删分组不删便签。"],
-  ["编辑","工具栏开关在「复制全文」左边。支持字号颜色、加粗斜体下划线删除线、对齐、图片、手绘。"]
+  ["编辑","下方工具栏、复制全文、保存一行显示。支持字号颜色、加粗斜体下划线删除线、对齐、图片、手绘。"]
  ]},
  {key:"symbols",title:"嫑酱页说明书",desc:"符号和表情，点一下复制",paras:[
   ["复制与搜索","选分类，点符号复制。搜索框找符号。"]
@@ -7703,7 +7941,7 @@ function pruneMultiSelection(){
   Object.keys(multiEdit.selected).forEach(function(id){if(!have[id])delete multiEdit.selected[id]});
 }
 function enterMultiEdit(kind,msg){
-  if(kind==="templates"&&!templateTotalCount()){showToast("还没有模板，点顶部「菜单」→「＋添加模板」新建",true);return}
+  if(kind==="templates"&&!templateTotalCount()){showToast("还没有模板，点「菜单」→「＋添加模板」新建",true);return}
   multiEdit={kind:kind,selected:{}};
   if(kind==="groups"){expanded={};singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={}}
   render();
@@ -7780,10 +8018,373 @@ function navFailMenu(name,failedKey,apps){
   showToast("打开"+(NAV_APPS[failedKey]||"地图")+"失败，可换地图或复制公司名",true);
   menuSheet("导航没打开，换个方式",items);
 }
+/* 记录位置（0.1.44）：挂主标题 g.loc={lat,lng,name,addr}，坐标 GCJ-02（高德/腾讯坐标系）。
+   高德 Key 只存本机 localStorage，不进 S、不进备份/分享。没 Key 用原生 GPS（WGS-84 转 GCJ-02）。 */
+function amapKey(){try{return localStorage.getItem("supercopy_amap_key")||""}catch(e){return ""}}
+try{localStorage.removeItem("supercopy_amap_sec")}catch(e){} /* 0.1.48 清理旧安全密钥，Key 保留 */
+/* 地图key（0.1.47）：高德/腾讯/百度三选，Key 只存本机 localStorage，不进备份/分享。旧高德 Key 沿用原存储名。 */
+var MAP_PICK_NAMES={amap:"高德地图",tencent:"腾讯地图",baidu:"百度地图"};
+function mapPick(){try{var v=localStorage.getItem("supercopy_map_pick")||"";return MAP_PICK_NAMES[v]?v:"amap"}catch(e){return "amap"}}
+function mapKeyFor(m){try{return localStorage.getItem(m==="tencent"?"supercopy_tencent_key":m==="baidu"?"supercopy_baidu_key":"supercopy_amap_key")||""}catch(e){return ""}}
+function bdToGcj(lat,lng){var x=lng-0.0065,y=lat-0.006;var z=Math.sqrt(x*x+y*y)-0.00002*Math.sin(y*Math.PI*3000/180);var theta=Math.atan2(y,x)-0.000003*Math.cos(x*Math.PI*3000/180);return{lat:z*Math.sin(theta),lng:z*Math.cos(theta)}}
+function outOfChina(lat,lng){return lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271}
+function transformLat(x,y){var r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
+function transformLng(x,y){var r=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
+function wgsToGcj(lat,lng){
+  if(outOfChina(lat,lng))return{lat:lat,lng:lng};
+  var a=6378245,ee=0.00669342162296594323;
+  var dLat=transformLat(lng-105,lat-35),dLng=transformLng(lng-105,lat-35);
+  var rad=lat/180*Math.PI,magic=Math.sin(rad);magic=1-ee*magic*magic;
+  var sqrtMagic=Math.sqrt(magic);
+  dLat=(dLat*180)/((a*(1-ee))/(magic*sqrtMagic)*Math.PI);
+  dLng=(dLng*180)/(a/sqrtMagic*Math.cos(rad)*Math.PI);
+  return{lat:lat+dLat,lng:lng+dLng};
+}
+function gcjToBd(lat,lng){
+  var x=lng,y=lat,z=Math.sqrt(x*x+y*y)+0.00002*Math.sin(y*Math.PI*3000/180);
+  var theta=Math.atan2(y,x)+0.000003*Math.cos(x*Math.PI*3000/180);
+  return{lat:z*Math.sin(theta)+0.006,lng:z*Math.cos(theta)+0.0065};
+}
+var locPickGid=null,locPickSel=null,amapLoading=false;
+window.__onCurrentLocation=function(lat,lng,acc){
+  if(lat==null||lng==null||!isFinite(lat)||!isFinite(lng)){customGpsPending=false;showToast("定位失败，请确认定位权限和 GPS 已打开",true);return}
+  if(customGpsPending){customGpsPending=false;var _c=wgsToGcj(Number(lat),Number(lng));if(!Array.isArray(S.customLocs))S.customLocs=[];var _gl={id:uid(),name:"自定义位置",lat:_c.lat,lng:_c.lng,placeName:"当前位置",addr:"",source:"auto",created:Date.now(),updated:Date.now()};S.customLocs.unshift(_gl);save();catFilter="pinned";locGroupFilter="all";render(); /* 新记录默认未分组，切全部记录让它看得见 */showToast("✓ 当前位置已保存到记录",true);return}
+  var c=wgsToGcj(Number(lat),Number(lng));
+  locPickSel={lat:c.lat,lng:c.lng,name:"当前位置",addr:""};
+  var el=$("locPickInfo");if(el)el.textContent="当前位置 "+c.lat.toFixed(6)+", "+c.lng.toFixed(6)+(acc?"（精度约 "+Math.round(acc)+" 米）":"");
+  if(window.__locMap&&window.AMap){try{window.__locMap.setCenter([c.lng,c.lat]);if(window.__locMarker)window.__locMarker.setPosition([c.lng,c.lat])}catch(e){}}
+};
+function saveGroupLoc(gid,loc){
+  var g=findGroup(gid);if(!g||!loc)return false;
+  g.loc={lat:Number(loc.lat),lng:Number(loc.lng),name:String(loc.name||""),addr:String(loc.addr||"")};
+  save();render();showToast("✓ 已记录位置「"+(g.name||"")+"」",true);return true;
+}
+function openLocPicker(gid){
+  var g=findGroup(gid);if(!g)return;
+  locPickGid=gid;locPickSel=groupLoc(g)?{lat:g.loc.lat,lng:g.loc.lng,name:g.loc.name||"",addr:g.loc.addr||""}:null;
+  var pickMap=mapPick(),key=mapKeyFor(pickMap);
+  openSheet("<h2>📍 记录位置 · "+esc(g.name||"")+"</h2>"
+    +(key?(pickMap==="tencent"
+      ?'<div id="locMap" style="height:52vh;border-radius:12px;overflow:hidden;background:#e8eef2"></div>'
+      :'<div style="display:flex;gap:8px"><input type="text" id="locSearch" placeholder="搜索公司名或地点" value="'+esc(g.name||"")+'" style="flex:1"><button class="btn pri" id="locSearchBtn" style="width:auto;padding:0 18px">搜索</button></div>'
+      +'<div id="locResults" style="max-height:22vh;overflow:auto;margin:8px 0"></div>'
+      +'<div id="locMap" style="height:42vh;border-radius:12px;overflow:hidden;background:#e8eef2;display:flex;align-items:center;justify-content:center;color:#64748b">地图加载中…</div>')
+      :'<p style="color:#64748b">还没填'+MAP_PICK_NAMES[pickMap]+'的 Key，不能地图选点。可记录当前位置，或去「我的」→标题页→导航→地图key 填自己的 Key（只存手机本地）。</p>')
+    +'<p id="locPickInfo" style="margin:10px 0">'+(locPickSel?esc((locPickSel.name||"已记录")+" "+locPickSel.lat.toFixed(6)+", "+locPickSel.lng.toFixed(6)):"还没选位置")+"</p>"
+    +'<div class="btnRow"><button class="btn sec" id="locGps">记录当前位置</button>'
+    +(groupLoc(g)?'<button class="btn sec" id="locDel">删除记录</button>':"")
+    +'<button class="btn sec" id="locCancel">取消</button><button class="btn pri" id="locSave">确认记录</button></div>');
+  sheetDismiss=closeSheet;
+  $("locCancel").onclick=closeSheet;
+  $("locGps").onclick=function(){
+    showToast("正在定位…",true);
+    try{
+      if(window.Android&&Android.requestCurrentLocation){Android.requestCurrentLocation();return}
+    }catch(e){}
+    if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){window.__onCurrentLocation(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy)},function(){window.__onCurrentLocation(null,null,null)},{enableHighAccuracy:true,timeout:15000});
+    else showToast("这台设备不支持定位",true);
+  };
+  var del=$("locDel");if(del)del.onclick=function(){confirmSheet("删除「"+(g.name||"")+"」的记录位置？标题和短语保留。",function(){delete g.loc;save();closeSheet();render();showToast("已删除记录位置",true)},"删除记录")};
+  $("locSave").onclick=function(){
+    if(!locPickSel){showToast("先选一个位置（搜索、点地图或记录当前位置）",true);return}
+    if(saveGroupLoc(gid,locPickSel))closeSheet();
+  };
+  if(!key)return;
+  function setPick(lng,lat,name,addr){
+    locPickSel={lat:lat,lng:lng,name:name||"",addr:addr||""};
+    var el=$("locPickInfo");if(el)el.textContent=(name?name+" ":"")+lat.toFixed(6)+", "+lng.toFixed(6)+(addr?" · "+addr:"");
+  }
+  if(pickMap==="tencent"){
+    var box=$("locMap");if(!box)return;
+    box.innerHTML='<iframe id="locTencentFrame" style="width:100%;height:100%;border:0" src="https://apis.map.qq.com/tools/locpicker?search=1&type=1&key='+encodeURIComponent(key)+'&referer='+encodeURIComponent("快捷短语")+'"></iframe>';
+    window.__locTencentHandler=function(e){
+      var loc=e&&e.data;if(!loc||loc.module!=="locationPicker"||!loc.latlng)return;
+      setPick(Number(loc.latlng.lng),Number(loc.latlng.lat),loc.poiname||"",loc.poiaddress||"");
+    };
+    window.addEventListener("message",window.__locTencentHandler,false);
+    return;
+  }
+  if(pickMap==="baidu"){
+    function initBaidu(){
+      if(!window.BMap||!$("locMap"))return;
+      try{
+        var center=locPickSel?gcjToBd(locPickSel.lat,locPickSel.lng):{lat:39.915,lng:116.404};
+        var map=new BMap.Map("locMap");window.__locBMap=map;
+        map.centerAndZoom(new BMap.Point(center.lng,center.lat),locPickSel?16:11);
+        map.enableScrollWheelZoom(true);
+        var marker=new BMap.Marker(new BMap.Point(center.lng,center.lat));marker.enableDragging();map.addOverlay(marker);window.__locBMarker=marker;
+        function pickBd(lng,lat,name,addr){var c=bdToGcj(lat,lng);setPick(c.lng,c.lat,name,addr);marker.setPosition(new BMap.Point(lng,lat))}
+        function reverseBd(lng,lat){new BMap.Geocoder().getLocation(new BMap.Point(lng,lat),function(r){pickBd(lng,lat,"",r?r.address:"")})}
+        map.addEventListener("click",function(e){pickBd(e.point.lng,e.point.lat,"","");reverseBd(e.point.lng,e.point.lat)});
+        marker.addEventListener("dragend",function(e){pickBd(e.point.lng,e.point.lat,"","");reverseBd(e.point.lng,e.point.lat)});
+        function doSearchB(){
+          var kw=($("locSearch").value||"").trim();if(!kw){showToast("先输入要搜索的公司名或地点",true);return}
+          new BMap.LocalSearch(map,{pageCapacity:10,onSearchComplete:function(rs){
+            var box2=$("locResults");if(!box2)return;var pois=[];
+            if(rs)for(var i=0;i<rs.getCurrentNumPois();i++)pois.push(rs.getPoi(i));
+            if(!pois.length){box2.innerHTML='<p style="color:#64748b">没搜到，换个关键词或直接点地图选点</p>';return}
+            box2.innerHTML=pois.map(function(p,i){return '<button class="addPhraseBtn" data-poi="'+i+'" style="display:block;width:100%;text-align:left;margin:4px 0">'+esc(p.title)+(p.address?' <span style="color:#64748b">'+esc(p.address)+"</span>":"")+"</button>"}).join("");
+            box2.querySelectorAll("[data-poi]").forEach(function(b){b.onclick=function(){var p=pois[Number(b.dataset.poi)];if(!p||!p.point)return;pickBd(p.point.lng,p.point.lat,p.title,p.address||"");map.centerAndZoom(p.point,16)}});
+          }}).search(kw);
+        }
+        $("locSearchBtn").onclick=doSearchB;
+        $("locSearch").addEventListener("keydown",function(e){if(e.key==="Enter")doSearchB()});
+      }catch(e){var el=$("locMap");if(el)el.textContent="地图加载失败，检查百度 Key 和网络，或用记录当前位置"}
+    }
+    if(window.BMap){initBaidu();return}
+    window.__baiduMapReady=function(){initBaidu()};
+    var scB=document.createElement("script");
+    scB.src="https://api.map.baidu.com/api?v=3.0&ak="+encodeURIComponent(key)+"&callback=__baiduMapReady";
+    scB.onerror=function(){var el=$("locMap");if(el)el.textContent="地图加载失败，检查网络和百度 Key，或用记录当前位置"};
+    document.head.appendChild(scB);
+    return;
+  }
+  function initMap(){
+    if(!window.AMap||!$("locMap"))return;
+    try{
+      var center=locPickSel?[locPickSel.lng,locPickSel.lat]:[116.397428,39.90923];
+      var map=new AMap.Map("locMap",{zoom:locPickSel?16:11,center:center});
+      window.__locMap=map;
+      var marker=new AMap.Marker({position:center,draggable:true});
+      map.add(marker);window.__locMarker=marker;
+      function pick(lng,lat,name,addr){setPick(lng,lat,name,addr);marker.setPosition([lng,lat])}
+      function reverse(lng,lat){
+        AMap.plugin("AMap.Geocoder",function(){
+          new AMap.Geocoder().getAddress([lng,lat],function(status,result){
+            var addr=(status==="complete"&&result.regeocode)?result.regeocode.formattedAddress:"";
+            pick(lng,lat,locPickSel&&Math.abs(locPickSel.lat-lat)<1e-9?locPickSel.name:"",addr);
+          });
+        });
+      }
+      map.on("click",function(e){pick(e.lnglat.getLng(),e.lnglat.getLat(),"","");reverse(e.lnglat.getLng(),e.lnglat.getLat())});
+      marker.on("dragend",function(e){var p=e.target.getPosition();pick(p.getLng(),p.getLat(),"","");reverse(p.getLng(),p.getLat())});
+      function doSearch(){
+        var kw=($("locSearch").value||"").trim();if(!kw){showToast("先输入要搜索的公司名或地点",true);return}
+        AMap.plugin("AMap.PlaceSearch",function(){
+          new AMap.PlaceSearch({pageSize:10}).search(kw,function(status,result){
+            var box=$("locResults");if(!box)return;
+            var pois=(status==="complete"&&result.poiList&&result.poiList.pois)||[];
+            if(!pois.length){box.innerHTML='<p style="color:#64748b">没搜到，换个关键词或直接点地图选点</p>';return}
+            box.innerHTML=pois.map(function(p,i){return '<button class="addPhraseBtn" data-poi="'+i+'" style="display:block;width:100%;text-align:left;margin:4px 0">'+esc(p.name)+(p.address?' <span style="color:#64748b">'+esc(p.address)+"</span>":"")+"</button>"}).join("");
+            box.querySelectorAll("[data-poi]").forEach(function(b){b.onclick=function(){
+              var p=pois[Number(b.dataset.poi)];if(!p||!p.location)return;
+              pick(p.location.getLng(),p.location.getLat(),p.name,p.address||"");
+              map.setCenter([p.location.getLng(),p.location.getLat()]);map.setZoom(16);
+            }});
+          });
+        });
+      }
+      $("locSearchBtn").onclick=doSearch;
+      $("locSearch").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
+    }catch(e){var el=$("locMap");if(el)el.textContent="地图加载失败：高德新 Key 无安全密钥可能不能选点，可记录当前位置或换腾讯、百度"}
+  }
+  if(window.AMap){initMap();return}
+  if(amapLoading)return;amapLoading=true;
+  var sc=document.createElement("script");
+  sc.src="https://webapi.amap.com/maps?v=1.4.15&key="+encodeURIComponent(key);
+  sc.onload=function(){amapLoading=false;initMap()};
+  sc.onerror=function(){amapLoading=false;var el=$("locMap");if(el)el.textContent="地图加载失败，检查网络和 Key，或用记录当前位置"};
+  document.head.appendChild(sc);
+}
+function navOpenCoordWith(g,key,keepAsk){
+  var loc=groupLoc(g);if(!loc)return false;
+  var c=key==="baidu"?gcjToBd(loc.lat,loc.lng):loc;
+  var ok=false;
+  try{if(window.Android&&Android.openNavigationCoord)ok=!!Android.openNavigationCoord(c.lat,c.lng,loc.name||g.name||"",key)}catch(e){}
+  if(ok){try{if(keepAsk)localStorage.setItem("supercopy_nav_app","ask");else localStorage.setItem("supercopy_nav_app",key)}catch(e){}return true}
+  return false;
+}
+function navByLoc(g){if(groupLoc(g))navByLocObj(g.loc,g.name||"")}
+function navByLocObj(locObj,locName){
+  var g={name:locName||"",loc:locObj};
+  if(!groupLoc(g))return;
+  var apps=[];
+  try{if(window.Android&&Android.getNavigationApps)apps=JSON.parse(Android.getNavigationApps()||"[]")}catch(e){apps=[]}
+  apps=(apps||[]).filter(function(k){return NAV_APPS[k]});
+  var saved="";try{saved=localStorage.getItem("supercopy_nav_app")||""}catch(e){}
+  if(apps.length===1&&saved!=="ask"){if(!navOpenCoordWith(g,apps[0]))navFailMenu(g.name||"",apps[0],apps);return}
+  if(apps.length>=1){
+    if(saved!=="ask"&&apps.indexOf(saved)>=0){if(navOpenCoordWith(g,saved))return;navFailMenu(g.name||"",saved,apps);return}
+    menuSheet("用哪个地图导航",apps.map(function(k){return{label:NAV_APPS[k],fn:function(){if(!navOpenCoordWith(g,k,saved==="ask"))navFailMenu(g.name||"",k,apps)}}}));
+    return;
+  }
+  var loc=groupLoc(g);
+  try{window.location.href="geo:"+loc.lat+","+loc.lng+"?q="+loc.lat+","+loc.lng+"("+encodeURIComponent(g.name||"")+")"}catch(e){showToast("未找到导航应用，请先安装地图 App",true)}
+}
+/* 自定义位置（0.1.45）：手动输经纬度，不挂主标题 */
+var customGpsPending=false;
+function findCustomLoc(id){return (S.customLocs||[]).filter(function(c){return c.id===id})[0]}
+function manualLocSheet(editId){
+  var c=editId?findCustomLoc(editId):null;
+  openSheet("<h2>📍 "+(c?"修改":"手动添加位置")+"</h2>"
+    +'<p style="color:#64748b">先填标题，再上下两个框分别输入经度、纬度，保存后在记录里存一条自定义位置。坐标按高德/腾讯坐标系，导航到百度会自动转换。</p>'
+    +'<label class="lab">标题</label><input type="text" id="manualLocName" placeholder="例如 公司仓库" value="'+(c?esc(c.name||""):"")+'">'
+    +'<label class="lab">经度（-180 到 180）</label><input type="text" inputmode="decimal" id="manualLng" placeholder="例如 116.397428" value="'+(c?c.lng:"")+'">'
+    +'<label class="lab">纬度（-90 到 90）</label><input type="text" inputmode="decimal" id="manualLat" placeholder="例如 39.909230" value="'+(c?c.lat:"")+'">'
+    +'<div class="btnRow"><button class="btn sec" id="manualLocCancel">取消</button><button class="btn pri" id="manualLocSave">保存</button></div>',true);
+  sheetDismiss=closeSheet;
+  $("manualLocCancel").onclick=closeSheet;
+  $("manualLocSave").onclick=function(){
+    var name=$("manualLocName").value.trim();
+    if(!name){showToast("先填标题",true);return}
+    var lng=Number($("manualLng").value.trim()),lat=Number($("manualLat").value.trim());
+    if($("manualLng").value.trim()===""||!isFinite(lng)||lng<-180||lng>180){showToast("经度要填 -180 到 180 之间的数字",true);return}
+    if($("manualLat").value.trim()===""||!isFinite(lat)||lat<-90||lat>90){showToast("纬度要填 -90 到 90 之间的数字",true);return}
+    if(!Array.isArray(S.customLocs))S.customLocs=[];
+    if(c){c.name=name;c.lat=lat;c.lng=lng;c.updated=Date.now()}else{var _nl={id:uid(),name:name,lat:lat,lng:lng,placeName:"",addr:"",source:"manual",created:Date.now(),updated:Date.now()};S.customLocs.unshift(_nl);locGroupFilter="all"} /* 新记录默认未分组 */
+    if(!save()){showToast("保存失败，本地空间不足",true);return}
+    catFilter="pinned";closeSheet();render();showToast(c?"✓ 已修改":"✓ 自定义位置已保存到记录",true);
+  };
+  setTimeout(function(){$("manualLocName").focus()},50);
+}
+function customLocMenu(id){
+  var c=findCustomLoc(id);if(!c)return;
+  menuSheet(c.name||"自定义位置",[
+    {label:"导航",desc:"经度 "+Number(c.lng).toFixed(6)+" · 纬度 "+Number(c.lat).toFixed(6),fn:function(){navByLocObj(c,c.name||"自定义位置")}},
+    {label:"选择分组",desc:(c.groupId&&locGroupName(c.groupId))?"当前分组「"+locGroupName(c.groupId)+"」":"当前未分组",fn:function(){moveCustomLocGroupSheet(id)}},
+    {label:"修改",fn:function(){manualLocSheet(id)}},
+    {label:"复制坐标",fn:function(){writeClipboard(Number(c.lng).toFixed(6)+", "+Number(c.lat).toFixed(6));showToast("✓ 已复制坐标",true)}},
+    {label:"删除",danger:true,fn:function(){confirmSheet("删除这条自定义位置？",function(){S.customLocs=S.customLocs.filter(function(x){return x.id!==id});save();render();showToast("已删除自定义位置",true)},"删除")}}
+  ]);
+}
+/* 记录分组（0.1.52）：添加/管理/选择，只存放记录的分组信息 */
+function locGroupSheet(cid,afterCreate){
+  var c=cid?findLocGroup(cid):null;
+  openSheet("<h2>"+(c?"改分组名":"新增记录分组")+"</h2>"
+    +'<label class="lab">分组名称</label><input type="text" id="lgName" maxlength="30" placeholder="如：客户 / 仓库 / 常去" value="'+esc(c?c.name:"")+'">'
+    +'<div class="btnRow"><button class="btn sec" id="lgCancel">取消</button><button class="btn pri" id="lgSave">保存</button></div>',!c);
+  $("lgCancel").onclick=function(){if(afterCreate)closeSheet();else locGroupManageSheet()};
+  function doSaveLg(){
+    var v=$("lgName").value.trim();if(!v){showToast("分组名称不能为空",true);return false}
+    if(["记录","全部","未分组","分类","模板"].indexOf(v)>=0){showToast("「"+v+"」是分类行上面的按钮，不是记录分组，换个名字试试",true);return false}
+    if(v.indexOf("常用")>=0&&!(c&&v===c.name)){showToast("分组名称不能带「常用」两个字，「常用」是记录的固定分组，换个名字试试",true);return false}
+    var dup=(S.locGroups||[]).filter(function(x){return x.name===v&&(!c||x.id!==c.id)})[0];
+    if(dup){showToast("已有同名记录分组",true);return false}
+    if(c)c.name=v;
+    else{var nc={id:uid(),name:v};if(!Array.isArray(S.locGroups))S.locGroups=[];S.locGroups.push(nc);locGroupFilter=nc.id;catFilter="pinned";if(afterCreate)afterCreate(nc)}
+    save();render();showToast(c?"记录分组已改名":"记录分组已添加",true);
+    if(afterCreate&&!c)closeSheet();else locGroupManageSheet();
+    return true;
+  }
+  $("lgSave").onclick=doSaveLg;
+  sheetDismiss=function dismissLocGroup(){
+    var el=$("lgName"),v=el?el.value.trim():"";
+    if(!v||(c&&v===c.name)){if(afterCreate)closeSheet();else locGroupManageSheet();return}
+    if(!doSaveLg())sheetDismiss=dismissLocGroup;
+  };
+  setTimeout(function(){var _fe=$("lgName");if(_fe)_fe.focus()},50);
+}
+function locGroupManageSheet(){
+  var h="<h2>管理记录分组</h2>";
+  h+='<div class="catRow"><div class="nm" style="color:#6b7280">常用 <span class="count">'+locCommonCount()+' 条</span><div class="hint" style="margin:2px 0 0">固定分组，长按分类行「常用」看常用记录，不可改名/删除</div></div></div>';
+  if(!(S.locGroups||[]).length)h+='<div class="hint">还没有自建记录分组，点下面新增。</div>';
+  (S.locGroups||[]).forEach(function(c,i){
+    h+='<div class="catRow"><div class="nm">'+esc(c.name)+' <span class="count">'+locGroupCount(c.id)+' 条</span></div>'
+      +'<button data-lgup="'+c.id+'"'+(i===0?' disabled style="opacity:.35"':"")+'>上移</button>'
+      +'<button data-lgdown="'+c.id+'"'+(i===S.locGroups.length-1?' disabled style="opacity:.35"':"")+'>下移</button>'
+      +'<button data-lgrename="'+c.id+'">改名</button>'
+      +'<button class="danger" data-lgdel="'+c.id+'">删除</button></div>';
+  });
+  h+='<button class="addPhraseBtn" id="lgAdd">＋ 新增记录分组</button>'
+    +'<div class="hint">删除分组不会删除记录，里面的记录会变成未分组。记录分组只存放记录的分组信息，不影响标题分类和便签分组。</div>'
+    +'<div class="btnRow"><button class="btn pri" id="lgDone">完成</button></div>';
+  openSheet(h);
+  $("lgAdd").onclick=function(){locGroupSheet(null)};
+  $("lgDone").onclick=function(){closeSheet();render()};
+  sheetDismiss=function(){closeSheet();render()};
+  function bindAttr(attr,fn){$("sheet").querySelectorAll("["+attr+"]").forEach(function(b){b.onclick=function(){fn(b.getAttribute(attr))}})}
+  bindAttr("data-lgup",function(id){var i=S.locGroups.findIndex(function(c){return c.id===id});if(moveIn(S.locGroups,i,-1)){save();render();locGroupManageSheet()}});
+  bindAttr("data-lgdown",function(id){var i=S.locGroups.findIndex(function(c){return c.id===id});if(moveIn(S.locGroups,i,1)){save();render();locGroupManageSheet()}});
+  bindAttr("data-lgrename",function(id){locGroupSheet(id)});
+  bindAttr("data-lgdel",function(id){
+    var c=findLocGroup(id);if(!c)return;
+    confirmSheet("删除记录分组「"+c.name+"」？里面的 "+locGroupCount(id)+" 条记录不会被删除，会变成未分组。",function(){
+      (S.customLocs||[]).forEach(function(x){if(x.groupId===id)delete x.groupId});
+      S.locGroups=S.locGroups.filter(function(x){return x.id!==id});
+      if(locGroupFilter===id)locGroupFilter="all";
+      save();render();showToast("记录分组已删除，记录已变未分组",true);
+      locGroupManageSheet();
+    });
+  });
+}
+function moveCustomLocGroupSheet(id){
+  var c=findCustomLoc(id);if(!c)return;
+  var items=[{label:"未分组（"+locGroupCount("none")+"）",checked:!c.groupId,fn:function(){delete c.groupId;save();render();showToast("已移到未分组",true)}},
+    {label:"常用（"+locCommonCount()+"）",checked:c.groupId===LOC_COMMON_GROUP_ID,fn:function(){c.groupId=LOC_COMMON_GROUP_ID;save();render();showToast("已移到记录分组「常用」",true)}}];
+  (S.locGroups||[]).forEach(function(g){
+    items.push({label:g.name+"（"+locGroupCount(g.id)+"）",checked:c.groupId===g.id,fn:function(){c.groupId=g.id;save();render();showToast("已移到记录分组「"+g.name+"」",true)}});
+  });
+  items.push({label:"＋ 新增分组并移入",wide:true,fn:function(){locGroupSheet(null,function(nc){c.groupId=nc.id;save();render()})}});
+  menuSheet("选择分组 · "+(c.name||"自定义位置"),items,{catGrid:true});
+}
+function openRecordMenu(){
+  if(tab!=="groups"||catFilter!=="pinned")return;
+  titleMenuReturn=false;notesMenuReturn=false;tplMenuReturn=false;
+  menuSheet("记录菜单",[
+    {label:"＋手动添加位置",desc:"填标题和经纬度，添加界面在下方悬浮打开",fn:function(){manualLocSheet()}},
+    {label:"记录当前位置",desc:"用 GPS 记录当前位置为自定义位置",fn:function(){
+      customGpsPending=true;showToast("正在定位…",true);
+      try{if(window.Android&&Android.requestCurrentLocation){Android.requestCurrentLocation();return}}catch(e){}
+      if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){window.__onCurrentLocation(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy)},function(){window.__onCurrentLocation(null,null,null)},{enableHighAccuracy:true,timeout:15000});
+      else{customGpsPending=false;showToast("这台设备不支持定位",true)}
+    }},
+    {label:"排序",sub:true,desc:(S.settings.customLocSort==="name"?"当前按名称":"当前按时间（新的在前）"),fn:function(){
+      menuSheet("记录排序",[
+        {label:"按时间",desc:"新的在前",checked:S.settings.customLocSort!=="name",fn:function(){S.settings.customLocSort="time";save();render();showToast("✓ 记录已按时间排序",true)}},
+        {label:"按名称",desc:"按标题名称排",checked:S.settings.customLocSort==="name",fn:function(){S.settings.customLocSort="name";save();render();showToast("✓ 记录已按名称排序",true)}}
+      ]);
+    }},
+    {label:"地图key",desc:mapKeyFor(mapPick())?"已选"+MAP_PICK_NAMES[mapPick()]+"，已填写，可地图选点":"已选"+MAP_PICK_NAMES[mapPick()]+"，未填写，点这里填自己的 Key",fn:function(){mapKeySheet()}}
+  ]);
+}
+function mapKeySheet(refresh){
+  var cur=mapPick();
+  function secHtml(m,inner){return '<div id="mapKeySec_'+m+'" style="display:'+(cur===m?"block":"none")+'">'+inner+"</div>"}
+  openSheet("<h2>地图key</h2>"
+    +'<p style="color:#64748b">选一个地图填它的 Key，记录位置时就用这个地图选点。高德、腾讯、百度都只填 Key。只存手机本地，不进备份和分享文件；没填也能记录当前位置。高德新 Key 无安全密钥时选点或搜索可能失败，可换腾讯、百度。</p>'
+    +'<div style="display:flex;gap:8px;margin:10px 0">'
+    +["amap","tencent","baidu"].map(function(m){return '<button class="btn '+(cur===m?"pri":"sec")+'" data-mappick="'+m+'" style="flex:1">'+MAP_PICK_NAMES[m]+"</button>"}).join("")
+    +"</div>"
+    +secHtml("amap",'<label class="lab">高德 Key</label><input type="text" id="amapKeyIn" placeholder="高德 Web端(JS API) Key" value="'+esc(mapKeyFor("amap"))+'">')
+    +secHtml("tencent",'<label class="lab">腾讯 Key</label><input type="text" id="tencentKeyIn" placeholder="腾讯位置服务 Key" value="'+esc(mapKeyFor("tencent"))+'">')
+    +secHtml("baidu",'<label class="lab">百度 Key</label><input type="text" id="baiduKeyIn" placeholder="百度地图浏览器端 Key" value="'+esc(mapKeyFor("baidu"))+'">')
+    +'<div class="btnRow"><button class="btn sec" id="mapKeyClear">清空</button><button class="btn sec" id="mapKeyCancel">取消</button><button class="btn pri" id="mapKeySave">保存</button></div>');
+  sheetDismiss=closeSheet;
+  document.querySelectorAll("[data-mappick]").forEach(function(b){b.onclick=function(){
+    cur=b.dataset.mappick;
+    document.querySelectorAll("[data-mappick]").forEach(function(x){x.className="btn "+(x.dataset.mappick===cur?"pri":"sec");x.style.flex="1"});
+    ["amap","tencent","baidu"].forEach(function(m){var el=$("mapKeySec_"+m);if(el)el.style.display=m===cur?"block":"none"});
+  }});
+  $("mapKeyCancel").onclick=closeSheet;
+  $("mapKeyClear").onclick=function(){try{["supercopy_amap_key","supercopy_amap_sec","supercopy_tencent_key","supercopy_baidu_key"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}closeSheet();showToast("已清空地图key",true);if(refresh)refresh()};
+  $("mapKeySave").onclick=function(){
+    try{
+      localStorage.setItem("supercopy_map_pick",cur);
+      localStorage.setItem("supercopy_amap_key",$("amapKeyIn").value.trim());
+      localStorage.removeItem("supercopy_amap_sec");
+      localStorage.setItem("supercopy_tencent_key",$("tencentKeyIn").value.trim());
+      localStorage.setItem("supercopy_baidu_key",$("baiduKeyIn").value.trim());
+    }catch(e){}
+    closeSheet();showToast("已保存地图key（"+MAP_PICK_NAMES[cur]+"，只存本机）",true);if(refresh)refresh();
+  };
+}
 function openGroupNavigation(gid){
   var g=findGroup(gid);if(!g)return;
   var name=String(g.name||"").trim();
-  if(!/公司$/.test(name))return; /* 不是公司结尾不显示导航按钮，这里兜底 */
+  if(!/公司$/.test(name)&&!groupLoc(g))return; /* 不是公司结尾且没记录位置不显示导航，这里兜底 */
+  if(groupLoc(g)&&/公司$/.test(name)){
+    menuSheet("导航到「"+name+"」",[
+      {label:"按记录位置导航",desc:(g.loc.name||"")+" "+g.loc.lat.toFixed(6)+", "+g.loc.lng.toFixed(6),fn:function(){navByLoc(g)}},
+      {label:"按公司名导航",desc:name,fn:function(){openGroupNavigationByName(gid)}}
+    ]);
+    return;
+  }
+  if(groupLoc(g)){navByLoc(g);return}
+  openGroupNavigationByName(gid);
+}
+function openGroupNavigationByName(gid){
+  var g=findGroup(gid);if(!g)return;
+  var name=String(g.name||"").trim();
   var apps=[];
   try{if(window.Android&&Android.getNavigationApps)apps=JSON.parse(Android.getNavigationApps()||"[]")}catch(e){apps=[]}
   apps=(apps||[]).filter(function(k){return NAV_APPS[k]});
@@ -7927,7 +8528,6 @@ function renderMultiBar(){
     selBtnsHtml='<button data-sel="all">全选</button><button data-sel="invert">反选</button>'
       +'<button data-sel="cancel">取消</button><button data-sel="done">完成</button>'
       +'<button data-sel="eye"'+dis+'>隐私开关</button>'
-      +'<button data-sel="pin"'+dis+'>置顶</button>'
       +'<button data-sel="cat"'+dis+'>分类</button>'
       +'<button data-sel="copy" class="pri"'+dis+'>复制</button>'
       +'<button data-sel="del" class="danger"'+dis+'>删除</button>'
@@ -7987,7 +8587,7 @@ function syncHeaderH(){
 function render(){
   persistExpand();
   applyPageBg(); /* 标题/历史/便签页各自的页面背景色，只对当前页生效 */
-  $("search").placeholder=tab==="notes"?(noteFilter==="pinned"?"搜索置顶的便签（双击清空）":noteFilter==="fav"?"搜索收藏的便签（双击清空）":noteFilter==="none"?"搜索未分组的便签（双击清空）":findNoteGroup(noteFilter)?"搜索分组「"+findNoteGroup(noteFilter).name+"」的便签（双击清空）":PLACE.notes):tab!=="groups"?PLACE[tab]:catFilter==="template"?"搜索模板（支持拼音，双击清空）":catFilter==="pinned"?"搜索置顶的标题（双击清空）":PLACE.groups; /* 模板页提示搜索模板（0.0.116），切回普通分类恢复搜索标题 */
+  $("search").placeholder=tab==="notes"?(noteFilter==="pinned"?"搜索置顶的便签（双击清空）":noteFilter==="fav"?"搜索收藏的便签（双击清空）":noteFilter==="none"?"搜索未分组的便签（双击清空）":findNoteGroup(noteFilter)?"搜索分组「"+findNoteGroup(noteFilter).name+"」的便签（双击清空）":PLACE.notes):tab!=="groups"?PLACE[tab]:catFilter==="template"?"搜索模板（支持拼音，双击清空）":catFilter==="pinned"?"搜索记录位置（双击清空）":PLACE.groups; /* 模板页提示搜索模板（0.0.116），切回普通分类恢复搜索标题 */
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
   var _mineScrollY=tab==="mine"?window.scrollY:0;
   $("searchbar").style.display=tab==="mine"?"none":"";
@@ -8002,7 +8602,7 @@ function render(){
   $("topMenuBtn").style.display=_menuView?"":"none";
   $("topRow").style.display=_menuView?"none":"";
   $("topMenuBtn").textContent=((multiEdit&&(multiEdit.kind==="groups"||multiEdit.kind==="notes"||multiEdit.kind==="templates"))?"☰ 编辑中":"☰ 菜单")+(menuDropOpen?" ∧":" ∨"); /* 0.0.127 箭头：收起 ∨、展开 ∧ */ /* 编辑中也只占小块，不撑宽挤压搜索框 */
-  $("topMenuBtn").setAttribute("aria-label",tab==="notes"?"菜单：添加便签、编辑、排序、分割线样式":_tplMenuView?"菜单：添加模板、编辑、删除、排序":"菜单：添加、编辑、排序、分割线样式、展开与收起、查找替换");
+  $("topMenuBtn").setAttribute("aria-label",tab==="notes"?"菜单：添加便签、编辑、排序、分割线样式":_tplMenuView?"菜单：添加模板、编辑、删除、排序":catFilter==="pinned"?"记录菜单：手动添加位置、记录当前位置、排序、地图key":"菜单：添加标题、编辑、查找替换、展开与收起、排序、分割线样式");
   $("topSortBtn").style.display="none"; /* 排序都在各页「菜单」里（模板排序 0.0.115 起也在菜单里） */
   $("topSortBtn").textContent=sortShortLabel()+"▾"; /* 按空间版：按钮显示当前排序短名，模板页固定「排序▾」 */
   $("topSortBtn").setAttribute("aria-label",(tab==="notes"?"便签排序方式":(catFilter==="template"?"模板排序方式":"标题排序方式"))+"：当前"+sortShortLabel()+"，点开选择排序方式");
@@ -8025,6 +8625,8 @@ function render(){
   bindAlphaRail(); /* 名称排序时绑定右侧 ABCD 字母条（其它情况只清 body 标记） */
   bindDrag(); /* 便签长按拖动排序也走 bindDrag；便签菜单点 ⋮ */
   bindEyeLongPress(); /* 标题页长按隐私开关调出一键睁眼/一键闭眼 */
+  bindCommonLongPress(); /* 长按常用切记录常用，点常用回分类常用（0.1.53） */
+  bindCatLongPress(); /* 长按分类变记录分组，再长按返回分类（0.1.54） */
   bindMetaLongPress(); /* 第二行长按📌跳置顶页（灰色也跳）、长按分类跳转、长按「模板」跳转模板页；长按「无」内嵌添加一级备注；短按📌切换置顶 */
   bindGroupSwipe(); /* 主标题左右滑：左滑显示 3 个点、右滑收回；3 个点隐藏时右滑单条显示、单条时左滑返回全部（0.0.90） */
   bindInlinePhotoDrag();
@@ -8048,7 +8650,7 @@ function bindInlinePhotoDrag(){
 document.querySelectorAll("nav button").forEach(function(b){
   b.onclick=function(){multiEdit=null;floatingAddPick=false;singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};tab=b.dataset.tab;query="";$("search").value="";window.scrollTo(0,0);render()};
 });
-$("topMenuBtn").onclick=function(){if(menuDropOpen){closeMenuDrop();return}if(tab==="notes")openNotesMenu();else if(tab==="groups"&&catFilter==="template")openTemplateMenu();else openTitleMenu()}; /* 再点菜单收起下拉 */
+$("topMenuBtn").onclick=function(){if(menuDropOpen){closeMenuDrop();return}if(tab==="notes")openNotesMenu();else if(tab==="groups"&&catFilter==="template")openTemplateMenu();else if(tab==="groups"&&catFilter==="pinned")openRecordMenu();else openTitleMenu()}; /* 再点菜单收起下拉 */
 $("topDividerBtn").onclick=function(){titleMenuReturn=false;notesMenuReturn=false;tplMenuReturn=false;openDividerMenu()};
 $("topHistBtn").onclick=function(){recycleSheet()};
 $("topHistPasteBtn").onclick=function(){saveClipboardToHistory()};
@@ -8057,7 +8659,7 @@ $("topExpandBtn").onclick=function(){titleMenuReturn=false;openExpandMenu()};
 function topTplDeleteAction(){
   if(tab!=="groups"||catFilter!=="template")return;
   if(multiEdit&&multiEdit.kind==="templates"&&Object.keys(multiEdit.selected).length){batchDelete();return}
-  if(!templateTotalCount()){showToast("还没有模板，点顶部「菜单」→「＋添加模板」新建",true);return}
+  if(!templateTotalCount()){showToast("还没有模板，点「菜单」→「＋添加模板」新建",true);return}
   if(multiEdit&&multiEdit.kind==="templates"){showToast("先点选要删除的模板",true);return}
   enterMultiEdit("templates","点选要删除的模板，再点顶部「菜单」→「删除」");
 }
@@ -8067,6 +8669,7 @@ $("search").addEventListener("input",function(){singleGroupId=null;pickGroupIds=
 var lastSearchTap=0;
 function clearSearchBox(){if(!$("search").value&&!query)return;query="";$("search").value="";render();showToast("搜索已清空",true)}
 $("search").addEventListener("dblclick",function(e){e.preventDefault();clearSearchBox()});
+$("main").addEventListener("dblclick",function(e){var t=e.target.closest("[data-act=\"customLocTitle\"]");if(t){e.preventDefault();manualLocSheet(t.dataset.id)}});
 $("search").addEventListener("click",function(){
   var now=Date.now();
   if(now-lastSearchTap<380){lastSearchTap=0;clearSearchBox()}
@@ -8081,6 +8684,7 @@ $("topEditBtn").onclick=function(){topEditAction()};
 function topAddAction(){
   if(multiEdit){showToast("编辑模式中，先点「完成」退出再添加",true);return}
   if(tab==="notes"){memoSheet(null);return}
+  if(tab==="groups"&&catFilter==="pinned"){manualLocSheet();return} /* 0.1.60 记录悬浮添加=手动添加位置 */
   if(tab==="groups"&&catFilter==="template"){addTemplateKindSheet("cat");return}
   singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};expanded={};render();addGroupSheet();
 }
@@ -8126,7 +8730,7 @@ $("main").addEventListener("click",function(e){
   if(act==="singleExit"){exitSingleGroup(true,true)} /* 点「单条」收起并返回 */
   else if(act==="pickExit"){exitPickGroups(true)} /* 点「选看」收起并返回 */
   else if(act==="pasteClear"){clearPasteAccum();render()}
-  else if(act==="catFilter"){singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};catFilter=el.dataset.cat;if(multiEdit&&(catFilter==="template")!==(multiEdit.kind==="templates"))multiEdit=null;window.scrollTo(0,0);render()}
+  else if(act==="catFilter"){singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};catFilter=el.dataset.cat;locGroupFilter="all";catDropMode="cat"; /* 0.1.55 点记录/全部/常用/模板清分组选中态，分类行恢复分类▾ */if(multiEdit&&(catFilter==="template")!==(multiEdit.kind==="templates"))multiEdit=null;window.scrollTo(0,0);render()}
   else if(act==="tplUse"){useTemplateSheet(el.dataset.tid,"cat")}
   else if(act==="tplMenu"){e.stopPropagation();templateCardMenu(el.dataset.tid)}
   else if(act==="tplNew"){addTemplateKindSheet("cat")}
@@ -8134,7 +8738,7 @@ $("main").addEventListener("click",function(e){
   else if(act==="remarkTplMenu"){e.stopPropagation();remarkTemplateCardMenu(el.dataset.tid)}
   else if(act==="catManage"){categoryManageSheet()}
   else if(act==="tplManage"){templateManageSheet()}
-  else if(act==="catDropdown"){openCategoryDropdown()}
+  else if(act==="catDropdown"){openCategoryDropdown((catFilter==="pinned"&&locGroupFilter===LOC_COMMON_GROUP_ID)?"locGroup":"cat")} /* 0.1.57 右边显示分组▾时单点进分组面板，其余点开分类 */
   else if(act==="locate"){e.stopPropagation();expanded[gid]=true;resetGroupCollapse(gid);locateGroup(gid)}
   else if(act==="copyGroupName"){
     /* 点标题名字复制标题名字（与 ⋮「复制标题」同一 doCopy：提示/记历史/一键粘贴累积照常）；
@@ -8151,7 +8755,7 @@ $("main").addEventListener("click",function(e){
     }
     if(isBlank)toggleGroupExpand(gid);else doCopy(gn.name);
   }
-  else if(act==="pinInfo"){e.stopPropagation();toggleGroupPin(gid)}
+  else if(act==="pinInfo"){e.stopPropagation();showGroupLoc(gid)}
   else if(act==="catInfo"){
     e.stopPropagation();
     var gc2=findGroup(gid),cc=(gc2&&gc2.catId&&findCategory(gc2.catId))?findCategory(gc2.catId):null;
@@ -8159,6 +8763,9 @@ $("main").addEventListener("click",function(e){
   }
   else if(act==="countInfo"){e.stopPropagation();groupBatchCopy(gid)}
   else if(act==="groupNav"){e.stopPropagation();openGroupNavigation(gid)}
+  else if(act==="customLocNav"){var _cl=findCustomLoc(el.dataset.id);if(_cl)navByLocObj(_cl,_cl.name||"自定义位置")}
+  else if(act==="customLocMenu"){customLocMenu(el.dataset.id)}
+  else if(act==="customLocTitle"){var _now=Date.now();if(window.__clTapId===el.dataset.id&&_now-(window.__clTapAt||0)<380){window.__clTapId=null;manualLocSheet(el.dataset.id)}else{window.__clTapId=el.dataset.id;window.__clTapAt=_now}}
   else if(act==="groupTpl"){e.stopPropagation();openGroupTemplateChooser(gid)}
   else if(act==="groupRemark"){e.stopPropagation();toggleGroupRemarks(gid)}
   else if(act==="toggle"){if(e.target.closest(".menuBtn")||e.target.closest(".eyeBtn")||e.target.closest(".groupTplBtn")||e.target.closest(".groupRemarkBtn")||e.target.closest(".gCountTop"))return;toggleGroupExpand(gid)}
@@ -8194,7 +8801,7 @@ $("main").addEventListener("click",function(e){
   else if(act==="noteFavToggle"){e.stopPropagation();toggleNoteFav(el.dataset.id)}
   else if(act==="noteGroupPick"){e.stopPropagation();moveNoteGroupSheet(el.dataset.id)}
   else if(act==="notePinToggle"){e.stopPropagation();var _pn=findNote(el.dataset.id);if(_pn){_pn.pin=!_pn.pin;_pn.order=-Date.now();save();render();showToast(_pn.pin?("已置顶「"+noteTitle(_pn)+"」"):("已取消置顶「"+noteTitle(_pn)+"」"),true)}}
-  else if(act==="openNote"){memoSheet(el.dataset.id)}
+  else if(act==="openNote"){noteReadSheet(el.dataset.id)} /* 0.1.58 点便签先进阅读模式，不直接编辑 */
   else if(act==="nmenu"){e.stopPropagation();noteMenu(el.dataset.id)}
   else if(act==="copyPhrase"){
     var gg=findGroup(gid),p=gg.phrases.filter(function(x){return x.id===pid})[0];
@@ -8276,7 +8883,6 @@ $("main").addEventListener("click",function(e){
       histSel={};maybeClearClipboard();save();render();showToast("已删除 "+_ids.length+" 条历史，可在回收站还原",true);
     });
   }
-  else if(act==="pinOffAll"){var pins=pinnedGroups();confirmSheet("把 "+pins.length+" 个标题全部取消置顶？标题和短语都保留，只是不再置顶。",function(){pins.forEach(function(g){g.pin=false});S.settings.exactOrder=false;save();render();showToast("已全部取消置顶，标题保留",true)},"全部取消置顶")}
 });
 /* ---------- long-press drag reorder (with resistance) ----------
    NOTE: use touch events, not pointer events. Without touch-action:none the
