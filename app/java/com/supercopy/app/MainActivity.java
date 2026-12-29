@@ -232,7 +232,13 @@ public class MainActivity extends Activity {
                 String encName = Uri.encode(name == null ? "" : name.trim());
                 String url;
                 String pkg = null;
-                if ("tencent".equals(appKey)) {
+                if ("tencentMarker".equals(appKey)) {
+                    // 0.1.65 打开腾讯地图看这个坐标点（标记），不是路线规划
+                    url = "qqmap://map/marker?marker=coord:" + lat + "," + lng
+                        + ";title:" + encName + ";addr:" + encName
+                        + "&referer=" + Uri.encode("快捷短语");
+                    pkg = "com.tencent.map";
+                } else if ("tencent".equals(appKey)) {
                     url = "qqmap://map/routeplan?type=drive&to=" + encName
                         + "&tocoord=" + lat + "," + lng
                         + "&referer=" + Uri.encode("快捷短语");
@@ -253,7 +259,7 @@ public class MainActivity extends Activity {
                 if (pkg != null) intent.setPackage(pkg);
                 if (intent.resolveActivity(getPackageManager()) == null) return false;
                 Intent[] stack = new Intent[]{intent};
-                if ("tencent".equals(appKey)) {
+                if ("tencent".equals(appKey) || "tencentMarker".equals(appKey)) {
                     Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
                     if (launch != null) {
                         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1139,14 +1145,25 @@ public class MainActivity extends Activity {
             android.location.LocationManager lm =
                     (android.location.LocationManager) getSystemService(Context.LOCATION_SERVICE);
             if (lm == null) { notifyCurrentLocation(null, null, null); return; }
-            String provider = null;
+            java.util.List<String> providers = new java.util.ArrayList<>();
             if (lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER))
-                provider = android.location.LocationManager.GPS_PROVIDER;
-            else if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER))
-                provider = android.location.LocationManager.NETWORK_PROVIDER;
-            if (provider == null) { notifyCurrentLocation(null, null, null); return; }
+                providers.add(android.location.LocationManager.GPS_PROVIDER);
+            if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER))
+                providers.add(android.location.LocationManager.NETWORK_PROVIDER);
+            if (providers.isEmpty()) { notifyCurrentLocation(null, null, null); return; }
             android.location.Location last = null;
-            try { last = lm.getLastKnownLocation(provider); } catch (Exception ignored) {}
+            for (String pr : providers) {
+                try {
+                    android.location.Location l = lm.getLastKnownLocation(pr);
+                    if (l != null && (last == null || l.getTime() > last.getTime())) last = l;
+                } catch (Exception ignored) {}
+            }
+            // 0.1.65 最近 5 分钟内的位置直接用，点「记录当前位置」马上能存，不干等 GPS
+            if (last != null && System.currentTimeMillis() - last.getTime() < 5 * 60 * 1000L) {
+                notifyCurrentLocation(last.getLatitude(), last.getLongitude(),
+                        last.hasAccuracy() ? (double) last.getAccuracy() : null);
+                return;
+            }
             final boolean[] done = {false};
             android.location.LocationListener listener = new android.location.LocationListener() {
                 @Override public void onLocationChanged(android.location.Location loc) {
@@ -1155,22 +1172,23 @@ public class MainActivity extends Activity {
                     notifyCurrentLocation(loc.getLatitude(), loc.getLongitude(),
                             loc.hasAccuracy() ? (double) loc.getAccuracy() : null);
                 }
-                @Override public void onProviderDisabled(String p) {
-                    if (done[0]) return; done[0] = true;
-                    notifyCurrentLocation(null, null, null);
-                }
+                @Override public void onProviderDisabled(String p) {}
+                @Override public void onProviderEnabled(String p) {}
+                @Override public void onStatusChanged(String p, int st, android.os.Bundle ex) {}
             };
-            lm.requestLocationUpdates(provider, 0, 0, listener, Looper.getMainLooper());
-            // 15 秒还没新定位：有最近位置就用最近的，没有就报失败
+            for (String pr : providers) {
+                try { lm.requestLocationUpdates(pr, 0, 0, listener, Looper.getMainLooper()); }
+                catch (Exception ignored) {}
+            }
             final android.location.Location lastFinal = last;
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 if (done[0]) return; done[0] = true;
                 try { lm.removeUpdates(listener); } catch (Exception ignored) {}
-                if (lastFinal != null && System.currentTimeMillis() - lastFinal.getTime() < 10 * 60 * 1000L)
+                if (lastFinal != null && System.currentTimeMillis() - lastFinal.getTime() < 30 * 60 * 1000L)
                     notifyCurrentLocation(lastFinal.getLatitude(), lastFinal.getLongitude(),
                             lastFinal.hasAccuracy() ? (double) lastFinal.getAccuracy() : null);
                 else notifyCurrentLocation(null, null, null);
-            }, 15000);
+            }, 12000);
         } catch (Exception e) {
             notifyCurrentLocation(null, null, null);
         }

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.1.64 构建脚本：记录卡片分组左对齐、来源右对齐，坐标仍在分组下边。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.1.73 构建脚本：修复坐标选分组全显示，坐标按分组只显示对应分组、空提示只在真空时显示。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 234 大于 0.1.63 的 233，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.64.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 243 大于 0.1.72 的 242，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.73.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.1.64.apk}"
+OUT="${1:-快捷短语_0.1.73.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"
