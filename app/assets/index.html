@@ -463,7 +463,8 @@ nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,15
 .miSub{margin-left:auto;flex:none;color:var(--muted);font-size:17px;padding-left:8px}
 .sheet h2{margin:0 0 12px;font-size:16.5px}
 .groupCard{transition:box-shadow .3s}
-.groupCard.swipeFollow{transition:none;will-change:transform}
+.groupCard.swipeFollow{transition:none;will-change:transform} /* 0.1.92 同版修复：左右滑跟手，松手未触发平滑回弹 */
+.groupCard.swipeBack{transition:transform .18s ease-out}
 /* 展开置顶：点开的标题移到列表最前，标题头吸在顶栏+分类排下方，不收起一直置顶 */
 .groupCard.expandPinned{overflow:visible;outline:2px solid var(--pri2);outline-offset:-2px}
 .groupCard.expandPinned>.ghead{position:sticky;top:calc(var(--headerH,118px) + var(--catH,62px));z-index:18;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 8px 18px -10px rgba(21,94,117,.35)}
@@ -797,6 +798,7 @@ var APP_VERSION="0.1.92"; /* 正式版从 0.0.1 起；每版同步改这里、AP
 var APP_VERSION_CODE=262;
 var LOC_COMMON_GROUP_ID="__loc_common__"; /* 0.1.53 记录固定分组「常用」：虚拟分组不进 locGroups，记录 groupId 指它；常用分组在坐标分组面板里选，分类行「常用」只管常用分类 */ /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
+  "修复主标题左右滑不展开、不够流畅：斜着滑、滑得短、手指落在分类/模板/备注等按钮上起滑也能触发，卡片跟手移动、松手未触发平滑回弹。规则不变：左滑显示更多按钮（提示「已显示更多」），右滑收回更多按钮（提示「已关闭更多」），更多按钮隐藏时右滑进单条并展开这条主标题；上下滑屏、长按拖动排序、点按复制不受影响。",
   "填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。"
 ];
 var UPDATE_NOTES_0168=[
@@ -819,7 +821,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.1.92","填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。"],
+  ["0.1.92","填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。修复主标题左右滑不展开、不够流畅：斜滑、短滑、在按钮上起滑也能触发，卡片跟手、松手回弹；左滑显示更多、右滑收回、更多隐藏时右滑进单条展开，规则不变。"],
   ["0.1.91","填写模板时解释和说明都只作灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写，备注内容、解释和说明只作提示，留空不生成，填写后才生成。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。"],
   ["0.1.90","套用填写模板时分割线行不再显示，生成的新标题不带分割线；新建、编辑模板里分割线保留，可照常添加和修改。另存或覆盖模板时原分割线保留。"],
   ["0.1.89","填写模板取消「＋说明」：只显示模板里已有的说明，原说明文字变成灰色提示、框里真实为空，需要时自己填写；留空保存为新标题时不生成说明，填写后按填写内容生成。新建、编辑模板时仍可点「＋说明」添加说明提示；另存或覆盖模板时未填写的提示会保留。"],
@@ -3679,7 +3681,7 @@ function remarkRowHTML(gid,r,scope,gc,hideMenu,indentFree,layout){
    3 个点隐藏时右滑：只显示当前这条主标题的内容（展开它、隐藏其它主标题）；
    单条显示时左滑：返回显示全部主标题并收起当前主标题（0.0.102；点上排「单条」/返回键同样收起返回）。单条里 3 个点显示时右滑仍先收回 3 个点、留在单条。
    选看（编辑多选「查看」选中的几条）时左滑显示该条 3 个点、右滑收回 3 个点，点上排「选看」收起这几条并返回全部。
-   只在主标题卡上滑（按钮、照片条、输入框上不触发）；横向明显超过纵向才算滑，
+   只在主标题卡上滑（⋮、照片条、输入框上不触发，普通按钮上起滑也算）；横向占优即锁定跟手，
    普通上下滑屏、长按拖动排序、点按复制都不受影响。静止行不加 touch-action:none。 */
 function enterSingleGroup(gid){
   if(!findGroup(gid))return;
@@ -3753,14 +3755,28 @@ function handleGroupSwipe(gid,dir){ /* dir<0 左滑，dir>0 右滑；左右滑�
 }
 function bindGroupSwipe(){
   if(tab!=="groups"||catFilter==="template"||multiEdit||floatingAddPick)return; /* 编辑多选/悬浮点选时点卡片只勾选/加入，不左右滑 */
-  document.querySelectorAll(".groupCard:not(.tplCard)").forEach(function(card){
+  document.querySelectorAll(".groupCard:not(.tplCard):not([data-clid])").forEach(function(card){ /* 坐标卡没有主标题，不参与左右滑 */
     card.addEventListener("contextmenu",function(ev){ev.preventDefault()});
     var gid=card.dataset.gid;
     function start(sx,sy,kind,target){
-      if(target.closest("button,input,textarea,select,a,.pphoto,.photoGrid,.alphaRail"))return;
-      var finished=false,swiping=false,dx=0,dy=0,t0=Date.now();
-      function cleanup(){
-        card.classList.remove("swipeFollow");card.style.transform="";
+      /* 0.1.92 同版修复：普通按钮（分类/模板/备注/隐私开关等）上起滑也算左右滑，
+         只排除 ⋮（长按拖动/菜单）、输入框、照片条、说明/备注横滚区和内嵌添加区；
+         没滑够松手仍是点按，滑够松手 suppressClick 抑制按钮误触。 */
+      if(target.closest("input,textarea,select,a,.menuBtn,.pphoto,.photoGrid,.alphaRail,.shuomingList,.metaRemarks,.inlineAdd"))return;
+      var finished=false,swiping=false,dx=0,dy=0,t0=Date.now(),rafId=0,pendingFollow=null;
+      function applyFollow(){
+        rafId=0;
+        if(pendingFollow===null||finished)return;
+        card.style.transform="translate3d("+pendingFollow+"px,0,0)";pendingFollow=null;
+      }
+      function cleanup(animateBack){
+        if(rafId&&window.cancelAnimationFrame)cancelAnimationFrame(rafId);
+        rafId=0;pendingFollow=null;
+        card.classList.remove("swipeFollow");
+        if(animateBack&&card.style.transform){
+          card.classList.add("swipeBack");card.style.transform="";
+          setTimeout(function(){card.classList.remove("swipeBack")},220); /* 松手未触发平滑回弹，不瞬间跳回 */
+        }else card.style.transform="";
         document.removeEventListener("touchmove",onMove);document.removeEventListener("touchend",onEnd);document.removeEventListener("touchcancel",onCancel);
         document.removeEventListener("mousemove",onMove);document.removeEventListener("mouseup",onEnd);
       }
@@ -3768,31 +3784,38 @@ function bindGroupSwipe(){
         if(finished)return;
         var t=kind==="touch"?(ev.touches&&ev.touches[0]):ev;if(!t)return;
         dx=t.clientX-sx;dy=t.clientY-sy;
-        if(document.body.classList.contains("drag-lock")){finished=true;cleanup();return} /* 长按拖动已激活：不抢手势 */
+        if(document.body.classList.contains("drag-lock")){finished=true;cleanup(swiping);return} /* 长按拖动已激活：不抢手势 */
         if(!swiping){
-          if(Math.abs(dy)>14&&Math.abs(dy)>=Math.abs(dx)){finished=true;cleanup();return} /* 纵向为主：普通滑屏，放行 */
-          if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4){
-            if(Date.now()-t0>550){finished=true;cleanup();return} /* 长按菜单/拖动已触发后再滑不算左右滑 */
-            swiping=true;card.classList.add("swipeFollow");
+          /* 0.1.92 同版修复：更早锁定横向（10px、横向略占优即可）并 preventDefault，
+             抢在 WebView 纵向滚动接管/touchcancel 之前；斜滑带纵向漂移不再漏触发。
+             纵向明显占优才放行滑屏；未锁定前不 preventDefault，普通上下滑不受影响。
+             不加 touch-action:pan-y，避免与长按纵向拖动排序冲突。 */
+          if(Math.abs(dy)>=16&&Math.abs(dy)>Math.abs(dx)*1.4){finished=true;cleanup(false);return} /* 纵向为主：普通滑屏，放行 */
+          if(Math.abs(dx)>=10&&Math.abs(dx)>Math.abs(dy)*1.15){
+            if(Date.now()-t0>550){finished=true;cleanup(false);return} /* 长按菜单/拖动已触发后再滑不算左右滑 */
+            swiping=true;card.classList.remove("swipeBack");card.classList.add("swipeFollow");
           }else return;
         }
         if(ev.cancelable)ev.preventDefault(); /* 横向滑动已确认：不让页面跟着滚 */
-        var follow=Math.max(-72,Math.min(72,dx*0.35));
-        card.style.transform="translateX("+follow+"px)";
+        pendingFollow=Math.max(-96,Math.min(96,dx*0.6)); /* 跟手比例提高，不再拖在手指后面 */
+        if(window.requestAnimationFrame){if(!rafId)rafId=requestAnimationFrame(applyFollow)}
+        else applyFollow();
       }
       function onEnd(ev){
         if(finished)return;finished=true;
-        var wasSwiping=swiping,finalDx=dx,finalDy=dy;
-        cleanup();
-        if(wasSwiping&&Math.abs(finalDx)>=48&&Math.abs(finalDx)>Math.abs(finalDy)*1.4){
+        var t=kind==="touch"?(ev&&ev.changedTouches&&ev.changedTouches[0]):ev;
+        if(t&&typeof t.clientX==="number"){dx=t.clientX-sx;dy=t.clientY-sy} /* 用松手位置判定，快滑不漏最后一截 */
+        var wasSwiping=swiping,finalDx=dx,dt=Date.now()-t0;
+        /* 已锁定横向后不再用纵向比例否决；滑够 36px，或 280ms 内快滑 24px 即触发，规则不变 */
+        var triggered=wasSwiping&&(Math.abs(finalDx)>=36||(Math.abs(finalDx)>=24&&dt<=280));
+        cleanup(!triggered);
+        if(wasSwiping){
           if(ev&&ev.cancelable)ev.preventDefault();
-          suppressClick=true;setTimeout(function(){suppressClick=false},400); /* 滑完松手不误触复制/展开 */
-          handleGroupSwipe(gid,finalDx<0?-1:1);
-        }else if(wasSwiping){
-          suppressClick=true;setTimeout(function(){suppressClick=false},400);
+          suppressClick=true;setTimeout(function(){suppressClick=false},400); /* 滑完松手不误触复制/展开/按钮 */
+          if(triggered)handleGroupSwipe(gid,finalDx<0?-1:1);
         }
       }
-      function onCancel(){if(finished)return;finished=true;cleanup()}
+      function onCancel(){if(finished)return;finished=true;cleanup(swiping)}
       if(kind==="touch"){
         document.addEventListener("touchmove",onMove,{passive:false});
         document.addEventListener("touchend",onEnd,{passive:false});
@@ -8151,7 +8174,7 @@ function aboutSettingItems(refresh){
 /* ---------- 使用说明书（第五页「我的」） ---------- */
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
-  ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条，点「单条」或返回退出。"],
+  ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条并展开，点「单条」或返回退出。左右滑在标题卡上滑即可（⋮、输入框、照片条除外），斜着滑、滑得短也能触发，卡片跟手移动。"],
   ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
   ["添加与保存","各页点「菜单」里的添加（标题页「＋添加标题」、坐标页「＋手动添加位置」、模板页「＋添加模板」、便签页「＋添加便签」），点添加后添加界面在对应界面下方悬浮打开，背景遮罩盖住、点击滑动不穿透。展开后底部：＋标题短语 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选项两列：左列单选单内容/双内容（解释+内容）/备注，右列保留标题框多选、复制开（能复制）/复制关（不能复制）单选；备注与保留标题框可同时选：保留标题框选中按有标题的备注（左标题右内容、标题必填），没选中按没有标题的备注（内容一整行），复制开/关决定能不能复制。保留标题框选中标题必填，不选中没有标题框；不保留加单内容保存生成说明条目。单内容加保留标题框复制关不能点自动复制开；双内容必须保留标题框（单选选中不能取消），复制开/关管解释能不能复制。编辑条目同样排版，更多菜单里编辑也能自由更换单内容/双内容/备注、保留标题框、复制开/关。「＋加一条」不再分组：填好点加一条直接添加当前条目，提示「添加成功」，清空标题和内容，标题短语框不关继续填下一条；单内容、双内容都内容必填（双内容解释可留空），内容为空或保留标题框没填标题时提示、不添加，内容为空时「保存」置灰点不了。标题短语添加里面没有分割线，分割线点展开底部的「＋分割线」添加。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
