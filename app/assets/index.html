@@ -283,7 +283,7 @@ main{padding:14px 12px 6px}
 .triRow .addPhraseBtn{width:auto;padding:12px 4px}
 .triRow .qBtn{flex:1}
 .triRow .hBtn{flex:2}
-.tplRow{margin-bottom:10px}.tplShuomingWrap{margin:6px 0 0 104px}.tplShuomingRow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.tplShuomingRow .smIn{flex:1;min-width:0}.tplSmBtn{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 9px;font-size:13px;white-space:nowrap}.tplSmBtn.on{color:var(--pri);border-color:var(--pri);font-weight:700}.tplAddSm{width:100%;border:1px dashed var(--line2);background:transparent;color:var(--pri);border-radius:10px;padding:8px;font-size:13.5px;font-weight:650}.tplShuomingRow.prompt .smIn::placeholder{color:var(--muted);opacity:.75;font-style:normal}#tplRows [data-prompt]:not([data-prompt=""]),#generalTplFillRows [data-prompt]:not([data-prompt=""]){-webkit-touch-callout:none} /* 0.1.92 填写模板长按提示生成真实内容，不弹原生菜单 */.tplDividerRow{border:1px dashed var(--line2);border-radius:12px;padding:10px;background:var(--soft)}.tplDividerPreview{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.tplDividerPreview .divLine{flex:1;height:0}.tplDividerStyle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.tplDividerStyle select{min-width:0;padding:8px 4px;font-size:14px}.tplDividerTag{font-size:13px;font-weight:700;color:var(--pri);margin-bottom:6px}
+.tplRow{margin-bottom:10px}.tplShuomingWrap{margin:6px 0 0 104px}.tplShuomingRow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.tplShuomingRow .smIn{flex:1;min-width:0}.tplSmBtn{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 9px;font-size:13px;white-space:nowrap}.tplSmBtn.on{color:var(--pri);border-color:var(--pri);font-weight:700}.tplAddSm{width:100%;border:1px dashed var(--line2);background:transparent;color:var(--pri);border-radius:10px;padding:8px;font-size:13.5px;font-weight:650}.tplShuomingRow.prompt .smIn::placeholder{color:var(--muted);opacity:.75;font-style:normal}#tplRows [data-prompt]:not([data-prompt=""]),#generalTplFillRows [data-prompt]:not([data-prompt=""]){-webkit-touch-callout:none} /* 0.1.92 填写模板长按提示生成真实内容，不弹原生菜单 */#tplRows .cIn.tplCleared,#tplGName.tplCleared{-webkit-touch-callout:none} /* 0.1.92 双击清空后长按恢复，不弹原生菜单；无暂存时照常 */.tplDividerRow{border:1px dashed var(--line2);border-radius:12px;padding:10px;background:var(--soft)}.tplDividerPreview{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.tplDividerPreview .divLine{flex:1;height:0}.tplDividerStyle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.tplDividerStyle select{min-width:0;padding:8px 4px;font-size:14px}.tplDividerTag{font-size:13px;font-weight:700;color:var(--pri);margin-bottom:6px}
 @media(max-width:420px){.tplShuomingWrap{margin-left:0}}
 .ptitle{width:92px;flex:none;min-width:0;overflow:hidden;background:transparent;color:var(--pri);border:1px dashed var(--line2);border-radius:10px;padding:10px 7px;font-size:14px;font-weight:600;display:flex;flex-direction:column;justify-content:center;cursor:default} /* 0.0.121 虚线框；0.0.124 标题本身点击/双击无动作 */
 .ptitle.empty{background:transparent;color:var(--muted);font-weight:400;padding:10px 7px;line-height:normal;text-align:left} /* 防全局 .empty 大内边距把留空标题撑高（0.0.81） */
@@ -797,7 +797,7 @@ var APP_VERSION="0.1.92"; /* 正式版从 0.0.1 起；每版同步改这里、AP
 var APP_VERSION_CODE=262;
 var LOC_COMMON_GROUP_ID="__loc_common__"; /* 0.1.53 记录固定分组「常用」：虚拟分组不进 locGroups，记录 groupId 指它；常用分组在坐标分组面板里选，分类行「常用」只管常用分类 */ /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。"
+  "填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。"
 ];
 var UPDATE_NOTES_0168=[
   "点坐标标题打开「地图选点」，地图自动跳到该标题对应的经纬度并居中标记，可搜索、点地图或拖标记改选，确认后更新这条坐标（标题、分组和来源不变）；双击标题仍可编辑标题和经纬度。没填所选地图 Key 时选点页会显示该坐标，可记录当前位置或先去填 Key。"
@@ -819,7 +819,7 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
-  ["0.1.92","填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。"],
+  ["0.1.92","填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。"],
   ["0.1.91","填写模板时解释和说明都只作灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写，备注内容、解释和说明只作提示，留空不生成，填写后才生成。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。"],
   ["0.1.90","套用填写模板时分割线行不再显示，生成的新标题不带分割线；新建、编辑模板里分割线保留，可照常添加和修改。另存或覆盖模板时原分割线保留。"],
   ["0.1.89","填写模板取消「＋说明」：只显示模板里已有的说明，原说明文字变成灰色提示、框里真实为空，需要时自己填写；留空保存为新标题时不生成说明，填写后按填写内容生成。新建、编辑模板时仍可点「＋说明」添加说明提示；另存或覆盖模板时未填写的提示会保留。"],
@@ -5285,12 +5285,38 @@ function useTemplateSheet(tid,returnTo){
      同一内容框 900ms 内按下两次即清空，第二下 preventDefault 阻止选词；按下后滑动超过 24px 取消计数，
      滚动不误清；pointer 与 touch 同一次按下只算一次。只清内容框，标题/解释/说明不动，分割线代码不动。
      0.1.92 主标题框同样双击清空（同一套判定，不写提示）：只清主标题，内容/解释/说明不动；
-     主标题必填校验不变，清空后保存仍提示不能为空；返回记草稿会记下已清空的主标题 */
+     主标题必填校验不变，清空后保存仍提示不能为空；返回记草稿会记下已清空的主标题。
+     0.1.92 追加：双击清空主标题/内容后，本次填写中长按该框（约550ms，与提示长按一致）恢复被清空的内容。
+     冲突处理：只认双击能清的主标题框与内容框，每框各存一份暂存（WeakMap，不进草稿/备份，返回再进不恢复）；
+     说明/备注内容/解释长按已是提示生成↔变回，不叠恢复；通用模板无双击清空且备注内容长按已占，不扩展。
+     恢复只在框仍为空时发生：已重新填写新内容即作废暂存，长按不覆盖、原生粘贴菜单照常；
+     触发清空的第二下按住不放不恢复（须松手后重新长按），恢复后清双击计数防紧接着一 tap 又清掉；
+     移动超10px取消长按（滚动不误触）；只在有暂存且框空时拦原生 contextmenu/长按菜单，其它时候照常 */
   (function(){
     var rows=$("tplRows"),nameEl=$("tplGName");
     var lastEl=null,lastAt=0,downX=0,downY=0,downEl=null,lastPointerAt=0,clearedAt=0;
+    var clearedStash=(typeof WeakMap==="function")?new WeakMap():null;
+    var longTimer=null,longEl=null;
+    function stashGet(el){return clearedStash?clearedStash.get(el):el._tplCleared}
+    function stashSet(el,v){if(clearedStash)clearedStash.set(el,v);else el._tplCleared=v;el.classList.add("tplCleared")}
+    function stashDel(el){if(clearedStash)clearedStash.delete(el);else delete el._tplCleared;el.classList.remove("tplCleared")}
+    function cancelLong(){if(longTimer){clearTimeout(longTimer);longTimer=null}longEl=null}
+    function restoreCleared(el){
+      var v=stashGet(el);
+      if(!v||el.value!=="")return; /* 已重填不覆盖 */
+      stashDel(el);
+      el.value=v;
+      try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+      if(el!==nameEl&&typeof autoGrowTa==="function")autoGrowTa(el);
+      el.focus();
+      try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
+      lastEl=null;lastAt=0;downEl=null; /* 恢复后紧接着的 tap 不算双击第二下 */
+    }
     function clearContent(el){
       if(!el||(el!==nameEl&&!el.classList.contains("cIn")))return;
+      cancelLong(); /* 触发清空的这一下按住不放，不马上恢复 */
+      var old=el.value;
+      if(old&&old.trim())stashSet(el,old); /* 空框/纯空格双击不清掉已有暂存 */
       el.value="";
       try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
       if(el!==nameEl&&typeof autoGrowTa==="function")autoGrowTa(el);
@@ -5313,9 +5339,17 @@ function useTemplateSheet(tid,returnTo){
         if(e.cancelable)e.preventDefault();
         e.stopPropagation();
         clearContent(el);
-      }else{lastEl=el;lastAt=now}
+        return; /* 这一下只清空，不起长按恢复 */
+      }
+      lastEl=el;lastAt=now;
+      cancelLong();
+      if(el.value===""&&stashGet(el)){ /* 按下时框空且有暂存才起长按恢复 */
+        longEl=el;
+        longTimer=setTimeout(function(){longTimer=null;var t=longEl;longEl=null;if(t&&document.contains(t))restoreCleared(t)},550);
+      }
     }
     function onMove(x,y){
+      if(downEl&&Math.hypot(x-downX,y-downY)>10)cancelLong(); /* 滑动滚动取消长按恢复 */
       if(downEl&&Math.hypot(x-downX,y-downY)>24){lastEl=null;lastAt=0;downEl=null} /* 滑动滚动取消双击计数 */
     }
     [rows,nameEl].forEach(function(root){
@@ -5332,6 +5366,18 @@ function useTemplateSheet(tid,returnTo){
       root.addEventListener("touchmove",function(e){
         if(e.touches&&e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY);
       },{capture:true,passive:true});
+      root.addEventListener("pointerup",cancelLong,{capture:true,passive:true});
+      root.addEventListener("pointercancel",cancelLong,{capture:true,passive:true});
+      root.addEventListener("touchend",cancelLong,{capture:true,passive:true});
+      root.addEventListener("touchcancel",cancelLong,{capture:true,passive:true});
+      root.addEventListener("contextmenu",function(e){
+        var el=contentEl(e);
+        if(el&&el.value===""&&stashGet(el))e.preventDefault(); /* 只拦将恢复的长按，其它框/状态原生菜单照常 */
+      },{capture:true});
+      root.addEventListener("input",function(e){
+        var el=contentEl(e);
+        if(el&&el.value!=="")stashDel(el); /* 已重新填写，旧暂存作废，长按不覆盖新内容 */
+      },{capture:true});
       root.addEventListener("dblclick",function(e){
         var el=contentEl(e);
         if(el&&Date.now()-clearedAt>900){e.preventDefault();clearContent(el)}
@@ -8114,7 +8160,7 @@ var MANUAL=[
   ["搜索与定位","全应用搜索框都支持拼音（全拼或首字母），双击清空，提示太长显示不全时自动滚动显示。在某个分类里只搜这个分类，跨分类找先点「全部」再搜。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜坐标｜全部｜常用｜分类。坐标只看自定义位置；点「常用」只看归入「常用」分类的标题（长按已取消），分类里选「未分类」只看没分类的标题，点分类会清掉搜索词，数量和列表一致。添加分类和分组不能带「常用」两个字。坐标没选中时按钮显示「坐标」，单击「坐标」进入坐标并显示分组功能和分组，默认显示「全部」；选中坐标后该按钮显示当前分组名称，点它再打开分组面板切换。坐标分组面板里显示「常用」分组，点它看常用坐标，选中后坐标按钮显示「常用▾」并高亮。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
   ["坐标与导航","主标题第二行📍长按记录位置，点图标有记录显示经纬度、没记录没反应。位置挂在主标题上，坐标页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点📍按所选地图进选点页搜索/拖动/点地图选点确认保存；没填所选地图 Key 可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。坐标页「菜单」第一项「地图选点」用地图key所选地图搜索、点地图选点保存坐标（来源显示「自动」，默认未分组；没填所选地图 Key 时可在选点页记录当前位置）；「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、打开腾讯地图、修改、复制坐标、删除；点坐标标题打开地图选点并自动跳到该坐标居中标记，改选确认后更新这条坐标，双击标题可编辑，「打开腾讯地图」只在更多菜单里，长按卡片上的分组可跳到对应坐标分组，时间放在标题后面右对齐，分组左对齐、当前位置挨着分组同排、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标，菜单里「复制位置」会在坐标里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去，标题所在分类按对应关系迁到同名坐标分组（常用分类进常用分组，没有同名分组自动新建，未分类保持未分组，已有坐标不改）；坐标菜单里「排序」可按时间（新的在前）或按名称排序并记住。坐标有专用分组：单击分类行「坐标」显示分组功能和分组，可添加分组、管理分组（改名、删除、上移/下移），默认显示「全部」，选中后坐标按钮显示分组名称；最右边「分类▾」只管分类，不再长按显示分组；坐标分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删坐标、里面的坐标变未分组；坐标分组面板里显示「常用」分组，点它看常用坐标；管理分组里「常用」是固定分组，不可改名删除；分类行「常用」只管常用分类、没有长按。坐标按分组显示：选「全部」才全部显示，选「常用」只显示常用坐标，选「未分组」只显示未分组坐标，选自建分组只显示该分组，数量和列表一致，当前分组真空时才显示空提示；坐标卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新坐标默认未分组，坐标更多里「选择分组」可移到常用分组或自建分组。坐标卡片标题前红色眼睛是隐私开关，和标题红眼一样：点一下切换睁眼/闭眼，睁眼坐标带进分享导出（只带用到的坐标分组），闭眼不带；旧坐标和新坐标默认睁眼，从闭眼标题复制位置生成的坐标默认闭眼；全部导出勾选坐标时带全部坐标和坐标分组（睁眼加闭眼），没勾选坐标则不带。"],
-  ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，内容可留空，双内容解释可留空；每条下面点「＋说明」可加多条说明提示并选复制开/关。填写模板时没有「＋说明」，只显示模板已有的说明；解释和说明文字都是灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写：备注类的备注内容、子项类的解释和说明都只作提示，留空不生成，填写后才生成。说明、备注内容和解释的灰色提示长按可生成真实内容，再次长按变回灰色提示（框里无真实内容）；自己改过的内容长按不清除。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。新建、编辑模板时点「＋分割线」在当前行下面加分割线（光标在主标题时加到最前面），可填中间文字并选线型、颜色、粗细，位置和样式一起保存；通用模板分割线只用于子项，备注类不能加。套用填写模板时分割线行不显示，生成时不带分割线，另存或覆盖模板时原分割线保留；解释和说明按填写内容生成、留空不生成。套用模板保存为新标题时每条内容必填，内容框提示「要复制的内容（必填）」；保存到选「模板」时内容可留空。从标题「存为模板」带分割线和说明、内容清空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
+  ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，内容可留空，双内容解释可留空；每条下面点「＋说明」可加多条说明提示并选复制开/关。填写模板时没有「＋说明」，只显示模板已有的说明；解释和说明文字都是灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写：备注类的备注内容、子项类的解释和说明都只作提示，留空不生成，填写后才生成。说明、备注内容和解释的灰色提示长按可生成真实内容，再次长按变回灰色提示（框里无真实内容）；自己改过的内容长按不清除。填写标题模板时双击主标题框或内容框清空，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。新建、编辑模板时点「＋分割线」在当前行下面加分割线（光标在主标题时加到最前面），可填中间文字并选线型、颜色、粗细，位置和样式一起保存；通用模板分割线只用于子项，备注类不能加。套用填写模板时分割线行不显示，生成时不带分割线，另存或覆盖模板时原分割线保留；解释和说明按填写内容生成、留空不生成。套用模板保存为新标题时每条内容必填，内容框提示「要复制的内容（必填）」；保存到选「模板」时内容可留空。从标题「存为模板」带分割线和说明、内容清空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
   ["编辑多选","菜单→编辑，勾选后批量隐私开关/分类/复制/删除/查看/悬浮。"],
   ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关；「更多按钮与模板」只保留显示所有模板、隐藏所有模板，同时显示或隐藏一级、二级更多按钮，可只对当前分类生效；隐私开关展开或关闭时，标题按分类范围，坐标和便签全部一起生效；确认框右边按钮打开时是「隐私开启」、关闭时是「隐私关闭」。"],
   ["悬浮窗","展开后点「悬浮窗」订到桌面。悬浮窗不显示分割线。点内容复制，双层按解释上下。说明单行显示，启用复制的点说明复制，未启用的灰色点不动。能复制的内容高亮，不能复制的灰色。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
