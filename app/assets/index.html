@@ -283,6 +283,8 @@ main{padding:14px 12px 6px}
 .triRow .addPhraseBtn{width:auto;padding:12px 4px}
 .triRow .qBtn{flex:1}
 .triRow .hBtn{flex:2}
+.tplRow{margin-bottom:10px}.tplShuomingWrap{margin:6px 0 0 104px}.tplShuomingRow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.tplShuomingRow .smIn{flex:1;min-width:0}.tplSmBtn{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:999px;padding:8px 9px;font-size:13px;white-space:nowrap}.tplSmBtn.on{color:var(--pri);border-color:var(--pri);font-weight:700}.tplAddSm{width:100%;border:1px dashed var(--line2);background:transparent;color:var(--pri);border-radius:10px;padding:8px;font-size:13.5px;font-weight:650}.tplShuomingRow.prompt .smIn::placeholder{color:var(--muted);opacity:.75;font-style:normal}#tplRows [data-prompt]:not([data-prompt=""]),#generalTplFillRows [data-prompt]:not([data-prompt=""]){-webkit-touch-callout:none} /* 0.1.92 填写模板长按提示生成真实内容，不弹原生菜单 */.tplDividerRow{border:1px dashed var(--line2);border-radius:12px;padding:10px;background:var(--soft)}.tplDividerPreview{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.tplDividerPreview .divLine{flex:1;height:0}.tplDividerStyle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.tplDividerStyle select{min-width:0;padding:8px 4px;font-size:14px}.tplDividerTag{font-size:13px;font-weight:700;color:var(--pri);margin-bottom:6px}
+@media(max-width:420px){.tplShuomingWrap{margin-left:0}}
 .ptitle{width:92px;flex:none;min-width:0;overflow:hidden;background:transparent;color:var(--pri);border:1px dashed var(--line2);border-radius:10px;padding:10px 7px;font-size:14px;font-weight:600;display:flex;flex-direction:column;justify-content:center;cursor:default} /* 0.0.121 虚线框；0.0.124 标题本身点击/双击无动作 */
 .ptitle.empty{background:transparent;color:var(--muted);font-weight:400;padding:10px 7px;line-height:normal;text-align:left} /* 防全局 .empty 大内边距把留空标题撑高（0.0.81） */
 .ptext{flex:1;min-width:0;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:15px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;box-shadow:var(--shadow-sm)}
@@ -791,11 +793,11 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.83"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=253;
+var APP_VERSION="0.1.92"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=262;
 var LOC_COMMON_GROUP_ID="__loc_common__"; /* 0.1.53 记录固定分组「常用」：虚拟分组不进 locGroups，记录 groupId 指它；常用分组在坐标分组面板里选，分类行「常用」只管常用分类 */ /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "导出备份「全部导出」也按多选框：标题、便签、坐标、模板、历史、回收站可分别勾选，勾选的睁眼加闭眼都导出，没勾选的不导出；只导出睁眼仍不带历史和回收站。"
+  "填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。"
 ];
 var UPDATE_NOTES_0168=[
   "点坐标标题打开「地图选点」，地图自动跳到该标题对应的经纬度并居中标记，可搜索、点地图或拖标记改选，确认后更新这条坐标（标题、分组和来源不变）；双击标题仍可编辑标题和经纬度。没填所选地图 Key 时选点页会显示该坐标，可记录当前位置或先去填 Key。"
@@ -817,6 +819,15 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.92","填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。"],
+  ["0.1.91","填写模板时解释和说明都只作灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写，备注内容、解释和说明只作提示，留空不生成，填写后才生成。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。"],
+  ["0.1.90","套用填写模板时分割线行不再显示，生成的新标题不带分割线；新建、编辑模板里分割线保留，可照常添加和修改。另存或覆盖模板时原分割线保留。"],
+  ["0.1.89","填写模板取消「＋说明」：只显示模板里已有的说明，原说明文字变成灰色提示、框里真实为空，需要时自己填写；留空保存为新标题时不生成说明，填写后按填写内容生成。新建、编辑模板时仍可点「＋说明」添加说明提示；另存或覆盖模板时未填写的提示会保留。"],
+  ["0.1.88","修复填写模板双击内容框清空仍失效：改成手指按下时就判定，键盘弹出、框位置移动、双击选词都不影响，只清该条内容，标题、解释和说明不受影响。套用模板生成时不带分割线，说明照常带上；模板里存的分割线保留不变。"],
+  ["0.1.87","修复填写模板内容框清空失效，键盘弹出或框位置移动时也能正常清空，只清该条内容，标题、解释和说明不受影响。修复套用模板不带分割线：标题模板生成新标题时按模板原顺序保留分割线位置和样式，通用模板子项同样保留。"],
+  ["0.1.86","填写模板时双击内容框可清空该条内容，标题、解释和说明不受影响。"],
+  ["0.1.85","模板可带分割线和说明：新建、编辑标题模板和通用模板时，点「＋分割线」在当前行下面加分割线（光标在主标题时加到最前面），可填中间文字并选线型、颜色、粗细，位置和样式一起保存；每条内容下面点「＋说明」可加多条说明并选复制开/关，空说明不保存。套用标题模板、通用模板子项时，分割线按原位置和样式生成，说明随对应条目一起生成；通用模板备注类说明随备注生成，分割线只用于子项。从标题「存为模板」也会带上分割线、说明和双内容解释，内容清空。模板搜索可搜分割线文字和说明，条数仍只算内容条数。"],
+  ["0.1.84","修复填写模板时内容框提示不对：新建、编辑模板时内容可留空，内容框提示「要复制的内容（可留空）」；套用模板保存为新标题时，内容框改提示「要复制的内容（必填）」，保存校验要求每条标题和内容都填；保存到选「模板」另存或覆盖模板时，提示切回可留空，内容可留空保存。再加一条的新行提示也随保存到切换。"],
   ["0.1.83","导出备份「全部导出」也按范围多选框：标题、便签、坐标、模板、历史、回收站可分别勾选，默认全部勾选；勾选的种类睁眼加闭眼都导出（对应分类/分组一起带），没勾选的整类不导出，回收站里未勾选种类的条目也不带。只导出睁眼仍只带勾选的标题、便签、坐标、模板睁眼内容，不带历史和回收站。至少勾选一项才能导出。"],
   ["0.1.82","导出备份「只导出睁眼」新增范围多选框：标题、便签、坐标、模板可分别勾选（模板含标题模板和通用模板），默认全部勾选，取消勾选的种类不进分享文件，对应分类/分组也不带；至少勾选一项才能导出。全部导出不受影响，仍包含全部内容。"],
   ["0.1.81","修复导出备份没写坐标：导出页隐私开关计数新增坐标睁眼/闭眼条数，「只导出睁眼」及加密导出、导出完成说明都写明含睁眼坐标和睁眼便签，闭眼坐标、闭眼便签整条不进文件；实际导出与文案一致。"],
@@ -1100,7 +1111,8 @@ function trimEdgeSpaces(){
     (g.remarks||[]).forEach(function(r){if(!r)return;r.title=trimEdge(r.title);r.text=trimEdge(r.text);r.shuoming=normShuoming(r.shuoming)});
     (g.phrases||[]).forEach(function(p){if(!p)return;if(p.title!=null)p.title=trimEdge(p.title);if(p.text!=null)p.text=trimEdge(p.text);if(p.explain!=null)p.explain=trimEdge(p.explain);if(p.label!=null)p.label=trimEdge(p.label);p.shuoming=normShuoming(p.shuoming)});
   });
-  (S.templates||[]).forEach(function(t){(t.phrases||[]).forEach(function(p){if(!p)return;if(p.title!=null)p.title=trimEdge(p.title);if(p.text!=null)p.text=trimEdge(p.text);if(p.explain!=null)p.explain=trimEdge(p.explain);p.shuoming=normShuoming(p.shuoming)})});
+  (S.templates||[]).forEach(function(t){(t.phrases||[]).forEach(function(p){if(!p)return;if(p.title!=null)p.title=trimEdge(p.title);if(p.text!=null)p.text=trimEdge(p.text);if(p.explain!=null)p.explain=trimEdge(p.explain);if(p.label!=null)p.label=trimEdge(p.label);p.shuoming=normShuoming(p.shuoming)})});
+  (S.remarkTemplates||[]).forEach(function(t){(t.items||[]).forEach(function(p){if(!p)return;if(p.title!=null)p.title=trimEdge(p.title);if(p.text!=null)p.text=trimEdge(p.text);if(p.explain!=null)p.explain=trimEdge(p.explain);if(p.label!=null)p.label=trimEdge(p.label);p.shuoming=normShuoming(p.shuoming)})});
 }
 /* 备注新字段（0.0.118）：hideTitle=不保留标题（不显示左边标题框，标题数据保留隐藏，
    切回保留标题还在）；noCopy=关闭复制（默认可复制）。自定义条目 type:"free"，
@@ -1246,16 +1258,15 @@ normalizeTemplates();
 function normalizeRemarkTemplates(){
   if(!Array.isArray(S.remarkTemplates))S.remarkTemplates=[];
   S.remarkTemplates=S.remarkTemplates.filter(function(t){return t&&t.id}).map(function(t){
-    var items=(Array.isArray(t.items)?t.items:(Array.isArray(t.phrases)?t.phrases:[]))
-      .filter(function(x){return x&&String(x.title||"").trim()})
-      .map(function(x){return {title:String(x.title||""),text:String(x.text||"")}});
+    var items=cleanTemplatePhrases(Array.isArray(t.items)?t.items:(Array.isArray(t.phrases)?t.phrases:[]),false)
+      .filter(function(x){return x.type==="divider"||String(x.title||"").trim()});
     return {id:t.id,kind:(t.kind==="item"||t.applyType==="item"||t.useType==="item")?"item":"remark",items:items};
-  }).filter(function(t){return t.items.length});
+  }).filter(function(t){return t.items.some(function(x){return x.type!=="divider"})}); /* 0.1.85 通用模板保留分割线/说明/解释；只有分割线不算有效模板 */
   return S.remarkTemplates;
 }
 normalizeRemarkTemplates();
 function remarkTemplateDisplayName(t){
-  var titles=((t&&t.items)||[]).map(function(x){return x.title}).filter(Boolean);
+  var titles=((t&&t.items)||[]).map(function(x){return x.type==="divider"?(x.label||"分割线"):x.title}).filter(Boolean);
   return titles.length?titles.join(" · "):"通用模板";
 }
 function findRemarkTemplate(id){return (S.remarkTemplates||[]).filter(function(t){return t.id===id})[0]}
@@ -2725,7 +2736,7 @@ function cloneJson(o){return JSON.parse(JSON.stringify(o))}
    内容完全相同的算重复、不算冲突。导入前列出，让用户逐个或全部统一选择
    替换（按备份）/合并（保留我的）/跳过。复制开关任一闭眼导入后保持闭眼。 */
 function importPhraseKey(p){
-  if(p.type==="divider")return "div\u0001"+(p.label||"");
+  if(p.type==="divider")return "div\u0001"+(p.label||"")+"\u0001"+(p.divLine||"")+"\u0001"+(p.divColor||"")+"\u0001"+(p.divWidth||"");
   if(p.type==="remark")return "rem\u0001"+(p.title||"")+"\u0001"+(p.text||"");
   var photos=phrasePhotos(cloneJson(p));
   return "ph\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.explain||p.note||"")+"\u0001"+((p.shuoming||[]).map(function(x){return (x&&x.text!=null?x.text:x)+":"+(x&&x.copy?1:0)}).join("\u0002"))+"\u0001"+(p.hideTitle?"1":"0")+"\u0001"+(p.eyeClosed?"1":"0")+"\u0001"+photos.join("\u0002");
@@ -2874,7 +2885,7 @@ function mergeImportedData(data,choices){
     else{var nc={id:uid(),name:name};S.categories.push(nc);catMap[c.id]=nc.id;stats.categories++}
   });
   function phraseKey(p){
-    if(p.type==="divider")return "div\u0001"+(p.label||"");
+    if(p.type==="divider")return "div\u0001"+(p.label||"")+"\u0001"+(p.divLine||"")+"\u0001"+(p.divColor||"")+"\u0001"+(p.divWidth||"");
     if(p.type==="free")return "free\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.eyeClosed?"1":"0");
     if(p.type==="remark")return "rem\u0001"+(p.title||"")+"\u0001"+(p.text||"")+"\u0001"+(p.hideTitle?"1":"0")+"\u0001"+(p.noCopy?"1":"0");
     var photos=phrasePhotos(cloneJson(p));
@@ -2960,9 +2971,9 @@ function mergeImportedData(data,choices){
   if(!Array.isArray(S.remarkTemplates))S.remarkTemplates=[];
   (Array.isArray(data.remarkTemplates)?data.remarkTemplates:[]).forEach(function(t){
     if(!t)return;
-    var items=(Array.isArray(t.items)?t.items:[]).filter(function(x){return x&&String(x.title||"").trim()})
-      .map(function(x){return {title:String(x.title||""),text:String(x.text||"")}});
-    if(!items.length)return;
+    var items=cleanTemplatePhrases(Array.isArray(t.items)?t.items:[],false)
+      .filter(function(x){return x.type==="divider"||String(x.title||"").trim()});
+    if(!items.some(function(x){return x.type!=="divider"}))return;
     var kind=(t.kind==="item"||t.applyType==="item"||t.useType==="item")?"item":"remark";
     var sig=JSON.stringify([kind,items]);
     if(S.remarkTemplates.some(function(x){return JSON.stringify([generalTemplateKind(x),x.items||[]])===sig})){stats.skipped++;return}
@@ -3878,8 +3889,9 @@ function renderGroups(){
       var _hideSecondaryDots=secondaryDotsHidden[g.id]===true; /* 二级更多按钮隐藏：二级短语/分割线/备注都不渲染 3 个点，内容占满宽度 */
       g.phrases.slice().forEach(function(p,pIdx){
         if(p.type==="divider"){
-          var dw=S.settings.divLine==="double"?Math.max(3,S.settings.divWidth):S.settings.divWidth;
-          var lineStyle="border-top:"+dw+"px "+S.settings.divLine+" "+S.settings.divColor;
+          var _dl=p.divLine||S.settings.divLine,_dc=p.divColor||S.settings.divColor,_dwid=p.divWidth||S.settings.divWidth;
+          var dw=_dl==="double"?Math.max(3,_dwid):_dwid;
+          var lineStyle="border-top:"+dw+"px "+_dl+" "+_dc;
           h+='<div class="phrase dividerRow" data-pid="'+p.id+'" data-gid="'+g.id+'">'
             +'<span class="divLine" style="'+lineStyle+'"></span>'
             +(p.label?'<span class="divLabel">'+esc(p.label)+"</span>":"")
@@ -4291,23 +4303,27 @@ function insertFreeAt(gid,pid,dir){
 function dividerSheet(gid,pid,after,insertAt,titleLabel,inline){
   var g=findGroup(gid);if(!g)return;
   var p=pid?g.phrases.filter(function(x){return x.id===pid})[0]:null;
+  var hadStyle=!!(p&&(p.divLine||p.divColor||p.divWidth)),styleChanged=false;
   openAddForm("<h2>"+(p?"编辑分割线":(titleLabel||"添加分割线"))+" · "+esc(g.name)+"</h2>"
-    +'<label class="lab">中间文字（可不填，不填就是纯线）</label>'
-    +'<input type="text" id="dvLabel" maxlength="30" placeholder="如：常用 / 地址" value="'+esc(p?p.label||"":"")+'">'
-    +'<div class="hint">样式在顶部「菜单」→「分割线样式」改。</div>'
+    +'<div id="dvStyleWrap">'+tplDividerRowHTML(p||{type:"divider",label:""})+"</div>"
+    +'<div class="hint">中间文字可不填。不改样式时跟随顶部「菜单」→「分割线样式」；改了线型、颜色或粗细，只保存这一条的样式。</div>'
     +'<div class="btnRow"><button class="btn sec" id="dvCancel">取消</button><button class="btn pri" id="dvSave">保存分割线</button></div>',inline);
+  bindTplExplainRows("dvStyleWrap");
+  $("dvStyleWrap").addEventListener("change",function(){styleChanged=true});
   function done(savedId){if(after)after(savedId||null);else closeAddForm()}
   $("dvCancel").onclick=done;
   sheetDismiss=done;
   $("dvSave").onclick=function(){
-    var label=$("dvLabel").value.trim(),divId=p?p.id:uid();
-    if(p)p.label=label;
-    else if(insertAt==null)g.phrases.push({id:divId,type:"divider",label:label});
-    else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,{id:divId,type:"divider",label:label});g.exactOrder=true}
+    var row=$("dvStyleWrap").querySelector(".tplDividerRow"),d=tplDividerFromRow(row),divId=p?p.id:uid();
+    var obj={id:divId,type:"divider",label:d.label};
+    if(hadStyle||styleChanged){obj.divLine=d.divLine;obj.divColor=d.divColor;obj.divWidth=d.divWidth}
+    if(p){p.label=obj.label;if(obj.divLine){p.divLine=obj.divLine;p.divColor=obj.divColor;p.divWidth=obj.divWidth}else{delete p.divLine;delete p.divColor;delete p.divWidth}}
+    else if(insertAt==null)g.phrases.push(obj);
+    else{g.phrases.splice(Math.max(0,Math.min(insertAt,g.phrases.length)),0,obj);g.exactOrder=true}
     save();render();showToast(p?"已保存":"已添加分割线",true);
     done(divId); /* 0.1.37 把分割线 id 交回，保存后关闭并定位 */
   };
-  setTimeout(function(){$("dvLabel").focus()},50);
+  setTimeout(function(){var el=$("dvStyleWrap").querySelector(".dvIn");if(el)el.focus()},50);
 }
 /* 备注（0.0.80）：左边标题（留空保存时自动填真实「备注」，0.0.111）+ 右边备注内容，点右边只复制备注内容；
    pid 为空=新增，否则编辑；after 为保存/取消后的回调；insertAt 为插入位置；scope="group" 为一级标题下备注。 */
@@ -4635,15 +4651,33 @@ function findTemplate(id){return (S.templates||[]).filter(function(t){return t.i
 function templatePhraseCount(t){return t.phrases.filter(function(p){return isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle}).length}
 function templateDisplayName(t){return t&&t.name?t.name:"（主标题为空）"}
 function templateDesc(t){return String((t&&(t.desc||t.note||t.description))||"")} /* 第一栏说明：可留空，使用时不显示 */
-/* 生成/保存模板短语时只留标题框+内容框：不生成分割线、备注、说明框、照片框 */
-function cleanTemplatePhrases(phrases,clearText){
-  return (phrases||[]).filter(function(p){return isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle}) /* 自定义条目没有标题格，不进模板 */
-    .map(function(p){var o={title:p.title||"",text:clearText?"":(p.text||""),explain:p.explain||""};if(p.explainOpen||p.explain){o.explainOpen=true;if(p.explainPos==="bottom")o.explainPos="bottom";if(p.explainCopy)o.explainCopy=true}return o});
+/* 0.1.85 模板保留分割线（位置/中间文字/样式）和每条说明；备注、自定义条目、照片仍不进模板 */
+function tplDividerStyle(p){
+  var line=p&&["solid","dashed","dotted","double"].indexOf(p.divLine)>=0?p.divLine:(S.settings.divLine||"solid");
+  var color=p&&/^#[0-9a-fA-F]{6}$/.test(p.divColor||"")?p.divColor:(S.settings.divColor||"#0f766e");
+  var width=p&&[1,2,4].indexOf(+p.divWidth)>=0?+p.divWidth:([1,2,4].indexOf(+S.settings.divWidth)>=0?+S.settings.divWidth:2);
+  return {divLine:line,divColor:color,divWidth:width};
 }
+function cleanTemplatePhrases(phrases,clearText){
+  return (phrases||[]).filter(function(p){return p&&(p.type==="divider"||(isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle))})
+    .map(function(p){
+      if(p.type==="divider"){var d={type:"divider",label:trimEdge(p.label)};var st=tplDividerStyle(p);d.divLine=st.divLine;d.divColor=st.divColor;d.divWidth=st.divWidth;return d}
+      var o={title:p.title||"",text:clearText?"":(p.text||""),explain:p.explain||"",shuoming:normShuoming(p.shuoming)};
+      if(p.explainOpen||p.explain){o.explainOpen=true;if(p.explainPos==="bottom")o.explainPos="bottom";if(p.explainCopy)o.explainCopy=true}
+      return o;
+    });
+}
+function templateItemSearchText(x){
+  if(!x)return "";
+  if(x.type==="divider")return x.label||"分割线";
+  return [x.title||"",x.text||"",x.explain||""].concat((x.shuoming||[]).map(function(y){return y.text||""})).join(" ");
+}
+function templateRealCount(items){return (items||[]).filter(function(x){return x&&x.type!=="divider"}).length}
+function templateDividerCount(items){return (items||[]).filter(function(x){return x&&x.type==="divider"}).length}
 function templateMatchesQuery(t,q){
   if(!q)return true;
   if(nameMatches(t.name||"",q)||nameMatches(templateDesc(t),q))return true;
-  return cleanTemplatePhrases(t.phrases,false).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)||nameMatches(x.explain||"",q)});
+  return cleanTemplatePhrases(t.phrases,false).some(function(x){return nameMatches(templateItemSearchText(x),q)});
 }
 function visibleTemplates(){
   var list=(S.templates||[]).filter(function(t){return templateMatchesQuery(t,query)});
@@ -4655,7 +4689,7 @@ function visibleTemplates(){
    每条标题不可留空、内容框可留空；用途单选必选：备注=主标题下生成备注，子项=展开主标题生成二级标题。 */
 function remarkTemplateMatchesQuery(t,q){
   if(!q)return true;
-  return (t.items||[]).some(function(x){return nameMatches(x.title||"",q)||nameMatches(x.text||"",q)||nameMatches(x.explain||"",q)});
+  return (t.items||[]).some(function(x){return nameMatches(templateItemSearchText(x),q)});
 }
 function visibleRemarkTemplates(){
   var list=(S.remarkTemplates||[]).filter(function(t){return remarkTemplateMatchesQuery(t,query)});
@@ -4685,9 +4719,86 @@ function tplExplainHTML(item){
 function tplRowAttrs(item){
   return ' data-explain-open="'+(tplExplainOpen(item)?"1":"0")+'" data-explain-pos="'+(item&&item.explainPos==="bottom"?"bottom":"")+'" data-explain-copy="'+(item&&item.explainCopy?"1":"0")+'"';
 }
+/* 0.1.91 模板填写草稿：返回时记录已填内容，再进同一模板恢复；只存本机，不进备份/分享，点击取消或保存成功才清空，返回不清空 */
+var TPL_DRAFT_KEY="supercopy_tpl_drafts_v1";
+function tplDrafts(){try{return JSON.parse(localStorage.getItem(TPL_DRAFT_KEY))||{}}catch(e){return{}}}
+function tplDraftGet(k){return tplDrafts()[k]||null}
+function tplDraftSet(k,d){try{var all=tplDrafts();if(d)all[k]=d;else delete all[k];localStorage.setItem(TPL_DRAFT_KEY,JSON.stringify(all))}catch(e){}}
+function tplDraftRows(rootId){
+  var root=$(rootId);if(!root)return[];
+  return Array.prototype.map.call(root.querySelectorAll(":scope > .tplRow"),function(r){
+    if(tplRowIsDivider(r))return tplDividerFromRow(r);
+    var ti=r.querySelector(".tIn"),ci=r.querySelector(".cIn"),ei=r.querySelector(".eIn");
+    return {title:ti?ti.value:"",text:ci?ci.value:"",textPrompt:ci&&ci.dataset?ci.dataset.prompt||"":"",
+      explain:ei?ei.value:"",explainPrompt:ei&&ei.dataset?ei.dataset.prompt||"":"",
+      explainOpen:r.dataset.explainOpen==="1",explainPos:r.dataset.explainPos||"",explainCopy:r.dataset.explainCopy==="1",
+      shuoming:Array.prototype.map.call(r.querySelectorAll(".tplShuomingRow"),function(sr){
+        var ta=sr.querySelector(".smIn"),cp=sr.querySelector("[data-smcopy]");
+        return {text:ta?ta.value:"",prompt:ta&&ta.dataset?ta.dataset.prompt||"":"",copy:!!(cp&&cp.dataset.smcopy==="1")};
+      })};
+  });
+}
+function tplDraftRenderItem(d){
+  if(!d||d.type==="divider")return d;
+  return {title:d.title||"",text:d.text||"",explain:d.explainPrompt||"",explainOpen:!!d.explainOpen,
+    explainPos:d.explainPos||undefined,explainCopy:!!d.explainCopy,
+    shuoming:(d.shuoming||[]).map(function(x){return{text:x.prompt||"",copy:!!x.copy}})};
+}
+function tplShuomingRowHTML(x,promptMode,draft){
+  /* 0.1.89 填写模板：套用的说明只作灰色提示，框内真实为空；留空保存新标题不生成 */
+  if(promptMode)return '<div class="tplShuomingRow prompt"><textarea class="smIn" rows="2" maxlength="5000" data-prompt="'+esc(x?x.text||"":"")+'" placeholder="'+esc(x?x.text||"":"")+'">'+esc(draft?draft.text||"":"")+'</textarea>'
+    +'<button type="button" class="tplSmBtn'+(x&&x.copy?" on":"")+'" data-smcopy="'+(x&&x.copy?"1":"0")+'">'+(x&&x.copy?"复制开":"复制关")+'</button>'
+    +'<button type="button" class="apDelGroup" data-smdel="1">删</button></div>';
+  return '<div class="tplShuomingRow"><textarea class="smIn" rows="2" maxlength="5000" placeholder="一条说明（单行显示）">'+esc(x?x.text||"":"")+'</textarea>'
+    +'<button type="button" class="tplSmBtn'+(x&&x.copy?" on":"")+'" data-smcopy="'+(x&&x.copy?"1":"0")+'">'+(x&&x.copy?"复制开":"复制关")+'</button>'
+    +'<button type="button" class="apDelGroup" data-smdel="1">删</button></div>';
+}
+function tplShuomingHTML(item,promptMode,draft){
+  var list=normShuoming(item&&item.shuoming);
+  if(promptMode){ /* 填写模板取消＋说明，只保留套用的说明提示；没有说明就不占位置 */
+    if(!list.length)return "";
+    return '<div class="tplShuomingWrap"><div class="tplShuomingList">'+list.map(function(x,i){return tplShuomingRowHTML(x,true,draft&&draft.shuoming?draft.shuoming[i]:null)}).join("")+'</div></div>';
+  }
+  return '<div class="tplShuomingWrap"><div class="tplShuomingList">'+list.map(function(x){return tplShuomingRowHTML(x)}).join("")+'</div>'
+    +'<button type="button" class="tplAddSm" data-addsm="1">＋说明</button></div>';
+}
+function tplDividerRowHTML(item){
+  var st=tplDividerStyle(item),dw=st.divLine==="double"?Math.max(3,st.divWidth):st.divWidth;
+  function opts(vals,cur){return vals.map(function(v){return '<option value="'+v[0]+'"'+(String(v[0])===String(cur)?" selected":"")+">"+v[1]+"</option>"}).join("")}
+  return '<div class="tplRow tplDividerRow" data-tpltype="divider"><div class="tplDividerTag">分割线</div>'
+    +'<div class="tplDividerPreview"><span class="divLine tplDividerPreviewLine" style="border-top:'+dw+"px "+st.divLine+" "+st.divColor+'"></span>'
+    +(item&&item.label?'<span class="divLabel tplDividerPreviewLabel">'+esc(item.label)+"</span>":"")
+    +'<span class="divLine tplDividerPreviewLine" style="border-top:'+dw+"px "+st.divLine+" "+st.divColor+'"></span></div>'
+    +'<input type="text" class="dvIn" maxlength="30" placeholder="中间文字（可不填）" value="'+esc(item?item.label||"":"")+'">'
+    +'<div class="tplDividerStyle"><select class="dvLineSel" aria-label="分割线线型">'+opts([["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]],st.divLine)+"</select>"
+    +'<select class="dvColorSel" aria-label="分割线颜色">'+opts([["#0e7c86","青绿"],["#8aa0a4","灰"],["#e8a13a","橙"],["#d9534f","红"],["#2f6fb2","蓝"],["#333333","黑"],["#0f766e","深青"]],st.divColor)+"</select>"
+    +'<select class="dvWidthSel" aria-label="分割线粗细">'+opts([[1,"细"],[2,"中"],[4,"粗"]],st.divWidth)+"</select></div></div>";
+}
+function tplInsertRowHTML(root,html,afterRow,atStart){
+  if(atStart)root.insertAdjacentHTML("afterbegin",html);
+  else if(afterRow&&root.contains(afterRow))afterRow.insertAdjacentHTML("afterend",html);
+  else root.insertAdjacentHTML("beforeend",html);
+  var rows=root.querySelectorAll(":scope > .tplRow");
+  if(atStart)return rows[0]||null;
+  if(afterRow&&root.contains(afterRow))return afterRow.nextElementSibling;
+  return rows[rows.length-1]||null;
+}
 function bindTplExplainRows(rootId){
   var root=$(rootId);if(!root||root._tplExplainBound)return;root._tplExplainBound=true;
   root.addEventListener("click",function(e){
+    var smBtn=e.target&&e.target.closest?e.target.closest("[data-addsm],[data-smdel],[data-smcopy]"):null;
+    if(smBtn){
+      var srow=smBtn.closest(".tplRow");if(!srow)return;
+      if(smBtn.hasAttribute("data-addsm")){
+        var list=srow.querySelector(".tplShuomingList");
+        if(list){list.insertAdjacentHTML("beforeend",tplShuomingRowHTML(null));var tas=list.querySelectorAll(".smIn");if(tas.length)tas[tas.length-1].focus()}
+      }else if(smBtn.hasAttribute("data-smdel")){
+        var sr=smBtn.closest(".tplShuomingRow");if(sr)sr.parentNode.removeChild(sr);
+      }else{
+        var on=smBtn.dataset.smcopy!=="1";smBtn.dataset.smcopy=on?"1":"0";smBtn.textContent=on?"复制开":"复制关";smBtn.classList.toggle("on",on);
+      }
+      return;
+    }
     var b=e.target&&e.target.closest?e.target.closest("[data-tplcontent],[data-tplexplainpos],[data-tplexplaincopy]"):null;
     if(!b)return;
     var row=b.closest(".tplRow");if(!row)return;
@@ -4703,19 +4814,88 @@ function bindTplExplainRows(rootId){
     var ei2=row.querySelector(".eIn");if(ei2)ei2.style.display=open?"":"none";
     if(open&&b.hasAttribute("data-tplcontent")){var ei=row.querySelector(".eIn");if(ei)ei.focus()}
   });
+  /* 0.1.92 填写模板长按说明/备注内容/解释的灰色提示：生成真实内容，再次长按变回提示、无真实内容。
+     只认 data-prompt 非空的框（新建/编辑模板无提示，不受影响）；自己改过、与提示不同的内容长按不清除，防误删。
+     长按约550ms（与全 App 一致）、移动超10px取消（滚动不误触）；pointer/touch 同一次按下只算一次；
+     只拦提示框的原生 contextmenu（选词/粘贴菜单），其它框长按照常。生成/变回后草稿、保存、另存覆盖走原有 value/prompt 分开记录，不改数据结构 */
+  (function(){
+    var timer=null,downEl=null,downX=0,downY=0,lastPointerAt=0;
+    function promptEl(e){
+      var el=e.target&&e.target.closest?e.target.closest("[data-prompt]"):null;
+      return el&&el.dataset&&el.dataset.prompt?el:null;
+    }
+    function togglePrompt(el){
+      var prompt=el.dataset.prompt;
+      if(!el.value.trim())el.value=prompt;
+      else if(el.value===prompt)el.value="";
+      else return;
+      try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+      if(typeof autoGrowTa==="function")autoGrowTa(el);
+      el.focus();
+      try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
+    }
+    function cancel(){if(timer){clearTimeout(timer);timer=null}downEl=null}
+    function start(e,x,y,isPointer){
+      var el=promptEl(e);if(!el)return;
+      var now=Date.now();
+      if(isPointer)lastPointerAt=now;
+      else if(now-lastPointerAt<700)return;
+      cancel();downEl=el;downX=x;downY=y;
+      timer=setTimeout(function(){timer=null;var t=downEl;downEl=null;if(t&&document.contains(t))togglePrompt(t)},550);
+    }
+    function move(x,y){if(downEl&&Math.hypot(x-downX,y-downY)>10)cancel()}
+    root.addEventListener("pointerdown",function(e){if(e.isPrimary!==false)start(e,e.clientX,e.clientY,true)},{capture:true,passive:true});
+    root.addEventListener("touchstart",function(e){if(e.touches&&e.touches.length===1)start(e,e.touches[0].clientX,e.touches[0].clientY,false)},{capture:true,passive:true});
+    root.addEventListener("pointermove",function(e){move(e.clientX,e.clientY)},{capture:true,passive:true});
+    root.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length===1)move(e.touches[0].clientX,e.touches[0].clientY)},{capture:true,passive:true});
+    root.addEventListener("pointerup",cancel,{capture:true,passive:true});
+    root.addEventListener("pointercancel",cancel,{capture:true,passive:true});
+    root.addEventListener("touchend",cancel,{capture:true,passive:true});
+    root.addEventListener("touchcancel",cancel,{capture:true,passive:true});
+    root.addEventListener("contextmenu",function(e){if(promptEl(e))e.preventDefault()},{capture:true});
+  })();
+  function syncDividerPreview(e){
+    var row=e.target&&e.target.closest?e.target.closest(".tplDividerRow"):null;if(!row)return;
+    var st=tplDividerFromRow(row),dw=st.divLine==="double"?Math.max(3,st.divWidth):st.divWidth;
+    row.querySelectorAll(".tplDividerPreviewLine").forEach(function(x){x.style.borderTop=dw+"px "+st.divLine+" "+st.divColor});
+    var lab=row.querySelector(".tplDividerPreviewLabel");
+    if(st.label&&!lab){var first=row.querySelector(".tplDividerPreviewLine");if(first)first.insertAdjacentHTML("afterend",'<span class="divLabel tplDividerPreviewLabel"></span>');lab=row.querySelector(".tplDividerPreviewLabel")}
+    if(lab){lab.textContent=st.label;lab.style.display=st.label?"":"none"}
+  }
+  root.addEventListener("change",syncDividerPreview);
+  root.addEventListener("input",syncDividerPreview);
 }
-function readTplExplain(row){
-  var open=row.dataset.explainOpen==="1";
-  var out={explain:open?row.querySelector(".eIn").value.trim():""};
+function readTplExplain(row,preservePrompt,fillGenerate){
+  var ei=row.querySelector(".eIn");
+  var val=ei?ei.value.trim():"";
+  if(!val&&preservePrompt&&ei&&ei.dataset.prompt)val=ei.dataset.prompt.trim(); /* 另存/覆盖模板时保留未填写的解释提示 */
+  /* 0.1.91 填写生成时解释只作提示：留空不生成双层，填写后才生成；模板编辑空解释仍保留双层选择 */
+  var open=row.dataset.explainOpen==="1"&&!(fillGenerate&&!val);
+  var out={explain:open?val:""};
   if(open){out.explainOpen=true;if(row.dataset.explainPos==="bottom")out.explainPos="bottom";if(row.dataset.explainCopy==="1")out.explainCopy=true}
   return out;
 }
-function tplPhraseFromRow(title,text,row){var o={title:title,text:text};var e=readTplExplain(row);o.explain=e.explain;if(e.explainOpen){o.explainOpen=true;if(e.explainPos)o.explainPos=e.explainPos;if(e.explainCopy)o.explainCopy=true}return o}
+function readTplShuoming(row,preservePrompt){
+  if(!row)return [];
+  return Array.prototype.map.call(row.querySelectorAll(".tplShuomingRow"),function(r){
+    var ta=r.querySelector(".smIn"),cp=r.querySelector("[data-smcopy]");
+    var text=ta?ta.value.trim():"";
+    if(!text&&preservePrompt&&ta&&ta.dataset.prompt)text=ta.dataset.prompt.trim(); /* 另存/覆盖模板时保留未填写的说明提示 */
+    return {text:text,copy:!!(cp&&cp.dataset.smcopy==="1")};
+  }).filter(function(x){return x.text}); /* 留空不生成说明 */
+}
+function tplPhraseFromRow(title,text,row,preservePrompt,fillGenerate){var o={title:title,text:text,shuoming:readTplShuoming(row,preservePrompt)};var e=readTplExplain(row,preservePrompt,fillGenerate);o.explain=e.explain;if(e.explainOpen){o.explainOpen=true;if(e.explainPos)o.explainPos=e.explainPos;if(e.explainCopy)o.explainCopy=true}return o}
+function tplDividerFromRow(row){
+  var st=tplDividerStyle({divLine:row.querySelector(".dvLineSel")?row.querySelector(".dvLineSel").value:"",divColor:row.querySelector(".dvColorSel")?row.querySelector(".dvColorSel").value:"",divWidth:row.querySelector(".dvWidthSel")?+row.querySelector(".dvWidthSel").value:0});
+  return {type:"divider",label:row.querySelector(".dvIn")?row.querySelector(".dvIn").value.trim():"",divLine:st.divLine,divColor:st.divColor,divWidth:st.divWidth};
+}
+function tplRowIsDivider(row){return !!(row&&row.dataset&&row.dataset.tpltype==="divider")}
 function remarkTplRowHTML(item){
+  if(item&&item.type==="divider")return tplDividerRowHTML(item).replace('class="tplRow tplDividerRow"','class="tplRow remarkTplRow tplDividerRow"');
   return '<div class="tplRow remarkTplRow"'+tplRowAttrs(item)+'>'+tplExplainHTML(item)
     +'<div class="rowLR phraseRow dblCombo'+(tplExplainOpen(item)?"":" single")+(item&&item.explainPos==="bottom"?" posBottom":"")+'"><input type="text" class="tIn" maxlength="100" placeholder="标题（必填）" value="'+esc(item?item.title||"":"")+'">'
     +'<textarea class="eIn dblExplain" maxlength="5000" placeholder="解释（可留空）"'+(tplExplainOpen(item)?"":' style="display:none"')+'>'+esc(item?item.explain||"":"")+'</textarea>'
-    +'<input type="text" class="cIn dblContent" maxlength="20000" placeholder="内容（可留空）" value="'+esc(item?item.text||"":"")+'"></div></div>';
+    +'<input type="text" class="cIn dblContent" maxlength="20000" placeholder="内容（可留空）" value="'+esc(item?item.text||"":"")+'"></div>'+tplShuomingHTML(item)+'</div>';
 }
 function remarkTemplateEditSheet(tid,returnTo){
   var t=tid?findRemarkTemplate(tid):null;
@@ -4726,8 +4906,8 @@ function remarkTemplateEditSheet(tid,returnTo){
     +'<label><input type="radio" name="generalTplKind" value="remark"'+(curKind==="remark"?" checked":"")+'>备注（加在标题下面）</label>'
     +'<label><input type="radio" name="generalTplKind" value="item"'+(curKind==="item"?" checked":"")+'>子项（加到展开的短语里）</label></div>'
     +'<label class="lab">每条内容（左边标题必填，右边内容可留空）</label><div id="remarkTplRows">'+rows+"</div>"
-    +'<div class="hint">在主标题点「模板」选它，就会按上面选的位置添加。内容留空会显示「待填写」，之后可再填。删一行：先点进那一行，再点「删除当前行」。</div>'
-    +'<div class="triRow"><button class="addPhraseBtn qBtn" id="remarkTplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="remarkTplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
+    +'<div class="hint">内容留空显示「待填写」。每条下面点「＋说明」加说明；子项可点「＋分割线」在当前行下面加分割线，备注类不能加分割线。删一行：先点进那一行，再点「删除当前行」。</div>'
+    +'<div class="triRow"><button class="addPhraseBtn qBtn" id="remarkTplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="remarkTplAddDivider">＋分割线</button><button class="addPhraseBtn addDivBtn qBtn" id="remarkTplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="remarkTplCancel">取消</button><button class="btn pri" id="remarkTplSave">保存</button></div>',!t);
   bindTplExplainRows("remarkTplRows");
   var lastFocusRow=null;
@@ -4736,10 +4916,14 @@ function remarkTemplateEditSheet(tid,returnTo){
     if(row)lastFocusRow=row;
   };
   $("remarkTplAddRow").onclick=function(){
-    $("remarkTplRows").insertAdjacentHTML("beforeend",remarkTplRowHTML(null));
-    var rowsNow=$("remarkTplRows").querySelectorAll(".remarkTplRow");
-    var last=rowsNow[rowsNow.length-1];
+    var last=tplInsertRowHTML($("remarkTplRows"),remarkTplRowHTML(null),lastFocusRow,false);
     if(last){lastFocusRow=last;var ti=last.querySelector(".tIn");if(ti)ti.focus()}
+  };
+  $("remarkTplAddDivider").onclick=function(){
+    var kindEl=$("sheet").querySelector('input[name="generalTplKind"]:checked');
+    if(!kindEl||kindEl.value!=="item"){showToast("分割线只用于子项，请先选「子项」",true);return}
+    var last=tplInsertRowHTML($("remarkTplRows"),remarkTplRowHTML({type:"divider",label:""}),lastFocusRow,false);
+    if(last){lastFocusRow=last;var ti=last.querySelector(".dvIn");if(ti)ti.focus()}
   };
   $("remarkTplDelRow").onclick=function(){
     if(!lastFocusRow||!document.contains(lastFocusRow)){showToast("先把光标点进要删的标题或内容框",true);return}
@@ -4748,7 +4932,7 @@ function remarkTemplateEditSheet(tid,returnTo){
     row.parentNode.removeChild(row);
     lastFocusRow=null;
     showToast("已删除整行",true);
-    if(next&&next.classList.contains("remarkTplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn");if(ti)ti.focus()}
+    if(next&&next.classList.contains("remarkTplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn,.dvIn");if(ti)ti.focus()}
   };
   function backFromRemarkTplEdit(){if(returnTo==="manage")templateManageSheet();else{catFilter="template";tab="groups";closeSheet();render()}}
   $("remarkTplCancel").onclick=backFromRemarkTplEdit;
@@ -4756,14 +4940,20 @@ function remarkTemplateEditSheet(tid,returnTo){
     var kindEl=$("sheet").querySelector('input[name="generalTplKind"]:checked');
     if(!kindEl){showToast("请先选加到备注还是子项",true);return false}
     var kind=kindEl.value==="item"?"item":"remark";
-    var rowEls=$("sheet").querySelectorAll("#remarkTplRows > .remarkTplRow");
+    var rowEls=$("sheet").querySelectorAll("#remarkTplRows .remarkTplRow");
     if(!rowEls.length){showToast("至少填一条，标题必填",true);return false}
-    var items=[];
+    var items=[],realN=0;
     for(var i=0;i<rowEls.length;i++){
+      if(tplRowIsDivider(rowEls[i])){
+        if(kind!=="item"){showToast("备注类不能有分割线，请删掉分割线或改选子项",true);return false}
+        items.push(tplDividerFromRow(rowEls[i]));continue;
+      }
+      realN++;
       var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
-      if(!ti.value.trim()){showToast("第 "+(i+1)+" 条标题必填",true);ti.focus();return false}
+      if(!ti.value.trim()){showToast("第 "+realN+" 条标题必填",true);ti.focus();return false}
       items.push(tplPhraseFromRow(ti.value.trim(),ci.value.replace(/\s*\n\s*/g," "),rowEls[i]));
     }
+    if(!realN){showToast("至少填一条内容，不能只有分割线",true);return false}
     if(t){t.kind=kind;t.items=items}
     else S.remarkTemplates.push({id:uid(),kind:kind,items:items});
     save();showToast(t?"通用模板已保存":"通用模板已新建，在「通用模板」板块",true);backFromRemarkTplEdit();
@@ -4793,37 +4983,86 @@ function openGroupTemplateChooser(gid){
   var items=[{group:"通用模板"}];
   if((S.remarkTemplates||[]).length){
     S.remarkTemplates.forEach(function(t){
-      items.push({label:remarkTemplateDisplayName(t)+"（"+generalTemplateKindLabel(t)+" · "+t.items.length+" 条）",fn:function(){applyRemarkTemplateDirect(gid,t.id)}});
+      items.push({label:remarkTemplateDisplayName(t)+"（"+generalTemplateKindLabel(t)+" · "+templateRealCount(t.items)+" 条"+(templateDividerCount(t.items)?" · "+templateDividerCount(t.items)+" 条分割线":"")+"）",fn:function(){applyRemarkTemplateDirect(gid,t.id)}});
     });
   }else items.push({label:"还没有通用模板，点这里新建",fn:function(){remarkTemplateEditSheet(null,"cat")}});
   menuSheet("选择通用模板套用 · "+(g.name||"主标题"),items);
 }
 /* 选了通用模板（0.0.83 直接生成，0.0.84 分备注/子项）：点模板空白处不进入编辑模式。
    备注类直接在当前主标题下边生成备注；子项类展开主标题生成二级标题。内容留空显示「待填写」。 */
+function generalRemarkFillRowHTML(item,draft){
+  /* 0.1.91 通用备注类填写：备注内容只作灰色提示，框内真实为空（草稿恢复已填），留空不生成备注 */
+  var prompt=draft?draft.textPrompt||"":(item?item.text||"":"");
+  return '<div class="tplRow generalRemarkFillRow" data-explain-open="0" data-explain-pos="" data-explain-copy="0">'
+    +'<div class="rowLR phraseRow dblCombo single"><input type="text" class="tIn" maxlength="100" placeholder="备注标题" value="'+esc(draft?draft.title||"":(item?item.title||"":""))+'">'
+    +'<textarea class="cIn dblContent" maxlength="20000" data-prompt="'+esc(prompt)+'" placeholder="'+esc(prompt||"备注内容（可留空）")+'">'+esc(draft?draft.text||"":"")+'</textarea></div>'
+    +tplShuomingHTML(draft?tplDraftRenderItem(draft):item,true,draft)+'</div>';
+}
+/* 选了通用模板（0.1.91 先填写）：备注内容、解释和说明只作提示，留空不生成，填写后才生成；
+   返回记录草稿再进恢复，只有点击取消才清空填写记录。分割线不显示、不生成。 */
 function applyRemarkTemplateDirect(gid,tid){
   var g=findGroup(gid),t=findRemarkTemplate(tid);if(!g||!t)return;
-  var items=(t.items||[]).filter(function(x){return x&&String(x.title||"").trim()});
-  if(!items.length){showToast("这个通用模板还没有内容",true);return}
-  if(generalTemplateKind(t)==="item"){
-    if(!Array.isArray(g.phrases))g.phrases=[];
-    items.forEach(function(x){
-      g.phrases.push({id:uid(),title:String(x.title||"").trim(),text:String(x.text||""),pin:false,explain:x.explain||"",explainOpen:!!x.explainOpen,explainPos:x.explainPos||undefined,explainCopy:!!x.explainCopy||undefined,shuoming:[],photos:[]});
-    });
-    g.exactOrder=true; /* 新子项按模板顺序排在已有二级标题后面 */
-    expanded[gid]=true;resetGroupCollapse(gid); /* 展开主标题露出新生成的二级标题 */
-    save();closeSheet();
-    locateGroup(gid);
-    showToast("已展开主标题并添加 "+items.length+" 条二级标题",true);
-    return;
+  var items=cleanTemplatePhrases(t.items||[],false).filter(function(x){return x.type==="divider"||String(x.title||"").trim()});
+  var realItems=items.filter(function(x){return x.type!=="divider"});
+  if(!realItems.length){showToast("这个通用模板还没有内容",true);return}
+  var kind=generalTemplateKind(t),draftKey="general:"+tid,draft=tplDraftGet(draftKey);
+  var rows;
+  if(draft&&draft.rows&&draft.rows.length){
+    rows=draft.rows.map(function(d){
+      if(d.type==="divider")return tplRowHTML(d,"要复制的内容（可留空）",true,d);
+      return kind==="item"?tplRowHTML(tplDraftRenderItem(d),"要复制的内容（可留空）",true,d):generalRemarkFillRowHTML(null,d);
+    }).join("");
+  }else{
+    rows=items.map(function(x){
+      if(x.type==="divider")return tplRowHTML(x,"要复制的内容（可留空）",true);
+      return kind==="item"?tplRowHTML(x,"要复制的内容（可留空）",true):generalRemarkFillRowHTML(x,null);
+    }).join("");
   }
-  var out=items.map(function(x){
-    return {id:uid(),title:String(x.title||"").trim(),text:String(x.text||"").replace(/\s*\n\s*/g," ").replace(/\s+$/,"")};
-  });
-  var list=normalizeGroupRemarks(g);
-  out.forEach(function(r){list.push(r);delete remarkClosed[r.id]});
-  save();persistExpand();closeSheet();
-  locateGroup(gid); /* 返回主标题列表并定位高亮这个主标题 */
-  showToast("已在主标题下生成 "+out.length+" 条备注",true);
+  openSheet("<h2>填写通用模板 · "+esc(remarkTemplateDisplayName(t))+"</h2>"
+    +'<div class="hint">'+(kind==="item"
+      ?"生成到「"+esc(g.name||"主标题")+"」展开的短语里。解释和说明只作灰色提示，框里留空不生成，填写后才生成；内容可留空。"
+      :"生成到「"+esc(g.name||"主标题")+"」下面的备注。备注内容和说明只作灰色提示，框里留空不生成，填写后才生成。")
+    +"返回会记录已填内容，再进恢复；点「取消」或生成成功清空填写记录。</div>"
+    +'<div id="generalTplFillRows">'+rows+"</div>"
+    +'<div class="btnRow"><button class="btn sec" id="generalTplCancel">取消</button><button class="btn pri" id="generalTplApply">生成</button></div>');
+  bindTplExplainRows("generalTplFillRows");
+  function saveDraft(){tplDraftSet(draftKey,{rows:tplDraftRows("generalTplFillRows")})}
+  function backKeep(){saveDraft();closeSheet();render();locateGroup(gid)}
+  $("generalTplCancel").onclick=function(){tplDraftSet(draftKey,null);closeSheet();render();locateGroup(gid)};
+  sheetDismiss=backKeep;
+  $("generalTplApply").onclick=function(){
+    var rowEls=$("sheet").querySelectorAll("#generalTplFillRows .tplRow");
+    if(kind==="item"){
+      var phrases=[];
+      for(var i=0;i<rowEls.length;i++){
+        if(tplRowIsDivider(rowEls[i]))continue;
+        var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
+        if(!ti.value.trim()){showToast("标题必填",true);ti.focus();return}
+        var x=tplPhraseFromRow(ti.value.trim(),ci.value,rowEls[i],false,true);
+        phrases.push({id:uid(),title:x.title,text:x.text,pin:false,explain:x.explain||"",explainOpen:!!x.explainOpen,explainPos:x.explainPos||undefined,explainCopy:!!x.explainCopy||undefined,shuoming:normShuoming(x.shuoming),photos:[]});
+      }
+      if(!phrases.length){showToast("还没有可生成的内容",true);return}
+      if(!Array.isArray(g.phrases))g.phrases=[];
+      phrases.forEach(function(ph){g.phrases.push(ph)});
+      g.exactOrder=true;expanded[gid]=true;resetGroupCollapse(gid);
+      tplDraftSet(draftKey,null);save();closeSheet();locateGroup(gid);
+      showToast("已展开主标题并添加 "+phrases.length+" 条二级标题",true);
+      return;
+    }
+    var out=[];
+    for(var j=0;j<rowEls.length;j++){
+      if(tplRowIsDivider(rowEls[j]))continue;
+      var ti2=rowEls[j].querySelector(".tIn"),ci2=rowEls[j].querySelector(".cIn");
+      var sm=readTplShuoming(rowEls[j],false);
+      if(!ci2.value.trim()&&!sm.length)continue; /* 备注和说明都留空不生成 */
+      out.push({id:uid(),title:ti2.value.trim()||"备注",text:ci2.value.replace(/\s*\n\s*/g," ").trim(),shuoming:sm});
+    }
+    if(!out.length){showToast("备注留空不生成，填一条再生成",true);return}
+    var list=normalizeGroupRemarks(g);
+    out.forEach(function(r){list.push(r);delete remarkClosed[r.id]});
+    tplDraftSet(draftKey,null);save();persistExpand();closeSheet();locateGroup(gid);
+    showToast("已在主标题下生成 "+out.length+" 条备注",true);
+  };
 }
 /* 固定模板：只放模板（「全部」不显示模板）；点模板填写生成信息，模板本身不变可重复使用。
    顶部「菜单」小块在搜索框左边同一排（0.0.115），添加模板/编辑/删除/排序收进菜单；
@@ -4841,7 +5080,7 @@ function renderTemplateCategory(){
   h+='<div class="tplSectionTitle">标题模板<span class="n">'+list.length+' 个</span></div>';
   if(!list.length)h+='<div class="empty" style="padding:14px">还没有标题模板，点「菜单」→「＋添加模板」选择标题模板新建</div>';
   list.forEach(function(t){
-    var titles=cleanTemplatePhrases(t.phrases,false).map(function(x){return x.title}).filter(Boolean);
+    var titles=cleanTemplatePhrases(t.phrases,false).map(function(x){return x.type==="divider"?(x.label||"分割线"):x.title}).filter(Boolean);
     h+='<div class="card groupCard tplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'" data-tplkind="title"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
       +'<div class="ghead" data-act="tplUse" data-tid="'+t.id+'">'
       +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[t.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(templateDisplayName(t))+'</span></span></div></div>'
@@ -4854,11 +5093,11 @@ function renderTemplateCategory(){
   h+='<div class="tplSectionTitle">通用模板<span class="n">'+rlist.length+' 个</span></div>';
   if(!rlist.length)h+='<div class="empty" style="padding:14px">还没有通用模板，点「菜单」→「＋添加模板」选择通用模板新建</div>';
   rlist.forEach(function(t){
-    var titles=t.items.map(function(x){return x.title}).filter(Boolean);
+    var titles=t.items.map(function(x){return x.type==="divider"?(x.label||"分割线"):x.title}).filter(Boolean);
     h+='<div class="card groupCard tplCard remarkTplCard'+(editing&&multiEdit.selected[t.id]?" selOn":"")+'" data-tid="'+t.id+'" data-tplkind="remark"'+(gc.bg?' style="background:'+gc.bg+'"':"")+'>'
       +'<div class="ghead" data-act="remarkTplUse" data-tid="'+t.id+'">'
       +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[t.id]):"")+'<div class="gname"'+(gc.title?' style="color:'+gc.title+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(remarkTemplateDisplayName(t))+'</span></span></div></div>'
-      +'<div class="gMetaRow"><span class="tplTag remarkTplTag">通用模板 · '+generalTemplateKindLabel(t)+'</span><span class="count">'+t.items.length+' 条</span>'
+      +'<div class="gMetaRow"><span class="tplTag remarkTplTag">通用模板 · '+generalTemplateKindLabel(t)+'</span><span class="count">'+templateRealCount(t.items)+' 条'+(templateDividerCount(t.items)?' · '+templateDividerCount(t.items)+' 分割线':'')+'</span>'
       +'<span class="gMetaSpacer"></span><span class="count">'+(editing?"点选模板":"点选编辑 ›")+'</span>'
       +'<button class="menuBtn" data-act="remarkTplMenu" data-tid="'+t.id+'">⋮</button></div></div>'
       +(titles.length?'<div class="tplPreview"'+(gc.note?' style="color:'+gc.note+'"':"")+'>'+esc(titles.join(" · "))+'</div>':"")
@@ -4893,7 +5132,7 @@ function templateManageSheet(){
   h+='<div class="tplSectionTitle">通用模板<span class="n">'+(S.remarkTemplates||[]).length+' 个</span></div>';
   if(!(S.remarkTemplates||[]).length)h+='<div class="hint">还没有通用模板。点下面「＋ 添加模板」新建，选好加到备注还是子项即可。</div>';
   (S.remarkTemplates||[]).forEach(function(t){
-    h+='<div class="catRow"><div class="nm">'+esc(remarkTemplateDisplayName(t))+' <span class="count">'+generalTemplateKindLabel(t)+' · '+t.items.length+' 条</span>'+'</div>'
+    h+='<div class="catRow"><div class="nm">'+esc(remarkTemplateDisplayName(t))+' <span class="count">'+generalTemplateKindLabel(t)+' · '+templateRealCount(t.items)+' 条'+(templateDividerCount(t.items)?' · '+templateDividerCount(t.items)+' 分割线':'')+'</span>'+'</div>'
       +'<button data-rtpledit="'+t.id+'">编辑</button>'
       +'<button class="danger" data-rtpldel="'+t.id+'">删除</button></div>';
   });
@@ -4924,22 +5163,29 @@ function templateManageSheet(){
     });
   });
 }
-function tplRowHTML(p){
-  if(p&&(p.type==="divider"||p.type==="remark"))return ""; /* 编辑模板去除分割线/备注：旧模板的这类行不显示，保存后去掉 */
+function tplRowHTML(p,contentPlaceholder,promptMode,draft){
+  if(p&&p.type==="divider"){
+    /* 0.1.90 套用填写模板分割线行不显示、生成不带；隐藏行保留数据，另存/覆盖模板时原分割线不丢。模板编辑（无 promptMode）照常显示 */
+    if(promptMode)return tplDividerRowHTML(p).replace('class="tplRow tplDividerRow"','class="tplRow tplDividerRow" style="display:none" aria-hidden="true"');
+    return tplDividerRowHTML(p);
+  }
+  if(p&&p.type==="remark")return ""; /* 备注仍不进标题模板 */
   return '<div class="tplRow"'+tplRowAttrs(p)+'>'+tplExplainHTML(p)
     +'<div class="rowLR phraseRow dblCombo'+(tplExplainOpen(p)?"":" single")+(p&&p.explainPos==="bottom"?" posBottom":"")+'"><input type="text" class="tIn" maxlength="100" placeholder="标题" value="'+esc(p?p.title||"":"")+'">'
-    +'<textarea class="eIn dblExplain" maxlength="5000" placeholder="解释（可留空）"'+(tplExplainOpen(p)?"":' style="display:none"')+'>'+esc(p?p.explain||"":"")+'</textarea>'
-    +'<textarea class="cIn dblContent" maxlength="20000" placeholder="要复制的内容（可留空）">'+esc(p?p.text||"":"")+'</textarea></div></div>';
+    +(promptMode
+      ?'<textarea class="eIn dblExplain" maxlength="5000" data-prompt="'+esc(p?p.explain||"":"")+'" placeholder="'+esc(p&&p.explain?p.explain:"解释（可留空）")+'"'+(tplExplainOpen(p)?"":' style="display:none"')+'>'+esc(draft?draft.explain||"":"")+'</textarea>' /* 0.1.91 填写时解释只作灰色提示，框内真实为空 */
+      :'<textarea class="eIn dblExplain" maxlength="5000" placeholder="解释（可留空）"'+(tplExplainOpen(p)?"":' style="display:none"')+'>'+esc(p?p.explain||"":"")+'</textarea>')
+    +'<textarea class="cIn dblContent" maxlength="20000" placeholder="'+(contentPlaceholder||"要复制的内容（可留空）")+'">'+esc(p?p.text||"":"")+'</textarea></div>'+tplShuomingHTML(p,promptMode,draft)+'</div>';
 }
 function templateEditSheet(tid,returnTo){
   var t=tid?findTemplate(tid):null;
-  var rows=t&&t.phrases.length?t.phrases.map(tplRowHTML).join(""):tplRowHTML(null);
+  var rows=t&&t.phrases.length?t.phrases.map(function(x){return tplRowHTML(x)}).join(""):tplRowHTML(null); /* 0.1.90 不能直接 map(tplRowHTML)：下标/数组会误作 promptMode，编辑页分割线和＋说明会被隐藏 */
   if(!rows)rows=tplRowHTML(null);
   openSheet("<h2>"+(t?"编辑标题模板":"新建标题模板")+"</h2>"
     +'<label class="lab">主标题（必填）</label><input type="text" id="tplName" maxlength="100" placeholder="如：公司信息" value="'+esc(t?t.name||"":"")+'">'
     +'<label class="lab">每条内容（左边标题，右边要复制的内容）</label><div id="tplRows">'+rows+"</div>"
-    +'<div class="hint">内容可以先留空，套用时再填。删一行：先点进那一行，再点「删除当前行」。</div>'
-    +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
+    +'<div class="hint">内容可以先留空，套用时再填。每条下面点「＋说明」加说明；点「＋分割线」在当前行下面加分割线（光标在主标题时加到最前面）。删一行：先点进那一行，再点「删除当前行」。</div>'
+    +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplAddDivider">＋分割线</button><button class="addPhraseBtn addDivBtn qBtn" id="tplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplSave">保存模板</button></div>',!t);
   /* 记住光标最后所在位置：主标题 / 某条短语行（点删除按钮后光标会离开输入框，靠这个判断删哪行） */
   bindTplExplainRows("tplRows");
@@ -4950,10 +5196,12 @@ function templateEditSheet(tid,returnTo){
     if(row){lastFocusMain=false;lastFocusRow=row}
   };
   $("tplAddRow").onclick=function(){
-    $("tplRows").insertAdjacentHTML("beforeend",tplRowHTML(null));
-    var rowsNow=$("tplRows").querySelectorAll(".tplRow");
-    var last=rowsNow[rowsNow.length-1];
+    var last=tplInsertRowHTML($("tplRows"),tplRowHTML(null),lastFocusRow,false);
     if(last){lastFocusMain=false;lastFocusRow=last;var ti=last.querySelector(".tIn");if(ti)ti.focus()}
+  };
+  $("tplAddDivider").onclick=function(){
+    var last=tplInsertRowHTML($("tplRows"),tplRowHTML({type:"divider",label:""}),lastFocusRow,lastFocusMain);
+    if(last){lastFocusMain=false;lastFocusRow=last;var ti=last.querySelector(".dvIn");if(ti)ti.focus()}
   };
   $("tplDelRow").onclick=function(){
     if(lastFocusMain){showToast("主标题必填，不能删除",true);return}
@@ -4963,7 +5211,7 @@ function templateEditSheet(tid,returnTo){
     row.parentNode.removeChild(row); /* 整行删除：标题框和内容框一起删 */
     lastFocusRow=null;lastFocusMain=false;
     showToast("已删除整行",true);
-    if(next&&next.classList.contains("tplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn");if(ti)ti.focus()}
+    if(next&&next.classList.contains("tplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn,.dvIn");if(ti)ti.focus()}
   };
   function backFromTplEdit(){if(returnTo==="cat"){catFilter="template";tab="groups";closeSheet();render()}else templateManageSheet()}
   $("tplCancel").onclick=backFromTplEdit;
@@ -4972,10 +5220,12 @@ function templateEditSheet(tid,returnTo){
     if(!name){showToast("主标题不能为空",true);$("tplName").focus();return false}
     var desc=t?templateDesc(t):""; /* 说明行已取消显示，旧说明数据保留 */
     var phrases=[];
-    $("sheet").querySelectorAll("#tplRows > .tplRow").forEach(function(r){
+    $("sheet").querySelectorAll("#tplRows .tplRow").forEach(function(r){
+      if(tplRowIsDivider(r)){phrases.push(tplDividerFromRow(r));return}
       var ti=r.querySelector(".tIn").value.trim(),c=r.querySelector(".cIn").value;
-      var _e=readTplExplain(r);if(ti||c.trim()||_e.explainOpen)phrases.push(tplPhraseFromRow(ti,c,r));
+      var _e=readTplExplain(r);if(ti||c.trim()||_e.explainOpen||readTplShuoming(r).length)phrases.push(tplPhraseFromRow(ti,c,r));
     });
+    if(phrases.some(function(x){return x.type==="divider"})&&!phrases.some(function(x){return x.type!=="divider"})){showToast("至少填一条内容，不能只有分割线",true);return false}
     if(t){t.name=name;t.desc=desc;t.note=desc;t.phrases=phrases}
     else S.templates.push({id:uid(),name:name,desc:desc,note:desc,phrases:phrases});
     save();showToast(t?"标题模板已保存":"标题模板已新建",true);backFromTplEdit();
@@ -4988,9 +5238,10 @@ function templateEditSheet(tid,returnTo){
 function applyThisTemplateSheet(gid){
   var g=findGroup(gid);if(!g)return;
   var cnt=g.phrases.filter(function(p){return isRealPhrase(p)&&p.type!=="free"&&!p.hideTitle}).length;
+  var divCnt=g.phrases.filter(function(p){return p.type==="divider"}).length;
   openSheet("<h2>存为标题模板</h2>"
     +'<label class="lab">模板名称（必填）</label><input type="text" id="tplGName" maxlength="100" placeholder="主标题不能为空" value="'+esc(g.name||"")+'">'
-    +'<div class="hint">把「'+esc(g.name||"这条标题")+'」的 '+cnt+' 条短语标题存成模板，内容清空。以后在「模板」里点它，填好内容就能生成新标题。</div>'
+    +'<div class="hint">把「'+esc(g.name||"这条标题")+'」的 '+cnt+' 条短语标题'+(divCnt?"和 "+divCnt+" 条分割线":"")+'存成模板，内容清空，分割线位置样式、说明和双内容解释保留。以后在「模板」里点它，填好内容就能生成新标题。</div>'
     +'<div class="btnRow"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">存入模板</button></div>');
   $("tplCancel").onclick=closeSheet;
   $("tplApply").onclick=function(){
@@ -5013,19 +5264,80 @@ function applyThisTemplateSheet(gid){
    填写/编辑页面不显示说明行（旧说明数据保留）。 */
 function useTemplateSheet(tid,returnTo){
   var t=findTemplate(tid);if(!t)return;
-  var rows=cleanTemplatePhrases(t.phrases,false).map(tplRowHTML).join("");
-  if(!rows)rows=tplRowHTML(null);
+  var draftKey="title:"+tid,draft=tplDraftGet(draftKey); /* 0.1.91 返回记录草稿再进恢复，点击取消或保存成功才清空，返回不清空 */
+  var rows=draft&&draft.rows&&draft.rows.length
+    ?draft.rows.map(function(d){return tplRowHTML(d.type==="divider"?d:tplDraftRenderItem(d),"要复制的内容（必填）",true,d)}).join("")
+    :cleanTemplatePhrases(t.phrases,false).map(function(p){return tplRowHTML(p,"要复制的内容（必填）",true)}).join("");
+  if(!rows)rows=tplRowHTML(null,"要复制的内容（必填）",true);
   openSheet("<h2>填写模板 · "+esc(templateDisplayName(t))+"</h2>"
-    +'<label class="lab">主标题（必填）</label><input type="text" id="tplGName" maxlength="100" placeholder="主标题不能为空" value="'+esc(t.name||"")+'">'
+    +'<label class="lab">主标题（必填）</label><input type="text" id="tplGName" maxlength="100" placeholder="主标题不能为空" value="'+esc(draft&&draft.name!=null?draft.name:(t.name||""))+'">'
     +'<label class="lab">保存到</label>'+tplFillCategorySelectHTML()
     +'<label class="lab" id="tplContentLab">内容（每条都要填）</label><div id="tplRows">'+rows+"</div>"
-    +'<div class="hint" id="tplFillHint">保存为新标题：主标题、每条标题和内容都要填。模板本身不会被改动。</div>'
+    +'<div class="hint" id="tplFillHint">保存为新标题：主标题、每条标题和内容都要填。模板解释和说明只作灰色提示，框里留空不生成，填写后才生成；模板本身不会被改动。</div>'
     +'<div class="triRow"><button class="addPhraseBtn qBtn" id="tplAddRow">＋ 再加一条</button><button class="addPhraseBtn addDivBtn qBtn" id="tplDelRow" style="color:#c0392b;border-color:#e5b4b0">删除当前行</button></div>'
     +'<div id="tplAddChoice" style="display:none"><div class="hint">另存新模板会保留当前模板；覆盖会用现在填的内容替换「'+esc(templateDisplayName(t))+'」。</div>'
     +'<div class="triRow"><button class="btn sec" id="tplAddNew">另存新模板</button><button class="btn pri" id="tplAddOverwrite">覆盖当前模板</button></div>'
     +'<div class="btnRow"><button class="btn sec" id="tplAddBack">取消，继续填写</button></div></div>'
     +'<div class="btnRow" id="tplMainBtns"><button class="btn sec" id="tplCancel">取消</button><button class="btn pri" id="tplApply">保存为新标题</button></div>');
   bindTplExplainRows("tplRows");
+  /* 0.1.88 填写模板双击内容框清空（不写提示）：0.1.87 靠 touchend 松手+时长/位移严阈值判定，
+     真机双击 textarea 选词、键盘弹出移位时仍漏判。改在按下（pointerdown/touchstart 捕获阶段）就计数：
+     同一内容框 900ms 内按下两次即清空，第二下 preventDefault 阻止选词；按下后滑动超过 24px 取消计数，
+     滚动不误清；pointer 与 touch 同一次按下只算一次。只清内容框，标题/解释/说明不动，分割线代码不动。
+     0.1.92 主标题框同样双击清空（同一套判定，不写提示）：只清主标题，内容/解释/说明不动；
+     主标题必填校验不变，清空后保存仍提示不能为空；返回记草稿会记下已清空的主标题 */
+  (function(){
+    var rows=$("tplRows"),nameEl=$("tplGName");
+    var lastEl=null,lastAt=0,downX=0,downY=0,downEl=null,lastPointerAt=0,clearedAt=0;
+    function clearContent(el){
+      if(!el||(el!==nameEl&&!el.classList.contains("cIn")))return;
+      el.value="";
+      try{el.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+      if(el!==nameEl&&typeof autoGrowTa==="function")autoGrowTa(el);
+      el.focus();
+      try{el.setSelectionRange(0,0)}catch(e){}
+      clearedAt=Date.now();lastEl=null;lastAt=0;downEl=null;
+    }
+    function contentEl(e){
+      if(!e.target)return null;
+      if(e.target===nameEl)return nameEl;
+      return e.target.closest?e.target.closest(".cIn"):null;
+    }
+    function onDown(e,x,y,isPointer){
+      var el=contentEl(e);if(!el)return;
+      var now=Date.now();
+      if(isPointer)lastPointerAt=now;
+      else if(now-lastPointerAt<700)return; /* 同一次按下 pointer 已计数，touch 不重复算 */
+      downEl=el;downX=x;downY=y;
+      if(lastEl===el&&now-lastAt>=60&&now-lastAt<=900){
+        if(e.cancelable)e.preventDefault();
+        e.stopPropagation();
+        clearContent(el);
+      }else{lastEl=el;lastAt=now}
+    }
+    function onMove(x,y){
+      if(downEl&&Math.hypot(x-downX,y-downY)>24){lastEl=null;lastAt=0;downEl=null} /* 滑动滚动取消双击计数 */
+    }
+    [rows,nameEl].forEach(function(root){
+      if(!root)return;
+      root.addEventListener("pointerdown",function(e){
+        if(e.isPrimary===false)return;
+        onDown(e,e.clientX,e.clientY,true);
+      },{capture:true,passive:false});
+      root.addEventListener("touchstart",function(e){
+        if(!e.touches||e.touches.length!==1)return;
+        onDown(e,e.touches[0].clientX,e.touches[0].clientY,false);
+      },{capture:true,passive:false});
+      root.addEventListener("pointermove",function(e){onMove(e.clientX,e.clientY)},{capture:true,passive:true});
+      root.addEventListener("touchmove",function(e){
+        if(e.touches&&e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY);
+      },{capture:true,passive:true});
+      root.addEventListener("dblclick",function(e){
+        var el=contentEl(e);
+        if(el&&Date.now()-clearedAt>900){e.preventDefault();clearContent(el)}
+      },{capture:true});
+    });
+  })();
   var lastFocusMain=true,lastFocusRow=null;
   $("tplGName").onfocus=function(){lastFocusMain=true;lastFocusRow=null};
   $("tplRows").onfocusin=function(e){
@@ -5033,50 +5345,57 @@ function useTemplateSheet(tid,returnTo){
     if(row){lastFocusMain=false;lastFocusRow=row}
   };
   $("tplAddRow").onclick=function(){
-    $("tplRows").insertAdjacentHTML("beforeend",tplRowHTML(null));
-    var rowsNow=$("tplRows").querySelectorAll(".tplRow");
-    var last=rowsNow[rowsNow.length-1];
+    var last=tplInsertRowHTML($("tplRows"),tplRowHTML(null,$("tplCat")&&$("tplCat").value==="__template__"?"要复制的内容（可留空）":"要复制的内容（必填）",true),lastFocusRow,false);
     if(last){lastFocusMain=false;lastFocusRow=last;var ti=last.querySelector(".tIn");if(ti)ti.focus()}
   };
   $("tplDelRow").onclick=function(){
     if(lastFocusMain){showToast("主标题必填，不能删除",true);return}
     if(!lastFocusRow||!document.contains(lastFocusRow)){showToast("先把光标点进要删的标题框或内容框",true);return}
     var row=lastFocusRow;
-    var next=row.nextElementSibling||row.previousElementSibling;
+    var next=row.nextElementSibling;
+    while(next&&next.classList.contains("tplDividerRow"))next=next.nextElementSibling; /* 0.1.90 跳过填写页隐藏的分割线行 */
+    if(!next){next=row.previousElementSibling;while(next&&next.classList.contains("tplDividerRow"))next=next.previousElementSibling}
     row.parentNode.removeChild(row);
     lastFocusRow=null;lastFocusMain=false;
     showToast("已删除整行",true);
     if(next&&next.classList.contains("tplRow")){lastFocusRow=next;var ti=next.querySelector(".tIn");if(ti)ti.focus()}
   };
   function backFromUse(){if(returnTo==="manage")templateManageSheet();else if(returnTo==="group"){closeSheet();render()}else{catFilter="template";tab="groups";closeSheet();render()}}
-  $("tplCancel").onclick=backFromUse;
+  function saveTplDraft(){tplDraftSet(draftKey,{name:$("tplGName")?$("tplGName").value:"",cat:$("tplCat")?$("tplCat").value:"",rows:tplDraftRows("tplRows")})}
+  $("tplCancel").onclick=function(){tplDraftSet(draftKey,null);backFromUse()}; /* 点击取消清空填写记录 */
   /* 选模板：保存按钮改「添加模板」；选其它分类/未分类恢复「保存，添加信息」 */
   function syncTplFillBtn(){
     var toTpl=$("tplCat")&&$("tplCat").value==="__template__";
     $("tplApply").textContent=toTpl?"保存模板":"保存为新标题";
     if($("tplContentLab"))$("tplContentLab").textContent=toTpl?"内容（标题必填，内容可留空）":"内容（每条都要填）";
+    $("sheet").querySelectorAll("#tplRows .cIn").forEach(function(ci){ci.placeholder=toTpl?"要复制的内容（可留空）":"要复制的内容（必填）"});
     if($("tplFillHint"))$("tplFillHint").textContent=toTpl
-      ?"保存为模板：标题必填，内容可留空。点「保存模板」后，可选另存新模板或覆盖当前模板。"
-      :"保存为新标题：主标题、每条标题和内容都要填。模板本身不会被改动。";
+      ?"保存为模板：标题必填，内容可留空；未填写的解释和说明提示会保留。点「保存模板」后，可选另存新模板或覆盖当前模板。"
+      :"保存为新标题：主标题、每条标题和内容都要填。模板解释和说明只作灰色提示，框里留空不生成，填写后才生成；模板本身不会被改动。";
     if(!toTpl){$("tplAddChoice").style.display="none";$("tplMainBtns").style.display=""}
   }
+  if(draft&&draft.cat!=null&&$("tplCat"))$("tplCat").value=draft.cat;
   $("tplCat").onchange=syncTplFillBtn;syncTplFillBtn();
   function readTplFill(){
     var name=$("tplGName").value.trim();
     if(!name){showToast("主标题不能为空",true);$("tplGName").focus();return null}
-    var rowEls=$("sheet").querySelectorAll("#tplRows > .tplRow");
+    var rowEls=$("sheet").querySelectorAll("#tplRows .tplRow");
     if(!rowEls.length){showToast("至少要有一条内容，不能为空",true);return null}
     var allowEmptyContent=$("tplCat")&&$("tplCat").value==="__template__"; /* 选择的是模板：要复制的内容可以留空；不是模板不能留空 */
-    var phrases=[];
+    var phrases=[],realN=0;
     for(var i=0;i<rowEls.length;i++){
+      if(tplRowIsDivider(rowEls[i])){phrases.push(tplDividerFromRow(rowEls[i]));continue}
+      realN++;
       var ti=rowEls[i].querySelector(".tIn"),ci=rowEls[i].querySelector(".cIn");
-      if(!ti.value.trim()){showToast("第 "+(i+1)+" 条标题必填",true);ti.focus();return null}
-      if(!allowEmptyContent&&!ci.value.trim()){showToast("第 "+(i+1)+" 条内容必填",true);ci.focus();return null}
-      phrases.push(tplPhraseFromRow(ti.value.trim(),ci.value,rowEls[i]));
+      if(!ti.value.trim()){showToast("第 "+realN+" 条标题必填",true);ti.focus();return null}
+      if(!allowEmptyContent&&!ci.value.trim()){showToast("第 "+realN+" 条内容必填",true);ci.focus();return null}
+      phrases.push(tplPhraseFromRow(ti.value.trim(),ci.value,rowEls[i],allowEmptyContent,!allowEmptyContent));
     }
+    if(!realN){showToast("至少要有一条内容，不能只有分割线",true);return null}
     return {name:name,phrases:phrases};
   }
   function finishTplToCategory(){
+    tplDraftSet(draftKey,null); /* 保存模板成功清空填写记录 */
     catFilter="template";query="";if($("search"))$("search").value="";tab="groups";
     save();closeSheet();render();
   }
@@ -5105,14 +5424,17 @@ function useTemplateSheet(tid,returnTo){
     if(catId&&!findCategory(catId))catId="";
     var name=d.name,base=name,n=2;
     while(S.groups.some(function(g){return g.name===name}))name=base+(n++);
-    var phrases=d.phrases.map(function(x){return {id:uid(),title:x.title,text:x.text,pin:false,explain:x.explain||"",explainOpen:!!x.explainOpen,explainPos:x.explainPos||undefined,explainCopy:!!x.explainCopy||undefined,shuoming:[],photos:[]}});
-    var g={id:uid(),name:name,desc:templateDesc(t),pin:false,created:Date.now(),lastUsed:Date.now(),phrases:phrases};
+    var phrases=d.phrases.filter(function(x){return x.type!=="divider"}).map(function(x){ /* 0.1.88 套用生成不带分割线，说明保留 */
+      return {id:uid(),title:x.title,text:x.text,pin:false,explain:x.explain||"",explainOpen:!!x.explainOpen,explainPos:x.explainPos||undefined,explainCopy:!!x.explainCopy||undefined,shuoming:normShuoming(x.shuoming),photos:[]};
+    });
+    var g={id:uid(),name:name,desc:templateDesc(t),pin:false,exactOrder:true,created:Date.now(),lastUsed:Date.now(),phrases:phrases}; /* 按模板原顺序生成 */
     if(catId)g.catId=catId;
     S.groups.push(g);expanded[g.id]=true;
     /* 模板本身不改动：不回写主标题/内容，恢复新建/套用时的状态 */
+    tplDraftSet(draftKey,null); /* 保存为新标题成功清空填写记录 */
     save();closeSheet();showToast("已添加「"+name+"」",true);locateGroup(g.id);
   };
-  sheetDismiss=backFromUse;
+  sheetDismiss=function(){saveTplDraft();backFromUse()}; /* 返回不清空，记录草稿 */
   setTimeout(function(){$("tplGName").focus()},50);
 }
 function groupMenu(gid){
@@ -5227,8 +5549,8 @@ function phraseMenu(gid,pid,fromContent){
   }
   if(p.type==="divider"){
     menuSheet(p.label?("分割线 · "+p.label):"分割线",[
-      {label:"编辑中间文字",fn:function(){dividerSheet(gid,pid)}},
-      {label:"复制一条分割线",fn:function(){g.exactOrder=true;g.phrases.splice(idx+1,0,{id:uid(),type:"divider",label:p.label||""});save();render();showToast("已复制一条分割线",true)}},
+      {label:"编辑中间文字和样式",fn:function(){dividerSheet(gid,pid)}},
+      {label:"复制一条分割线",fn:function(){g.exactOrder=true;var c={id:uid(),type:"divider",label:p.label||""};if(p.divLine)c.divLine=p.divLine;if(p.divColor)c.divColor=p.divColor;if(p.divWidth)c.divWidth=p.divWidth;g.phrases.splice(idx+1,0,c);save();render();showToast("已复制一条分割线",true)}},
       {label:"添加备注",fn:function(){remarkSheet(gid,null,null,idx+1+_below.length)}},
       {label:"向上插入标题短语",fn:function(){insertPhraseAt(gid,pid,-1)}},
       {label:"向上插入分割线",fn:function(){insertDividerAt(gid,pid,-1)}},
@@ -6475,7 +6797,7 @@ function openDividerMenu(){
   items.push({group:"线型（单选）"});
   [["solid","实线"],["dashed","虚线"],["dotted","点线"],["double","双线"]].forEach(function(x){
     items.push({label:x[1],preview:dividerPreviewHTML(x[0],S.settings[pre+"Color"],S.settings[pre+"Width"]),
-      help:"只对当前页（"+pageName+"）生效，另一页的分割线样式不受影响、各自独立保存。\n二级菜单里分割线的线型，改后本页所有分割线立即按新样式显示。\n分割线可带中间文字，点它不复制文本。",
+      help:"只对当前页（"+pageName+"）生效，另一页的分割线样式不受影响、各自独立保存。\n二级菜单里分割线的线型，改后本页没单独保存样式的分割线立即按新样式显示，模板带入或单独改过样式的分割线保持自己的样式。\n分割线可带中间文字，点它不复制文本。",
       checked:S.settings[pre+"Line"]===x[0],keepOpen:true,
       fn:function(){S.settings[pre+"Line"]=x[0];save();render();openDividerMenu()}});
   });
@@ -7792,7 +8114,7 @@ var MANUAL=[
   ["搜索与定位","全应用搜索框都支持拼音（全拼或首字母），双击清空，提示太长显示不全时自动滚动显示。在某个分类里只搜这个分类，跨分类找先点「全部」再搜。保存后自动定位高亮。"],
   ["分类、排序、拖动","分类行：模板｜坐标｜全部｜常用｜分类。坐标只看自定义位置；点「常用」只看归入「常用」分类的标题（长按已取消），分类里选「未分类」只看没分类的标题，点分类会清掉搜索词，数量和列表一致。添加分类和分组不能带「常用」两个字。坐标没选中时按钮显示「坐标」，单击「坐标」进入坐标并显示分组功能和分组，默认显示「全部」；选中坐标后该按钮显示当前分组名称，点它再打开分组面板切换。坐标分组面板里显示「常用」分组，点它看常用坐标，选中后坐标按钮显示「常用▾」并高亮。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
   ["坐标与导航","主标题第二行📍长按记录位置，点图标有记录显示经纬度、没记录没反应。位置挂在主标题上，坐标页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点📍按所选地图进选点页搜索/拖动/点地图选点确认保存；没填所选地图 Key 可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。坐标页「菜单」第一项「地图选点」用地图key所选地图搜索、点地图选点保存坐标（来源显示「自动」，默认未分组；没填所选地图 Key 时可在选点页记录当前位置）；「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、打开腾讯地图、修改、复制坐标、删除；点坐标标题打开地图选点并自动跳到该坐标居中标记，改选确认后更新这条坐标，双击标题可编辑，「打开腾讯地图」只在更多菜单里，长按卡片上的分组可跳到对应坐标分组，时间放在标题后面右对齐，分组左对齐、当前位置挨着分组同排、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标，菜单里「复制位置」会在坐标里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去，标题所在分类按对应关系迁到同名坐标分组（常用分类进常用分组，没有同名分组自动新建，未分类保持未分组，已有坐标不改）；坐标菜单里「排序」可按时间（新的在前）或按名称排序并记住。坐标有专用分组：单击分类行「坐标」显示分组功能和分组，可添加分组、管理分组（改名、删除、上移/下移），默认显示「全部」，选中后坐标按钮显示分组名称；最右边「分类▾」只管分类，不再长按显示分组；坐标分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删坐标、里面的坐标变未分组；坐标分组面板里显示「常用」分组，点它看常用坐标；管理分组里「常用」是固定分组，不可改名删除；分类行「常用」只管常用分类、没有长按。坐标按分组显示：选「全部」才全部显示，选「常用」只显示常用坐标，选「未分组」只显示未分组坐标，选自建分组只显示该分组，数量和列表一致，当前分组真空时才显示空提示；坐标卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新坐标默认未分组，坐标更多里「选择分组」可移到常用分组或自建分组。坐标卡片标题前红色眼睛是隐私开关，和标题红眼一样：点一下切换睁眼/闭眼，睁眼坐标带进分享导出（只带用到的坐标分组），闭眼不带；旧坐标和新坐标默认睁眼，从闭眼标题复制位置生成的坐标默认闭眼；全部导出勾选坐标时带全部坐标和坐标分组（睁眼加闭眼），没勾选坐标则不带。"],
-  ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，双内容解释可留空，组合排版同添加。标题卡「模板」按钮点选通用模板，长按进模板页。"],
+  ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，内容可留空，双内容解释可留空；每条下面点「＋说明」可加多条说明提示并选复制开/关。填写模板时没有「＋说明」，只显示模板已有的说明；解释和说明文字都是灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写：备注类的备注内容、子项类的解释和说明都只作提示，留空不生成，填写后才生成。说明、备注内容和解释的灰色提示长按可生成真实内容，再次长按变回灰色提示（框里无真实内容）；自己改过的内容长按不清除。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。新建、编辑模板时点「＋分割线」在当前行下面加分割线（光标在主标题时加到最前面），可填中间文字并选线型、颜色、粗细，位置和样式一起保存；通用模板分割线只用于子项，备注类不能加。套用填写模板时分割线行不显示，生成时不带分割线，另存或覆盖模板时原分割线保留；解释和说明按填写内容生成、留空不生成。套用模板保存为新标题时每条内容必填，内容框提示「要复制的内容（必填）」；保存到选「模板」时内容可留空。从标题「存为模板」带分割线和说明、内容清空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
   ["编辑多选","菜单→编辑，勾选后批量隐私开关/分类/复制/删除/查看/悬浮。"],
   ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关；「更多按钮与模板」只保留显示所有模板、隐藏所有模板，同时显示或隐藏一级、二级更多按钮，可只对当前分类生效；隐私开关展开或关闭时，标题按分类范围，坐标和便签全部一起生效；确认框右边按钮打开时是「隐私开启」、关闭时是「隐私关闭」。"],
   ["悬浮窗","展开后点「悬浮窗」订到桌面。悬浮窗不显示分割线。点内容复制，双层按解释上下。说明单行显示，启用复制的点说明复制，未启用的灰色点不动。能复制的内容高亮，不能复制的灰色。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
