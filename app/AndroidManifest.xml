@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="262"
-    android:versionName="0.1.92">
+    android:versionCode="278"
+    android:versionName="0.1.108">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 记录当前位置（0.1.44）：没填高德 Key 时长按📍记录 GPS 位置 -->
@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- 路线打包导航（0.1.95）：前台定位服务盯当前点位，快到自动切下一站 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 导航按钮（0.1.4）：检测已装地图 App 并用各自 scheme 唤起，
          通用 geo: 只有公司名没坐标时腾讯地图打不开，故不用它做首选 -->
@@ -104,6 +106,11 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/clipboard_accessibility_service" />
         </service>
+        <!-- 路线打包导航前台定位服务：地图在前台时也盯定位，快到自动切下一站 -->
+        <service
+            android:name=".RouteNavService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
         <!-- 悬浮窗前台服务：标题展开盖在桌面/其他 App 上层，点短语复制 -->
         <service
             android:name=".FloatingService"

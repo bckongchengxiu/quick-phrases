@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.1.92 构建脚本（同版修复重打，versionCode 262 不变）：修复主标题左右滑不展开、不够流畅（斜滑/短滑/按钮上起滑也能触发、跟手回弹，左滑显示更多/右滑收回/更多隐藏右滑进单条展开规则不变）；填写模板双击主标题框也可清空（不写提示）；长按说明/备注内容/解释的灰色提示生成真实内容，再次长按变回提示；双击清空主标题/内容后本次填写中长按该框恢复被清空的内容，已重新填写不覆盖。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.1.108 构建脚本：新建便签适应一屏不滚动，正文自适应内部滚动。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 262 大于 0.1.91 的 261，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.92.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 278 大于 0.1.107 的 277，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.108.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.1.92.apk}"
+OUT="${1:-快捷短语_0.1.108.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"

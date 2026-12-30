@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private static final int SAVE_IMAGE_PERMISSION_REQUEST = 1004;
     private static final int INSTALL_PERMISSION_REQUEST = 1005;
     private static final int LOCATION_PERMISSION_REQUEST = 1006;
+    private static final int ROUTE_PERMISSION_REQUEST = 1007;
     private String pendingSaveDataUrl;
     private String pendingSaveFilename;
     private WebView web;
@@ -60,6 +61,7 @@ public class MainActivity extends Activity {
     private boolean suppressRelock;
     /** 悬浮窗点「+」打开主程序：页面加载好后通知 JS 进入再选一条加入悬浮窗的点选模式。 */
     private boolean pendingFloatingAddPick;
+    private String pendingOpenTab;
     private boolean pageLoaded;
     private boolean biometricShowing;
     private boolean exiting;
@@ -309,6 +311,16 @@ public class MainActivity extends Activity {
             });
         }
 
+        /**
+         * 自动定位反查路名（0.1.95）：坐标 WGS-84，结果经
+         * window.__onRoadName(token, road, address) 回调；查不到 road 为空串。
+         * 页面用路名给自动获取的定位命名。
+         */
+        @JavascriptInterface
+        public void reverseRoadName(double lat, double lng, String token) {
+            reverseRoadNameAsync(lat, lng, token == null ? "" : token);
+        }
+
         /** 企业查询：用系统浏览器打开平台网页。 */
         @JavascriptInterface
         public boolean openUrl(String url) {
@@ -445,6 +457,118 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean floatingRunning() {
             return FloatingService.isRunning();
+        }
+
+        /** 路线导航权限状态：定位、上层显示（后台自动切地图）、通知。 */
+        @JavascriptInterface
+        public String routeNavPermissionState() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("location",
+                        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                                == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                == PackageManager.PERMISSION_GRANTED);
+                o.put("overlay", floatingPermission());
+                o.put("notification", Build.VERSION.SDK_INT < 33
+                        || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                == PackageManager.PERMISSION_GRANTED);
+                return o.toString();
+            } catch (Exception e) {
+                return "{\"location\":false,\"overlay\":false,\"notification\":false}";
+            }
+        }
+
+        /** 请求路线导航需要的定位和通知权限；结果经 __onRoutePermission 回调。 */
+        @JavascriptInterface
+        public void requestRoutePermissions() {
+            runOnUiThread(() -> {
+                try {
+                    java.util.List<String> perms = new java.util.ArrayList<>();
+                    if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        perms.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                        perms.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+                    }
+                    if (Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                        perms.add(Manifest.permission.POST_NOTIFICATIONS);
+                    }
+                    if (perms.isEmpty()) {
+                        notifyRoutePermission(true);
+                        return;
+                    }
+                    suppressRelock = true;
+                    requestPermissions(perms.toArray(new String[0]),
+                            ROUTE_PERMISSION_REQUEST);
+                } catch (Exception e) {
+                    notifyRoutePermission(false);
+                }
+            });
+        }
+
+        /**
+         * 开始路线打包导航。返回 ok / need_location / need_overlay / fail。
+         * 上层显示权限是后台自动打开下一站地图的关键，缺了不假装能全程自动切换。
+         */
+        @JavascriptInterface
+        public String startRouteNav(String json) {
+            try {
+                if (json == null || json.isEmpty()) return "fail";
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                                != PackageManager.PERMISSION_GRANTED
+                        && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    return "need_location";
+                }
+                if (!floatingPermission()) return "need_overlay";
+                Intent intent = new Intent(MainActivity.this, RouteNavService.class);
+                intent.setAction(RouteNavService.ACTION_START);
+                intent.putExtra(RouteNavService.EXTRA_JSON, json);
+                runOnUiThread(() -> {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                        else startService(intent);
+                    } catch (Exception ignored) {}
+                });
+                return "ok";
+            } catch (Exception e) {
+                return "fail";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean stopRouteNav() {
+            try {
+                Intent intent = new Intent(MainActivity.this, RouteNavService.class);
+                intent.setAction(RouteNavService.ACTION_STOP);
+                runOnUiThread(() -> {
+                    try { startService(intent); } catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean skipRouteNav() {
+            try {
+                Intent intent = new Intent(MainActivity.this, RouteNavService.class);
+                intent.setAction(RouteNavService.ACTION_SKIP);
+                runOnUiThread(() -> {
+                    try { startService(intent); } catch (Exception ignored) {}
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String routeNavStatus() {
+            return RouteNavService.statusJson(MainActivity.this);
         }
 
         /**
@@ -1014,6 +1138,8 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) {}
                     try {
                         stopService(new Intent(MainActivity.this, FloatingService.class));
+                stopService(new Intent(MainActivity.this, RouteNavService.class));
+                        stopService(new Intent(MainActivity.this, RouteNavService.class));
                     } catch (Exception ignored) {}
                     try {
                         startActivity(intent);
@@ -1129,6 +1255,72 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void notifyRoadName(String token, String road, String address) {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript("window.__onRoadName && window.__onRoadName("
+                        + JSONObject.quote(token == null ? "" : token) + ","
+                        + JSONObject.quote(road == null ? "" : road) + ","
+                        + JSONObject.quote(address == null ? "" : address) + ")", null);
+            }
+        });
+    }
+
+    private void handleRoadAddresses(String token, java.util.List<android.location.Address> list) {
+        String road = "";
+        String address = "";
+        try {
+            if (list != null && !list.isEmpty()) {
+                android.location.Address a = list.get(0);
+                if (a.getThoroughfare() != null) road = a.getThoroughfare().trim();
+                if (road.isEmpty() && a.getFeatureName() != null) {
+                    String f = a.getFeatureName().trim();
+                    if (f.matches(".*(大道|大街|公路|高速|快速路|路|街|巷|弄|胡同|桥|隧道|环线|国道|省道|县道|乡道)$")) road = f;
+                }
+                if (a.getMaxAddressLineIndex() >= 0 && a.getAddressLine(0) != null) {
+                    address = a.getAddressLine(0).trim();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        notifyRoadName(token, road, address);
+    }
+
+    private void reverseRoadNameAsync(double lat, double lng, String token) {
+        try {
+            if (!android.location.Geocoder.isPresent()) {
+                notifyRoadName(token, "", "");
+                return;
+            }
+            android.location.Geocoder geocoder =
+                    new android.location.Geocoder(this, java.util.Locale.CHINA);
+            if (Build.VERSION.SDK_INT >= 33) {
+                geocoder.getFromLocation(lat, lng, 1,
+                        new android.location.Geocoder.GeocodeListener() {
+                            @Override
+                            public void onGeocode(java.util.List<android.location.Address> addresses) {
+                                handleRoadAddresses(token, addresses);
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                notifyRoadName(token, "", "");
+                            }
+                        });
+            } else {
+                new Thread(() -> {
+                    try {
+                        handleRoadAddresses(token, geocoder.getFromLocation(lat, lng, 1));
+                    } catch (Exception e) {
+                        notifyRoadName(token, "", "");
+                    }
+                }).start();
+            }
+        } catch (Exception e) {
+            notifyRoadName(token, "", "");
+        }
+    }
+
     private void notifyCurrentLocation(Double lat, Double lng, Double acc) {
         runOnUiThread(() -> {
             if (web != null) {
@@ -1205,6 +1397,14 @@ public class MainActivity extends Activity {
             else notifyCurrentLocation(null, null, null);
             return;
         }
+        if (requestCode == ROUTE_PERMISSION_REQUEST) {
+            boolean granted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                            == PackageManager.PERMISSION_GRANTED
+                    || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            == PackageManager.PERMISSION_GRANTED;
+            notifyRoutePermission(granted);
+            return;
+        }
         if (requestCode != SAVE_IMAGE_PERMISSION_REQUEST) return;
         boolean granted = grantResults.length > 0
                 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
@@ -1235,8 +1435,44 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             if (web != null) {
                 web.evaluateJavascript(
-                        "window.__onFloatingPermissionResume && window.__onFloatingPermissionResume()",
+                        "window.__onFloatingPermissionResume && window.__onFloatingPermissionResume();"
+                                + "window.__onRouteResume && window.__onRouteResume()",
                         null);
+            }
+        });
+    }
+
+    private void notifyRoutePermission(boolean granted) {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onRoutePermission && window.__onRoutePermission("
+                                + granted + ")", null);
+            }
+        });
+    }
+
+    /** 路线导航通知点回 App：打开路线页。 */
+    private void handleOpenTabIntent(Intent intent) {
+        if (intent != null) {
+            String tab = intent.getStringExtra("open_tab");
+            if (tab != null && !tab.isEmpty()) {
+                pendingOpenTab = tab;
+                intent.removeExtra("open_tab");
+            }
+        }
+        notifyOpenTab();
+    }
+
+    private void notifyOpenTab() {
+        if (pendingOpenTab == null || !pageLoaded || web == null) return;
+        String tab = pendingOpenTab;
+        pendingOpenTab = null;
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onOpenTab && window.__onOpenTab("
+                                + JSONObject.quote(tab) + ")", null);
             }
         });
     }
@@ -1266,6 +1502,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleFloatingAddIntent(intent);
+        handleOpenTabIntent(intent);
     }
 
     private void notifyExport(boolean ok) {
@@ -1343,6 +1580,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 pageLoaded = true;
                 notifyFloatingAddPick();
+                notifyOpenTab();
             }
         });
         setContentView(web);
@@ -1356,6 +1594,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
         ClipboardRecent.captureCurrent(this);
         handleFloatingAddIntent(getIntent());
+        handleOpenTabIntent(getIntent());
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -1471,6 +1710,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
             try {
                 stopService(new Intent(MainActivity.this, FloatingService.class));
+                stopService(new Intent(MainActivity.this, RouteNavService.class));
             } catch (Exception ignored) {}
             try {
                 finishAndRemoveTask();

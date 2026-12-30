@@ -27,8 +27,8 @@ html.overlay-lock,body.overlay-lock{overflow:hidden;overscroll-behavior:none}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,var(--soft2) 0,var(--bg) 220px) fixed,var(--bg);color:var(--ink);padding-bottom:150px}
 button{font-family:inherit;transition:transform .08s ease,background .15s ease,box-shadow .15s ease}
 button:active{transform:scale(.97)}
-header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;padding:16px 16px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 22px rgba(21,94,117,.35)}
-.hrow{display:flex;align-items:center;gap:6px;margin-top:12px}
+header{position:sticky;top:0;z-index:20;background:var(--pri-grad);color:#fff;padding:calc(4px + env(safe-area-inset-top)) 12px 4px; /* 0.1.107 菜单背景收缩贴合菜单/搜索框高度；安全区保留防遮挡 */border-radius:0 0 16px 16px;box-shadow:0 5px 16px rgba(21,94,117,.32)}
+.hrow{display:flex;align-items:center;gap:6px;margin-top:6px} /* 0.1.107 历史页第二行按钮贴近搜索框 */
 header.noSearch .hrow{margin-top:0}
 .hbtn.sortBtn,.hbtn.dividerBtn,.hbtn.expandBtn,.hbtn.histBtn,.hbtn.histClearBtn,.hbtn.tplDelBtn{white-space:nowrap}
 .hbtn.histClearBtn:disabled{opacity:.45}
@@ -75,7 +75,7 @@ body.noteToolOn .sheet{padding-bottom:calc(238px + env(safe-area-inset-bottom))}
 .searchHint{position:absolute;left:16px;right:16px;top:0;height:var(--inputH);line-height:var(--inputH);overflow:hidden;white-space:nowrap;pointer-events:none;color:#9db4b9;font-size:16px}
 .searchHintInner{display:inline-block;white-space:pre;will-change:transform}
 #locSearchHint{left:12px;right:12px}
-main{padding:14px 12px 6px}
+main{padding:10px 12px 6px} /* 0.1.107 内容贴近顶栏 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
 .ghead{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:13px 14px 9px;cursor:pointer;user-select:none}
 .gTitleRow{display:flex;align-items:center;min-width:0}
@@ -148,7 +148,7 @@ main{padding:14px 12px 6px}
 .groupCard.eyeClosed .gname{color:var(--sub)}
 .noteCard.eyeClosed .noteTitle{color:var(--sub)}
 /* 分类这一排固定在顶栏下方：滑动列表时不消失，随时看得见当前分类（--headerH 由 JS 按顶栏实测高度同步） */
-.catBar{position:sticky;top:var(--headerH,118px);z-index:19;display:flex;gap:6px;margin:-14px -12px 0;padding:12px 16px 10px;background:linear-gradient(180deg,var(--pageBg,var(--soft2)),var(--pageBg,var(--bg)));box-shadow:0 6px 14px -8px rgba(21,94,117,.25)}
+.catBar{position:sticky;top:var(--headerH,56px);z-index:19;display:flex;gap:6px;margin:-10px -12px 0;padding:6px 12px 6px; /* 0.1.107 分类行贴近顶栏 */background:linear-gradient(180deg,var(--pageBg,var(--soft2)),var(--pageBg,var(--bg)));box-shadow:0 6px 14px -8px rgba(21,94,117,.25)}
 .catBar::-webkit-scrollbar{display:none}
 /* 名称排序时右侧 ABCD 快速定位字母条：滑动列表时才显示，不滑不显示（停下约1.2秒淡出，
    刚切到名称排序时先亮一下让人知道有它）；总高 390px 且不超过屏高 57%，A–Z 和 # 全部显示。
@@ -438,7 +438,6 @@ nav button.on{color:var(--pri);font-weight:700}
 nav button.on .navIco{transform:translateY(-1px) scale(1.08);filter:drop-shadow(0 2px 6px rgba(245,158,11,.55))}
 nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,158,11,.75),0 0 14px 4px rgba(245,158,11,.35)}
 @media (prefers-reduced-motion:reduce){nav button,nav button .navIco,nav button::after{transition:none}}
-#toTop{position:fixed;right:26px;bottom:calc(154px + env(safe-area-inset-bottom));z-index:21;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pri);font-size:20px;box-shadow:0 6px 18px rgba(21,94,117,.2);display:none}
 .customLocGroupRow,.customLocCoordRow{color:var(--sub);font-size:14px;padding:1px 2px;line-height:1.45;overflow-wrap:anywhere} /* 0.1.60 坐标在分组下边一行 */
 .customLocMetaRow{justify-content:space-between} /* 0.1.64 分组左对齐、来源右对齐，⋮ 仍在最右 */
 .customLocSourceGroup{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 auto;min-width:0;color:var(--sub);font-size:14px}
@@ -454,7 +453,7 @@ nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,15
 .sheetWrap.bottomAdd .sheet{height:auto;max-height:92dvh;border-radius:22px 22px 0 0;box-shadow:0 -18px 44px rgba(0,0,0,.3)}
 #menuMask{position:fixed;inset:0;z-index:45;background:rgba(15,23,42,.18);display:none;touch-action:none;overscroll-behavior:contain} /* 0.1.11 菜单遮罩：菜单打开时背景完全锁定，滑动/置顶/点击不穿透，点遮罩关闭 */
 #menuMask.open{display:block}
-#menuDrop{position:fixed;left:12px;top:calc(var(--headerH,118px) + 8px);width:min(330px,calc(100vw - 24px));max-height:min(72vh,640px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.28);padding:8px;z-index:46;display:none}
+#menuDrop{position:fixed;left:12px;top:calc(var(--headerH,56px) + 6px);width:min(330px,calc(100vw - 24px));max-height:min(72vh,640px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.28);padding:8px;z-index:46;display:none}
 #menuDrop.open{display:block}
 #menuDrop .menuDropTitle{font-size:13px;font-weight:750;color:var(--sub);padding:6px 10px 4px}
 #menuDrop .mi{border-bottom:0;border-radius:10px;padding:11px 10px}
@@ -467,7 +466,7 @@ nav button.on::after{background:var(--accent);box-shadow:0 0 6px 2px rgba(245,15
 .groupCard.swipeBack{transition:transform .18s ease-out}
 /* 展开置顶：点开的标题移到列表最前，标题头吸在顶栏+分类排下方，不收起一直置顶 */
 .groupCard.expandPinned{overflow:visible;outline:2px solid var(--pri2);outline-offset:-2px}
-.groupCard.expandPinned>.ghead{position:sticky;top:calc(var(--headerH,118px) + var(--catH,62px));z-index:18;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 8px 18px -10px rgba(21,94,117,.35)}
+.groupCard.expandPinned>.ghead{position:sticky;top:calc(var(--headerH,56px) + var(--catH,54px));z-index:18;background:var(--card);border-radius:var(--r) var(--r) 0 0;box-shadow:0 8px 18px -10px rgba(21,94,117,.35)}
 .expandPinTag{flex:none;color:#fff;background:var(--pri-grad);font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .mi.setDisabled{opacity:.45}
 .groupCard.locateHi,.phrase.locateHi{box-shadow:0 0 0 3px #e8a13a,0 8px 24px rgba(232,161,58,.45);border-radius:12px}
@@ -555,18 +554,32 @@ body.drag-lock{overscroll-behavior:none}
 .hrow .hbtn.histPasteBtn{flex:2.3 1 0;background:linear-gradient(135deg,#f59e0b,#f97316);border-color:rgba(255,255,255,.45);color:#fff;font-weight:750;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(249,115,22,.4)}
 .histText{flex:1;word-break:break-all;white-space:pre-wrap;font-size:15px;cursor:pointer}
 .meta{color:var(--muted);font-size:12px;margin-top:4px}
-.symMenus{display:flex;gap:10px;margin:4px 0 10px}
-.symMenu{flex:1;min-width:0}
-.symMenu label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 5px 4px;font-weight:600}
-.symMenu select{width:100%;box-sizing:border-box;min-height:48px;padding:11px 38px 11px 16px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:650;box-shadow:var(--shadow-sm);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--pri) 50%),linear-gradient(135deg,var(--pri) 50%,transparent 50%);background-position:calc(100% - 21px) 55%,calc(100% - 15px) 55%;background-size:6px 6px;background-repeat:no-repeat}
-.symMenu select:focus{outline:2px solid var(--pri2);outline-offset:1px;border-color:var(--pri2)}
-.emoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.emoBtn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;font-size:16px;line-height:1.3;color:var(--ink);cursor:pointer;word-break:break-all;box-shadow:var(--shadow-sm);min-height:48px}
-.emoBtn:active{background:var(--soft);border-color:var(--pri2)}
-.symGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.symBtn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 2px;font-size:21px;line-height:1.25;color:var(--ink);cursor:pointer;word-break:break-all;box-shadow:var(--shadow-sm)}
-.symBtn:active{background:var(--soft);border-color:var(--pri2)}
-.symMore{display:block;width:100%;margin:8px 0 4px;padding:11px;border:1px dashed var(--line2);border-radius:14px;background:var(--card2);color:var(--pri);font-size:14px;cursor:pointer;font-weight:600}
+.routeCard{padding:13px 14px}
+.routeHead{display:flex;align-items:center;gap:8px;min-width:0}
+.routeName{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.routeMeta{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.55;word-break:break-all}
+.routePoints{margin-top:10px;border-top:1px solid var(--line)}
+.routePoint{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px;min-width:0}
+.routePoint:last-child{border-bottom:0}
+.routeNo{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--pri);font-size:12.5px;font-weight:750;display:flex;align-items:center;justify-content:center}
+.routePointName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.routeActions{display:flex;gap:9px;margin-top:12px}
+.routeActions .btn{min-height:48px;padding:11px 10px;font-size:15px}
+.routeRun{border:1.5px solid var(--pri2)}
+.routeRunTitle{font-size:16px;font-weight:750;color:var(--pri)}
+.routePickRow{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--line);min-width:0}
+.routePickRow:last-child{border-bottom:0}
+.routePickName{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.routePickMeta{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.routeSmallBtn{flex:none;border:1px solid var(--line2);background:var(--card);color:var(--pri);border-radius:999px;min-height:40px;padding:7px 12px;font-size:13.5px;font-weight:650}
+.routeSmallBtn:disabled{opacity:.38}
+.routeIconBtn{flex:none;width:40px;height:40px;border:1px solid var(--line2);background:var(--card);color:var(--sub);border-radius:50%;font-size:16px;line-height:1}
+.routeIconBtn:disabled{opacity:.35}
+.routePickBoxes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.routePickBoxes label{font-size:13px;color:var(--sub);font-weight:650;min-width:0}
+.routePickBoxes select{display:block;width:100%;min-height:48px;margin-top:5px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;padding:8px 10px;box-sizing:border-box}
+.routeTopBar{display:flex;gap:9px;margin:2px 0 12px}
+.routeTopBar .btn{min-height:48px;padding:11px 10px;font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .seg button{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}
 .seg button.on{background:var(--pri-grad);color:#fff;border-color:transparent;font-weight:650}
@@ -610,6 +623,38 @@ body.drag-lock{overscroll-behavior:none}
 .noteReadBody.md pre{background:var(--soft2);padding:12px;border-radius:10px}
 .noteReadBody.md table{display:block;width:max-content;max-width:none;border-collapse:collapse}
 .noteReadBody.md img{max-width:100%;height:auto}
+
+/* 0.1.108 新建便签适应一屏：整页不滚动，标题/分组/语法/工具/按钮固定，正文占剩余高度内部滚动；
+   键盘弹出（adjustResize 变矮）正文自动缩，工具栏贴底并给按钮留位，不盖保存按钮 */
+.sheetWrap.noteNewWrap .sheet{height:100%;max-height:100%;overflow:hidden;border-radius:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+body.noteToolOn .sheetWrap.noteNewWrap .sheet{padding-bottom:calc(10px + env(safe-area-inset-bottom))} /* 取消 238px 底部留白，那会把新建页顶得能滑 */
+.noteNewPage{display:flex;flex-direction:column;height:100%;min-height:0}
+.noteNewPage>*{flex:none}
+.noteNewHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.noteNewHead h2{margin:0}
+.noteNewHead .hint{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteNewPage #noteTitle{margin-bottom:6px}
+.noteNewMeta{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-width:0}
+.noteNewMeta select{flex:0 1 34%;min-width:0;height:44px;min-height:44px;padding:8px 10px}
+.noteNewMeta .noteTools{flex:1 1 auto;min-width:0;margin:0;flex-wrap:nowrap;gap:6px}
+.noteNewMeta .noteTools button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteNewPage #noteBody{flex:1 1 auto;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.noteNewPage .mdPreview{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.noteNewTools{margin:6px 0 0;flex-wrap:nowrap;gap:6px}
+.noteNewTools button{flex:1 1 0;min-width:0;min-height:42px;padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteNewPage #noteImgs{max-height:88px;overflow-y:auto;overscroll-behavior:contain}
+.noteNewPage .noteImgs{margin:6px 0 0}
+.noteNewPage .noteImgs img{height:72px}
+.noteNewPage .noteBtnRow{margin-top:8px}
+body.noteNewOpen #noteToolBar{bottom:calc(8px + env(safe-area-inset-bottom));padding:5px;gap:4px}
+body.noteNewOpen #noteToolBar .ntGrip{height:12px;line-height:12px}
+body.noteNewOpen #noteToolBar button{min-height:42px}
+body.noteToolOn .noteNewPage{padding-bottom:126px} /* 工具栏约116px+贴底8px，按钮上移不被盖，正文缩短 */
+@media (max-height:560px){ /* 键盘弹出/矮屏：收起标题行和图片工具行，保正文和保存按钮在屏内 */
+  .noteNewHead,.noteNewTools{display:none}
+  .noteNewPage #noteImgs{max-height:56px}
+  .noteNewPage .noteImgs img{height:48px}
+}
 .noteStylePreview{margin-left:auto;flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--line2);line-height:1.35}
 .colorDot{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);box-shadow:inset 0 0 0 2px var(--card)}
 .colorDot.def{background:linear-gradient(135deg,var(--card) 0 48%,var(--line2) 49% 51%,var(--soft2) 52%)}
@@ -741,14 +786,13 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <div id="menuMask" aria-hidden="true"></div>
 <div id="menuDrop" role="menu"></div>
 <main id="main"></main>
-<button id="toTop" aria-label="回到最顶">↑</button>
 <div id="selBar"></div>
 <div id="noteToolBar" aria-label="便签工具栏"></div>
 <nav aria-label="底部导航">
   <button data-tab="groups" class="on" aria-label="标题"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="navLab">标题</span></button>
   <button data-tab="history" aria-label="历史"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="navLab">历史</span></button>
   <button data-tab="notes" aria-label="便签"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="navLab">便签</span></button>
-  <button data-tab="symbols" aria-label="嫑酱"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14.4c.9 1.2 2.1 1.8 3.4 1.8s2.5-.6 3.4-1.8"/><circle cx="9" cy="9.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15" cy="9.6" r="1.05" fill="currentColor" stroke="none"/></svg></span><span class="navLab">嫑酱</span></button>
+  <button data-tab="routes" aria-label="路线"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7.2 17.6C11 15 8.5 11.5 12 9.6c2-1.1 3.4-1.5 4.8-2.2"/></svg></span><span class="navLab">路线</span></button>
   <button data-tab="mine" aria-label="我的"><span class="navIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c1.2-3.1 3.9-4.7 7.2-4.7s6 1.6 7.2 4.7"/></svg></span><span class="navLab">我的</span></button>
 </nav>
 <div id="alphaBubble"></div>
@@ -794,12 +838,14 @@ input[type=password]:focus{border-color:var(--pri2);box-shadow:0 0 0 3px rgba(24
 <script>
 "use strict";
 var KEY="supercopy_v1";
-var APP_VERSION="0.1.92"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
-var APP_VERSION_CODE=262;
+var APP_VERSION="0.1.108"; /* 正式版从 0.0.1 起；每版同步改这里、APP_VERSION_CODE 与 UPDATE_NOTES */
+var APP_VERSION_CODE=278;
 var LOC_COMMON_GROUP_ID="__loc_common__"; /* 0.1.53 记录固定分组「常用」：虚拟分组不进 locGroups，记录 groupId 指它；常用分组在坐标分组面板里选，分类行「常用」只管常用分类 */ /* 与 AndroidManifest versionCode 一致，更新判断以它为准（正式版版本号小于旧测试版 1.0.32，不能比字符串） */
 var UPDATE_NOTES=[
-  "修复主标题左右滑不展开、不够流畅：斜着滑、滑得短、手指落在分类/模板/备注等按钮上起滑也能触发，卡片跟手移动、松手未触发平滑回弹。规则不变：左滑显示更多按钮（提示「已显示更多」），右滑收回更多按钮（提示「已关闭更多」），更多按钮隐藏时右滑进单条并展开这条主标题；上下滑屏、长按拖动排序、点按复制不受影响。",
-  "填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。"
+  "新建便签适应一屏：新建便签页不再上下滑动，标题、分组、语法、正文、图片按钮、工具栏和保存按钮都在一屏内，正文占剩余高度、内容长了只在正文框里滚动。键盘弹出时页面跟着变矮、正文自动缩短，保存按钮仍在屏内；点标题或正文弹出的工具栏贴在页面下边，不盖保存按钮。编辑已有便签不变。坐标菜单新增「编辑」：和标题、便签一样点选多选，底部可全选、反选、取消、完成，批量隐私开关、移动分组（含常用分组，可新增分组并移入）、复制（名称加经纬度）和删除；批量删除先确认，在路线里的坐标会同时从路线去掉。"
+];
+var UPDATE_NOTES_0107=[
+  "顶部再收紧：各页菜单背景收缩到贴合菜单和搜索框的高度，上下只留一点边，内容更靠上，标题、历史、便签、路线都一样；「我的」页仍不留空白顶栏。状态栏安全区保留，菜单下拉、分类行跟着新顶栏位置走，不遮挡。"
 ];
 var UPDATE_NOTES_0168=[
   "点坐标标题打开「地图选点」，地图自动跳到该标题对应的经纬度并居中标记，可搜索、点地图或拖标记改选，确认后更新这条坐标（标题、分组和来源不变）；双击标题仍可编辑标题和经纬度。没填所选地图 Key 时选点页会显示该坐标，可记录当前位置或先去填 Key。"
@@ -821,6 +867,22 @@ var UPDATE_NOTES_OLD=[
 ];
 /* 历史更新版本信息：每版在最前面追加一条 */
 var VERSION_HISTORY=[
+  ["0.1.108","新建便签适应一屏：新建便签页不再上下滑动，标题、分组、语法、正文、图片按钮、工具栏和保存按钮都在一屏内，正文占剩余高度、内容长了只在正文框里滚动。键盘弹出时页面跟着变矮、正文自动缩短，保存按钮仍在屏内；点标题或正文弹出的工具栏贴在页面下边，不盖保存按钮。编辑已有便签不变。坐标菜单新增「编辑」：和标题、便签一样点选多选，底部可全选、反选、取消、完成，批量隐私开关、移动分组（含常用分组，可新增分组并移入）、复制（名称加经纬度）和删除；批量删除先确认，在路线里的坐标会同时从路线去掉。"],
+  ["0.1.107","顶部再收紧：各页菜单背景收缩到贴合菜单和搜索框的高度，上下只留一点边，内容更靠上，标题、历史、便签、路线都一样；「我的」页仍不留空白顶栏。状态栏安全区保留，菜单下拉、分类行跟着新顶栏位置走，不遮挡。"],
+  ["0.1.106","整体布局去掉顶部空白标题栏：各页菜单和搜索框下移贴近内容，标题、历史、便签、路线、我的都一样，顶部不再留一大块空白。底部导航不变，菜单下拉、分类行跟着新顶栏位置走，不遮挡。"],
+  ["0.1.105","一级备注、二级备注里的「启用复制/关闭复制」取消上级「一级复制/二级复制」菜单，改成一个切换按键直接放在一级备注、二级备注里：全部能复制时显示「关闭复制」，点一下全部关；否则显示「启用复制」，点一下全部开，混合状态先全部启用。范围按「只对当前分类生效」不变，只管能不能复制，不是隐私。"],
+  ["0.1.104","菜单里取消「复制开关」。一级复制放进「展开与收起」备注下的「一级备注」里，二级复制放进「二级备注」里，各自进去启用复制/关闭复制：一级复制管一级备注，二级复制管二级备注和自定义条目，都按「只对当前分类生效」的分类范围，只管能不能复制，不是隐私。"],
+  ["0.1.103","隐私开关按菜单分开管：主标题菜单「隐藏/显示」里的隐私开关只负责主标题（按「只对当前分类生效」的分类范围），便签菜单「隐藏/显示」里新增隐私开关只管便签，坐标菜单「隐藏/显示」里新增隐私开关只管坐标。批量打开/关闭都先小弹窗确认。原来主标题一键连坐标、便签一起开关取消，长按主标题隐私开关一键睁眼/闭眼也只管全部主标题。"],
+  ["0.1.102","菜单重组：「展开与收起」改成和「隐藏/显示」一样的切换式，点一下展开、再点收起，主标题、说明、照片各一项，说明和照片展开时不再连带展开标题；备注分「一级备注」「二级备注」，各自进去展开备注/关闭备注。「隐藏/显示」里放隐藏/显示隐私图标（原红眼隐私改名）、隐藏/显示定位图标、模板（显示/隐藏时一级、二级更多按钮一起）和隐私开关（批量打开/关闭，标题按分类范围、坐标和便签全部一起，先确认）。「复制开关」放进菜单，分「一级复制」「二级复制」，各自启用复制/关闭复制。原来的「开关」「更多按钮与模板」分组取消。便签、坐标菜单的隐私图标改名同步。"],
+  ["0.1.101","各页菜单新增「隐藏/显示」：标题页可隐藏红眼隐私和主标题定位图标，便签页可隐藏红眼隐私，坐标菜单可隐藏坐标红眼隐私，防误触。只是不显示图标，睁眼/闭眼和分享导出不受影响；定位图标隐藏后有记录位置仍可导航。再进对应菜单可显示回来。"],
+  ["0.1.100","主标题位置图标长按改成：有记录位置时长按取消记录（先小弹窗确认，点「取消记录」才删除，标题和短语保留）；没记录时长按直接记录当前位置到这个标题。点图标仍显示「地图选点」。"],
+  ["0.1.99","主标题位置图标改成：点图标显示「地图选点」（已记录位置的地图跳到记录处居中标记，没记录的自动定位到当前位置），可搜索、点地图或拖标记改选，确认记录保存；长按图标直接记录当前位置到这个标题（按所在道路命名，查不到路名用「当前位置」），不用打开选点页。选点页里保留「复制位置」和「删除记录」。"],
+  ["0.1.98","取消坐标卡片来源（手动/自动/复制）后面的「添加」。添加/编辑路线的分类框只显示有记录位置标题的分类，并显示有记录位置的数量；全部分类和未分类也只在有记录位置时显示。点开分类后只显示有记录位置的标题，点「加入」放进路线。"],
+  ["0.1.97","坐标卡片来源（手动/自动/复制）后面新增「添加」，点它把这条坐标加到已有路线或新建路线。添加/编辑路线不再直接列全部坐标，改成分组框和分类框：点开分组框选分组后显示该分组位置信息，点「加入」放进路线；点开分类框选分类后，只显示收起时能显示「导航」的标题（公司结尾或已记录位置），点「加入」放进路线，有记录位置的标题自动生成或复用坐标，没记录位置的先长按标题📍记录当前位置再加入。"],
+  ["0.1.96","取消右下角「↑」回顶部按钮。双击分类行「全部」滑到最下边，单击仍看全部并回顶部；便签页双击「全部」同样滑到最下边。路线到达距离改成 500、1000、1500、2000 米，默认 500 米；原来设的 100、200、300 米自动变成 500 米。"],
+  ["0.1.95","嫑酱页换成路线页，符号不再保留。路线里选已存坐标按顺序打包，开始导航逐个去，快到当前点自动切下一个，直到终点，全程不用手动切换。开始前需定位和「显示在其他应用上层」权限。坐标删掉时，会同时从路线里去掉。自动获取到的定位按所在道路命名，查不到路名才用「自定义位置」。"],
+  ["0.1.94","修复打开「地图选点」不自动到当前位置：新选位置时打开就自动定位，地图跳到当前位置并居中标记，高德、腾讯、百度都一样；定位失败会提示，可搜索、点地图选点或点「记录当前位置」重试。点已有坐标标题打开时仍先显示这条坐标，不被当前位置覆盖；自动定位还没回来时先手动选了位置，也不会被覆盖。"],
+  ["0.1.93","长按主标题第二行的展开/收起箭头可上下拖动这条主标题排序，松手保存顺序，短按箭头仍是展开/收起。长按右下角「↑」回顶部按钮可拖动它的位置，松手记住，短按仍回到最顶。"],
   ["0.1.92","填写模板时双击主标题框也可清空主标题，和双击内容框清空一样；只清主标题，内容、解释和说明不受影响。主标题清空后保存仍会提示主标题不能为空，填好再保存。填写模板时说明、备注内容和解释的灰色提示可长按生成真实内容，再次长按变回灰色提示、框里无真实内容；自己改过的内容长按不清除。双击清空主标题或内容后，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。修复主标题左右滑不展开、不够流畅：斜滑、短滑、在按钮上起滑也能触发，卡片跟手、松手回弹；左滑显示更多、右滑收回、更多隐藏时右滑进单条展开，规则不变。"],
   ["0.1.91","填写模板时解释和说明都只作灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写，备注内容、解释和说明只作提示，留空不生成，填写后才生成。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。"],
   ["0.1.90","套用填写模板时分割线行不再显示，生成的新标题不带分割线；新建、编辑模板里分割线保留，可照常添加和修改。另存或覆盖模板时原分割线保留。"],
@@ -1076,7 +1138,7 @@ var VERSION_HISTORY=[
   ["1.0.0","改名快捷短语（原超级复制），版本号重新从 1.0.0 开始，可覆盖安装。"]
 ];
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
-var defaultState=function(){return {groups:[],customLocs:[],locGroups:[],categories:[],templates:[],remarkTemplates:[],notes:[],noteGroups:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,noteToolBarOn:true,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0f766e",divWidth:2,noteDivLine:"solid",noteDivColor:"#0f766e",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},customLocSort:"time",recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3}}};
+var defaultState=function(){return {groups:[],customLocs:[],locGroups:[],routes:[],categories:[],templates:[],remarkTemplates:[],notes:[],noteGroups:[],history:[],recycle:[],settings:{sep:"\n",onePaste:false,seenUpdateVersion:"",autoScroll:true,backTopOnLast:true,toast:true,groupSort:"manual",exactOrder:false,pinFirst:true,favFirst:true,historySort:"time",onlyPin:false,pauseHistory:false,clearClipOnHistClear:false,fuzzySearch:false,searchPhrases:false,noteSort:"manual",noteFontSize:16,noteTextColor:"default",noteBgColor:"default",noteLineHeight:"normal",noteBold:false,noteItalic:false,noteUnderline:false,noteStrike:false,noteAlign:"left",noteToolBarBottom:null,noteToolBarOn:true,groupTitleColor:"",groupPhraseTitleBgColor:"",groupTextColor:"",groupNoteColor:"",level1RemarkColor:"",level2RemarkColor:"",groupCardBgColor:"",groupCopyChangeColor:false,groupCopyRestoreColor:false,groupExpandPin:false,groupExpandLocate:false,groupCopiedColor:"",divLine:"solid",divColor:"#0f766e",divWidth:2,noteDivLine:"solid",noteDivColor:"#0f766e",noteDivWidth:2,autoUpdateCheck:true,lastUpdateCheck:0,expandCurrentCatOnly:false,favSort:"group",tplSort:"manual",groupsPageBgColor:"",historyPageBgColor:"",notesPageBgColor:"",mineCollapsedGroups:{},customLocSort:"time",routeThreshold:500,recycleRule:"never",recycleCount:100,recycleDays:30,recycleMonths:3,hideTitleEye:false,hideTitleLoc:false,hideNoteEye:false,hideLocEye:false}}};
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaultState()}catch(e){S=defaultState()}
 if(!S.settings)S.settings=defaultState().settings;
@@ -1351,6 +1413,23 @@ function normalizeCustomLocs(){
     .map(function(c){var o={id:c.id||uid(),name:String(c.name||"自定义位置"),lat:Number(c.lat),lng:Number(c.lng),placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};if(c.eyeClosed)o.eyeClosed=true;if(c.groupId&&alive[c.groupId])o.groupId=c.groupId;return o});
 }
 normalizeCustomLocs();
+/* 路线（0.1.95）：S.routes=[{id,name,locIds:[坐标id按顺序],created,updated}]，只引用已存坐标；
+   坐标改名/改位置路线自动跟随，坐标删除时从路线去掉。点位可重复（同一地点去两次）。 */
+function normalizeRoutes(){
+  if(!Array.isArray(S.routes))S.routes=[];
+  var locAlive={};(S.customLocs||[]).forEach(function(c){locAlive[c.id]=1});
+  var seen={};
+  S.routes=S.routes.filter(function(r){return r&&typeof r==="object"}).map(function(r){
+    var id=(r.id&&!seen[r.id])?r.id:uid();seen[id]=1;
+    var ids=Array.isArray(r.locIds)?r.locIds.filter(function(x){return locAlive[x]}):[];
+    return {id:id,name:String(r.name||"未命名路线").trim()||"未命名路线",locIds:ids,created:r.created||Date.now(),updated:r.updated||r.created||Date.now()};
+  });
+  if(S.settings&&[500,1000,1500,2000].indexOf(Number(S.settings.routeThreshold))<0)S.settings.routeThreshold=500;
+}
+normalizeRoutes();
+function findRoute(id){return (S.routes||[]).filter(function(r){return r.id===id})[0]}
+function findCustomLoc(id){return (S.customLocs||[]).filter(function(c){return c.id===id})[0]}
+function routePoints(r){return (r&&r.locIds||[]).map(findCustomLoc).filter(Boolean)}
 
 /* ---------- 回收站（0.0.123）：删除的主标题/二级/备注/便签/模板/历史先进回收站，
    分类显示、可还原到删除前位置；彻底删除/清空回收站才真删。
@@ -1622,7 +1701,7 @@ function save(){
   }
 }
 hydratePhotos();
-var tab="groups", query="", expanded={}, /* 历史页顶部：回收站（计数）/粘贴保存/清空；历史不再有排序入口 */ symCat="中文标点", emoCat="颜文字·开心", symKind="symbol", symExpanded={};
+var tab="groups", query="", expanded={}, /* 历史页顶部：回收站（计数）/粘贴保存/清空；历史不再有排序入口 */ routeExpanded={}, routeStatusCache=null, routeStatusTimer=null, pendingRouteStart=null;
 var expandPinId=null; /* 展开置顶的标题 id（仅本次会话，收起/关一级勾选即取消） */
 var groupMenuOpenId=null; /* 0.0.90：主标题 3 个点平时隐藏，左滑某条才显示它的 3 个点（仅本次会话） */
 var groupMenuOpenIds={}; /* 0.0.96：展开菜单「展开全部一级更多按钮」批量显示的主标题 3 个点集合（仅本次会话，右滑某条只收回它一个） */
@@ -2003,8 +2082,8 @@ if(window.MutationObserver){
   overlayObserver.observe(document.body,{childList:true});
 }
 syncOverlayLock();
-function openSheet(html,bottomAdd){closeMenuDrop();noteToolFocus=false; /* 0.1.9 打开整页先清菜单浮层，不叠层；0.1.61 bottomAdd=添加界面下方悬浮，遮罩不穿透 */$("sheet").innerHTML=html;$("sheetWrap").classList.toggle("bottomAdd",!!bottomAdd);$("sheetWrap").classList.remove("smallConfirm");$("sheetWrap").classList.add("open");sheetOpen=true;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
-function closeSheet(){noteToolFocus=false;$("sheetWrap").classList.remove("open");$("sheetWrap").classList.remove("smallConfirm");$("sheetWrap").classList.remove("bottomAdd");sheetOpen=false;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
+function openSheet(html,bottomAdd){closeMenuDrop();noteToolFocus=false; /* 0.1.9 打开整页先清菜单浮层，不叠层；0.1.61 bottomAdd=添加界面下方悬浮，遮罩不穿透 */$("sheet").innerHTML=html;$("sheetWrap").classList.toggle("bottomAdd",!!bottomAdd);$("sheetWrap").classList.remove("smallConfirm");$("sheetWrap").classList.remove("noteNewWrap");document.body.classList.remove("noteNewOpen");$("sheetWrap").classList.add("open");sheetOpen=true;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
+function closeSheet(){noteToolFocus=false;$("sheetWrap").classList.remove("open");$("sheetWrap").classList.remove("smallConfirm");$("sheetWrap").classList.remove("bottomAdd");$("sheetWrap").classList.remove("noteNewWrap");document.body.classList.remove("noteNewOpen");sheetOpen=false;sheetDismiss=null;syncOverlayLock();if(typeof renderNoteToolBar==="function")renderNoteToolBar()}
 /* 点空白处/返回键关闭表单时，先让表单自己处理（如已填内容先保存），避免填了却丢失 */
 function dismissSheet(){if(sheetDismiss){var f=sheetDismiss;sheetDismiss=null;f()}else closeSheet()}
 /* 内嵌添加区（0.0.126）：展开底部＋标题短语/＋备注/＋分割线点完不弹大框，
@@ -2373,7 +2452,7 @@ function normExportSel(sel){
 function exportSelNames(sel,plain){
   sel=normExportSel(sel);var a=[],pre=plain?"":"睁眼";
   if(sel.titles)a.push(pre+"标题");if(sel.notes)a.push(pre+"便签");
-  if(sel.locs)a.push(pre+"坐标");if(sel.templates)a.push("模板");
+  if(sel.locs)a.push(pre+"坐标和路线");if(sel.templates)a.push("模板");
   if(plain&&sel.history)a.push("历史");if(plain&&sel.recycle)a.push("回收站");
   return a.join("、");
 }
@@ -2384,7 +2463,7 @@ function exportDataForScope(scope,sel){
   if(scope!=="open"){ /* 0.1.83 全部导出按多选框：勾选种类睁眼+闭眼都带，没勾选整类不带 */
     if(!sel.titles){data.groups=[];data.categories=[]}
     if(!sel.notes){data.notes=[];data.noteGroups=[]}
-    if(!sel.locs){data.customLocs=[];data.locGroups=[]}
+    if(!sel.locs){data.customLocs=[];data.locGroups=[];data.routes=[]} /* 路线跟坐标走（0.1.95） */
     if(!sel.templates){data.templates=[];data.remarkTemplates=[]}
     if(!sel.history)data.history=[];
     data.recycle=!sel.recycle?[]:(data.recycle||[]).filter(function(e){
@@ -2409,6 +2488,8 @@ function exportDataForScope(scope,sel){
   var usedLocGroups={};
   data.customLocs.forEach(function(c){if(c.groupId)usedLocGroups[c.groupId]=1});
   data.locGroups=(data.locGroups||[]).filter(function(c){return usedLocGroups[c.id]}); /* 分享只带睁眼坐标用到的分组 */
+  var openLocIds={};data.customLocs.forEach(function(c){openLocIds[c.id]=1});
+  data.routes=sel.locs?(data.routes||[]).filter(function(r){return r&&Array.isArray(r.locIds)&&r.locIds.length&&r.locIds.every(function(id){return openLocIds[id]})}):[]; /* 路线含任一闭眼/缺失点整条不进分享，避免漏隐私或改路线 */
   if(!sel.templates){data.templates=[];data.remarkTemplates=[]} /* 模板多选框含标题模板+通用模板 */
   data.recycle=[]; /* 分享导出不带回收站（全部备份才带） */
   return data;
@@ -2418,7 +2499,7 @@ function backupPayloadJson(scope,sel){
 }
 var pendingExportInfo=null; /* 本次导出范围/数量，等保存结果回来弹完成提醒 */
 function exportCountsText(c){
-  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、坐标 "+(c.customLocs||0)+" 条、坐标分组 "+(c.locGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
+  return "标题 "+c.groups+" 个（短语 "+c.phrases+" 条）、分类 "+c.categories+" 个、模板 "+c.templates+" 个、便签 "+c.notes+" 条、便签分组 "+(c.noteGroups||0)+" 个、坐标 "+(c.customLocs||0)+" 条、路线 "+(c.routes||0)+" 条、坐标 "+(c.customLocs||0)+" 条、路线 "+(c.routes||0)+" 条、坐标分组 "+(c.locGroups||0)+" 个、历史 "+c.history+" 条、回收站 "+(c.recycle||0)+" 条";
 }
 function showResultSheet(title,body){
   openSheet("<h2>"+esc(title)+"</h2><p>"+body+"</p>"
@@ -2548,7 +2629,7 @@ function exportBackup(sel){
     +'<div class="frPos" id="expSelRow">'
     +selCell("titles","标题","共 "+S.groups.length+" 个，睁眼 "+open+"、闭眼 "+closed)
     +selCell("notes","便签","共 "+(S.notes||[]).length+" 条，睁眼 "+noteOpen+"、闭眼 "+noteClosed)
-    +selCell("locs","坐标","共 "+(S.customLocs||[]).length+" 条，睁眼 "+locOpen+"、闭眼 "+locClosed)
+    +selCell("locs","坐标和路线","坐标共 "+(S.customLocs||[]).length+" 条，睁眼 "+locOpen+"、闭眼 "+locClosed+"；路线 "+(S.routes||[]).length+" 条")
     +selCell("templates","模板",templateTotalCount()+" 个")
     +selCell("history","历史",(S.history||[]).length+" 条")
     +selCell("recycle","回收站",(S.recycle||[]).length+" 条")
@@ -2699,7 +2780,7 @@ function backupCounts(data){
     templates:(Array.isArray(data.templates)?data.templates.length:0)+(Array.isArray(data.remarkTemplates)?data.remarkTemplates.length:0),
     notes:Array.isArray(data.notes)?data.notes.length:0,
     noteGroups:Array.isArray(data.noteGroups)?data.noteGroups.length:0,
-    locGroups:Array.isArray(data.locGroups)?data.locGroups.length:0,customLocs:Array.isArray(data.customLocs)?data.customLocs.length:0,
+    locGroups:Array.isArray(data.locGroups)?data.locGroups.length:0,customLocs:Array.isArray(data.customLocs)?data.customLocs.length:0,routes:Array.isArray(data.routes)?data.routes.length:0,
     history:(data.history||[]).length,
     recycle:Array.isArray(data.recycle)?data.recycle.length:0};
 }
@@ -3056,6 +3137,7 @@ function mergeImportedData(data,choices){
     else{var nc={id:uid(),name:name};S.locGroups.push(nc);locGroupMap[c.id]=nc.id;stats.locGroups++}
   });
   if(!Array.isArray(S.customLocs))S.customLocs=[];
+  var locIdMap={}; /* 导入坐标id->本地坐标id，路线点位靠它对上（0.1.95） */
   (Array.isArray(data.customLocs)?data.customLocs:[]).forEach(function(c){
     if(!c||!isFinite(Number(c.lat))||!isFinite(Number(c.lng)))return;
     var lat=Number(c.lat),lng=Number(c.lng);
@@ -3063,11 +3145,22 @@ function mergeImportedData(data,choices){
     var dupLoc=null;
     S.customLocs.forEach(function(x){if(!dupLoc&&Math.abs(x.lat-lat)<1e-9&&Math.abs(x.lng-lng)<1e-9&&(x.name||"")===(c.name||"自定义位置"))dupLoc=x});
     var mappedLocGroupId=c.groupId===LOC_COMMON_GROUP_ID?LOC_COMMON_GROUP_ID:(c.groupId&&locGroupMap[c.groupId]?locGroupMap[c.groupId]:null);
-    if(dupLoc){if(c.eyeClosed)dupLoc.eyeClosed=true;if(mappedLocGroupId&&!dupLoc.groupId)dupLoc.groupId=mappedLocGroupId;stats.skipped++;return} /* 任一为闭眼就保持闭眼 */
+    if(dupLoc){if(c.id)locIdMap[c.id]=dupLoc.id;if(c.eyeClosed)dupLoc.eyeClosed=true;if(mappedLocGroupId&&!dupLoc.groupId)dupLoc.groupId=mappedLocGroupId;stats.skipped++;return} /* 任一为闭眼就保持闭眼 */
     var newLoc={id:uid(),name:String(c.name||"自定义位置"),lat:lat,lng:lng,placeName:String(c.placeName||""),addr:String(c.addr||""),source:["manual","copy","auto"].indexOf(c.source)>=0?c.source:"auto",created:c.created||Date.now(),updated:c.updated||c.created||Date.now()};
     if(c.eyeClosed)newLoc.eyeClosed=true;
     if(mappedLocGroupId)newLoc.groupId=mappedLocGroupId;
-    S.customLocs.push(newLoc);stats.customLocs=(stats.customLocs||0)+1;
+    S.customLocs.push(newLoc);if(c.id)locIdMap[c.id]=newLoc.id;stats.customLocs=(stats.customLocs||0)+1;
+  });
+  if(!Array.isArray(S.routes))S.routes=[];
+  (Array.isArray(data.routes)?data.routes:[]).forEach(function(r){
+    if(!r||!Array.isArray(r.locIds))return;
+    var ids=r.locIds.map(function(id){return locIdMap[id]}).filter(Boolean);
+    if(!ids.length){stats.skipped++;return}
+    var nm=String(r.name||"未命名路线").trim()||"未命名路线";
+    var sig=nm+"\u0001"+ids.join(",");
+    if(S.routes.some(function(x){return (String(x.name||"").trim()+"\u0001"+(x.locIds||[]).join(","))===sig})){stats.skipped++;return}
+    S.routes.push({id:uid(),name:nm,locIds:ids,created:r.created||Date.now(),updated:r.updated||r.created||Date.now()});
+    stats.routes=(stats.routes||0)+1;
   });
   if(!Array.isArray(S.recycle))S.recycle=[];
   (Array.isArray(data.recycle)?data.recycle:[]).forEach(function(e){
@@ -3097,12 +3190,12 @@ function applyImportedData(data,mode,choices){
       S=data;
     }
     normalizeGroupsData();
-    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();normalizeNoteGroups();normalizeLocGroups();normalizeCustomLocs();normalizeRecycle();pruneRecycle();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
+    normalizeCategories();normalizeTemplates();normalizeRemarkTemplates();normalizeNotes();normalizeNoteGroups();normalizeLocGroups();normalizeCustomLocs();normalizeRoutes();normalizeRecycle();pruneRecycle();if(!S.settings.groupExpandPin)S.settings.groupExpandLocate=false;expandPinId=null;clearPasteAccum(true); /* 旧备份无分类/模板/便签字段也能导入，企业最近查询字段忽略 */
     expanded={};query="";catFilter="all";locGroupFilter="all";$("search").value="";
     if(!save()){S=before;save();showResultSheet("导入失败","本地空间不足，导入没有完成，原数据已保留。先删掉不用的大照片或便签图片，再重试。");return}
     tab="groups";closeSheet();render();hydratePhotos();
     if(stats)showResultSheet("✅ 导入完成（合并导入）",
-      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、便签分组 "+(stats.noteGroups||0)+" 个、坐标分组 "+(stats.locGroups||0)+" 个、历史 "+stats.history+" 条、回收站 "+(stats.recycle||0)+" 条"
+      "新增标题 "+stats.groups+" 个、短语 "+stats.phrases+" 条、分类 "+stats.categories+" 个、模板 "+stats.templates+" 个、便签 "+stats.notes+" 条、便签分组 "+(stats.noteGroups||0)+" 个、坐标 "+(stats.customLocs||0)+" 条、路线 "+(stats.routes||0)+" 条、坐标分组 "+(stats.locGroups||0)+" 个、历史 "+stats.history+" 条、回收站 "+(stats.recycle||0)+" 条"
       +(stats.replaced?"；按备份替换同标题 "+stats.replaced+" 条":"")
       +"；重复/跳过 "+stats.skipped+" 条。自己原有的内容保留，设置没有被覆盖。");
     else showResultSheet("✅ 导入完成（覆盖导入）",
@@ -3179,6 +3272,7 @@ function copyGroupLocToRecord(gid){
   render();showToast(mapped.id?("✓ 已复制位置到坐标分组「"+locGroupName(mapped.id)+"」"):"✓ 已复制位置到坐标",true);
 }
 function sortedCustomLocs(list){var a=(list||[]).slice();if(S.settings&&S.settings.customLocSort==="name")a.sort(function(x,y){return String(x.name||"").localeCompare(String(y.name||""),"zh")||((y.updated||y.created||0)-(x.updated||x.created||0))});else a.sort(function(x,y){return (y.updated||y.created||0)-(x.updated||x.created||0)});return a} /* 0.1.50 坐标排序只改显示，不改数据顺序 */
+function visibleCustomLocs(){return sortedCustomLocs((S.customLocs||[]).filter(function(c){var _lg=c.groupId?locGroupName(c.groupId):"";return locMatchesGroup(c)&&(!query||nameMatches(c.name,query)||nameMatches(c.placeName||"",query)||nameMatches(c.addr||"",query)||nameMatches(_lg,query)||String(c.lat).indexOf(query)>=0||String(c.lng).indexOf(query)>=0)}))} /* 0.1.108 坐标编辑多选当前可见：当前分组+搜索，与列表一致 */
 function groupLoc(g){return (g&&g.loc&&isFinite(g.loc.lat)&&isFinite(g.loc.lng))?g.loc:null}
 /* catFilter 归一：真实「常用」分类 id 统一成 common 视图（分类行「常用」按钮高亮）；
    收藏已取消（0.0.126），旧 fav 视图回全部；失效 id 回全部 */
@@ -3309,26 +3403,26 @@ function eyeCounts(){
     nClosed:n.filter(function(x){return x.eyeClosed}).length,
     lClosed:l.filter(function(x){return x.eyeClosed}).length};
 }
+/* 0.1.103：长按主标题隐私开关一键只管全部主标题，不再连坐标、便签一起；
+   便签、坐标在各自菜单「隐藏/显示」→「隐私开关」里批量开关。 */
 function setAllEyes(closed,refresh){
   var c=eyeCounts();
-  if(!c.g&&!c.n&&!c.l){showToast("还没有标题、坐标和便签",true);return}
+  if(!c.g){showToast("还没有主标题",true);return}
   var msg=closed
-    ? "把全部标题、坐标和便签都闭眼？标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、坐标 "+c.lClosed+" 条、便签 "+c.nClosed+" 条）。\n闭眼后仍可正常使用，只是「只导出睁眼」分享时都不带出去；之后可逐个点隐私开关睁眼要分享的。"
-    : "把全部标题、坐标和便签都睁眼？标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条（现在闭眼：标题 "+c.gClosed+" 个、坐标 "+c.lClosed+" 条、便签 "+c.nClosed+" 条）。\n⚠ 睁眼后「只导出睁眼」分享会包含全部标题、坐标和便签，隐私内容也会带出去，分享前请再检查。";
+    ? "把全部主标题都闭眼？共 "+c.g+" 个（现在闭眼 "+c.gClosed+" 个）。只管主标题，便签和坐标不变。\n闭眼后仍可正常使用，只是「只导出睁眼」分享时这些标题整条不带出去；之后可逐个点隐私开关睁眼要分享的。"
+    : "把全部主标题都睁眼？共 "+c.g+" 个（现在闭眼 "+c.gClosed+" 个）。只管主标题，便签和坐标不变。\n⚠ 睁眼后「只导出睁眼」分享会包含全部主标题，隐私内容也会带出去，分享前请再检查。";
   confirmSheet(msg,function(){
     (S.groups||[]).forEach(function(g){if(closed)g.eyeClosed=true;else delete g.eyeClosed});
-    (S.notes||[]).forEach(function(n){if(closed)n.eyeClosed=true;else delete n.eyeClosed});
-    (S.customLocs||[]).forEach(function(n){if(closed)n.eyeClosed=true;else delete n.eyeClosed});
     save();if(refresh)refresh();else render();
-    showToast(closed?("已一键闭眼：标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条"):("已一键睁眼：标题 "+c.g+" 个、坐标 "+c.l+" 条、便签 "+c.n+" 条"),true);
-  },closed?"一键闭眼":"隐私开启");
+    showToast(closed?("已一键闭眼：主标题 "+c.g+" 个"):("已一键睁眼：主标题 "+c.g+" 个"),true);
+  },closed?"隐私关闭":"隐私开启");
 }
 /* 标题页长按隐私开关调出一键菜单（原「我的」→数据与安全的隐私开关一键整组已删） */
 function openAllEyesMenu(){
   var c=eyeCounts();
   menuSheet("隐私开关",[
-    {label:"👁 一键睁眼（标题 "+c.g+" 个 · 坐标 "+c.l+" 条 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(false)}},
-    {label:"🙈 一键闭眼（标题 "+c.g+" 个 · 坐标 "+c.l+" 条 · 便签 "+c.n+" 条）",fn:function(){setAllEyes(true)}}
+    {label:"👁 一键睁眼（全部主标题 "+c.g+" 个）",fn:function(){setAllEyes(false)}},
+    {label:"🙈 一键闭眼（全部主标题 "+c.g+" 个）",fn:function(){setAllEyes(true)}}
   ]);
 }
 /* 只绑标题页标题的隐私开关（便签页不绑）；短按切换不变，长按约550ms调出一键菜单，
@@ -3395,18 +3489,6 @@ function bindEyeLongPress(){
    长按约550ms、移动超10px取消，松手抑制 click 不误触短按取消/展开。
    编辑多选/悬浮点选时不绑长按、点卡片仍只勾选/加入（短按取消也被多选/点选分支先拦下）；
    图标/分类都是 button，长按拖动排序本来就跳过 button，长按卡片其它区域仍拖动。 */
-function showGroupLoc(gid){
-  var g=findGroup(gid);if(!g)return;
-  var loc=groupLoc(g);if(!loc)return; /* 没记录点图标什么都不做 */
-  var coord=loc.lat.toFixed(6)+", "+loc.lng.toFixed(6);
-  menuSheet("记录位置 · "+(g.name||""),[
-    {label:"经纬度 "+coord,desc:(loc.name||"")+(loc.addr?" · "+loc.addr:""),fn:function(){writeClipboard(coord);addHistory(coord);showToast("✓ 已复制经纬度",true)}},
-    {label:"按记录位置导航",fn:function(){navByLoc(g)}},
-    {label:"复制位置",desc:"在坐标里生成一条自定义位置，标题分类迁到对应坐标分组",fn:function(){copyGroupLocToRecord(gid)}},
-    {label:"重新坐标位置",fn:function(){openLocPicker(gid)}},
-    {label:"删除记录",danger:true,fn:function(){confirmSheet("删除「"+(g.name||"")+"」的记录位置？标题和短语保留。",function(){delete g.loc;save();render();showToast("已删除记录位置",true)},"删除记录")}}
-  ]);
-}
 function jumpToGroupCategory(gid){
   var g=findGroup(gid);if(!g)return;
   var cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId):null;
@@ -3494,7 +3576,7 @@ function bindMetaLongPress(){
         menuGuardUntil=Date.now()+600;
         try{if(window.Android&&Android.vibrate)Android.vibrate(40)}catch(e){}
         var act=b.dataset.act,gid=b.dataset.gid;
-        if(act==="pinInfo")pendingAction=function(){openLocPicker(gid)};
+        if(act==="pinInfo")pendingAction=function(){toggleGroupLocRecord(gid)}; /* 0.1.100 有记录长按取消记录，没记录长按记录当前位置 */
         else if(act==="catInfo")pendingAction=function(){jumpToGroupCategory(gid)};
         else if(act==="groupRemark"){ /* 0.0.127：长按「无」恢复快速添加一级备注（内嵌，不弹大框）；有备注时「备注」长按仍无动作 */
           var _g=findGroup(gid);
@@ -3762,7 +3844,7 @@ function bindGroupSwipe(){
       /* 0.1.92 同版修复：普通按钮（分类/模板/备注/隐私开关等）上起滑也算左右滑，
          只排除 ⋮（长按拖动/菜单）、输入框、照片条、说明/备注横滚区和内嵌添加区；
          没滑够松手仍是点按，滑够松手 suppressClick 抑制按钮误触。 */
-      if(target.closest("input,textarea,select,a,.menuBtn,.pphoto,.photoGrid,.alphaRail,.shuomingList,.metaRemarks,.inlineAdd"))return;
+      if(target.closest("input,textarea,select,a,.menuBtn,.chevSlot,.pphoto,.photoGrid,.alphaRail,.shuomingList,.metaRemarks,.inlineAdd"))return; /* 0.1.93 箭头长按拖动排序，左右滑不抢 */
       var finished=false,swiping=false,dx=0,dy=0,t0=Date.now(),rafId=0,pendingFollow=null;
       function applyFollow(){
         rafId=0;
@@ -3857,11 +3939,12 @@ function renderGroups(){
   if(S.settings.onePaste&&pasteAccum.length)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center">一键粘贴已累积 '+pasteAccum.length+' 条（粘贴一次全出来）<button class="addPhraseBtn" style="width:auto;padding:4px 14px" data-act="pasteClear">清空</button></div>';
   /* 置顶视图顶部（0.0.61）：「已置顶 N 个标题」文字后面跟「全部取消置顶」按钮（编辑多选/悬浮点选时不显示） */
-  var _customLocs=(catFilter==="pinned"&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)?sortedCustomLocs((S.customLocs||[]).filter(function(c){var _lg=c.groupId?locGroupName(c.groupId):"";return locMatchesGroup(c)&&(!query||nameMatches(c.name,query)||nameMatches(c.placeName||"",query)||nameMatches(c.addr||"",query)||nameMatches(_lg,query)||String(c.lat).indexOf(query)>=0||String(c.lng).indexOf(query)>=0) /* 0.1.74 坐标拼音搜索 */})):[];
+  var editingLocs=multiEdit&&multiEdit.kind==="locs";
+  var _customLocs=(catFilter==="pinned"&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)?visibleCustomLocs():[]; /* 0.1.74 坐标拼音搜索；0.1.108 编辑多选时照常显示点选 */
   if(catFilter==="pinned"&&locCount()&&!editing&&!floatingAddPick&&!singleGroupId&&!pickGroupIds)
     h+='<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px"><span>📍 '+(locGroupFilter==="all"?("已保存坐标 "+locCount()+" 条"):("本分组 "+_customLocs.length+" 条（共 "+locCount()+" 条）"))+'</span><span style="color:var(--sub)">点分组名看分组</span></div>'; /* 0.1.73 数量与当前分组列表一致 */
   _customLocs.forEach(function(c){
-    h+='<div class="card groupCard'+(c.eyeClosed?" eyeClosed":"")+'" data-clid="'+c.id+'"><div class="ghead"><div class="gTitleRow"><button class="customLocEyeBtn'+(c.eyeClosed?" closed":"")+'" data-act="customLocEyeToggle" data-id="'+c.id+'" title="'+(c.eyeClosed?"闭眼：分享导出时不带这条坐标，点切换为睁眼":"睁眼：分享导出时包含这条坐标，点切换为闭眼")+'" aria-label="'+(c.eyeClosed?"闭眼，点切换为睁眼":"睁眼，点切换为闭眼")+'">'+eyeSvgHTML(!!c.eyeClosed)+'</button><div class="gname" data-act="customLocTitle" data-id="'+c.id+'" title="点开地图选点，双击编辑" style="display:flex;align-items:baseline;flex:1;min-width:0"><span class="marquee" style="width:auto;flex:1;min-width:0"><span class="marqueeInner customLocName">'+esc(c.name||"自定义位置")+'</span></span><span style="font-size:12px;font-weight:400;color:var(--sub);margin-left:auto;padding-left:8px;white-space:nowrap;text-align:right">'+fmtTime(c.updated||c.created)+'</span></div>'
+    h+='<div class="card groupCard'+(c.eyeClosed?" eyeClosed":"")+(editingLocs&&multiEdit.selected[c.id]?" selOn":"")+'" data-clid="'+c.id+'"><div class="ghead"><div class="gTitleRow">'+(editingLocs?selCheckHTML(!!multiEdit.selected[c.id]):"")+(S.settings.hideLocEye?"":'<button class="customLocEyeBtn'+(c.eyeClosed?" closed":"")+'" data-act="customLocEyeToggle" data-id="'+c.id+'" title="'+(c.eyeClosed?"闭眼：分享导出时不带这条坐标，点切换为睁眼":"睁眼：分享导出时包含这条坐标，点切换为闭眼")+'" aria-label="'+(c.eyeClosed?"闭眼，点切换为睁眼":"睁眼，点切换为闭眼")+'">'+eyeSvgHTML(!!c.eyeClosed)+'</button>')+'<div class="gname" data-act="customLocTitle" data-id="'+c.id+'" title="点开地图选点，双击编辑" style="display:flex;align-items:baseline;flex:1;min-width:0"><span class="marquee" style="width:auto;flex:1;min-width:0"><span class="marqueeInner customLocName">'+esc(c.name||"自定义位置")+'</span></span><span style="font-size:12px;font-weight:400;color:var(--sub);margin-left:auto;padding-left:8px;white-space:nowrap;text-align:right">'+fmtTime(c.updated||c.created)+'</span></div>'
       +'<button class="gCountTop" data-act="customLocNav" data-id="'+c.id+'" aria-label="导航">导航</button></div>'
       +(c.addr?'<div style="color:var(--sub);font-size:13px;padding:0 2px 2px">'+esc(c.addr)+'</div>':"")
       +'<div class="gMetaRow fixedMeta customLocMetaRow"><span class="customLocSourceGroup"><span class="customLocGroupRow" data-cl-group="'+(c.groupId||"none")+'" title="长按跳到这个分组">📁 '+esc((c.groupId&&locGroupName(c.groupId))?locGroupName(c.groupId):"未分组")+'</span>'+(c.placeName?'<span class="customLocPlace" data-act="customLocPlace" data-id="'+c.id+'" title="当前位置">'+esc(c.placeName)+'</span>':"")+'<span class="customLocSource">'+customLocSourceLabel(c)+'</span></span>'
@@ -3890,12 +3973,12 @@ function renderGroups(){
     var _grAll=normalizeGroupRemarks(g);var _grShown=_grAll.some(function(r){return remarkClosed[r.id]!==true}); /* 0.0.104：「备注」按钮有备注且显示时正常显示，没有备注或备注隐藏时灰色；0.0.114：没有一级备注时文字显示「无」、灰色不变 */
     h+='<div class="ghead" data-act="toggle" data-gid="'+g.id+'">'
       +'<div class="gTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[g.id]):"")+'<div class="gname" data-act="copyGroupName" data-gid="'+g.id+'" title="点名字复制标题名字"'+(gc.title?' style="color:'+gc.title+(g.eyeClosed?';opacity:.62':"")+'"':"")+'><span class="marquee"><span class="marqueeInner">'+esc(g.name||"（主标题为空）")+'</span></span></div>'+(editing?"":(expanded[g.id]?'<button class="gCountTop" data-act="countInfo" data-gid="'+g.id+'" data-count="'+_cnt+'" title="点批量复制这个标题下的二级内容（共 '+_cnt+' 条短语）" aria-label="批量复制">批量复制</button>':((/公司\s*$/.test(g.name||"")||groupLoc(g))?'<button class="gCountTop" data-act="groupNav" data-gid="'+g.id+'" title="点导航到这个公司" aria-label="导航">导航</button>':"")))+'</div>'
-      +'<div class="gMetaRow fixedMeta"><span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>'
-      +'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(groupLoc(g)?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(groupLoc(g)?"已记录位置：点看经纬度，长按重新坐标":"长按记录位置")+'" aria-label="'+(groupLoc(g)?"已记录位置，点看经纬度，长按重新坐标":"未记录位置，长按记录")+'">📍</button></span>'
+      +'<div class="gMetaRow fixedMeta">'+(S.settings.hideTitleEye?"":'<span class="metaSlot eyeSlot">'+eyeIconHTML(g)+'</span>')
+      +(S.settings.hideTitleLoc?"":'<span class="metaSlot pinSlot"><button class="metaIconBtn pin'+(groupLoc(g)?"":" off")+'" data-act="pinInfo" data-gid="'+g.id+'" title="'+(groupLoc(g)?"已记录位置：点开地图选点，长按取消记录":"点开地图选点，长按记录当前位置")+'" aria-label="'+(groupLoc(g)?"已记录位置，点开地图选点，长按取消记录":"未记录位置，点开地图选点，长按记录当前位置")+'">📍</button></span>')
       +((!editing&&!floatingAddPick&&groupTplBtnVisible(g))?'<button class="groupTplBtn" data-act="groupTpl" data-gid="'+g.id+'" title="点选择已保存的通用模板套用，长按跳转模板页">模板</button>':"")
       +'<span class="catCountTag"><button class="catTag" data-act="catInfo" data-gid="'+g.id+'" data-cat="'+(_cat?_cat.id:"none")+'" title="分类：点看说明，长按跳到这个分类">'+esc(_cat?_cat.name:"未分类")+'</button></span>'
       +((!editing&&!floatingAddPick)?'<button class="groupRemarkBtn'+(_grShown?" on":"")+'" data-act="groupRemark" data-gid="'+g.id+'" aria-pressed="'+(_grShown?"true":"false")+'" title="'+(_grShown?"备注显示中：点隐藏这个标题的备注":(_grAll.length?"备注已隐藏：点显示这个标题的备注":"这个标题暂无备注：长按「无」快速添加一级备注"))+'" aria-label="'+(_grAll.length?"备注":"暂无备注")+'">'+(_grAll.length?"备注":"无")+'</button>':"")
-      +'<span class="metaSlot chevSlot"><span class="gChev" title="展开/收起" aria-label="'+(expanded[g.id]?"收起":"展开")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
+      +'<span class="metaSlot chevSlot"><span class="gChev" title="点展开/收起，长按拖动排序" aria-label="'+(expanded[g.id]?"收起，长按拖动排序":"展开，长按拖动排序")+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+(expanded[g.id]?"M5 8l7 8 7-8z":"M8 5l8 7-8 7z")+'"/></svg></span></span>'
       +(validExpandPinId()===g.id?'<span class="expandPinTag">展开置顶</span>':"")
       +(query?'<button class="menuBtn" data-act="locate" data-gid="'+g.id+'" title="定位到这条" aria-label="定位到这条">📍</button>':"")
       +((groupDotShown(g.id)&&!editing&&!floatingAddPick)?'<button class="menuBtn" data-act="gmenu" data-gid="'+g.id+'" aria-label="标题菜单">⋮</button>':"")+'</div></div>';
@@ -6127,114 +6210,376 @@ function historyMenu(id){
     {label:"删除",danger:true,fn:function(){confirmSheet("删除这条历史？删除后可在回收站还原。",function(){var _i=S.history.indexOf(it);recycleAdd("history",it.text,"复制历史",it,{index:_i});S.history.splice(_i,1);maybeClearClipboard();save();render();showToast("已删除，可在回收站还原",true)})}}
   ]);
 }
-/* ---------- symbols ---------- */
-function symRange(a,b){var out="";for(var c=a;c<=b;c++)out+=String.fromCodePoint(c);return out}
-var SYMBOL_CATS=[
-["中文标点","，。、；：？！·…—～「」『』《》〈〉“”‘’（）〔〕〖〗〘〙〚〛〃〄々〆〇【】〒〓〜〝〞〟〠〡〢〣〤〥〦〧〨〩〮〯〰〱〲〳〴〵〶〷〸〹〺〻〼〽〾〿︰︱︲︳︴︵︶︷︸︹︺︻︼︽︾︿﹀﹁﹂﹃﹄﹅﹆﹇﹈﹉﹊﹋﹌﹍﹎﹏﹐﹑﹒﹔﹕﹖﹗﹘﹙﹚﹛﹜﹝﹞﹟﹠﹡﹢﹣﹤﹥﹦﹨﹩﹪﹫ﹰﹱﹲﹳﹴﹶﹷﹸﹹﹺﹻﹼﹽﹾﹿ"],
-["英文标点",".,;:?!'\"`~@#$%^&*_-+=|\\/<>()[]{}‐‑‒–—―‖‗‘’‚‛“”„‟†‡•‣․‥…‧‰‱′″‴‵‶‷‸‹›※‼‽‾‿⁀⁁⁂⁃⁄⁅⁆⁇⁈⁉⁊⁋⁌⁍⁎⁏⁐⁑⁒⁓⁔⁕⁖⁗⁘⁙⁚⁛⁜⁝⁞⸀⸁⸂⸃⸄⸅⸆⸇⸈⸉⸊⸋⸌⸍⸎⸏⸐⸑⸒⸓⸔⸕⸖⸗⸘⸙⸚⸛⸜⸝⸞⸟⸠⸡⸢⸣⸤⸥⸦⸧⸨⸩⸪⸫⸬⸭⸮ⸯ⸰⸱⸲⸳⸴⸵⸶⸷⸸⸹⸺⸻⸼⸽⸾⸿⹀⹁⹂⹃⹄⹅⹆⹇⹈⹉⹊⹋⹌⹍⹎⹏⹐⹑⹒⹓⹔⹕⹖⹗⹘⹙⹚⹛⹜⹝«»·¡¿§¶"],
-["数学符号","∀∁∂∃∄∅∆∇∈∉∊∋∌∍∎∏∐∑−∓∔∕∖∗∘∙√∛∜∝∞∟∠∡∢∣∤∥∦∧∨∩∪∫∬∭∮∯∰∱∲∳∴∵∶∷∸∹∺∻∼∽∾∿≀≁≂≃≄≅≆≇≈≉≊≋≌≍≎≏≐≑≒≓≔≕≖≗≘≙≚≛≜≝≞≟≠≡≢≣≤≥≦≧≨≩≪≫≬≭≮≯≰≱≲≳≴≵≶≷≸≹≺≻≼≽≾≿⊀⊁⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋⊌⊍⊎⊏⊐⊑⊒⊓⊔⊕⊖⊗⊘⊙⊚⊛⊜⊝⊞⊟⊠⊡⊢⊣⊤⊥⊦⊧⊨⊩⊪⊫⊬⊭⊮⊯⊰⊱⊲⊳⊴⊵⊶⊷⊸⊹⊺⊻⊼⊽⊾⊿⋀⋁⋂⋃⋄⋅⋆⋇⋈⋉⋊⋋⋌⋍⋎⋏⋐⋑⋒⋓⋔⋕⋖⋗⋘⋙⋚⋛⋜⋝⋞⋟⋠⋡⋢⋣⋤⋥⋦⋧⋨⋩⋪⋫⋬⋭⋮⋯⋰⋱⋲⋳⋴⋵⋶⋷⋸⋹⋺⋻⋼⋽⋾⋿⨀⨁⨂⨃⨄⨅⨆⨇⨈⨉⨊⨋⨌⨍⨎⨏⨐⨑⨒⨓⨔⨕⨖⨗⨘⨙⨚⨛⨜⨝⨞⨟⨠⨡⨢⨣⨤⨥⨦⨧⨨⨩⨪⨫⨬⨭⨮⨯⨰⨱⨲⨳⨴⨵⨶⨷⨸⨹⨺⨻⨼⨽⨾⨿⩀⩁⩂⩃⩄⩅⩆⩇⩈⩉⩊⩋⩌⩍⩎⩏⩐⩑⩒⩓⩔⩕⩖⩗⩘⩙⩚⩛⩜⩝⩞⩟⩠⩡⩢⩣⩤⩥⩦⩧⩨⩩⩪⩫⩬⩭⩮⩯⩰⩱⩲⩳⩴⩵⩶⩷⩸⩹⩺⩻⩼⩽⩾⩿⪀⪁⪂⪃⪄⪅⪆⪇⪈⪉⪊⪋⪌⪍⪎⪏⪐⪑⪒⪓⪔⪕⪖⪗⪘⪙⪚⪛⪜⪝⪞⪟⪠⪡⪢⪣⪤⪥⪦⪧⪨⪩⪪⪫⪬⪭⪮⪯⪰⪱⪲⪳⪴⪵⪶⪷⪸⪹⪺⪻⪼⪽⪾⪿⫀⫁⫂⫃⫄⫅⫆⫇⫈⫉⫊⫋⫌⫍⫎⫏⫐⫑⫒⫓⫔⫕⫖⫗⫘⫙⫚⫛⫝̸⫝⫞⫟⫠⫡⫢⫣⫤⫥⫦⫧⫨⫩⫪⫫⫬⫭⫮⫯⫰⫱⫲⫳⫴⫵⫶⫷⫸⫹⫺⫻⫼⫽⫾⫿⟀⟁⟂⟃⟄⟅⟆⟇⟈⟉⟊⟋⟌⟍⟎⟏⟐⟑⟒⟓⟔⟕⟖⟗⟘⟙⟚⟛⟜⟝⟞⟟⟠⟡⟢⟣⟤⟥⟦⟧⟨⟩⟪⟫⟬⟭⟮⟯⦀⦁⦂⦃⦄⦅⦆⦇⦈⦉⦊⦋⦌⦍⦎⦏⦐⦑⦒⦓⦔⦕⦖⦗⦘⦙⦚⦛⦜⦝⦞⦟⦠⦡⦢⦣⦤⦥⦦⦧⦨⦩⦪⦫⦬⦭⦮⦯⦰⦱⦲⦳⦴⦵⦶⦷⦸⦹⦺⦻⦼⦽⦾⦿⧀⧁⧂⧃⧄⧅⧆⧇⧈⧉⧊⧋⧌⧍⧎⧏⧐⧑⧒⧓⧔⧕⧖⧗⧘⧙⧚⧛⧜⧝⧞⧟⧠⧡⧢⧣⧤⧥⧦⧧⧨⧩⧪⧫⧬⧭⧮⧯⧰⧱⧲⧳⧴⧵⧶⧷⧸⧹⧺⧻⧼⧽⧾⧿＋－×÷±＝＜＞⌈⌉⌊⌋"],
-["箭头","←↑→↓↔↕↖↗↘↙↚↛↜↝↞↟↠↡↢↣↤↥↦↧↨↩↪↫↬↭↮↯↰↱↲↳↴↵↶↷↸↹↺↻⇄⇅⇆⇇⇈⇉⇊⇍⇎⇏⇐⇑⇒⇓⇔⇕⇖⇗⇘⇙⇚⇛⇜⇝⇞⇟⇠⇡⇢⇣⇤⇥⇦⇧⇨⇩⇪⇫⇬⇭⇮⇯⇰⇱⇲⇳⇴⇵⇶⇷⇸⇹⇺⇻⇼⇽⇾⇿⟰⟱⟲⟳⟴⟵⟶⟷⟸⟹⟺⟻⟼⟽⟾⟿⤀⤁⤂⤃⤄⤅⤆⤇⤈⤉⤊⤋⤌⤍⤎⤏⤐⤑⤒⤓⤔⤕⤖⤗⤘⤙⤚⤛⤜⤝⤞⤟⤠⤡⤢⤣⤤⤥⤦⤧⤨⤩⤪⤭⤮⤯⤰⤱⤲⤳⤴⤵⤶⤷⤸⤹⤺⤻⤼⤽⤾⤿⥀⥁⥂⥃⥄⥅⥆⥇⥈⥉⥰⥱⥲⥳⥴⥵⥶⥷⥸⥹⥺⥻⬀⬁⬂⬃⬄⬅⬆⬇⬈⬉⬊⬋⬌⬍⬎⬏⬐⬑⬰⬱⬲⬳⬴⬵⬶⬷⬸⬹⬺⬻⬼⬽⬾⬿⭀⭁⭂⭃⭄⭅⭆⭇⭈⭉⭊⭋⭌⭍⭎⭏⭚⭛⭜⭝⭞⭟⭠⭡⭢⭣⭤⭥⭦⭧⭨⭩⭪⭫⭬⭭⭮⭯⭰⭱⭲⭳⭶⭷⭸⭹⭺⭻⭼⭽⮀⮁⮂⮃⮄⮅⮆⮇⮈⮉⮊⮋⮌⮍⮎⮏⮔⮕⮘⮙⮚⮛⮜⮝⮞⮟⮠⮡⮢⮣⮤⮥⮦⮧⮨⮩⮪⮫⮬⮭⮮⮯⮰⮱⮲⮳⮴⮵⮶⮷⮸⮹⯅⯆⯇⯈⯬⯭⯮⯯🠀🠁🠂🠃🠄🠅🠆🠇🠈🠉🠊🠋🠐🠑🠒🠓🠔🠕🠖🠗🠘🠙🠚🠛🠜🠝🠞🠟🠠🠡🠢🠣🠤🠥🠦🠧🠨🠩🠪🠫🠬🠭🠮🠯🠰🠱🠲🠳🠴🠵🠶🠷🠸🠹🠺🠻🠼🠽🠾🠿🡀🡁🡂🡃🡄🡅🡆🡇🡐🡑🡒🡓🡔🡕🡖🡗🡘🡙🡠🡡🡢🡣🡤🡥🡦🡧🡨🡩🡪🡫🡬🡭🡮🡯🡰🡱🡲🡳🡴🡵🡶🡷🡸🡹🡺🡻🡼🡽🡾🡿🢀🢁🢂🢃🢄🢅🢆🢇🢐🢑🢒🢓🢔🢕🢖🢗🢘🢙🢚🢛🢜🢝🢞🢟🢠🢡🢢🢣🢤🢥🢦🢧🢨🢩🢪🢫🢬🢭🢰🢱➔➘➙➚➛➜➝➞➟➠➡➢➣➤➥➦➧➨➩➪➫➬➭➮➯➱➲➳➴➵➶➷➸➹➺➻➼➽➾▶▷▸▹►▻▼▽▾▿◀◁◂◃◄◅👆👇👈👉👊👋👌👏👐🗘🔀🔁🔂⏩⏪⏫⏬🔼🔽⏭⏮⏯🔃🔄🧭☝👍👎🖕🖖✌🤞🤟🤘🤌🤏🫵🫰🫳🫴"],
-["货币","₠₡₢₣₤₥₦₧₨₩₪₫€₭₮₯₰₱₲₳₴₵₶₷₸₹₺₻₼₽₾₿¥￥$£¢¤﹩＄￠￡￦"],
-["单位/度量","㌀㌁㌂㌃㌄㌅㌆㌇㌈㌉㌊㌋㌌㌍㌎㌏㌐㌑㌒㌓㌔㌕㌖㌗㌘㌙㌚㌛㌜㌝㌞㌟㌠㌡㌢㌣㌤㌥㌦㌧㌨㌩㌪㌫㌬㌭㌮㌯㌰㌱㌲㌳㌴㌵㌶㌷㌸㌹㌺㌻㌼㌽㌾㌿㍀㍁㍂㍃㍄㍅㍆㍇㍈㍉㍊㍋㍌㍍㍎㍏㍐㍑㍒㍓㍔㍕㍖㍗㍘㍙㍚㍛㍜㍝㍞㍟㍠㍡㍢㍣㍤㍥㍦㍧㍨㍩㍪㍫㍬㍭㍮㍯㍰㍱㍲㍳㍴㍵㍶㍷㍸㍹㍺㍻㍼㍽㍾㍿㎀㎁㎂㎃㎄㎅㎆㎇㎈㎉㎊㎋㎌㎍㎎㎏㎐㎑㎒㎓㎔㎕㎖㎗㎘㎙㎚㎛㎜㎝㎞㎟㎠㎡㎢㎣㎤㎥㎦㎧㎨㎩㎪㎫㎬㎭㎮㎯㎰㎱㎲㎳㎴㎵㎶㎷㎸㎹㎺㎻㎼㎽㎾㎿㏀㏁㏂㏃㏄㏅㏆㏇㏈㏉㏊㏋㏌㏍㏎㏏㏐㏑㏒㏓㏔㏕㏖㏗㏘㏙㏚㏛㏜㏝㏞㏟㏠㏡㏢㏣㏤㏥㏦㏧㏨㏩㏪㏫㏬㏭㏮㏯㏰㏱㏲㏳㏴㏵㏶㏷㏸㏹㏺㏻㏼㏽㏾㏿℀℁ℂ℃℄℅℆ℇ℈℉ℊℋℌℍℎℏℐℑℒℓ℔ℕ№℗℘ℙℚℛℜℝ℞℟℠℡™℣ℤ℥Ω℧ℨ℩KÅℬℭ℮ℯℰℱℲℳℴℵℶℷℸℹ℺℻ℼℽℾℿ⅀⅁⅂⅃⅄ⅅⅆⅇⅈⅉ⅊⅋⅌⅍ⅎ⅏°%‰‱µΩ"],
-["几何图形","■□▢▣▤▥▦▧▨▩▪▫▬▭▮▯▰▱▲△▴▵▶▷▸▹►▻▼▽▾▿◀◁◂◃◄◅◆◇◈◉◊○◌◍◎●◐◑◒◓◔◕◖◗◘◙◚◛◜◝◞◟◠◡◢◣◤◥◦◧◨◩◪◫◬◭◮◯◰◱◲◳◴◵◶◷◸◹◺◻◼◽◾◿⬀⬁⬂⬃⬄⬅⬆⬇⬈⬉⬊⬋⬌⬍⬎⬏⬐⬑⬒⬓⬔⬕⬖⬗⬘⬙⬚⬛⬜⬝⬞⬟⬠⬡⬢⬣⬤⬥⬦⬧⬨⬩⬪⬫⬬⬭⬮⬯⬰⬱⬲⬳⬴⬵⬶⬷⬸⬹⬺⬻⬼⬽⬾⬿⭀⭁⭂⭃⭄⭅⭆⭇⭈⭉⭊⭋⭌⭍⭎⭏⭐⭑⭒⭓⭔⭕⭖⭗⭘⭙⭚⭛⭜⭝⭞⭟⭠⭡⭢⭣⭤⭥⭦⭧⭨⭩⭪⭫⭬⭭⭮⭯⭰⭱⭲⭳⭶⭷⭸⭹⭺⭻⭼⭽⭾⭿⮀⮁⮂⮃⮄⮅⮆⮇⮈⮉⮊⮋⮌⮍⮎⮏⮐⮑⮒⮓⮔⮕⮗⮘⮙⮚⮛⮜⮝⮞⮟⮠⮡⮢⮣⮤⮥⮦⮧⮨⮩⮪⮫⮬⮭⮮⮯⮰⮱⮲⮳⮴⮵⮶⮷⮸⮹⮺⮻⮼⮽⮾⮿⯀⯁⯂⯃⯄⯅⯆⯇⯈⯉⯊⯋⯌⯍⯎⯏⯐⯑⯒⯓⯔⯕⯖⯗⯘⯙⯚⯛⯜⯝⯞⯟⯠⯡⯢⯣⯤⯥⯦⯧⯨⯩⯪⯫⯬⯭⯮⯯⯰⯱⯲⯳⯴⯵⯶⯷⯸⯹⯺⯻⯼⯽⯾⯿🞀🞁🞂🞃🞄🞅🞆🞇🞈🞉🞊🞋🞌🞍🞎🞏🞐🞑🞒🞓🞔🞕🞖🞗🞘🞙🞚🞛🞜🞝🞞🞟🞠🞡🞢🞣🞤🞥🞦🞧🞨🞩🞪🞫🞬🞭🞮🞯🞰🞱🞲🞳🞴🞵🞶🞷🞸🞹🞺🞻🞼🞽🞾🞿🟀🟁🟂🟃🟄🟅🟆🟇🟈🟉🟊🟋🟌🟍🟎🟏🟐🟑🟒🟓🟔🟕🟖🟗🟘🟙🟠🟡🟢🟣🟤🟥🟦🟧🟨🟩🟪🟫🟰"],
-["星形/装饰","☀☁☂☃☄★☆☇☈☉☊☋☌☍☎☏☐☑☒☓☔☕☖☗☘☙☚☛☜☝☞☟☠☡☢☣☤☥☦☧☨☩☪☫☬☭☮☯☰☱☲☳☴☵☶☷☸☹☺☻☼☽☾☿♀♁♂♃♄♅♆♇♈♉♊♋♌♍♎♏♐♑♒♓♔♕♖♗♘♙♚♛♜♝♞♟♠♡♢♣♤♥♦♧♨♩♪♫♬♭♮♯✀✁✂✃✄✅✆✇✈✉✊✋✌✍✎✏✐✑✒✓✔✕✖✗✘✙✚✛✜✝✞✟✠✡✢✣✤✥✦✧✨✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋❌❍❎❏❐❑❒❓❔❕❖❗❘❙❚❛❜❝❞❟❠❡❢❣❤❥❦❧❨❩❪❫❬❭❮❯❰❱❲❳❴❵❶❷❸❹❺❻❼❽❾❿➀➁➂➃➄➅➆➇➈➉➊➋➌➍➎➏➐➑➒➓➔➕➖➗➘➙➚➛➜➝➞➟➠➡➢➣➤➥➦➧➨➩➪➫➬➭➮➯➰➱➲➳➴➵➶➷➸➹➺➻➼➽➾➿🙐🙑🙒🙓🙔🙕🙖🙗🙘🙙🙚🙛🙜🙝🙞🙟🙠🙡🙢🙣🙤🙥🙦🙧🙨🙩🙪🙫🙬🙭🙮🙯🙰🙱🙲🙳🙴🙵🙶🙷🙸🙹🙺🙻🙼🙽🙾🙿"],
-["括号","()[]{}<>（）〔〕《》〈〉「」『』﹝﹞﹙﹚﹛﹜〖〗〘〙〚〛⟨⟩⟪⟫⟬⟭⟮⟯⦃⦄⦅⦆⦇⦈⦉⦊⦋⦌⦍⦎⦏⦐⦑⦒⦓⦔⦕⦖⦗⦘⟦⟧"],
-["希腊字母","ͰͱͲͳʹ͵Ͷͷͺͻͼͽ;Ϳ΄΅Ά·ΈΉΊΌΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώϏϐϑϒϓϔϕϖϗϘϙϚϛϜϝϞϟϠϡϢϣϤϥϦϧϨϩϪϫϬϭϮϯϰϱϲϳϴϵ϶ϷϸϹϺϻϼϽϾϿἀἁἂἃἄἅἆἇἈἉἊἋἌἍἎἏἐἑἒἓἔἕἘἙἚἛἜἝἠἡἢἣἤἥἦἧἨἩἪἫἬἭἮἯἰἱἲἳἴἵἶἷἸἹἺἻἼἽἾἿὀὁὂὃὄὅὈὉὊὋὌὍὐὑὒὓὔὕὖὗὙὛὝὟὠὡὢὣὤὥὦὧὨὩὪὫὬὭὮὯὰάὲέὴήὶίὸόὺύὼώᾀᾁᾂᾃᾄᾅᾆᾇᾈᾉᾊᾋᾌᾍᾎᾏᾐᾑᾒᾓᾔᾕᾖᾗᾘᾙᾚᾛᾜᾝᾞᾟᾠᾡᾢᾣᾤᾥᾦᾧᾨᾩᾪᾫᾬᾭᾮᾯᾰᾱᾲᾳᾴᾶᾷᾸᾹᾺΆᾼ᾽ι᾿῀῁ῂῃῄῆῇῈΈῊΉῌ῍῎῏ῐῑῒΐῖῗῘῙῚΊ῝῞῟ῠῡῢΰῤῥῦῧῨῩῪΎῬ῭΅`ῲῳῴῶῷῸΌῺΏῼ´῾"],
-["拼音/注音","āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüêĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩㄪㄫㄬㄭㄮㄯㆠㆡㆢㆣㆤㆥㆦㆧㆨㆩㆪㆫㆬㆭㆮㆯㆰㆱㆲㆳㆴㆵㆶㆷㆸㆹㆺㆻㆼㆽㆾㆿʰʱʲʳʴʵʶʷʸʹʺʻʼʽʾʿˀˁ˂˃˄˅ˆˇˈˉˊˋˌˍˎˏːˑ˒˓˔˕˖˗˘˙˚˛˜˝˞˟ˠˡˢˣˤ˥˦˧˨˩˪˫ˬ˭ˮ˯˰˱˲˳˴˵˶˷˸˹˺˻˼˽˾˿"],
-["特殊符号","⌀⌁⌂⌃⌄⌅⌆⌇⌈⌉⌊⌋⌌⌍⌎⌏⌐⌑⌒⌓⌔⌕⌖⌗⌘⌙⌚⌛⌜⌝⌞⌟⌠⌡⌢⌣⌤⌥⌦⌧⌨〈〉⌫⌬⌭⌮⌯⌰⌱⌲⌳⌴⌵⌶⌷⌸⌹⌺⌻⌼⌽⌾⌿⍀⍁⍂⍃⍄⍅⍆⍇⍈⍉⍊⍋⍌⍍⍎⍏⍐⍑⍒⍓⍔⍕⍖⍗⍘⍙⍚⍛⍜⍝⍞⍟⍠⍡⍢⍣⍤⍥⍦⍧⍨⍩⍪⍫⍬⍭⍮⍯⍰⍱⍲⍳⍴⍵⍶⍷⍸⍹⍺⍻⍼⍽⍾⍿⎀⎁⎂⎃⎄⎅⎆⎇⎈⎉⎊⎋⎌⎍⎎⎏⎐⎑⎒⎓⎔⎕⎖⎗⎘⎙⎚⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎪⎫⎬⎭⎮⎯⎰⎱⎲⎳⎴⎵⎶⎷⎸⎹⎺⎻⎼⎽⎾⎿⏀⏁⏂⏃⏄⏅⏆⏇⏈⏉⏊⏋⏌⏍⏎⏏⏐⏑⏒⏓⏔⏕⏖⏗⏘⏙⏚⏛⏜⏝⏞⏟⏠⏡⏢⏣⏤⏥⏦⏧⏨⏩⏪⏫⏬⏭⏮⏯⏰⏱⏲⏳⏴⏵⏶⏷⏸⏹⏺⏻⏼⏽⏾⏿␀␁␂␃␄␅␆␇␈␉␊␋␌␍␎␏␐␑␒␓␔␕␖␗␘␙␚␛␜␝␞␟␠␡␢␣␤␥␦⑀⑁⑂⑃⑄⑅⑆⑇⑈⑉⑊©®™°℃℉№§¶†‡•·…‰‱′″‴※‼‽"],
-["序号/圈字","①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑⒒⒓⒔⒕⒖⒗⒘⒙⒚⒛⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⓪⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴⓵⓶⓷⓸⓹⓺⓻⓼⓽⓾⓿㈀㈁㈂㈃㈄㈅㈆㈇㈈㈉㈊㈋㈌㈍㈎㈏㈐㈑㈒㈓㈔㈕㈖㈗㈘㈙㈚㈛㈜㈝㈞㈠㈡㈢㈣㈤㈥㈦㈧㈨㈩㈪㈫㈬㈭㈮㈯㈰㈱㈲㈳㈴㈵㈶㈷㈸㈹㈺㈻㈼㈽㈾㈿㉀㉁㉂㉃㉄㉅㉆㉇㉈㉉㉊㉋㉌㉍㉎㉏㉐㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㉠㉡㉢㉣㉤㉥㉦㉧㉨㉩㉪㉫㉬㉭㉮㉯㉰㉱㉲㉳㉴㉵㉶㉷㉸㉹㉺㉻㉼㉽㉾㉿㊀㊁㊂㊃㊄㊅㊆㊇㊈㊉㊊㊋㊌㊍㊎㊏㊐㊑㊒㊓㊔㊕㊖㊗㊘㊙㊚㊛㊜㊝㊞㊟㊠㊡㊢㊣㊤㊥㊦㊧㊨㊩㊪㊫㊬㊭㊮㊯㊰㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿㋀㋁㋂㋃㋄㋅㋆㋇㋈㋉㋊㋋㋌㋍㋎㋏㋐㋑㋒㋓㋔㋕㋖㋗㋘㋙㋚㋛㋜㋝㋞㋟㋠㋡㋢㋣㋤㋥㋦㋧㋨㋩㋪㋫㋬㋭㋮㋯㋰㋱㋲㋳㋴㋵㋶㋷㋸㋹㋺㋻㋼㋽㋾㋿🄀🄁🄂🄃🄄🄅🄆🄇🄈🄉🄊🄋🄌🄍🄎🄏🄐🄑🄒🄓🄔🄕🄖🄗🄘🄙🄚🄛🄜🄝🄞🄟🄠🄡🄢🄣🄤🄥🄦🄧🄨🄩🄪🄫🄬🄭🄮🄯🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🅊🅋🅌🅍🅎🅏🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩🅪🅫🅬🅭🅮🅯🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉🆊🆋🆌🆍🆎🆏🆐🆑🆒🆓🆔🆕🆖🆗🆘🆙🆚🆛🆜🆝🆞🆟🆠🆡🆢🆣🆤🆥🆦🆧🆨🆩🆪🆫🆬🆭ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻ"],
-["天气/杂项","☀☁☂☃☄★☆☇☈☉☊☋☌☍☎☏☐☑☒☓☔☕☖☗☘☙☚☛☜☝☞☟☠☡☢☣☤☥☦☧☨☩☪☫☬☭☮☯☰☱☲☳☴☵☶☷☸☹☺☻☼☽☾☿♀♁♂♃♄♅♆♇♈♉♊♋♌♍♎♏♐♑♒♓♔♕♖♗♘♙♚♛♜♝♞♟♠♡♢♣♤♥♦♧♨♩♪♫♬♭♮♯♰♱♲♳♴♵♶♷♸♹♺♻♼♽♾♿⚀⚁⚂⚃⚄⚅⚆⚇⚈⚉⚊⚋⚌⚍⚎⚏⚐⚑⚒⚓⚔⚕⚖⚗⚘⚙⚚⚛⚜⚝⚞⚟⚠⚡⚢⚣⚤⚥⚦⚧⚨⚩⚪⚫⚬⚭⚮⚯⚰⚱⚲⚳⚴⚵⚶⚷⚸⚹⚺⚻⚼⚽⚾⚿⛀⛁⛂⛃⛄⛅⛆⛇⛈⛉⛊⛋⛌⛍⛎⛏⛐⛑⛒⛓⛔⛕⛖⛗⛘⛙⛚⛛⛜⛝⛞⛟⛠⛡⛢⛣⛤⛥⛦⛧⛨⛩⛪⛫⛬⛭⛮⛯⛰⛱⛲⛳⛴⛵⛶⛷⛸⛹⛺⛻⛼⛽⛾⛿🌀🌁🌂🌃🌄🌅🌆🌇🌈🌉🌊🌋🌌🌍🌎🌏🌐🌑🌒🌓🌔🌕🌖🌗🌘🌙🌚🌛🌜🌝🌞🌟🌠🌤🌥🌦🌧🌨🌩🌪🌫🌬❄"],
-["线条/制表","─━│┃┄┅┆┇┈┉┊┋┌┍┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋╌╍╎╏═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬╭╮╯╰╱╲╳╴╵╶╷╸╹╺╻╼╽╾╿▀▁▂▃▄▅▆▇█▉▊▋▌▍▎▏▐░▒▓▔▕▖▗▘▙▚▛▜▝▞▟"],
-["日文假名","ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろゎわゐゑをんゔゕゖ゛゜ゝゞゟ゠ァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴヵヶヷヸヹヺ・ーヽヾヿㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ"],
-["俄文字母","ЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџѠѡѢѣѤѥѦѧѨѩѪѫѬѭѮѯѰѱѲѳѴѵѶѷѸѹѺѻѼѽѾѿҀҁ҂ҊҋҌҍҎҏҐґҒғҔҕҖҗҘҙҚқҜҝҞҟҠҡҢңҤҥҦҧҨҩҪҫҬҭҮүҰұҲҳҴҵҶҷҸҹҺһҼҽҾҿӀӁӂӃӄӅӆӇӈӉӊӋӌӍӎӏӐӑӒӓӔӕӖӗӘәӚӛӜӝӞӟӠӡӢӣӤӥӦӧӨөӪӫӬӭӮӯӰӱӲӳӴӵӶӷӸӹӺӻӼӽӾӿԀԁԂԃԄԅԆԇԈԉԊԋԌԍԎԏԐԑԒԓԔԕԖԗԘԙԚԛԜԝԞԟԠԡԢԣԤԥԦԧԨԩԪԫԬԭԮԯꙀꙁꙂꙃꙄꙅꙆꙇꙈꙉꙊꙋꙌꙍꙎꙏꙐꙑꙒꙓꙔꙕꙖꙗꙘꙙꙚꙛꙜꙝꙞꙟꙠꙡꙢꙣꙤꙥꙦꙧꙨꙩꙪꙫꙬꙭꙮ꙳꙾ꙿꚀꚁꚂꚃꚄꚅꚆꚇꚈꚉꚊꚋꚌꚍꚎꚏꚐꚑꚒꚓꚔꚕꚖꚗꚘꚙꚚꚛꚜꚝ"],
-["表情符号","😀😁😂😃😄😅😆😇😈😉😊😋😌😍😎😏😐😑😒😓😔😕😖😗😘😙😚😛😜😝😞😟😠😡😢😣😤😥😦😧😨😩😪😫😬😭😮😯😰😱😲😳😴😵😶😷😸😹😺😻😼😽😾😿🙀🙁🙂🙃🙄🙅🙆🙇🙈🙉🙊🙋🙌🙍🙎🙏🌀🌁🌂🌃🌄🌅🌆🌇🌈🌉🌊🌋🌌🌍🌎🌏🌐🌑🌒🌓🌔🌕🌖🌗🌘🌙🌚🌛🌜🌝🌞🌟🌠🌡🌢🌣🌤🌥🌦🌧🌨🌩🌪🌫🌬🌭🌮🌯🌰🌱🌲🌳🌴🌵🌶🌷🌸🌹🌺🌻🌼🌽🌾🌿🍀🍁🍂🍃🍄🍅🍆🍇🍈🍉🍊🍋🍌🍍🍎🍏🍐🍑🍒🍓🍔🍕🍖🍗🍘🍙🍚🍛🍜🍝🍞🍟🍠🍡🍢🍣🍤🍥🍦🍧🍨🍩🍪🍫🍬🍭🍮🍯🍰🍱🍲🍳🍴🍵🍶🍷🍸🍹🍺🍻🍼🍽🍾🍿🎀🎁🎂🎃🎄🎅🎆🎇🎈🎉🎊🎋🎌🎍🎎🎏🎐🎑🎒🎓🎔🎕🎖🎗🎘🎙🎚🎛🎜🎝🎞🎟🎠🎡🎢🎣🎤🎥🎦🎧🎨🎩🎪🎫🎬🎭🎮🎯🎰🎱🎲🎳🎴🎵🎶🎷🎸🎹🎺🎻🎼🎽🎾🎿🏀🏁🏂🏃🏄🏅🏆🏇🏈🏉🏊🏋🏌🏍🏎🏏🏐🏑🏒🏓🏔🏕🏖🏗🏘🏙🏚🏛🏜🏝🏞🏟🏠🏡🏢🏣🏤🏥🏦🏧🏨🏩🏪🏫🏬🏭🏮🏯🏰🏱🏲🏳🏴🏵🏶🏷🏸🏹🏺🏻🏼🏽🏾🏿🐀🐁🐂🐃🐄🐅🐆🐇🐈🐉🐊🐋🐌🐍🐎🐏🐐🐑🐒🐓🐔🐕🐖🐗🐘🐙🐚🐛🐜🐝🐞🐟🐠🐡🐢🐣🐤🐥🐦🐧🐨🐩🐪🐫🐬🐭🐮🐯🐰🐱🐲🐳🐴🐵🐶🐷🐸🐹🐺🐻🐼🐽🐾🐿👀👁👂👃👄👅👆👇👈👉👊👋👌👍👎👏👐👑👒👓👔👕👖👗👘👙👚👛👜👝👞👟👠👡👢👣👤👥👦👧👨👩👪👫👬👭👮👯👰👱👲👳👴👵👶👷👸👹👺👻👼👽👾👿💀💁💂💃💄💅💆💇💈💉💊💋💌💍💎💏💐💑💒💓💔💕💖💗💘💙💚💛💜💝💞💟💠💡💢💣💤💥💦💧💨💩💪💫💬💭💮💯💰💱💲💳💴💵💶💷💸💹💺💻💼💽💾💿📀📁📂📃📄📅📆📇📈📉📊📋📌📍📎📏📐📑📒📓📔📕📖📗📘📙📚📛📜📝📞📟📠📡📢📣📤📥📦📧📨📩📪📫📬📭📮📯📰📱📲📳📴📵📶📷📸📹📺📻📼📽📾📿🔀🔁🔂🔃🔄🔅🔆🔇🔈🔉🔊🔋🔌🔍🔎🔏🔐🔑🔒🔓🔔🔕🔖🔗🔘🔙🔚🔛🔜🔝🔞🔟🔠🔡🔢🔣🔤🔥🔦🔧🔨🔩🔪🔫🔬🔭🔮🔯🔰🔱🔲🔳🔴🔵🔶🔷🔸🔹🔺🔻🔼🔽🔾🔿🕀🕁🕂🕃🕄🕅🕆🕇🕈🕉🕊🕋🕌🕍🕎🕏🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛🕜🕝🕞🕟🕠🕡🕢🕣🕤🕥🕦🕧🕨🕩🕪🕫🕬🕭🕮🕯🕰🕱🕲🕳🕴🕵🕶🕷🕸🕹🕺🕻🕼🕽🕾🕿🖀🖁🖂🖃🖄🖅🖆🖇🖈🖉🖊🖋🖌🖍🖎🖏🖐🖑🖒🖓🖔🖕🖖🖗🖘🖙🖚🖛🖜🖝🖞🖟🖠🖡🖢🖣🖤🖥🖦🖧🖨🖩🖪🖫🖬🖭🖮🖯🖰🖱🖲🖳🖴🖵🖶🖷🖸🖹🖺🖻🖼🖽🖾🖿🗀🗁🗂🗃🗄🗅🗆🗇🗈🗉🗊🗋🗌🗍🗎🗏🗐🗑🗒🗓🗔🗕🗖🗗🗘🗙🗚🗛🗜🗝🗞🗟🗠🗡🗢🗣🗤🗥🗦🗧🗨🗩🗪🗫🗬🗭🗮🗯🗰🗱🗲🗳🗴🗵🗶🗷🗸🗹🗺🗻🗼🗽🗾🗿🤀🤁🤂🤃🤄🤅🤆🤇🤈🤉🤊🤋🤌🤍🤎🤏🤐🤑🤒🤓🤔🤕🤖🤗🤘🤙🤚🤛🤜🤝🤞🤟🤠🤡🤢🤣🤤🤥🤦🤧🤨🤩🤪🤫🤬🤭🤮🤯🤰🤱🤲🤳🤴🤵🤶🤷🤸🤹🤺🤻🤼🤽🤾🤿🥀🥁🥂🥃🥄🥅🥆🥇🥈🥉🥊🥋🥌🥍🥎🥏🥐🥑🥒🥓🥔🥕🥖🥗🥘🥙🥚🥛🥜🥝🥞🥟🥠🥡🥢🥣🥤🥥🥦🥧🥨🥩🥪🥫🥬🥭🥮🥯🥰🥱🥲🥳🥴🥵🥶🥷🥸🥹🥺🥻🥼🥽🥾🥿🦀🦁🦂🦃🦄🦅🦆🦇🦈🦉🦊🦋🦌🦍🦎🦏🦐🦑🦒🦓🦔🦕🦖🦗🦘🦙🦚🦛🦜🦝🦞🦟🦠🦡🦢🦣🦤🦥🦦🦧🦨🦩🦪🦫🦬🦭🦮🦯🦰🦱🦲🦳🦴🦵🦶🦷🦸🦹🦺🦻🦼🦽🦾🦿🧀🧁🧂🧃🧄🧅🧆🧇🧈🧉🧊🧋🧌🧍🧎🧏🧐🧑🧒🧓🧔🧕🧖🧗🧘🧙🧚🧛🧜🧝🧞🧟🧠🧡🧢🧣🧤🧥🧦🧧🧨🧩🧪🧫🧬🧭🧮🧯🧰🧱🧲🧳🧴🧵🧶🧷🧸🧹🧺🧻🧼🧽🧾🧿🩰🩱🩲🩳🩴🩵🩶🩷🩸🩹🩺🩻🩼🪀🪁🪂🪃🪄🪅🪆🪇🪈🪐🪑🪒🪓🪔🪕🪖🪗🪘🪙🪚🪛🪜🪝🪞🪟🪠🪡🪢🪣🪤🪥🪦🪧🪨🪩🪪🪫🪬🪭🪮🪯🪰🪱🪲🪳🪴🪵🪶🪷🪸🪹🪺🪻🪼🪽🪿🫀🫁🫂🫃🫄🫅🫎🫏🫐🫑🫒🫓🫔🫕🫖🫗🫘🫙🫚🫛🫠🫡🫢🫣🫤🫥🫦🫧🫨🫰🫱🫲🫳🫴🫵🫶🫷🫸☀☁☂☃☄★☆☇☈☉☊☋☌☍☎☏☐☑☒☓☔☕☖☗☘☙☚☛☜☝☞☟☠☡☢☣☤☥☦☧☨☩☪☫☬☭☮☯☰☱☲☳☴☵☶☷☸☹☺☻☼☽☾☿♀♁♂♃♄♅♆♇♈♉♊♋♌♍♎♏♐♑♒♓♔♕♖♗♘♙♚♛♜♝♞♟♠♡♢♣♤♥♦♧♨♩♪♫♬♭♮♯♰♱♲♳♴♵♶♷♸♹♺♻♼♽♾♿⚀⚁⚂⚃⚄⚅⚆⚇⚈⚉⚊⚋⚌⚍⚎⚏⚐⚑⚒⚓⚔⚕⚖⚗⚘⚙⚚⚛⚜⚝⚞⚟⚠⚡⚢⚣⚤⚥⚦⚧⚨⚩⚪⚫⚬⚭⚮⚯⚰⚱⚲⚳⚴⚵⚶⚷⚸⚹⚺⚻⚼⚽⚾⚿⛀⛁⛂⛃⛄⛅⛆⛇⛈⛉⛊⛋⛌⛍⛎⛏⛐⛑⛒⛓⛔⛕⛖⛗⛘⛙⛚⛛⛜⛝⛞⛟⛠⛡⛢⛣⛤⛥⛦⛧⛨⛩⛪⛫⛬⛭⛮⛯⛰⛱⛲⛳⛴⛵⛶⛷⛸⛹⛺⛻⛼⛽⛾⛿✀✁✂✃✄✅✆✇✈✉✊✋✌✍✎✏✐✑✒✓✔✕✖✗✘✙✚✛✜✝✞✟✠✡✢✣✤✥✦✧✨✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋❌❍❎❏❐❑❒❓❔❕❖❗❘❙❚❛❜❝❞❟❠❡❢❣❤❥❦❧❨❩❪❫❬❭❮❯❰❱❲❳❴❵❶❷❸❹❺❻❼❽❾❿➀➁➂➃➄➅➆➇➈➉➊➋➌➍➎➏➐➑➒➓➔➕➖➗➘➙➚➛➜➝➞➟➠➡➢➣➤➥➦➧➨➩➪➫➬➭➮➯➰➱➲➳➴➵➶➷➸➹➺➻➼➽➾➿"],
-["音乐/棋牌","♠♡♢♣♤♥♦♧♨♩♪♫♬♭♮♯🂠🂡🂢🂣🂤🂥🂦🂧🂨🂩🂪🂫🂬🂭🂮🂱🂲🂳🂴🂵🂶🂷🂸🂹🂺🂻🂼🂽🂾🂿🃁🃂🃃🃄🃅🃆🃇🃈🃉🃊🃋🃌🃍🃎🃏🃑🃒🃓🃔🃕🃖🃗🃘🃙🃚🃛🃜🃝🃞🃟🃠🃡🃢🃣🃤🃥🃦🃧🃨🃩🃪🃫🃬🃭🃮🃯🃰🃱🃲🃳🃴🃵🀀🀁🀂🀃🀄🀅🀆🀇🀈🀉🀊🀋🀌🀍🀎🀏🀐🀑🀒🀓🀔🀕🀖🀗🀘🀙🀚🀛🀜🀝🀞🀟🀠🀡🀢🀣🀤🀥🀦🀧🀨🀩🀪🀫🀰🀱🀲🀳🀴🀵🀶🀷🀸🀹🀺🀻🀼🀽🀾🀿🁀🁁🁂🁃🁄🁅🁆🁇🁈🁉🁊🁋🁌🁍🁎🁏🁐🁑🁒🁓🁔🁕🁖🁗🁘🁙🁚🁛🁜🁝🁞🁟🁠🁡🁢🁣🁤🁥🁦🁧🁨🁩🁪🁫🁬🁭🁮🁯🁰🁱🁲🁳🁴🁵🁶🁷🁸🁹🁺🁻🁼🁽🁾🁿🂀🂁🂂🂃🂄🂅🂆🂇🂈🂉🂊🂋🂌🂍🂎🂏🂐🂑🂒🂓𝄀𝄁𝄂𝄃𝄄𝄅𝄆𝄇𝄈𝄉𝄊𝄋𝄌𝄍𝄎𝄏𝄐𝄑𝄒𝄓𝄔𝄕𝄖𝄗𝄘𝄙𝄚𝄛𝄜𝄝𝄞𝄟𝄠𝄡𝄢𝄣𝄤𝄥𝄦𝄩𝄪𝄫𝄬𝄭𝄮𝄯𝄰𝄱𝄲𝄳𝄴𝄵𝄶𝄷𝄸𝄹𝄺𝄻𝄼𝄽𝄾𝄿𝅀𝅁𝅂𝅃𝅄𝅅𝅆𝅇𝅈𝅉𝅊𝅋𝅌𝅍𝅎𝅏𝅐𝅑𝅒𝅓𝅔𝅕𝅖𝅗𝅘𝅙𝅚𝅛𝅜𝅝𝅗𝅥𝅘𝅥𝅘𝅥𝅮𝅘𝅥𝅯𝅘𝅥𝅰𝅘𝅥𝅱𝅘𝅥𝅲𝅥𝅦𝅪𝅫𝅬𝅮𝅯𝅰𝅱𝅲𝅭𝆃𝆄𝆌𝆍𝆎𝆏𝆐𝆑𝆒𝆓𝆔𝆕𝆖𝆗𝆘𝆙𝆚𝆛𝆜𝆝𝆞𝆟𝆠𝆡𝆢𝆣𝆤𝆥𝆦𝆧𝆨𝆩𝆮𝆯𝆰𝆱𝆲𝆳𝆴𝆵𝆶𝆷𝆸𝆹𝆺𝆹𝅥𝆺𝅥𝆹𝅥𝅮𝆺𝅥𝅮𝆹𝅥𝅯𝆺𝅥𝅯𝇁𝇂𝇃𝇄𝇅𝇆𝇇𝇈𝇉𝇊𝇋𝇌𝇍𝇎𝇏𝇐𝇑𝇒𝇓𝇔𝇕𝇖𝇗𝇘𝇙𝇚𝇛𝇜𝇝𝇞𝇟𝇠𝇡𝇢𝇣𝇤𝇥𝇦𝇧𝇨𝇩𝇪"],
-["部首/笔画","⺀⺁⺂⺃⺄⺅⺆⺇⺈⺉⺊⺋⺌⺍⺎⺏⺐⺑⺒⺓⺔⺕⺖⺗⺘⺙⺛⺜⺝⺞⺟⺠⺡⺢⺣⺤⺥⺦⺧⺨⺩⺪⺫⺬⺭⺮⺯⺰⺱⺲⺳⺴⺵⺶⺷⺸⺹⺺⺻⺼⺽⺾⺿⻀⻁⻂⻃⻄⻅⻆⻇⻈⻉⻊⻋⻌⻍⻎⻏⻐⻑⻒⻓⻔⻕⻖⻗⻘⻙⻚⻛⻜⻝⻞⻟⻠⻡⻢⻣⻤⻥⻦⻧⻨⻩⻪⻫⻬⻭⻮⻯⻰⻱⻲⻳⼀⼁⼂⼃⼄⼅⼆⼇⼈⼉⼊⼋⼌⼍⼎⼏⼐⼑⼒⼓⼔⼕⼖⼗⼘⼙⼚⼛⼜⼝⼞⼟⼠⼡⼢⼣⼤⼥⼦⼧⼨⼩⼪⼫⼬⼭⼮⼯⼰⼱⼲⼳⼴⼵⼶⼷⼸⼹⼺⼻⼼⼽⼾⼿⽀⽁⽂⽃⽄⽅⽆⽇⽈⽉⽊⽋⽌⽍⽎⽏⽐⽑⽒⽓⽔⽕⽖⽗⽘⽙⽚⽛⽜⽝⽞⽟⽠⽡⽢⽣⽤⽥⽦⽧⽨⽩⽪⽫⽬⽭⽮⽯⽰⽱⽲⽳⽴⽵⽶⽷⽸⽹⽺⽻⽼⽽⽾⽿⾀⾁⾂⾃⾄⾅⾆⾇⾈⾉⾊⾋⾌⾍⾎⾏⾐⾑⾒⾓⾔⾕⾖⾗⾘⾙⾚⾛⾜⾝⾞⾟⾠⾡⾢⾣⾤⾥⾦⾧⾨⾩⾪⾫⾬⾭⾮⾯⾰⾱⾲⾳⾴⾵⾶⾷⾸⾹⾺⾻⾼⾽⾾⾿⿀⿁⿂⿃⿄⿅⿆⿇⿈⿉⿊⿋⿌⿍⿎⿏⿐⿑⿒⿓⿔⿕㇀㇁㇂㇃㇄㇅㇆㇇㇈㇉㇊㇋㇌㇍㇎㇏㇐㇑㇒㇓㇔㇕㇖㇗㇘㇙㇚㇛㇜㇝㇞㇟㇠㇡㇢㇣"],
-["韩文字母","ㄱㄲㄳㄴㄵㄶㄷㄸㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅃㅄㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣㅤㅥㅦㅧㅨㅩㅪㅫㅬㅭㅮㅯㅰㅱㅲㅳㅴㅵㅶㅷㅸㅹㅺㅻㅼㅽㅾㅿㆀㆁㆂㆃㆄㆅㆆㆇㆈㆉㆊㆋㆌㆍㆎᄀᄁᄂᄃᄄᄅᄆᄇᄈᄉᄊᄋᄌᄍᄎᄏᄐᄑᄒᄓᄔᄕᄖᄗᄘᄙᄚᄛᄜᄝᄞᄟᄠᄡᄢᄣᄤᄥᄦᄧᄨᄩᄪᄫᄬᄭᄮᄯᄰᄱᄲᄳᄴᄵᄶᄷᄸᄹᄺᄻᄼᄽᄾᄿᅀᅁᅂᅃᅄᅅᅆᅇᅈᅉᅊᅋᅌᅍᅎᅏᅐᅑᅒᅓᅔᅕᅖᅗᅘᅙᅚᅛᅜᅝᅞᅟᅠᅡᅢᅣᅤᅥᅦᅧᅨᅩᅪᅫᅬᅭᅮᅯᅰᅱᅲᅳᅴᅵᅶᅷᅸᅹᅺᅻᅼᅽᅾᅿᆀᆁᆂᆃᆄᆅᆆᆇᆈᆉᆊᆋᆌᆍᆎᆏᆐᆑᆒᆓᆔᆕᆖᆗᆘᆙᆚᆛᆜᆝᆞᆟᆠᆡᆢᆣᆤᆥᆦᆧᆨᆩᆪᆫᆬᆭᆮᆯᆰᆱᆲᆳᆴᆵᆶᆷᆸᆹᆺᆻᆼᆽᆾᆿᇀᇁᇂᇃᇄᇅᇆᇇᇈᇉᇊᇋᇌᇍᇎᇏᇐᇑᇒᇓᇔᇕᇖᇗᇘᇙᇚᇛᇜᇝᇞᇟᇠᇡᇢᇣᇤᇥᇦᇧᇨᇩᇪᇫᇬᇭᇮᇯᇰᇱᇲᇳᇴᇵᇶᇷᇸᇹᇺᇻᇼᇽᇾᇿꥠꥡꥢꥣꥤꥥꥦꥧꥨꥩꥪꥫꥬꥭꥮꥯꥰꥱꥲꥳꥴꥵꥶꥷꥸꥹꥺꥻꥼힰힱힲힳힴힵힶힷힸힹힺힻힼힽힾힿퟀퟁퟂퟃퟄퟅퟆퟋퟌퟍퟎퟏퟐퟑퟒퟓퟔퟕퟖퟗퟘퟙퟚퟛퟜퟝퟞퟟퟠퟡퟢퟣퟤퟥퟦퟧퟨퟩퟪퟫퟬퟭퟮퟯퟰퟱퟲퟳퟴퟵퟶퟷퟸퟹퟺퟻ"],
-["罗马数字/分数","ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅬⅭⅮⅯⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻⅼⅽⅾⅿↀↁↂↃↄↅↆↇↈ↉↊↋⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅟½¼¾⁄∕╱⳥"],
-["上标/下标","⁰ⁱ⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₔₕₖₗₘₙₚₛₜᴬᴭᴮᴯᴰᴱᴲᴳᴴᴵᴶᴷᴸᴹᴺᴻᴼᴽᴾᴿᵀᵁᵂᵃᵄᵅᵆᵇᵈᵉᵊᵋᵌᵍᵎᵏᵐᵑᵒᵓᵔᵕᵖᵗᵘᵙᵚᵛᵜᵝᵞᵟᵠᵡᵢᵣᵤᵥᵦᵧᵨᵩᵪ¹²³ᶜᶠʰʲˡʳˢʷˣʸᶻⱽ"],
-["化学/物理","⚛☢☣⌬⏚⌀µΩ℀℁℅℆ℇ℉ℊℋℌℍℎℏℐℑℒℓ℔ℕ℗℘ℙℚℛℜℝ℞℟℠℡℣ℤ℥Ω℧ℨ℩KÅℬℭ℮ℯℰℱℲℳℴℵℶℷℸℹ℺℻ℼℽℾℿ⏛⏜⏝⏞⏟⏠⏡⏢⏣⏤⏥⏦⏧⏨⏩⚜⚝⚞⚟☠☤☥☦☧☨☩☪☫☬☭☮☯⚕⚖⚗⚙⚠⚡⚢⚣⚤⚥⚦⚧⚨⚩"],
-["全角字符","！＂＃＄％＆＇（）＊＋，－．／０１２３４５６７８９：；＜＝＞？＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［＼］＾＿｀ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～｟｠｡｢｣､･￠￡￢￣￤￥￦￨￩￪￫￬￭￮"],
-["天干地支/八卦","甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥☰☱☲☳☴☵☶☷䷀䷁䷂䷃䷄䷅䷆䷇䷈䷉䷊䷋䷌䷍䷎䷏䷐䷑䷒䷓䷔䷕䷖䷗䷘䷙䷚䷛䷜䷝䷞䷟䷠䷡䷢䷣䷤䷥䷦䷧䷨䷩䷪䷫䷬䷭䷮䷯䷰䷱䷲䷳䷴䷵䷶䷷䷸䷹䷺䷻䷼䷽䷾䷿𝌀𝌁𝌂𝌃𝌄𝌅𝌆𝌇𝌈𝌉𝌊𝌋𝌌𝌍𝌎𝌏𝌐𝌑𝌒𝌓𝌔𝌕𝌖𝌗𝌘𝌙𝌚𝌛𝌜𝌝𝌞𝌟𝌠𝌡𝌢𝌣𝌤𝌥𝌦𝌧𝌨𝌩𝌪𝌫𝌬𝌭𝌮𝌯𝌰𝌱𝌲𝌳𝌴𝌵𝌶𝌷𝌸𝌹𝌺𝌻𝌼𝌽𝌾𝌿𝍀𝍁𝍂𝍃𝍄𝍅𝍆𝍇𝍈𝍉𝍊𝍋𝍌𝍍𝍎𝍏𝍐𝍑𝍒𝍓𝍔𝍕𝍖"],
-["数字/字母","0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz〇一二三四五六七八九十百千万亿０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🅊🅋🅌🅍🅎🅏🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩🅪🅫🅬🅭🅮🅯🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉"],
-["数学字母","𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝑎𝑏𝑐𝑑𝑒𝑓𝑔𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛𝒜𝒞𝒟𝒢𝒥𝒦𝒩𝒪𝒫𝒬𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹𝒻𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝔄𝔅𝔇𝔈𝔉𝔊𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔𝔖𝔗𝔘𝔙𝔚𝔛𝔜𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔸𝔹𝔻𝔼𝔽𝔾𝕀𝕁𝕂𝕃𝕄𝕆𝕊𝕋𝕌𝕍𝕎𝕏𝕐𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝖠𝖡𝖢𝖣𝖤𝖥𝖦𝖧𝖨𝖩𝖪𝖫𝖬𝖭𝖮𝖯𝖰𝖱𝖲𝖳𝖴𝖵𝖶𝖷𝖸𝖹𝖺𝖻𝖼𝖽𝖾𝖿𝗀𝗁𝗂𝗃𝗄𝗅𝗆𝗇𝗈𝗉𝗊𝗋𝗌𝗍𝗎𝗏𝗐𝗑𝗒𝗓𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝚤𝚥𝚨𝚩𝚪𝚫𝚬𝚭𝚮𝚯𝚰𝚱𝚲𝚳𝚴𝚵𝚶𝚷𝚸𝚹𝚺𝚻𝚼𝚽𝚾𝚿𝛀𝛁𝛂𝛃𝛄𝛅𝛆𝛇𝛈𝛉𝛊𝛋𝛌𝛍𝛎𝛏𝛐𝛑𝛒𝛓𝛔𝛕𝛖𝛗𝛘𝛙𝛚𝛛𝛜𝛝𝛞𝛟𝛠𝛡𝛢𝛣𝛤𝛥𝛦𝛧𝛨𝛩𝛪𝛫𝛬𝛭𝛮𝛯𝛰𝛱𝛲𝛳𝛴𝛵𝛶𝛷𝛸𝛹𝛺𝛻𝛼𝛽𝛾𝛿𝜀𝜁𝜂𝜃𝜄𝜅𝜆𝜇𝜈𝜉𝜊𝜋𝜌𝜍𝜎𝜏𝜐𝜑𝜒𝜓𝜔𝜕𝜖𝜗𝜘𝜙𝜚𝜛𝜜𝜝𝜞𝜟𝜠𝜡𝜢𝜣𝜤𝜥𝜦𝜧𝜨𝜩𝜪𝜫𝜬𝜭𝜮𝜯𝜰𝜱𝜲𝜳𝜴𝜵𝜶𝜷𝜸𝜹𝜺𝜻𝜼𝜽𝜾𝜿𝝀𝝁𝝂𝝃𝝄𝝅𝝆𝝇𝝈𝝉𝝊𝝋𝝌𝝍𝝎𝝏𝝐𝝑𝝒𝝓𝝔𝝕𝝖𝝗𝝘𝝙𝝚𝝛𝝜𝝝𝝞𝝟𝝠𝝡𝝢𝝣𝝤𝝥𝝦𝝧𝝨𝝩𝝪𝝫𝝬𝝭𝝮𝝯𝝰𝝱𝝲𝝳𝝴𝝵𝝶𝝷𝝸𝝹𝝺𝝻𝝼𝝽𝝾𝝿𝞀𝞁𝞂𝞃𝞄𝞅𝞆𝞇𝞈𝞉𝞊𝞋𝞌𝞍𝞎𝞏𝞐𝞑𝞒𝞓𝞔𝞕𝞖𝞗𝞘𝞙𝞚𝞛𝞜𝞝𝞞𝞟𝞠𝞡𝞢𝞣𝞤𝞥𝞦𝞧𝞨𝞩𝞪𝞫𝞬𝞭𝞮𝞯𝞰𝞱𝞲𝞳𝞴𝞵𝞶𝞷𝞸𝞹𝞺𝞻𝞼𝞽𝞾𝞿𝟀𝟁𝟂𝟃𝟄𝟅𝟆𝟇𝟈𝟉𝟊𝟋𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿"]
-];
-/* 去掉显示不出来的符号：罕见区块/组合符/私用区/过新码位在多数手机字体上是方框 */
-var SYM_BAD=[[0x300,0x36F],[0x483,0x489],[0x591,0x5C7],[0x610,0x61F],[0x64B,0x65F],[0x670,0x670],[0x6D6,0x6ED],[0x711,0x74A],[0x7FD,0x7FF],[0x816,0x819],[0x81B,0x823],[0x825,0x82D],[0x859,0x85B],[0x8E2,0x902],[0x93A,0x93C],[0x941,0x948],[0x94D,0x94D],[0x951,0x957],[0x962,0x963],[0x981,0x983],[0x9BC,0x9BC],[0x9C1,0x9C4],[0x9CD,0x9CD],[0x9E2,0x9E3],[0x1AB0,0x1AFF],[0x1B00,0x1B7F],[0x1C00,0x1C4F],[0x1D00,0x1D2B],[0x1D6B,0x1D77],[0x1D9B,0x1DBF],[0x1DC0,0x1DFF],[0x20BE,0x20CF],[0x20D0,0x20FF],[0x2189,0x218F],[0x2340,0x237F],[0x2400,0x2426],[0x2440,0x245F],[0x2B00,0x2BFF],[0x2C00,0x2C5F],[0x2D00,0x2D2F],[0x2DE0,0x2DFF],[0x2E00,0x2E7F],[0x2FF0,0x2FFF],[0x31A0,0x31BF],[0x31C0,0x31EF],[0x4DC0,0x4DFF],[0xA700,0xA71F],[0xA788,0xA788],[0xA7F8,0xA7FF],[0xA800,0xA82F],[0xA880,0xA8DF],[0xA900,0xA92F],[0xA930,0xA95F],[0xA980,0xA9DF],[0xAA00,0xAA5F],[0xABC0,0xABFF],[0xD800,0xDFFF],[0xE000,0xF8FF],[0xFB1E,0xFB1E],[0xFE00,0xFE0F],[0xFE20,0xFE2F],[0xFEFF,0xFEFF],[0xFFF0,0xFFFF],[0x10100,0x1013F],[0x10280,0x1029F],[0x10300,0x1032F],[0x10400,0x1044F],[0x10450,0x1047F],[0x10480,0x104AF],[0x10500,0x1052F],[0x10600,0x107FF],[0x10800,0x10FFF],[0x11000,0x11FFF],[0x12000,0x1247F],[0x13000,0x1342F],[0x14400,0x1467F],[0x16800,0x16AFF],[0x16B00,0x16B8F],[0x16F00,0x16F9F],[0x16FE0,0x16FFF],[0x17000,0x18AFF],[0x18B00,0x18CFF],[0x1AFF0,0x1AFFF],[0x1B000,0x1B0FF],[0x1B100,0x1B12F],[0x1B130,0x1B16F],[0x1B170,0x1B2FF],[0x1BC00,0x1BC9F],[0x1BCB0,0x1BCC0],[0x1BCF0,0x1BCFF],[0x1D000,0x1D1FF],[0x1D2C0,0x1D2D3],[0x1D2E0,0x1D2FF],[0x1D800,0x1DAAF],[0x1DA00,0x1DAAF],[0x1E000,0x1E02F],[0x1E030,0x1E08F],[0x1E100,0x1E14F],[0x1E200,0x1E2FF],[0x1E300,0x1E8FF],[0x1E900,0x1E95F],[0x1EC70,0x1ECBF],[0x1ED00,0x1ED4F],[0x1EE00,0x1EEFF],[0x1F000,0x1F02F],[0x1F0A0,0x1F0FF],[0x1F100,0x1F1FF],[0x1F3FB,0x1F3FF],[0x1F650,0x1F67F],[0x1F700,0x1F77F],[0x1F780,0x1F7FF],[0x1F800,0x1F8FF],[0x1FA00,0x1FFFF],[0x20000,0x2FFFF],[0x30000,0x10FFFF]];
-var SYM_KEEP={0x231A:1,0x231B:1,0x2328:1,0x23CF:1,0x23E9:1,0x23EA:1,0x23EB:1,0x23EC:1,0x23ED:1,0x23EE:1,0x23F0:1,0x23F1:1,0x23F2:1,0x23F3:1,0x23F8:1,0x23F9:1,0x23FA:1,0x2460:0,0x2B50:1,0x2B55:1};
-function symVisible(ch){
-var cp=ch.codePointAt(0);
-if(SYM_KEEP[cp])return true;
-for(var i=0;i<SYM_BAD.length;i++){if(cp>=SYM_BAD[i][0]&&cp<=SYM_BAD[i][1])return false}
-return true;
+/* ---------- 路线（0.1.95，替换嫑酱页，符号不保留） ----------
+   选已存坐标按顺序打包成路线；开始后原生前台服务盯定位，
+   快到当前点自动打开下一个点的地图导航，直到终点，全程不用手动切换。
+   自动切地图需要「显示在其他应用上层」权限（后台打开地图的系统豁免），没权限不假装能自动切。 */
+function routeThreshold(){var v=Number(S.settings&&S.settings.routeThreshold);return [500,1000,1500,2000].indexOf(v)>=0?v:500}
+function routeStatus(){
+  try{
+    if(window.Android&&Android.routeNavStatus){
+      var st=JSON.parse(Android.routeNavStatus()||"{}");
+      routeStatusCache=st;return st;
+    }
+  }catch(e){}
+  return routeStatusCache||{running:false};
 }
-var EMOJI_EXTRA_CATS=[["日式汉字", ["🉐", "㊗️", "🈵", "🈲", "🈳", "🈶", "🈚", "🈸", "🈴", "🈺", "🈂️", "🉑", "🈯", "🈹", "🈷️", "🈁", "🈂", "🈷", "㊙️", "🈲️", "🈳️", "🈶️", "🈚️", "🈸️", "🈴️", "🈺️", "🈯️", "🈹️", "🈁️", "🉐️", "🉑️"]], ["国旗", ["🇦🇩", "🇦🇪", "🇦🇫", "🇦🇬", "🇦🇮", "🇦🇱", "🇦🇲", "🇦🇴", "🇦🇶", "🇦🇷", "🇦🇸", "🇦🇹", "🇦🇺", "🇦🇼", "🇦🇽", "🇦🇿", "🇧🇦", "🇧🇧", "🇧🇩", "🇧🇪", "🇧🇫", "🇧🇬", "🇧🇭", "🇧🇮", "🇧🇯", "🇧🇱", "🇧🇲", "🇧🇳", "🇧🇴", "🇧🇶", "🇧🇷", "🇧🇸", "🇧🇹", "🇧🇻", "🇧🇼", "🇧🇾", "🇧🇿", "🇨🇦", "🇨🇨", "🇨🇩", "🇨🇫", "🇨🇬", "🇨🇭", "🇨🇮", "🇨🇰", "🇨🇱", "🇨🇲", "🇨🇳", "🇨🇴", "🇨🇷", "🇨🇺", "🇨🇻", "🇨🇼", "🇨🇽", "🇨🇾", "🇨🇿", "🇩🇪", "🇩🇯", "🇩🇰", "🇩🇲", "🇩🇴", "🇩🇿", "🇪🇨", "🇪🇪", "🇪🇬", "🇪🇭", "🇪🇷", "🇪🇸", "🇪🇹", "🇫🇮", "🇫🇯", "🇫🇰", "🇫🇲", "🇫🇴", "🇫🇷", "🇬🇦", "🇬🇧", "🇬🇩", "🇬🇪", "🇬🇫", "🇬🇬", "🇬🇭", "🇬🇮", "🇬🇱", "🇬🇲", "🇬🇳", "🇬🇵", "🇬🇶", "🇬🇷", "🇬🇸", "🇬🇹", "🇬🇺", "🇬🇼", "🇬🇾", "🇭🇰", "🇭🇲", "🇭🇳", "🇭🇷", "🇭🇹", "🇭🇺", "🇮🇩", "🇮🇪", "🇮🇱", "🇮🇲", "🇮🇳", "🇮🇴", "🇮🇶", "🇮🇷", "🇮🇸", "🇮🇹", "🇯🇪", "🇯🇲", "🇯🇴", "🇯🇵", "🇰🇪", "🇰🇬", "🇰🇭", "🇰🇮", "🇰🇲", "🇰🇳", "🇰🇵", "🇰🇷", "🇰🇼", "🇰🇾", "🇰🇿", "🇱🇦", "🇱🇧", "🇱🇨", "🇱🇮", "🇱🇰", "🇱🇷", "🇱🇸", "🇱🇹", "🇱🇺", "🇱🇻", "🇱🇾", "🇲🇦", "🇲🇨", "🇲🇩", "🇲🇪", "🇲🇫", "🇲🇬", "🇲🇭", "🇲🇰", "🇲🇱", "🇲🇲", "🇲🇳", "🇲🇴", "🇲🇵", "🇲🇶", "🇲🇷", "🇲🇸", "🇲🇹", "🇲🇺", "🇲🇻", "🇲🇼", "🇲🇽", "🇲🇾", "🇲🇿", "🇳🇦", "🇳🇨", "🇳🇪", "🇳🇫", "🇳🇬", "🇳🇮", "🇳🇱", "🇳🇴", "🇳🇵", "🇳🇷", "🇳🇺", "🇳🇿", "🇴🇲", "🇵🇦", "🇵🇪", "🇵🇫", "🇵🇬", "🇵🇭", "🇵🇰", "🇵🇱", "🇵🇲", "🇵🇳", "🇵🇷", "🇵🇸", "🇵🇹", "🇵🇼", "🇵🇾", "🇶🇦", "🇷🇪", "🇷🇴", "🇷🇸", "🇷🇺", "🇷🇼", "🇸🇦", "🇸🇧", "🇸🇨", "🇸🇩", "🇸🇪", "🇸🇬", "🇸🇭", "🇸🇮", "🇸🇯", "🇸🇰", "🇸🇱", "🇸🇲", "🇸🇳", "🇸🇴", "🇸🇷", "🇸🇸", "🇸🇹", "🇸🇻", "🇸🇽", "🇸🇾", "🇸🇿", "🇹🇨", "🇹🇩", "🇹🇫", "🇹🇬", "🇹🇭", "🇹🇯", "🇹🇰", "🇹🇱", "🇹🇲", "🇹🇳", "🇹🇴", "🇹🇷", "🇹🇹", "🇹🇻", "🇹🇼", "🇹🇿", "🇺🇦", "🇺🇬", "🇺🇲", "🇺🇸", "🇺🇾", "🇺🇿", "🇻🇦", "🇻🇨", "🇻🇪", "🇻🇬", "🇻🇮", "🇻🇳", "🇻🇺", "🇼🇫", "🇼🇸", "🇾🇪", "🇾🇹", "🇿🇦", "🇿🇲", "🇿🇼", "🇪🇺", "🇺🇳", "🇽🇰", "🏴‍☠️", "🏳️‍🌈", "🏳️‍⚧️", "🏁", "🚩", "🎌", "🏴", "🏳️"]], ["动物", ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🙈", "🙉", "🙊", "🐒", "🐔", "🐧", "🐦", "🐤", "🐣", "🐥", "🦆", "🦅", "🦉", "🦇", "🐺", "🐗", "🐴", "🦄", "🐝", "🐛", "🦋", "🐌", "🐞", "🐜", "🦟", "🦗", "🕷️", "🦂", "🐢", "🐍", "🦎", "🐙", "🦑", "🦐", "🦞", "🦀", "🐡", "🐠", "🐟", "🐬", "🐳", "🐋", "🦈", "🐊", "🐅", "🐆", "🦓", "🦍", "🦧", "🐘", "🦛", "🦏", "🐪", "🐫", "🦒", "🦘", "🐃", "🐂", "🐄", "🐎", "🐖", "🐏", "🐑", "🦙", "🐐", "🦌", "🐕", "🐩", "🦮", "🐕‍🦺", "🐈", "🐈‍⬛", "🐓", "🦃", "🦚", "🦜", "🦢", "🦩", "🕊️", "🐇", "🦝", "🦨", "🦡", "🦦", "🦥", "🐁", "🐀", "🐿️", "🦔", "🐾", "🐲", "🐉", "🌵"]], ["笑脸", ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥸", "🤩", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕", "🤑", "🤠", "😈", "👿", "👹", "👺", "🤡", "💩", "👻", "💀", "☠️", "👽", "👾", "🤖", "🎃", "😺", "😸", "😹", "😻", "😼", "😽", "🙀", "😿", "😾"]], ["手势", ["👋", "🤚", "🖐️", "✋", "🖖", "👌", "🤌", "🤏", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉", "👆", "🖕", "👇", "☝️", "👍", "👎", "✊", "👊", "🤛", "🤜", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✍️", "💅", "🤳", "💪", "🦾", "🦿", "🦵", "🦶", "👂", "🦻", "👃", "🧠", "🫀", "🦷", "🦴", "👀", "👁️", "👅", "👄", "💋", "🩸"]], ["人物", ["👶", "🧒", "👦", "👧", "🧑", "👱", "👨", "🧔", "👨‍🦰", "👨‍🦱", "👨‍🦳", "👨‍🦲", "👩", "👩‍🦰", "🧑‍🦰", "👩‍🦱", "🧑‍🦱", "👩‍🦳", "🧑‍🦳", "👩‍🦲", "🧑‍🦲", "👱‍♀️", "👱‍♂️", "🧓", "👴", "👵", "🙍", "🙍‍♂️", "🙍‍♀️", "🙎", "🙎‍♂️", "🙎‍♀️", "🙅", "🙅‍♂️", "🙅‍♀️", "🙆", "🙆‍♂️", "🙆‍♀️", "💁", "💁‍♂️", "💁‍♀️", "🙋", "🙋‍♂️", "🙋‍♀️", "🧏", "🧏‍♂️", "🧏‍♀️", "🙇", "🙇‍♂️", "🙇‍♀️", "🤦", "🤦‍♂️", "🤦‍♀️", "🤷", "🤷‍♂️", "🤷‍♀️", "🧑‍⚕️", "👨‍⚕️", "👩‍⚕️", "🧑‍🎓", "👨‍🎓", "👩‍🎓", "🧑‍🏫", "👨‍🏫", "👩‍🏫", "🧑‍⚖️", "👨‍⚖️", "👩‍⚖️", "🧑‍🌾", "👨‍🌾", "👩‍🌾", "🧑‍🍳", "👨‍🍳", "👩‍🍳", "🧑‍🔧", "👨‍🔧", "👩‍🔧", "🧑‍🏭", "👨‍🏭", "👩‍🏭", "🧑‍💼", "👨‍💼", "👩‍💼", "🧑‍🔬", "👨‍🔬", "👩‍🔬", "🧑‍💻", "👨‍💻", "👩‍💻", "🧑‍🎤", "👨‍🎤", "👩‍🎤", "🧑‍🎨", "👨‍🎨", "👩‍🎨", "🧑‍✈️", "👨‍✈️", "👩‍✈️", "🧑‍🚀", "👨‍🚀", "👩‍🚀", "🧑‍🚒", "👨‍🚒", "👩‍🚒", "👮", "👮‍♂️", "👮‍♀️", "🕵️", "🕵️‍♂️", "🕵️‍♀️", "💂", "💂‍♂️", "💂‍♀️", "🥷", "👷", "👷‍♂️", "👷‍♀️", "🤴", "👸", "👳", "👳‍♂️", "👳‍♀️", "👲", "🧕", "🤵", "🤵‍♂️", "🤵‍♀️", "👰", "👰‍♂️", "👰‍♀️", "🤰", "🤱", "👩‍🍼", "👨‍🍼", "🧑‍🍼", "👼", "🎅", "🤶", "🧑‍🎄", "🦸", "🦸‍♂️", "🦸‍♀️", "🦹", "🦹‍♂️", "🦹‍♀️", "🧙", "🧙‍♂️", "🧙‍♀️", "🧚", "🧚‍♂️", "🧚‍♀️", "🧛", "🧛‍♂️", "🧛‍♀️", "🧜", "🧜‍♂️", "🧜‍♀️", "🧝", "🧝‍♂️", "🧝‍♀️", "🧞", "🧞‍♂️", "🧞‍♀️", "🧟", "🧟‍♂️", "🧟‍♀️", "🧌", "💆", "💆‍♂️", "💆‍♀️", "💇", "💇‍♂️", "💇‍♀️", "🚶", "🚶‍♂️", "🚶‍♀️", "🧍", "🧍‍♂️", "🧍‍♀️", "🧎", "🧎‍♂️", "🧎‍♀️", "🏃", "🏃‍♂️", "🏃‍♀️", "💃", "🕺", "🕴️", "👯", "👯‍♂️", "👯‍♀️", "🧖", "🧖‍♂️", "🧖‍♀️", "🧗", "🧗‍♂️", "🧗‍♀️"]], ["爱心", ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "💟", "☮️", "✝️", "☪️", "🕉️", "☸️", "✡️", "🔯", "🕎", "☯️", "☦️", "🛐", "⛎", "♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓", "🆔", "⚛️", "💌", "💋", "💐", "💮", "🏵️", "🌹", "🥀", "🌺", "🌻", "🌼", "🌷"]], ["食物饮料", ["🍏", "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🫐", "🍈", "🍒", "🍑", "🥭", "🍍", "🥥", "🥝", "🍅", "🍆", "🥑", "🥦", "🥬", "🥒", "🌶️", "🫑", "🌽", "🥕", "🫒", "🧄", "🧅", "🥔", "🍠", "🥐", "🥯", "🍞", "🥖", "🥨", "🧀", "🥚", "🍳", "🧈", "🥞", "🧇", "🥓", "🥩", "🍗", "🍖", "🦴", "🌭", "🍔", "🍟", "🍕", "🫓", "🥪", "🥙", "🧆", "🌮", "🌯", "🫔", "🥗", "🥘", "🫕", "🥫", "🍝", "🍜", "🍲", "🍛", "🍣", "🍱", "🥟", "🦪", "🍤", "🍙", "🍚", "🍘", "🍥", "🥠", "🥮", "🍢", "🍡", "🍧", "🍨", "🍦", "🥧", "🧁", "🍰", "🎂", "🍮", "🍭", "🍬", "🍫", "🍿", "🍩", "🍪", "🌰", "🥜", "🍯", "🥛", "🍼", "☕", "🍵", "🧃", "🥤", "🧋", "🍶", "🍺", "🍻", "🥂", "🍷", "🥃", "🍸", "🍹", "🧉", "🍾", "🧊", "🥄", "🍴", "🍽️", "🥣", "🥡", "🥢", "🧂"]], ["植物自然", ["🌱", "🌲", "🌳", "🌴", "🌵", "🌾", "🌿", "☘️", "🍀", "🍁", "🍂", "🍃", "🪴", "🎍", "🎋", "🍄", "🌰", "🐚", "🪨", "🌷", "🌸", "💮", "🏵️", "🌹", "🥀", "🌺", "🌻", "🌼", "🪵", "🎄", "🐌", "🦋", "🐛", "🐜", "🐝", "🐞"]], ["天气天空", ["☀️", "🌤️", "⛅", "🌥️", "☁️", "🌦️", "🌧️", "⛈️", "🌩️", "🌨️", "❄️", "☃️", "⛄", "🌬️", "💨", "🌪️", "🌫️", "🌊", "💧", "💦", "☔", "☂️", "⚡", "🔥", "✨", "🌟", "💫", "⭐", "🌠", "🌌", "🌙", "🌛", "🌜", "🌚", "🌕", "🌖", "🌗", "🌘", "🌑", "🌒", "🌓", "🌔", "🌍", "🌎", "🌏", "🪐", "☄️", "🌈", "🌡️", "⛱️"]], ["交通工具", ["🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", "🚒", "🚐", "🛻", "🚚", "🚛", "🚜", "🦽", "🦼", "🛴", "🚲", "🛵", "🏍️", "🛺", "🚨", "🚔", "🚍", "🚘", "🚖", "🚡", "🚠", "🚟", "🚃", "🚋", "🚞", "🚝", "🚄", "🚅", "🚈", "🚂", "🚆", "🚇", "🚊", "🚉", "✈️", "🛫", "🛬", "🪂", "💺", "🚁", "🛰️", "🚀", "🛸", "🛶", "⛵", "🚤", "🛥️", "🛳️", "⛴️", "🚢", "⚓", "🪝", "⛽", "🚧", "🚦", "🚥", "🗺️", "🗿", "🗽", "🗼", "🏰", "🏯", "🏟️", "🎡", "🎢", "🎠", "⛲", "⛱️", "🏖️", "🏝️", "🏜️", "🌋", "⛰️", "🏔️", "🗻", "🏕️", "⛺", "🏠", "🏡", "🏘️", "🏚️", "🏗️", "🏭", "🏢", "🏬", "🏣", "🏤", "🏥", "🏦", "🏨", "🏪", "🏫", "🏩", "💒", "🏛️", "⛪", "🕌", "🕍", "🛕", "🕋"]], ["物品工具", ["⌚", "📱", "📲", "💻", "⌨️", "🖥️", "🖨️", "🖱️", "🖲️", "🕹️", "🗜️", "💽", "💾", "💿", "📀", "📼", "📷", "📸", "📹", "🎥", "📽️", "🎞️", "📞", "☎️", "📟", "📠", "📺", "📻", "🎙️", "🎚️", "🎛️", "🧭", "⏱️", "⏲️", "⏰", "🕰️", "⌛", "⏳", "📡", "🔋", "🔌", "💡", "🔦", "🕯️", "🪔", "🧯", "🛢️", "💸", "💵", "💴", "💶", "💷", "🪙", "💰", "💳", "💎", "⚖️", "🪜", "🧰", "🔧", "🔨", "⚒️", "🛠️", "⛏️", "🪚", "🔩", "⚙️", "🪤", "🧱", "⛓️", "🧲", "🔫", "💣", "🧨", "🪓", "🔪", "🗡️", "⚔️", "🛡️", "🚬", "⚰️", "🪦", "⚱️", "🏺", "🔮", "📿", "🧿", "💈", "⚗️", "🔭", "🔬", "🕳️", "🩹", "🩺", "💊", "💉", "🩸", "🧬", "🦠", "🧫", "🧪", "🌡️", "🧹", "🪠", "🧺", "🧻", "🚽", "🚰", "🚿", "🛁", "🛀", "🧼", "🪥", "🪒", "🧽", "🪣", "🧴", "🛎️", "🔑", "🗝️", "🚪", "🪑", "🛏️", "🛋️", "🧸", "🪆", "🖼️", "🪞", "🪟", "🛍️", "🛒", "🎁", "🎈", "🎏", "🎀", "🪄", "🪅", "🎊", "🎉", "🎎", "🏮", "🎐", "🧧", "✉️", "📩", "📨", "📧", "💌", "📥", "📤", "📦", "🏷️", "📪", "📫", "📬", "📭", "📮", "📯", "📜", "📃", "📄", "📑", "🧾", "📊", "📈", "📉", "🗒️", "🗓️", "📆", "📅", "🗑️", "📇", "🗃️", "🗳️", "🗄️", "📋", "📁", "📂", "🗂️", "🗞️", "📰", "📓", "📔", "📒", "📕", "📗", "📘", "📙", "📚", "📖", "🔖", "🧷", "🔗", "📎", "🖇️", "📐", "📏", "🧮", "📌", "📍", "✂️", "🖊️", "🖋️", "✒️", "🖌️", "🖍️", "📝", "✏️", "🔍", "🔎", "🔏", "🔐", "🔒", "🔓"]], ["运动活动", ["⚽", "🏀", "🏈", "⚾", "🥎", "🎾", "🏐", "🏉", "🥏", "🎱", "🪀", "🏓", "🏸", "🏒", "🏑", "🥍", "🏏", "🪃", "🥅", "⛳", "🪁", "🏹", "🎣", "🤿", "🥊", "🥋", "🎽", "🛹", "🛼", "🛷", "⛸️", "🥌", "🎿", "⛷️", "🏂", "🪂", "🏋️", "🏋️‍♂️", "🏋️‍♀️", "🤼", "🤼‍♂️", "🤼‍♀️", "🤸", "🤸‍♂️", "🤸‍♀️", "⛹️", "⛹️‍♂️", "⛹️‍♀️", "🤺", "🤾", "🤾‍♂️", "🤾‍♀️", "🏌️", "🏌️‍♂️", "🏌️‍♀️", "🏇", "🧘", "🧘‍♂️", "🧘‍♀️", "🏄", "🏄‍♂️", "🏄‍♀️", "🏊", "🏊‍♂️", "🏊‍♀️", "🤽", "🤽‍♂️", "🤽‍♀️", "🚣", "🚣‍♂️", "🚣‍♀️", "🧗", "🧗‍♂️", "🧗‍♀️", "🚵", "🚵‍♂️", "🚵‍♀️", "🚴", "🚴‍♂️", "🚴‍♀️", "🏆", "🥇", "🥈", "🥉", "🏅", "🎖️", "🏵️", "🎗️", "🎫", "🎟️", "🎪", "🤹", "🤹‍♂️", "🤹‍♀️", "🎭", "🩰", "🎨", "🎬", "🎤", "🎧", "🎼", "🎹", "🥁", "🪘", "🎷", "🎺", "🪗", "🎸", "🪕", "🎻", "🎲", "♟️", "🎯", "🎳", "🎮", "🎰", "🧩"]], ["音乐", ["🎵", "🎶", "🎼", "🎤", "🎧", "🎷", "🪗", "🎸", "🎹", "🎺", "🎻", "🪕", "🥁", "🪘", "📻", "🎙️", "🎚️", "🎛️", "🔊", "🔉", "🔈", "🔇", "📢", "📣", "📯", "🔔", "🔕", "💿", "📀"]], ["节日庆祝", ["🎉", "🎊", "🎈", "🎁", "🎂", "🎄", "🎃", "🎆", "🎇", "🧨", "✨", "🎋", "🎍", "🎎", "🎏", "🎐", "🏮", "🧧", "🪔", "🎑", "🎗️", "🎟️", "🎫", "🏆", "🥇", "🏅", "🎖️", "💐", "🌹", "🍾", "🥂", "🍷", "🧁", "🍰", "🍬", "🍭", "🎭", "🎪", "🎠", "🎡", "🎢"]], ["服装配饰", ["👓", "🕶️", "🥽", "🥼", "🦺", "👔", "👕", "👖", "🧣", "🧤", "🧥", "🧦", "👗", "👘", "🥻", "🩱", "🩲", "🩳", "👙", "👚", "👛", "👜", "👝", "🛍️", "🎒", "🩴", "👞", "👟", "🥾", "🥿", "👠", "👡", "🩰", "👢", "👑", "👒", "🎩", "🎓", "🧢", "🪖", "⛑️", "📿", "💄", "💍", "💎"]], ["标志符号", ["⚠️", "🚸", "⛔", "🚫", "🚳", "🚭", "🚯", "🚱", "🚷", "📵", "🔞", "☢️", "☣️", "⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️", "↕️", "↔️", "↩️", "↪️", "⤴️", "⤵️", "🔃", "🔄", "🔙", "🔚", "🔛", "🔜", "🔝", "🛐", "⚛️", "🕉️", "✡️", "☸️", "☯️", "✝️", "☦️", "⛎", "♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓", "🆔", "🉑", "📴", "📳", "🈶", "🈚", "🈸", "🈺", "🈷️", "✴️", "🆚", "💮", "🉐", "㊙️", "㊗️", "🈴", "🈵", "🈹", "🈲", "🅰️", "🅱️", "🆎", "🆑", "🅾️", "🆘", "❌", "⭕", "🛑", "📛", "💯", "💢", "♨️", "❗", "❕", "❓", "❔", "‼️", "⁉️", "🔅", "🔆", "〽️", "🔱", "⚜️", "🔰", "♻️", "✅", "🈯", "💹", "❇️", "✳️", "❎", "🌐", "💠", "Ⓜ️", "🌀", "💤", "🏧", "🚾", "♿", "🅿️", "🈳", "🈂️", "🛂", "🛃", "🛄", "🛅", "🚹", "🚺", "🚼", "🚻", "🚮", "🎦", "📶", "🈁", "🔣", "ℹ️", "🔤", "🔡", "🔠", "🆖", "🆗", "🆙", "🆒", "🆕", "🆓", "0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟", "🔢", "#️⃣", "*️⃣", "⏏️", "▶️", "⏸️", "⏯️", "⏹️", "⏺️", "⏭️", "⏮️", "⏩", "⏪", "⏫", "⏬", "◀️", "🔼", "🔽", "🔀", "🔁", "🔂", "🎵", "🎶", "➕", "➖", "➗", "✖️", "♾️", "💲", "💱", "™️", "©️", "®️", "〰️", "➰", "➿", "✔️", "☑️", "🔘", "🔴", "🟠", "🟡", "🟢", "🔵", "🟣", "⚫", "⚪", "🟤", "🔺", "🔻", "🔸", "🔹", "🔶", "🔷", "🔳", "🔲", "▪️", "▫️", "◾", "◽", "◼️", "◻️", "🟥", "🟧", "🟨", "🟩", "🟦", "🟪", "⬛", "⬜", "🟫", "🔈", "🔇", "🔉", "🔊", "🔔", "🔕", "📣", "📢", "💬", "💭", "🗯️", "♠️", "♣️", "♥️", "♦️", "🃏", "🀄", "🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗", "🕘", "🕙", "🕚", "🕛", "🕜", "🕝", "🕞", "🕟", "🕠", "🕡", "🕢", "🕣", "🕤", "🕥", "🕦", "🕧"]], ["数字方块", ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟", "#️⃣", "*️⃣", "🅰️", "🅱️", "🆎", "🅾️", "🅿️", "🆑", "🆘", "🆔", "🆚", "🆓", "🆕", "🆙", "🆗", "🆖", "🆒", "🔢", "🔡", "🔠", "🔤", "Ⓜ️", "🈁", "🈂️", "🈷️", "🈶", "🈯", "🉐", "🈹", "🈚", "🈲", "🉑", "🈸", "🈴", "🈳", "㊗️", "㊙️", "🈺", "🈵", "🔴", "🟠", "🟡", "🟢", "🔵", "🟣", "⚫", "⚪", "🟤"]]];
-var KAOMOJI_CATS=[["颜文字·开心", ["(¬‿¬)", "(^_^)", "(≧▽≦)", "(＾▽＾)", "ヽ(✿ﾟ▽ﾟ)ノ", "(o^▽^o)", "(☆▽☆)", "(＾ω＾)", "(´▽`)", "(￣▽￣)", "(๑˃ᴗ˂)ﻭ", "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧", "(^o^)/", "(≧∇≦)/", "(⌒▽⌒)", "(＾▽＾)/", "(๑•̀ㅂ•́)و✧", "( •̀ ω •́ )✧", "o(〃＾▽＾〃)o", "(ﾟ▽ﾟ*)", "(˶ᵔᵕᵔ˶)", "(≧∀≦)♪", "٩(◕‿◕｡)۶", "(❁´◡`❁)"]], ["颜文字·难过", ["(╥﹏╥)", "(T_T)", "(ಥ﹏ಥ)", "(；′⌒`)", "(╯︵╰,)", "(´；ω；`)", "(｡•́︿•̀｡)", "(╥_╥)", "(◞‸◟)", "(˘･_･˘)", "(._.)", "(>_<)", "(；一_一)", "(ﾉД`)", "(´-ω-`)", "(╥﹏╥)ノ", "(｡ŏ﹏ŏ)", "(눈_눈)", "(⊙﹏⊙)", "(´Д`)", "(╯_╰)", "(；ω；)", "(｡>﹏<｡)", "(´;︵;`)"]], ["颜文字·生气", ["(╯°□°）╯︵ ┻━┻", "(¬_¬)", "(눈_눈)", "(ಠ_ಠ)", "(╬▔皿▔)╯", "(╯‵□′)╯", "(｀д´)", "(￣へ￣)", "(¬､¬)", "(；¬д¬)", "(╯°Д°)╯", "(ノಠ益ಠ)ノ", "(ง'̀-'́)ง", "(ಠ益ಠ)", "(｀_´)ゞ", "(╬ಠ益ಠ)", "(¬_¬)ﾉ", "(￣_￣)", "(눈‸눈)", "(｀ε´)", "(╯▔皿▔)╯", "(¬ω¬)", "(ಠ⌣ಠ)", "(｀⌒´メ)"]], ["颜文字·爱心", ["(♡˙︶˙♡)", "(♥ω♥*)", "(´ε｀ )♡", "(♡‿♡)", "(◕‿◕)♡", "(˘³˘)♥", "(ɔˆ ³(ˆ⌣ˆc)", "(♡°▽°♡)", "(´∀｀)♡", "(◍•ᴗ•◍)❤", "(♥_♥)", "(˶˃ ᵕ ˂˶)♡", "(♡◕‿◕♡)", "(´▽`ʃ♡ƪ)", "(◕‿◕✿)", "(♡´౪`♡)", "(˘⌣˘)♡", "(♥‿♥)", "(◍´꒳`◍)♡", "(♡(>ᴗ<)♡)", "(´♡‿♡`)", "(◕‿◕)♥", "(♡•̀ᴗ•́♡)", "(˶ᵔᵕᵔ˶)♡"]], ["颜文字·害羞", ["(⁄ ⁄•⁄ω⁄•⁄ ⁄)", "(〃∀〃)", "(´,,•ω•,,)♡", "(◍•ᴗ•◍)", "(⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄)", "(〃▽〃)", "(´▽`ʃ♡ƪ)", "(˶ᵔᵕᵔ˶)", "(⁄ ⁄•⁄-⁄•⁄ ⁄)", "(〃ω〃)", "(´,,•ω•,,)", "(◕‿◕✿)", "(⁄ ⁄^⁄ᗢ⁄^⁄ ⁄)", "(〃´∀｀)", "(´ε｀ )", "(˶˃ ᵕ ˂˶)", "(⁄ ⁄>⁄ω⁄<⁄ ⁄)", "(〃∀〃)ゞ", "(´▽`)", "(◍•ᴗ•◍)❤", "(⁄ ⁄•⁄ω⁄•⁄ ⁄)♡", "(〃▽〃)ノ", "(´,,•ω•,,)ノ", "(˶ᵔᵕᵔ˶)♡"]], ["颜文字·惊讶", ["(⊙_⊙)", "(°o°)!", "Σ(°△°|||)", "(⊙ˍ⊙)", "(ﾟДﾟ)", "(◎_◎;)", "(°_°;)", "Σ(っ°Д°;)っ", "(⊙﹏⊙)", "(ﾟoﾟ)", "(°▽°;)", "Σ(ﾟдﾟ)", "(⊙_☉)", "(°△°;)", "(ﾟдﾟ；)", "Σ(°ロ°)", "(⊙.⊙)", "(°Д°)", "(ﾟДﾟ≡ﾟДﾟ)", "Σ(⊙▽⊙)", "(◎o◎)", "(°o°;)", "(⊙▽⊙)", "Σ(°△°||)"]], ["颜文字·无奈", ["(￣▽￣)\"", "(¬_¬ )", "(´-ω-`)", "(￣_￣|||)", "(；一_一)", "(¯\\_(ツ)_/¯)", "(´･ω･`)", "(￣ヘ￣)", "(¬‿¬)", "(；¬д¬)", "(´_ゝ`)", "(￣ε￣)", "(¬ω¬)", "(´-﹏-`；)", "(￣▽￣;)", "(¬､¬)", "(´･_･`)", "(￣^￣)", "(；￣Д￣)", "(´_`)", "(¬_¬)ﾉ", "(￣へ￣)", "(´-ω-` )", "(；´д｀)ゞ"]], ["颜文字·动物", ["(=^･ω･^=)", "(=^･ｪ･^=)", "(•ㅅ•)", "(ᵔᴥᵔ)", "(￣(エ)￣)", "(=^･^=)", "(・ω・)", "(•ө•)", "(◕ᴥ◕)", "(=^∇^=)", "(ᵔ◡ᵔ)", "(•ᴥ•)", "(=^･ω･^=)ﾉ", "(・∀・)", "(•ω•)", "(ᵔᴥᵔ)ノ", "(=^･ｪ･^=)ﾉ", "(◕‿◕)", "(•ㅅ•)♡", "(￣(ｴ)￣)", "(=^･^=)ノ", "(・ω・)ノ", "(ᵔ◡ᵔ)♡", "(•ᴥ•)ノ"]], ["颜文字·食物", ["(っ˘ڡ˘ς)", "(´～`)", "(￣﹃￣)", "(๑´ڡ`๑)", "(っ˘ڡ˘ς)ノ", "(´▽`)", "(￣▽￣)／", "(๑•̀ㅂ•́)و", "(っ˘ڡ˘ς)♡", "(´～`)ノ", "(￣﹃￣)ノ", "(๑´ڡ`๑)♡", "(っ˘ڡ˘ς)♪", "(´▽`)♪", "(￣▽￣)♡", "(๑•̀ㅂ•́)و✧", "(っ˘ڡ˘ς)✧", "(´～`)♡", "(￣﹃￣)♡", "(๑´ڡ`๑)♪", "(っ˘ڡ˘ς)✿", "(´▽`)✿", "(￣▽￣)✿", "(๑•̀ㅂ•́)و♡"]], ["颜文字·动作/日常", ["(ﾉ´ヮ`)ﾉ*: ･ﾟ", "(づ｡◕‿‿◕｡)づ", "(づ￣ ³￣)づ", "ヽ(°〇°)ﾉ", "(ﾉ◕ヮ◕)ﾉ", "(づ◕‿◕)づ", "(ﾉ´ヮ`)ﾉ", "ヽ(✿ﾟ▽ﾟ)ノ", "(づ｡◕‿‿◕｡)づ♡", "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧", "(づ￣ ³￣)づ♡", "ヽ(°〇°)ﾉ♡", "(ﾉ´ヮ`)ﾉ♡", "(づ◕‿◕)づ♡", "(ﾉ◕ヮ◕)ﾉ♡", "ヽ(✿ﾟ▽ﾟ)ノ♡", "(づ｡◕‿‿◕｡)づ✿", "(ﾉ´ヮ`)ﾉ✿", "(づ￣ ³￣)づ✿", "ヽ(°〇°)ﾉ✿", "(ﾉ◕ヮ◕)ﾉ✿", "(づ◕‿◕)づ✿", "ヽ(✿ﾟ▽ﾟ)ノ✿", "(ﾉ´ヮ`)ﾉ*:･ﾟ✧"]]];
-var EMOJI_CATS=EMOJI_EXTRA_CATS.concat(KAOMOJI_CATS);
-function symList(str){
-var seen={},out=[];
-Array.from(str).forEach(function(ch){if(!seen[ch]&&symVisible(ch)){seen[ch]=1;out.push(ch)}});
-return out;
+function routeDistText(m){
+  if(m==null||!isFinite(Number(m))||Number(m)<0)return "";
+  m=Number(m);
+  return m>=1000?("约 "+(m/1000).toFixed(1)+" 公里"):("约 "+Math.round(m)+" 米");
 }
-function symMenusHtml(){
-var h='<div class="symMenus"><div class="symMenu"><label>符号菜单</label><select id="symCatSel" aria-label="选择符号分类">';
-SYMBOL_CATS.forEach(function(c){var on=symKind==="symbol"&&symCat===c[0];h+='<option value="'+esc(c[0])+'"'+(on?" selected":"")+'>'+(on?"✓ ":"")+esc(c[0])+"（"+symList(c[1]).length+"）</option>"});
-h+='</select></div><div class="symMenu"><label>表情菜单</label><select id="emoCatSel" aria-label="选择表情分类">';
-EMOJI_CATS.forEach(function(c){var on=symKind==="emoji"&&emoCat===c[0];h+='<option value="'+esc(c[0])+'"'+(on?" selected":"")+'>'+(on?"✓ ":"")+esc(c[0])+"（"+c[1].length+"）</option>"});
-h+="</select></div></div>";
-return h;
+function routeMapName(k){return (typeof NAV_APPS!=="undefined"&&NAV_APPS[k])?NAV_APPS[k]:"通用地图"}
+function renderRoutes(){
+  var st=routeStatus();
+  var h='<div class="routeTopBar"><button class="btn pri" data-route-act="new">＋ 新建路线</button>'
+    +'<button class="btn sec" data-route-act="threshold">到达距离 '+routeThreshold()+' 米 ▾</button></div>';
+  if(st&&st.running){
+    var pts=st.points||[],cur=pts[st.index]||{name:st.currentName||""},nxt=pts[(st.index||0)+1]||(st.nextName?{name:st.nextName}:null);
+    var total=pts.length||st.total||0;
+    h+='<div class="card routeCard routeRun"><div class="routeRunTitle">正在导航：'+esc(st.name||"路线")+'</div>'
+      +'<div class="routeMeta">第 '+((st.index||0)+1)+' / '+total+' 个点：<b>'+esc(cur.name||"")+'</b>'
+      +(routeDistText(st.distance)?"（"+routeDistText(st.distance)+"）":"")
+      +(nxt?'<br>下一个：'+esc(nxt.name||""):'<br>这是最后一个点，到达后自动结束')
+      +'<br>'+esc(routeMapName(st.appKey))+' · 到达距离 '+(st.threshold||routeThreshold())+' 米 · 快到自动切下一个，不用手动切换</div>'
+      +'<div class="routeActions"><button class="btn sec" data-route-act="skip">跳过此点</button>'
+      +'<button class="btn danger" data-route-act="stop">停止导航</button></div></div>';
+  }
+  var routes=(S.routes||[]).slice().sort(function(a,b){return (b.updated||b.created||0)-(a.updated||a.created||0)});
+  if(query)routes=routes.filter(function(r){
+    if(nameMatches(r.name,query))return true;
+    return routePoints(r).some(function(c){return nameMatches(c.name,query)||nameMatches(c.placeName||"",query)||nameMatches(c.addr||"",query)});
+  });
+  if(!(S.customLocs||[]).length){
+    h+='<div class="empty">还没有已存坐标<br>先去坐标里存几个位置，再回来打包成路线<br><br>'
+      +'<button class="routeSmallBtn" data-route-act="goCoords">去添加坐标</button></div>';
+    return h;
+  }
+  if(!routes.length){
+    h+='<div class="empty">'+(query?"没有搜到这条路线":"还没有路线<br>点上面「新建路线」，选已存坐标按顺序打包<br>开始导航后逐个去，快到自动切下一个")+'</div>';
+    return h;
+  }
+  routes.forEach(function(r){
+    var pts=routePoints(r);
+    var open=!!routeExpanded[r.id];
+    h+='<div class="card routeCard"><div class="routeHead" data-route-act="toggle" data-id="'+r.id+'">'
+      +'<div class="routeName">'+esc(r.name)+'</div>'
+      +'<span class="routePickMeta">'+pts.length+' 个点 '+(open?"▴":"▾")+'</span>'
+      +'<button class="menuBtn" data-route-act="menu" data-id="'+r.id+'" aria-label="路线更多">⋮</button></div>'
+      +'<div class="routeMeta">'+(pts.length?pts.map(function(c){return esc(c.name)}).join(" → "):"点位已被删除，点编辑重新选")+'</div>';
+    if(open&&pts.length){
+      h+='<div class="routePoints">';
+      pts.forEach(function(c,i){
+        h+='<div class="routePoint"><span class="routeNo">'+(i+1)+'</span><span class="routePointName">'+esc(c.name)+'</span>'
+          +(c.placeName&&c.placeName!==c.name?'<span class="routePickMeta">'+esc(c.placeName)+'</span>':"")+'</div>';
+      });
+      h+='</div>';
+    }
+    h+='<div class="routeActions"><button class="btn pri" data-route-act="start" data-id="'+r.id+'">开始导航</button>'
+      +'<button class="btn sec" data-route-act="edit" data-id="'+r.id+'">编辑</button></div></div>';
+  });
+  return h;
 }
-function renderSymbols(){
-var h=symMenusHtml(),shown=0;
-if(!query&&symKind==="emoji"){
-var ecats=EMOJI_CATS.filter(function(c){return c[0]===emoCat});
-ecats.forEach(function(c){
-shown+=c[1].length;
-var gc=c[1].every(function(e){return Array.from(e).length<=6&&e.indexOf(" ")<0})?"symGrid":"emoGrid",bc=gc==="symGrid"?"symBtn":"emoBtn";
-h+='<div class="secTitle">'+esc(c[0])+'（'+c[1].length+'）</div><div class="'+gc+'">';
-c[1].forEach(function(e){h+='<button class="'+bc+'" data-act="copySymbol" data-sym="'+esc(e)+'" aria-label="复制表情 '+esc(e)+'">'+esc(e)+"</button>"});
-h+="</div>";
-});
-if(!shown)h+='<div class="empty">没有表情</div>';
-return h;
+function bindRoutes(){
+  document.querySelectorAll("[data-route-act]").forEach(function(b){
+    b.onclick=function(ev){
+      var act=b.getAttribute("data-route-act"),id=b.getAttribute("data-id");
+      if(act==="menu"){ev.stopPropagation();routeMenu(id);return}
+      if(act==="toggle"){routeExpanded[id]=!routeExpanded[id];render();return}
+      if(act==="new"){routeEditor(null);return}
+      if(act==="edit"){routeEditor(id);return}
+      if(act==="start"){startRoute(id);return}
+      if(act==="threshold"){routeThresholdMenu();return}
+      if(act==="goCoords"){tab="groups";catFilter="pinned";locGroupFilter="all";query="";$("search").value="";window.scrollTo(0,0);render();return}
+      if(act==="skip"){
+        try{if(window.Android&&Android.skipRouteNav)Android.skipRouteNav()}catch(e){}
+        setTimeout(render,350);return;
+      }
+      if(act==="stop"){
+        confirmSheet("停止这条路线的自动导航？",function(){
+          try{if(window.Android&&Android.stopRouteNav)Android.stopRouteNav()}catch(e){}
+          routeStatusCache={running:false};render();showToast("已停止路线导航",true);
+        },"停止");
+        return;
+      }
+    };
+  });
+  if(routeStatusTimer)clearInterval(routeStatusTimer);
+  var sig=JSON.stringify(routeStatusCache||{});
+  routeStatusTimer=setInterval(function(){
+    if(tab!=="routes"||sheetOpen){if(tab!=="routes"){clearInterval(routeStatusTimer);routeStatusTimer=null}return}
+    var now=JSON.stringify(routeStatus());
+    if(now!==sig){sig=now;render()}
+  },3000);
 }
-var cats=SYMBOL_CATS.filter(function(c){return query||c[0]===symCat});
-cats.forEach(function(c){
-var list=symList(c[1]);
-if(query&&!nameMatches(c[0],query))list=list.filter(function(ch){return ch===query||query.indexOf(ch)>=0}); /* 0.1.74 符号分类拼音搜索 */
-if(!list.length)return;
-shown+=list.length;
-var cap=600;
-var showList=symExpanded[c[0]]?list:list.slice(0,cap);
-h+='<div class="secTitle">'+esc(c[0])+'（'+list.length+'）</div><div class="symGrid">';
-showList.forEach(function(ch){
-h+='<button class="symBtn" data-act="copySymbol" data-sym="'+esc(ch)+'" aria-label="复制符号 '+esc(ch)+'">'+esc(ch)+"</button>";
-});
-h+="</div>";
-if(showList.length<list.length)h+='<button class="symMore" data-symmore="'+esc(c[0])+'">展开全部 '+list.length+' 个符号</button>';
-});
-if(query){
-EMOJI_CATS.forEach(function(c){
-var list=c[1].filter(function(e){return nameMatches(c[0],query)||nameMatches(e,query)}); /* 0.1.74 表情拼音搜索 */
-if(!list.length)return;
-shown+=list.length;
-var gc2=list.every(function(e){return Array.from(e).length<=6&&e.indexOf(" ")<0})?"symGrid":"emoGrid",bc2=gc2==="symGrid"?"symBtn":"emoBtn";
-h+='<div class="secTitle">表情 · '+esc(c[0])+'（'+list.length+'）</div><div class="'+gc2+'">';
-list.forEach(function(e){h+='<button class="'+bc2+'" data-act="copySymbol" data-sym="'+esc(e)+'" aria-label="复制表情 '+esc(e)+'">'+esc(e)+"</button>"});
-h+="</div>";
-});
+function routeThresholdMenu(){
+  menuSheet("到达距离",[500,1000,1500,2000].map(function(v){
+    return {label:"快到 "+v+" 米自动切下一个",checked:routeThreshold()===v,fn:function(){
+      S.settings.routeThreshold=v;save();render();
+      showToast("✓ 到达距离已设为 "+v+" 米，下次开始导航生效",true);
+    }};
+  }));
 }
-if(!shown)h+='<div class="empty">没有找到这个符号或表情<br>换个分类或清空搜索试试</div>';
-return h;
+function routeMenu(id){
+  var r=findRoute(id);if(!r)return;
+  menuSheet(r.name,[
+    {label:"开始导航",fn:function(){startRoute(id)}},
+    {label:"编辑",fn:function(){routeEditor(id)}},
+    {label:"复制一条",fn:function(){
+      var copy={id:uid(),name:r.name+"（副本）",locIds:(r.locIds||[]).slice(),created:Date.now(),updated:Date.now()};
+      S.routes.unshift(copy);
+      if(!save()){S.routes.shift();showToast("保存失败，本地空间不足",true);return}
+      render();showToast("✓ 已复制路线",true);
+    }},
+    {label:"删除",danger:true,fn:function(){
+      confirmSheet("删除路线「"+r.name+"」？坐标不会删。",function(){
+        S.routes=S.routes.filter(function(x){return x.id!==id});
+        save();render();showToast("已删除路线",true);
+      },"删除");
+    }}
+  ]);
 }
-function bindSymbols(){
-var ss=$("symCatSel"),es=$("emoCatSel");
-if(ss)ss.onchange=function(){symKind="symbol";symCat=ss.value;window.scrollTo(0,0);render()};
-if(es)es.onchange=function(){symKind="emoji";emoCat=es.value;window.scrollTo(0,0);render()};
-document.querySelectorAll("[data-symmore]").forEach(function(b){
-b.onclick=function(){symExpanded[b.dataset.symmore]=true;render()};
-});
+function routeEditor(id,preset){
+  var r=id?findRoute(id):null;
+  var selected=r?(r.locIds||[]).filter(function(x){return !!findCustomLoc(x)}).slice():(preset||[]).filter(function(x){return !!findCustomLoc(x)}).slice();
+  var threshold=routeThreshold();
+  var pickMode="",pickGroup="",pickCat="";
+  var createdLocIds=[],createdLocGroupIds=[];
+  var groupOpts='<option value="">点开选分组</option><option value="all">全部分组（'+locCount()+'）</option>'
+    +'<option value="'+LOC_COMMON_GROUP_ID+'">常用（'+locGroupCount(LOC_COMMON_GROUP_ID)+'）</option>'
+    +(S.locGroups||[]).map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'（'+locGroupCount(g.id)+'）</option>'}).join("")
+    +'<option value="none">未分组（'+locGroupCount("none")+')</option>';
+  var recordedTitles=(S.groups||[]).filter(function(g){return !!groupLoc(g)});
+  function recordedTitleCount(catId){return recordedTitles.filter(function(g){
+    if(catId==="all")return true;
+    if(catId==="none")return !g.catId||!findCategory(g.catId);
+    return g.catId===catId;
+  }).length}
+  var catOpts='<option value="">'+(recordedTitles.length?"点开选分类":"暂无记录位置分类")+'</option>'
+    +(recordedTitles.length?'<option value="all">全部分类（'+recordedTitles.length+'）</option>':"")
+    +selectableCategories().filter(function(c){return recordedTitleCount(c.id)>0}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'（'+recordedTitleCount(c.id)+'）</option>'}).join("")
+    +(recordedTitleCount("none")?'<option value="none">未分类（'+recordedTitleCount("none")+'）</option>':"");
+  openSheet("<h2>"+(r?"编辑路线":"新建路线")+"</h2>"
+    +'<label class="lab">路线名称</label><input type="text" id="routeName" placeholder="例如 今天送货" value="'+(r?esc(r.name):"")+'">'
+    +'<div class="secTitle">已选点位（按这个顺序去）</div><div id="routeSelected"></div>'
+    +'<div class="secTitle">选点位加入</div>'
+    +'<div class="routePickBoxes"><label>分组框<select id="routeGroupBox">'+groupOpts+'</select></label>'
+    +'<label>分类框<select id="routeCatBox">'+catOpts+'</select></label></div>'
+    +'<div id="routePickList" style="margin-top:6px"></div>'
+    +'<div class="secTitle">到达距离</div><div class="seg" id="routeThresholdSeg">'
+    +[500,1000,1500,2000].map(function(v){return '<button data-th="'+v+'">快到 '+v+' 米切换</button>'}).join("")+"</div>"
+    +'<p class="hint">开始导航后逐个去，快到当前点自动切下一个，直到终点。同一坐标可加入多次（同一地点去两次）。</p>'
+    +'<div class="btnRow"><button class="btn sec" id="routeCancel">取消</button><button class="btn pri" id="routeSave">保存路线</button></div>');
+  function cancelEditor(){
+    if(createdLocIds.length)S.customLocs=(S.customLocs||[]).filter(function(c){return createdLocIds.indexOf(c.id)<0});
+    if(createdLocGroupIds.length)S.locGroups=(S.locGroups||[]).filter(function(g){return createdLocGroupIds.indexOf(g.id)<0});
+    closeSheet();
+  }
+  sheetDismiss=cancelEditor;
+  function drawSelected(){
+    var box=$("routeSelected");if(!box)return;
+    if(!selected.length){box.innerHTML='<p class="hint">还没选点位，在下面点「加入」按顺序选，至少选 2 个。</p>';return}
+    box.innerHTML=selected.map(function(locId,i){
+      var c=findCustomLoc(locId);
+      return '<div class="routePickRow"><span class="routeNo">'+(i+1)+'</span>'
+        +'<span class="routePickName">'+esc(c?c.name:"（已删除）")+'</span>'
+        +'<button class="routeIconBtn" data-move="-1" data-i="'+i+'" '+(i===0?"disabled":"")+' aria-label="上移">↑</button>'
+        +'<button class="routeIconBtn" data-move="1" data-i="'+i+'" '+(i===selected.length-1?"disabled":"")+' aria-label="下移">↓</button>'
+        +'<button class="routeIconBtn" data-remove="'+i+'" aria-label="去掉">✕</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-move]").forEach(function(b){
+      b.onclick=function(){
+        var i=+b.getAttribute("data-i"),j=i+ +b.getAttribute("data-move");
+        if(j<0||j>=selected.length)return;
+        var t=selected[i];selected[i]=selected[j];selected[j]=t;drawSelected();
+      };
+    });
+    box.querySelectorAll("[data-remove]").forEach(function(b){
+      b.onclick=function(){selected.splice(+b.getAttribute("data-remove"),1);drawSelected();drawPick()};
+    });
+  }
+  function drawPick(){
+    var box=$("routePickList");if(!box)return;
+    if(!pickMode){box.innerHTML='<p class="hint">点开分组框选坐标分组，或点开分类框选标题分类，再点「加入」放进路线。</p>';return}
+    if(pickMode==="group"){
+      var list=sortedCustomLocs((S.customLocs||[]).filter(function(c){
+        if(pickGroup==="all")return true;
+        if(pickGroup==="none")return !c.groupId;
+        return c.groupId===pickGroup;
+      }));
+      if(!list.length){box.innerHTML='<p class="hint">这个分组还没有坐标</p>';return}
+      box.innerHTML=list.map(function(c){
+        var n=selected.filter(function(x){return x===c.id}).length;
+        var g=c.groupId?locGroupName(c.groupId):"未分组";
+        return '<div class="routePickRow"><span style="flex:1;min-width:0"><span class="routePickName">'+esc(c.name)+'</span><br>'
+          +'<span class="routePickMeta">'+esc(g)+(c.placeName&&c.placeName!==c.name?" · "+esc(c.placeName):"")+" · "+customLocSourceLabel(c)+'</span></span>'
+          +(n?'<span class="routePickMeta">已选×'+n+'</span>':"")
+          +'<button class="routeSmallBtn" data-add="'+c.id+'">加入</button></div>';
+      }).join("");
+      box.querySelectorAll("[data-add]").forEach(function(b){
+        b.onclick=function(){selected.push(b.getAttribute("data-add"));drawSelected();drawPick()};
+      });
+      return;
+    }
+    var titles=(S.groups||[]).filter(function(g){
+      if(!groupLoc(g))return false;
+      if(pickCat==="all")return true;
+      if(pickCat==="none")return !g.catId||!findCategory(g.catId);
+      return g.catId===pickCat;
+    });
+    if(!titles.length){box.innerHTML='<p class="hint">这个分类里没有记录位置的标题</p>';return}
+    box.innerHTML=titles.map(function(g){
+      var cat=(g.catId&&findCategory(g.catId))?findCategory(g.catId).name:"未分类";
+      var loc=groupLoc(g);
+      var n=loc?selected.filter(function(x){var c=findCustomLoc(x);return c&&c.name===g.name&&Math.abs(c.lat-loc.lat)<1e-9&&Math.abs(c.lng-loc.lng)<1e-9}).length:0;
+      return '<div class="routePickRow"><span style="flex:1;min-width:0"><span class="routePickName">'+esc(g.name)+'</span><br>'
+        +'<span class="routePickMeta">'+esc(cat)+" · 已记录位置"+'</span></span>'
+        +(n?'<span class="routePickMeta">已选×'+n+'</span>':"")
+        +'<button class="routeSmallBtn" data-add-title="'+g.id+'">加入</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-add-title]").forEach(function(b){
+      b.onclick=function(){
+        var g=findGroup(b.getAttribute("data-add-title"));if(!g)return;
+        var loc=groupLoc(g);
+        var exist=(S.customLocs||[]).filter(function(c){return c.name===g.name&&Math.abs(c.lat-loc.lat)<1e-9&&Math.abs(c.lng-loc.lng)<1e-9})[0];
+        if(!exist){
+          var mapped=locGroupForTitleCategory(g);
+          exist={id:uid(),name:String(g.name||"自定义位置"),lat:Number(loc.lat),lng:Number(loc.lng),placeName:String(loc.name||""),addr:String(loc.addr||""),source:"copy",created:Date.now(),updated:Date.now()};
+          if(g.eyeClosed)exist.eyeClosed=true;
+          if(mapped.id)exist.groupId=mapped.id;
+          if(mapped.created)createdLocGroupIds.push(mapped.created.id);
+          S.customLocs.unshift(exist);createdLocIds.push(exist.id);
+        }
+        selected.push(exist.id);drawSelected();drawPick();
+      };
+    });
+  }
+  function drawThreshold(){
+    $("routeThresholdSeg").querySelectorAll("[data-th]").forEach(function(b){
+      b.classList.toggle("on",+b.getAttribute("data-th")===threshold);
+      b.onclick=function(){threshold=+b.getAttribute("data-th");drawThreshold()};
+    });
+  }
+  drawSelected();drawPick();drawThreshold();
+  $("routeGroupBox").addEventListener("change",function(){
+    pickGroup=this.value;pickMode=pickGroup?"group":"";
+    if(pickGroup)$("routeCatBox").value="";
+    drawPick();
+  });
+  $("routeCatBox").addEventListener("change",function(){
+    pickCat=this.value;pickMode=pickCat?"cat":"";
+    if(pickCat)$("routeGroupBox").value="";
+    drawPick();
+  });
+  $("routeCancel").onclick=cancelEditor;
+  $("routeSave").onclick=function(){
+    if(selected.length<2){showToast("至少选 2 个点位才能打包成路线",true);return}
+    var name=$("routeName").value.trim();
+    if(!name){
+      var first=findCustomLoc(selected[0]),last=findCustomLoc(selected[selected.length-1]);
+      name=(first?first.name:"起点")+" → "+(last?last.name:"终点");
+    }
+    if(!Array.isArray(S.routes))S.routes=[];
+    if(r){r.name=name;r.locIds=selected.slice();r.updated=Date.now()}
+    else S.routes.unshift({id:uid(),name:name,locIds:selected.slice(),created:Date.now(),updated:Date.now()});
+    S.settings.routeThreshold=threshold;
+    if(!save()){showToast("保存失败，本地空间不足",true);return}
+    createdLocIds=[];createdLocGroupIds=[];
+    closeSheet();render();showToast("✓ 路线已保存",true);
+  };
 }
+function startRoute(id){
+  var r=findRoute(id);if(!r)return;
+  var pts=routePoints(r);
+  if(pts.length<2){showToast("这条路线点位不够，点编辑至少选 2 个已存坐标",true);return}
+  if(!(window.Android&&Android.startRouteNav)){showToast("路线自动导航只在 App 里能用",true);return}
+  var st=routeStatus();
+  if(st&&st.running){
+    confirmSheet("已有路线「"+(st.name||"")+"」正在导航，开始这条会停掉上一条。",function(){chooseRouteMap(id)},"开始这条");
+    return;
+  }
+  chooseRouteMap(id);
+}
+function chooseRouteMap(id){
+  var apps=[];
+  try{if(window.Android&&Android.getNavigationApps)apps=JSON.parse(Android.getNavigationApps()||"[]")}catch(e){apps=[]}
+  apps=(apps||[]).filter(function(k){return typeof NAV_APPS!=="undefined"&&NAV_APPS[k]});
+  var saved="";try{saved=localStorage.getItem("supercopy_nav_app")||""}catch(e){}
+  if(apps.length===1&&saved!=="ask"){beginRouteStart(id,apps[0]);return}
+  if(apps.length>=1){
+    if(saved!=="ask"&&apps.indexOf(saved)>=0){beginRouteStart(id,saved);return}
+    menuSheet("用哪个地图导航（整条路线都用它）",apps.map(function(k){
+      return {label:NAV_APPS[k],fn:function(){
+        try{if(saved!=="ask")localStorage.setItem("supercopy_nav_app",k)}catch(e){}
+        beginRouteStart(id,k);
+      }};
+    }));
+    return;
+  }
+  confirmSheet("没检测到腾讯、高德、百度地图。可用通用地图打开每个点，但自动切换不保证。先装一个地图 App 更稳。",function(){
+    beginRouteStart(id,"");
+  },"仍要开始");
+}
+function beginRouteStart(id,appKey){
+  var r=findRoute(id);if(!r)return;
+  var pts=routePoints(r);
+  if(pts.length<2){showToast("这条路线点位不够，点编辑至少选 2 个已存坐标",true);return}
+  var perm={location:false,overlay:false,notification:false};
+  try{if(window.Android&&Android.routeNavPermissionState)perm=JSON.parse(Android.routeNavPermissionState()||"{}")}catch(e){}
+  if(!perm.location){
+    pendingRouteStart={id:id,appKey:appKey};
+    try{if(window.Android&&Android.requestRoutePermissions)Android.requestRoutePermissions()}catch(e){}
+    showToast("先允许定位，允许后自动开始这条路线",true);
+    return;
+  }
+  if(!perm.overlay){
+    pendingRouteStart={id:id,appKey:appKey};
+    confirmSheet("自动切下一个点需要系统权限「显示在其他应用上层」，这样快到时才能自己打开下一个点的地图，不用你手动切换。\n\n点「去开启」到系统设置，打开「快捷短语」的开关，返回后自动开始这条路线。",function(){
+      var opened=false;
+      try{if(window.Android&&Android.openFloatingPermission)opened=Android.openFloatingPermission()}catch(e){}
+      if(!opened){pendingRouteStart=null;showToast("没能打开系统设置，请到手机设置里允许「显示在其他应用上层」",true)}
+    },"去开启");
+    return;
+  }
+  var payload=JSON.stringify({
+    routeId:r.id,name:r.name,appKey:appKey||"",threshold:routeThreshold(),
+    points:pts.map(function(c){return {id:c.id,name:c.name,lat:Number(c.lat),lng:Number(c.lng),placeName:c.placeName||"",addr:c.addr||""}})
+  });
+  var res="fail";
+  try{res=Android.startRouteNav(payload)}catch(e){}
+  if(res==="ok"){
+    pendingRouteStart=null;routeStatusCache=null;
+    showToast("✓ 已开始：先去「"+pts[0].name+"」，快到自动切下一个",true);
+    render();
+  }else if(res==="need_location"){
+    pendingRouteStart={id:id,appKey:appKey};
+    try{if(window.Android&&Android.requestRoutePermissions)Android.requestRoutePermissions()}catch(e){}
+  }else if(res==="need_overlay"){
+    pendingRouteStart={id:id,appKey:appKey};
+    showToast("还没允许「显示在其他应用上层」，自动切换开不了",true);
+  }else{
+    showToast("路线导航没打开，再点一次试试",true);
+  }
+}
+window.__onRoutePermission=function(granted){
+  if(!pendingRouteStart)return;
+  var p=pendingRouteStart;
+  if(!granted){pendingRouteStart=null;showToast("没允许定位，路线自动导航开不了",true);return}
+  beginRouteStart(p.id,p.appKey);
+};
+window.__onRouteResume=function(){
+  if(!pendingRouteStart)return;
+  var perm={};
+  try{if(window.Android&&Android.routeNavPermissionState)perm=JSON.parse(Android.routeNavPermissionState()||"{}")}catch(e){}
+  if(perm.location&&perm.overlay){
+    var p=pendingRouteStart;pendingRouteStart=null;beginRouteStart(p.id,p.appKey);
+  }
+};
+window.__onOpenTab=function(t){
+  if(["groups","history","notes","routes","mine"].indexOf(t)<0)return;
+  tab=t;query="";var se=$("search");if(se)se.value="";
+  window.scrollTo(0,0);render();
+};
 
 /* ---------- 便签（储存长文本） ---------- */
 function findNote(id){return (S.notes||[]).filter(function(n){return n.id===id})[0]}
@@ -6394,7 +6739,7 @@ function renderNotes(){
       :noteFilter==="fav"?"还没有收藏的便签<br>点便签卡上的星标收藏，收藏的便签会显示在这里"
       :noteFilter==="none"?"没有未分组的便签<br>还没选分组的便签会显示在这里"
       :noteFilter!=="all"?"这个分组还没有便签<br>新建便签会自动归入这个分组，也可在便签 ⋮ 里移动到分组"
-      :"还没有便签<br>点「菜单」→「＋添加便签」新建一条，添加界面在下方悬浮打开，储存长文本";
+      :"还没有便签<br>点「菜单」→「＋添加便签」新建一条，一屏放下不滚动，储存长文本";
     return bar+'<div class="empty">'+emptyMsg+'</div>';
   }
   var h=bar+alphaRailHTML(list,function(n){return noteTitle(n)});
@@ -6404,7 +6749,7 @@ function renderNotes(){
     /* 两排：第一排只显示标题；第二排依次复制开关、置顶、字数/时间/标记、⋮，正文预览在下面 */
     h+='<div class="card noteCard'+(n.eyeClosed?" eyeClosed":"")+(editing&&multiEdit.selected[n.id]?" selOn":"")+'" data-act="openNote" data-id="'+n.id+'" data-ngroup="'+noteGroupKey(n)+'"'+(nst.bg?' style="background:'+nst.bg+'"':"")+'>'
       +'<div class="noteHead"><div class="noteTitleRow">'+(editing?selCheckHTML(!!multiEdit.selected[n.id]):"")+'<div class="noteTitle" style="font-size:'+nst.titleSize+'px;text-align:'+nst.align+';font-style:'+(nst.italic?"italic":"normal")+';text-decoration:'+nst.decoration+(nst.color?';color:'+nst.color:"")+'"><span class="marquee"><span class="marqueeInner">'+esc(noteTitle(n))+'</span></span></div></div>'
-      +'<div class="noteMetaRow">'+eyeIconHTML(n,"noteEyeToggle",n.id)
+      +'<div class="noteMetaRow">'+(S.settings.hideNoteEye?"":eyeIconHTML(n,"noteEyeToggle",n.id))
       +'<button class="metaIconBtn pin'+(n.pin?"":" off")+'" data-act="notePinToggle" data-id="'+n.id+'" title="'+(n.pin?"已置顶：点取消置顶":"未置顶：点置顶")+'" aria-label="'+(n.pin?"已置顶，点取消置顶":"未置顶，点置顶")+'">📌</button>'
       +'<button class="noteFavBtn'+(n.fav?"":" off")+'" data-act="noteFavToggle" data-id="'+n.id+'" title="'+(n.fav?"已收藏：点取消收藏":"未收藏：点收藏")+'" aria-label="'+(n.fav?"已收藏，点取消收藏":"未收藏，点收藏")+'">⭐</button>'
       +'<button class="noteGroupBtn'+((n.groupId&&findNoteGroup(n.groupId))?" on":"")+'" data-act="noteGroupPick" data-id="'+n.id+'" title="'+((n.groupId&&findNoteGroup(n.groupId))?"分组「"+esc(findNoteGroup(n.groupId).name)+"」：点选分组":"未分组：点选分组")+'" aria-label="'+((n.groupId&&findNoteGroup(n.groupId))?"分组"+esc(findNoteGroup(n.groupId).name)+"，点选分组":"未分组，点选分组")+'">📁 '+((n.groupId&&findNoteGroup(n.groupId))?esc(findNoteGroup(n.groupId).name):"未分组")+'</button>'
@@ -6657,25 +7002,45 @@ function memoSheet(id){
   var syntax=n?n.syntax||"text":"text";
   var images=n?(n.images||[]).slice():[];
   var previewing=false;
-  openSheet('<h2>'+(n?"便签":"新建便签")+'</h2>'
-    +'<label class="lab">标题（可空，自动取正文第一行）</label>'
-    +'<input type="text" id="noteTitle" maxlength="100" placeholder="便签标题" value="'+esc(n?n.title||"":"")+'">'
-    +'<label class="lab">分组</label>'+noteGroupSelectHTML("noteGroupSel",n?(n.groupId||""):(findNoteGroup(noteFilter)?noteFilter:""))
-    +'<label class="lab">语法</label>'
-    +'<div class="noteTools" id="noteSyntax">'
-    +'<button data-syn="text">纯文本</button><button data-syn="markdown">Markdown</button><button data-syn="code">代码</button>'
-    +'<button id="notePreviewBtn" style="display:none">预览</button></div>'
-    +'<label class="lab">正文（长文本）</label>'
-    +'<textarea id="noteBody" maxlength="100000" placeholder="在这里储存长文本，可粘贴整段内容">'+esc(n?n.body||"":"")+'</textarea>'
-    +'<div class="mdPreview" id="notePreview" style="display:none"></div>'
-    +'<div class="noteTools">'
-    +'<button id="noteAddImg">🖼 添加图片</button>'
-    +'<button id="noteDraw">✏️ 手绘</button>'
-    +'<button id="noteEncode">🔤 转化编码</button></div>'
-    +'<div id="noteImgs"></div>'
-    +'<div class="hint" id="noteCount"></div>'
-    +'<div class="btnRow noteBtnRow"><button class="btn sec" id="noteToolToggle">工具栏</button><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
-    +(n?'<div class="btnRow noteBtnRow"><button class="btn danger" id="noteDel">删除便签</button></div>':""),!n); /* 0.1.61 新建便签下方悬浮 */
+  if(!n){ /* 0.1.108 新建便签一屏放下不滚动：标题/分组/语法/工具/按钮固定，正文占剩余高度内部滚动 */
+    openSheet('<div class="noteNewPage">'
+      +'<div class="noteNewHead"><h2>新建便签</h2><div class="hint" id="noteCount"></div></div>'
+      +'<input type="text" id="noteTitle" maxlength="100" placeholder="便签标题（可空，自动取正文第一行）" value="">'
+      +'<div class="noteNewMeta">'+noteGroupSelectHTML("noteGroupSel",findNoteGroup(noteFilter)?noteFilter:"")
+      +'<div class="noteTools" id="noteSyntax">'
+      +'<button data-syn="text">纯文本</button><button data-syn="markdown">Markdown</button><button data-syn="code">代码</button>'
+      +'<button id="notePreviewBtn" style="display:none">预览</button></div></div>'
+      +'<textarea id="noteBody" maxlength="100000" placeholder="正文：在这里储存长文本，可粘贴整段内容"></textarea>'
+      +'<div class="mdPreview" id="notePreview" style="display:none"></div>'
+      +'<div class="noteTools noteNewTools">'
+      +'<button id="noteAddImg">🖼 添加图片</button>'
+      +'<button id="noteDraw">✏️ 手绘</button>'
+      +'<button id="noteEncode">🔤 转化编码</button></div>'
+      +'<div id="noteImgs"></div>'
+      +'<div class="btnRow noteBtnRow"><button class="btn sec" id="noteToolToggle">工具栏</button><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
+      +'</div>',true);
+    $("sheetWrap").classList.add("noteNewWrap");document.body.classList.add("noteNewOpen");
+  }else{
+    openSheet('<h2>便签</h2>'
+      +'<label class="lab">标题（可空，自动取正文第一行）</label>'
+      +'<input type="text" id="noteTitle" maxlength="100" placeholder="便签标题" value="'+esc(n.title||"")+'">'
+      +'<label class="lab">分组</label>'+noteGroupSelectHTML("noteGroupSel",n.groupId||"")
+      +'<label class="lab">语法</label>'
+      +'<div class="noteTools" id="noteSyntax">'
+      +'<button data-syn="text">纯文本</button><button data-syn="markdown">Markdown</button><button data-syn="code">代码</button>'
+      +'<button id="notePreviewBtn" style="display:none">预览</button></div>'
+      +'<label class="lab">正文（长文本）</label>'
+      +'<textarea id="noteBody" maxlength="100000" placeholder="在这里储存长文本，可粘贴整段内容">'+esc(n.body||"")+'</textarea>'
+      +'<div class="mdPreview" id="notePreview" style="display:none"></div>'
+      +'<div class="noteTools">'
+      +'<button id="noteAddImg">🖼 添加图片</button>'
+      +'<button id="noteDraw">✏️ 手绘</button>'
+      +'<button id="noteEncode">🔤 转化编码</button></div>'
+      +'<div id="noteImgs"></div>'
+      +'<div class="hint" id="noteCount"></div>'
+      +'<div class="btnRow noteBtnRow"><button class="btn sec" id="noteToolToggle">工具栏</button><button class="btn sec" id="noteCopy">复制全文</button><button class="btn pri" id="noteSave">保存</button></div>'
+      +'<div class="btnRow noteBtnRow"><button class="btn danger" id="noteDel">删除便签</button></div>');
+  }
   applyNoteEditStyle();
   /* 便签工具栏隐藏：标题/正文内容框获取焦点才在上层显示，失焦隐藏 */
   [$("noteTitle"),$("noteBody")].forEach(function(el){
@@ -6887,7 +7252,7 @@ function openDividerMenu(){
   menuSheet("分割线样式 · "+pageName+"（只对当前页生效）",items,{backFn:openDividerMenu,acted:menuActed,
     menuBackFn:notesMenuReturn?openNotesMenu:(titleMenuReturn?openTitleMenu:null)});
 }
-/* 0.0.125 复制开关批量开关（展开与收起→复制开关）：red=主标题隐私开关 eyeClosed，
+/* 0.0.125 复制开关批量开关（0.1.102 起隐私开关在隐藏/显示、复制开关在菜单）：red=主标题隐私开关 eyeClosed，
    black=一级备注 noCopy，cyan=二级备注 noCopy + 自定义条目 eyeClosed。
    隐私开关影响分享导出隐私，打开/关闭都先确认；黑/青只管复制，直接执行。 */
 function setEyeBatch(groups,kind,open,scopeName){
@@ -6899,97 +7264,155 @@ function setEyeBatch(groups,kind,open,scopeName){
     else (g.phrases||[]).forEach(function(p){if(p.type==="remark"||p.type==="free"||p.hideTitle)targets.push(p)});
   });
   var name=kind==="red"?"隐私开关":kind==="black"?"一级备注复制开关":"二级复制开关";
-  var redNotes=kind==="red"?(S.notes||[]):[],redLocs=kind==="red"?(S.customLocs||[]):[]; /* 0.1.78 展开红眼对坐标和便签一样生效：标题按分类范围，坐标/便签全部 */
-  if(!targets.length&&!redNotes.length&&!redLocs.length){showToast(scopeName+"暂无"+name,true);return}
+  if(!targets.length){showToast(scopeName+"暂无"+name,true);return} /* 0.1.103：red 只管传入的主标题，便签/坐标走 setPrivacyBatch 各管各的 */
   var apply=function(){
     targets.forEach(function(t){
       if(kind==="cyan"&&t.type!=="remark"){if(open)delete t.eyeClosed;else t.eyeClosed=true}
       else if(kind==="red"){if(open)delete t.eyeClosed;else t.eyeClosed=true}
       else{if(open)delete t.noCopy;else t.noCopy=true}
     });
-    if(kind==="red"){redNotes.concat(redLocs).forEach(function(t){if(open)delete t.eyeClosed;else t.eyeClosed=true})}
     save();render();
-    showToast(kind==="red"?((open?"隐私已开启":"隐私已关闭")+"：标题 "+targets.length+" 个、坐标 "+redLocs.length+" 条、便签 "+redNotes.length+" 条"):((open?"已展开":"已关闭")+scopeName+"全部"+name+"（"+targets.length+" 个）"),true);
+    showToast(kind==="red"?((open?"隐私已开启":"隐私已关闭")+"："+scopeName+"主标题 "+targets.length+" 个"):((open?"已启用":"已关闭")+scopeName+"全部"+name+"（"+targets.length+" 个）"),true);
   };
   if(kind==="red"){
     confirmSheet(open
-      ? "把"+scopeName+"标题、全部坐标和全部便签的隐私开关打开？共标题 "+targets.length+" 个、坐标 "+redLocs.length+" 条、便签 "+redNotes.length+" 条。\n⚠ 隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题、坐标和便签，隐私内容也会带出去，分享前请再检查。"
-      : "把"+scopeName+"标题、全部坐标和全部便签的隐私开关关闭？共标题 "+targets.length+" 个、坐标 "+redLocs.length+" 条、便签 "+redNotes.length+" 条。\n关闭后仍可正常使用，只是「只导出睁眼」分享时这些标题、坐标和便签整条不带出去。",
+      ? "把"+scopeName+"主标题的隐私开关打开？共 "+targets.length+" 个。只管主标题，便签和坐标不变。\n⚠ 隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题，隐私内容也会带出去，分享前请再检查。"
+      : "把"+scopeName+"主标题的隐私开关关闭？共 "+targets.length+" 个。只管主标题，便签和坐标不变。\n关闭后仍可正常使用，只是「只导出睁眼」分享时这些标题整条不带出去。",
       apply,open?"隐私开启":"隐私关闭");
   }else apply();
 }
-/* ---------- 展开与收起下拉（标题页顶部；「我的」里不再放） ---------- */
-function openExpandMenu(){
-    var items=[];
-    items.push({group:"展开与收起"}); /* 0.0.125 按种类分组：主标题/说明与照片/备注/复制开关/更多按钮与模板 */
-    normalizeCatFilter();
-    var _curCatName=catFilter==="template"?"模板":(catFilter==="common"?"常用":(catFilter==="pinned"?"坐标":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")))));
-    var _scopeOnly=!!S.settings.expandCurrentCatOnly;
-    var _scopeGroups=_scopeOnly?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return isCommonGroup(g);if(catFilter==="pinned")return false;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
-    var _scopeName=_scopeOnly?("当前分类「"+_curCatName+"」"):"所有分类";
-    items.push({label:"只对当前分类生效（当前："+_curCatName+"）",desc:_scopeOnly?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"判断你当前在标题页选的分类，显示在这一项后面。\n勾选：下面展开全部主标题、收起全部主标题、展开所有说明、收起所有说明、展开所有照片、收起所有照片、展开所有备注、收起所有备注、显示所有模板、隐藏所有模板、展开/关闭全部隐私开关一级备注复制开关二级复制开关，只作用当前分类的标题，其他分类不动。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效，。勾选状态会保存。",checked:_scopeOnly,keepOpen:true,wide:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
-    items.push({group:"主标题"});
-    items.push({label:"展开全部主标题",desc:"只展开"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"的主标题展开，露出各自的短语。只对主标题生效：说明和照片原来展开还是收起，不会改变、不会改变。标题很多时页面会变长。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){expanded[g.id]=true});render();showToast("已展开"+_scopeName+"主标题",true)}});
-    items.push({label:"收起全部主标题",desc:"只收起"+_scopeName+"的主标题，说明/照片状态不变",help:"把"+_scopeName+"展开的主标题收起，只显示标题列表，方便快速找标题。只对主标题生效：说明和照片的展开状态不会改变、不会改变，再展开主标题时还是原来的样子。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，其他分类保持展开；不勾选所有分类。",fn:function(){_scopeGroups.forEach(function(g){delete expanded[g.id]});render();showToast("已收起"+_scopeName+"主标题",true)}});
-    var _notePhrases=[],_photoPhrases=[];
-    _scopeGroups.forEach(function(g){normalizeGroupRemarks(g).forEach(function(r){if((r.shuoming||[]).length)_notePhrases.push(r)});(g.phrases||[]).forEach(function(p){if((p.shuoming||[]).length)_notePhrases.push(p);if(isRealPhrase(p)&&phrasePhotos(p).length)_photoPhrases.push(p)})});
-    /* 0.0.61：说明/照片去掉「一键」，展开与收起各单独一项、固定四项，不再同一项来回变；
-       展开=展开对应标题+露出说明/照片，收起=只收说明/照片、标题保持展开；
-       都遵守「只对当前分类生效」范围，noteOpen/photoOpen 由 render 的 persistExpand 记住 */
-    items.push({group:"说明与照片"});
-    items.push({label:"展开所有说明",desc:"展开"+_scopeName+"标题并露出说明，点后回标题页",help:"点「展开所有说明」：展开"+_scopeName+"的标题，并露出其中所有短语的说明，展开后露出双层内容（解释+内容）。没有解释的短语不受影响。\n收起说明点下面单独的「收起所有说明」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。展开状态会记住。",fn:function(){
-      _scopeGroups.forEach(function(g){expanded[g.id]=true});_notePhrases.forEach(function(p){noteOpen[p.id]=true});
-      render();showToast("已展开"+_scopeName+"说明",true)}});
-    items.push({label:"收起所有说明",desc:"只收起"+_scopeName+"的说明，标题保持展开",help:"点「收起所有说明」：只收起"+_scopeName+"所有短语的说明，标题保持展开，照片状态不变。没有说明的短语不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。收起状态会记住。",fn:function(){
-      _notePhrases.forEach(function(p){noteOpen[p.id]=false}); /* 0.1.17 双层：收起须显式 false，删状态会默认显示说明层 */
-      render();showToast("已收起"+_scopeName+"说明",true)}});
-    items.push({label:"展开所有照片",desc:"展开"+_scopeName+"标题并露出照片，点后回标题页",help:"点「展开所有照片」：展开"+_scopeName+"的标题，并露出其中所有短语的照片，不用逐条点「照片」标记。照片多时页面会变长、加载稍慢。没有照片的短语不受影响。\n收起照片点下面单独的「收起所有照片」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。展开状态会记住。",fn:function(){
-      _scopeGroups.forEach(function(g){expanded[g.id]=true});_photoPhrases.forEach(function(p){photoOpen[p.id]=true});
-      render();showToast("已展开"+_scopeName+"照片",true)}});
-    items.push({label:"收起所有照片",desc:"只收起"+_scopeName+"的照片，标题保持展开",help:"点「收起所有照片」：只收起"+_scopeName+"所有短语的照片，标题保持展开，说明状态不变。没有照片的短语不受影响。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。收起状态会记住。",fn:function(){
-      _photoPhrases.forEach(function(p){delete photoOpen[p.id]});
-      render();showToast("已收起"+_scopeName+"照片",true)}});
-    var _remarks=[];
-    _scopeGroups.forEach(function(g){normalizeGroupRemarks(g).forEach(function(r){_remarks.push(r)});(g.phrases||[]).forEach(function(p){if(p.type==="remark")_remarks.push(p)})});
-    /* 0.0.74：展开/收起所有备注（一级备注+二级备注），和说明/照片一样遵守当前分类范围，状态记住 */
-    items.push({group:"备注"});
-    items.push({label:"展开所有备注",desc:"展开"+_scopeName+"标题并露出备注，点后回标题页",help:"点「展开所有备注」：展开"+_scopeName+"的标题，并露出其中所有备注（一级标题下边的备注和二级里的备注），不用逐条点「备注」按钮或「备注」标记。没有备注的标题不受影响。\n收起备注点下面单独的「收起所有备注」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。展开状态会记住。",fn:function(){
-      _scopeGroups.forEach(function(g){expanded[g.id]=true});_remarks.forEach(function(r){delete remarkClosed[r.id]});
-      render();showToast("已展开"+_scopeName+"备注",true)}});
-    items.push({label:"收起所有备注",desc:"只收起"+_scopeName+"的备注，标题保持展开",help:"点「收起所有备注」：只收起"+_scopeName+"的所有备注（一级标题下边的备注和二级里的备注），标题保持展开，说明/照片状态不变。想再看某条备注，一级备注点分类框右边的「备注」按钮、二级备注点「备注」标记展开，或点「展开所有备注」。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。收起状态会记住。",fn:function(){
-      _remarks.forEach(function(r){remarkClosed[r.id]=true});
-      render();showToast("已收起"+_scopeName+"备注",true)}});
-    /* 0.0.125 复制开关分类：隐私开关=主标题隐私开关（隐私/分享导出），一级备注复制开关=一级备注复制开关，
-       二级复制开关=二级备注+自定义条目复制开关；展开=打开，关闭=闭上。遵守当前分类范围。
-       隐私开关批量开关影响分享导出，先确认；黑/青只管能不能复制，直接执行。 */
-    items.push({group:"开关"});
-    var _eyeFn=function(kind,open){return function(){setEyeBatch(_scopeGroups,kind,open,_scopeName)}};
-    items.push({label:"展开全部隐私开关",desc:"打开"+_scopeName+"标题及全部坐标、便签隐私开关",help:"点「展开全部隐私开关」：把"+_scopeName+"标题、全部坐标和全部便签的隐私开关全部打开（红色）。隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些标题、坐标和便签，隐私内容也会带出去，所以点后先确认，确认框右边按钮是「隐私开启」。\n标题范围由上面「只对当前分类生效」决定，坐标和便签全部一起生效。",fn:_eyeFn("red",true)});
-    items.push({label:"关闭全部隐私开关",desc:"闭上"+_scopeName+"标题及全部坐标、便签隐私开关",help:"点「关闭全部隐私开关」：把"+_scopeName+"标题、全部坐标和全部便签的隐私开关全部闭上（变灰色）。闭眼后仍可正常使用，只是「只导出睁眼」分享时这些标题、坐标和便签整条不带出去。影响分享导出范围，点后先确认，确认框右边按钮是「隐私关闭」。\n标题范围由上面「只对当前分类生效」决定，坐标和便签全部一起生效。",fn:_eyeFn("red",false)});
-    items.push({label:"展开全部一级备注复制",desc:"打开"+_scopeName+"一级备注复制（能复制）",help:"点「展开全部一级备注复制」：把"+_scopeName+"标题下所有一级备注的复制开关全部打开（黑色），内容框变白色编辑框、点内容能复制。一级备注复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",true)});
-    items.push({label:"关闭全部一级备注复制",desc:"闭上"+_scopeName+"一级备注复制（不能复制）",help:"点「关闭全部一级备注复制」：把"+_scopeName+"标题下所有一级备注的复制开关全部闭上（变灰色），内容变备注虚线框、不能复制，批量复制跳过、悬浮窗不显示。一级备注复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("black",false)});
-    items.push({label:"展开全部二级复制开关",desc:"打开"+_scopeName+"二级备注和自定义条目复制",help:"点「展开全部二级复制开关」：把"+_scopeName+"标题下所有二级备注和自定义条目的复制开关全部打开（青色），点内容能复制。二级复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",true)});
-    items.push({label:"关闭全部二级复制开关",desc:"闭上"+_scopeName+"二级备注和自定义条目复制（不能复制）",help:"点「关闭全部二级复制开关」：把"+_scopeName+"标题下所有二级备注和自定义条目的复制开关全部闭上（变灰色），点内容不能复制，批量复制跳过、悬浮窗不显示。二级复制开关只管能不能复制，不是隐私。\n范围由上面「只对当前分类生效」决定。",fn:_eyeFn("cyan",false)});
-    /* 0.1.80：更多按钮与模板只保留显示/隐藏所有模板两个，
-       同时显示/隐藏一级、二级更多按钮，遵守当前分类范围；
-       一级/模板本次打开内有效，二级状态记住，主标题展开状态不变 */
-    items.push({group:"更多按钮与模板"});
-    items.push({label:"显示所有模板",desc:"显示"+_scopeName+"模板按钮、一级和二级更多按钮",help:"点「显示所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮、一级更多按钮和标题下二级短语、分割线、备注的二级更多按钮一起显示出来，不用逐条左滑。点「模板」选择通用模板套用，长按「模板」跳转模板页。主标题原来展开还是收起不变，备注不变。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。一级更多按钮和模板本次打开内有效，二级更多按钮状态会记住；左滑某条只显示它一个。",fn:function(){
-      _scopeGroups.forEach(function(g){groupMenuOpenIds[g.id]=true;delete secondaryDotsHidden[g.id]});
-      persistExpand();render();showToast("已显示"+_scopeName+"所有模板和更多按钮",true)}});
-    items.push({label:"隐藏所有模板",desc:"隐藏"+_scopeName+"模板按钮、一级和二级更多按钮",help:"点「隐藏所有模板」："+_scopeName+"每个主标题卡上的「模板」按钮、一级更多按钮和标题下二级短语、分割线、备注的二级更多按钮一起隐藏，标题卡更清爽、二级内容占满宽度。主标题原来展开还是收起不变，备注不变；想再显示点上面「显示所有模板」，或左滑某个主标题只显示它一个。\n范围由上面「只对当前分类生效」决定：勾选只作用当前分类，不勾选所有分类。二级更多按钮状态会记住。",fn:function(){
-      _scopeGroups.forEach(function(g){hideGroupDot(g.id);secondaryDotsHidden[g.id]=true});
-      persistExpand();render();showToast("已隐藏"+_scopeName+"所有模板和更多按钮",true)}});
-    menuSheet("展开与收起",items,{backFn:openExpandMenu,pairGrid:true,acted:menuActed,
-      menuBackFn:titleMenuReturn?openTitleMenu:null}); /* 双列：关联的展开/隐藏同排 */
+/* 0.1.103 隐私开关按菜单分开：title=主标题（当前分类范围），notes=全部便签，loc=全部坐标；
+   各菜单「隐藏/显示」里都有，批量打开/关闭先小弹窗确认，互不影响。 */
+function setPrivacyBatch(kind,open){
+  if(kind==="title"){var sc=menuScope();setEyeBatch(sc.groups,"red",open,sc.name);return}
+  var list=kind==="notes"?(S.notes||[]):(S.customLocs||[]);
+  var what=kind==="notes"?"便签":"坐标";
+  if(!list.length){showToast("暂无"+what,true);return}
+  var closedN=list.filter(function(t){return t.eyeClosed}).length;
+  confirmSheet(open
+    ? "把全部"+what+"的隐私开关打开？共 "+list.length+" 条（现在闭眼 "+closedN+" 条）。只管"+what+"，主标题和"+(kind==="notes"?"坐标":"便签")+"不变。\n⚠ 隐私开关管隐私和分享导出：打开后「只导出睁眼」分享会包含这些"+what+"，隐私内容也会带出去，分享前请再检查。"
+    : "把全部"+what+"的隐私开关关闭？共 "+list.length+" 条（现在闭眼 "+closedN+" 条）。只管"+what+"，主标题和"+(kind==="notes"?"坐标":"便签")+"不变。\n关闭后仍可正常使用，只是「只导出睁眼」分享时这些"+what+"整条不带出去。",
+    function(){
+      list.forEach(function(t){if(open)delete t.eyeClosed;else t.eyeClosed=true});
+      save();render();
+      showToast((open?"隐私已开启":"隐私已关闭")+"："+what+" "+list.length+" 条",true);
+    },open?"隐私开启":"隐私关闭");
 }
-
-/* ---------- 标题页顶部「菜单」（0.0.107） ----------
-   原来顶部一排「＋添加｜编辑｜排序▾｜分割线▾｜展开▾」收进一个「菜单」入口，
-   再加入「查找替换」。标题页普通视图、模板页（0.0.115）、便签页（0.0.113）
-   都是「菜单」小块在搜索框左边同一排、搜索框在右；历史页顶部不变。
-   菜单和子菜单都是底部弹窗，打开时背景不滚动，
-   返回键先关菜单（子菜单返回键先回菜单）。 */
+/* ---------- 菜单重组（0.1.102） ----------
+   展开与收起：切换式（同隐藏/显示），主标题/说明/照片各一项点一下翻转，
+   说明、照片展开不再连带展开标题；备注分一级/二级子菜单展开/关闭备注。
+   隐藏/显示：隐私图标（原红眼隐私）、定位图标、模板、隐私开关。
+   启用/关闭复制：0.1.105 起取消一级/二级复制上级菜单，一个切换按键直接在一级备注/二级备注里。
+   原「开关」「更多按钮与模板」分组取消。范围统一走 menuScope，
+   「只对当前分类生效」勾选在展开与收起里，模板/隐私/复制同样遵守。 */
+function menuScope(){
+  normalizeCatFilter();
+  var cur=catFilter==="template"?"模板":(catFilter==="common"?"常用":(catFilter==="pinned"?"坐标":(catFilter==="all"?"全部":(catFilter==="none"?"未分类":((findCategory(catFilter)||{}).name||"全部")))));
+  var only=!!S.settings.expandCurrentCatOnly;
+  var groups=only?S.groups.filter(function(g){if(catFilter==="all")return true;if(catFilter==="common")return isCommonGroup(g);if(catFilter==="pinned")return false;if(catFilter==="none")return !g.catId;return g.catId===catFilter}):S.groups;
+  return {groups:groups,only:only,cur:cur,name:only?("当前分类「"+cur+"」"):"所有分类"};
+}
+function openExpandMenu(){
+  var sc=menuScope(),items=[];
+  items.push({group:"展开与收起"});
+  items.push({label:"只对当前分类生效（当前："+sc.cur+"）",desc:sc.only?"已勾选：下面展开/收起只作用当前分类":"未勾选：下面展开/收起对所有分类生效",help:"勾选：展开与收起、隐藏/显示里的模板和主标题隐私开关、备注里的启用/关闭复制，只作用当前分类的标题，其他分类不动。便签、坐标的隐私开关在各自菜单里，只管便签、坐标。当前选「全部」时勾选也等于全部。\n不勾选：对所有分类生效。勾选状态会保存。",checked:sc.only,keepOpen:true,fn:function(){S.settings.expandCurrentCatOnly=!S.settings.expandCurrentCatOnly;save();openExpandMenu()}});
+  var allExp=sc.groups.length>0&&sc.groups.every(function(g){return !!expanded[g.id]});
+  items.push({label:(allExp?"收起":"展开")+"主标题",desc:(allExp?"当前全部展开，点收起":"点展开")+sc.name+"的主标题，说明/照片状态不变",help:"点一下"+(allExp?"收起":"展开")+sc.name+"的主标题，再点一下翻转。只管主标题，说明和照片原来展开还是收起不变。\n范围由上面「只对当前分类生效」决定。",keepOpen:true,fn:function(){
+    sc.groups.forEach(function(g){if(allExp)delete expanded[g.id];else expanded[g.id]=true});
+    render();showToast("已"+(allExp?"收起":"展开")+sc.name+"主标题",true);openExpandMenu()}});
+  var notePhrases=[],photoPhrases=[];
+  sc.groups.forEach(function(g){normalizeGroupRemarks(g).forEach(function(r){if((r.shuoming||[]).length)notePhrases.push(r)});(g.phrases||[]).forEach(function(p){if((p.shuoming||[]).length)notePhrases.push(p);if(isRealPhrase(p)&&phrasePhotos(p).length)photoPhrases.push(p)})});
+  var noteAllOpen=notePhrases.length>0&&notePhrases.every(function(p){return noteOpen[p.id]!==false});
+  items.push({label:(noteAllOpen?"收起":"展开")+"说明",desc:(noteAllOpen?"当前全部展开，点收起":"点展开")+sc.name+"的说明，不连带展开标题",help:"只改说明的展开状态，不再连带展开标题：标题收起时先展开标题，说明按这个状态显示。没有说明的短语不受影响。\n范围由上面「只对当前分类生效」决定。展开状态会记住。",keepOpen:true,fn:function(){
+    if(!notePhrases.length){showToast(sc.name+"暂无说明",true);return}
+    notePhrases.forEach(function(p){noteOpen[p.id]=noteAllOpen?false:true}); /* 收起须显式 false，删状态会默认显示说明层 */
+    render();showToast("已"+(noteAllOpen?"收起":"展开")+sc.name+"说明",true);openExpandMenu()}});
+  var photoAllOpen=photoPhrases.length>0&&photoPhrases.every(function(p){return photoOpen[p.id]===true});
+  items.push({label:(photoAllOpen?"收起":"展开")+"照片",desc:(photoAllOpen?"当前全部展开，点收起":"点展开")+sc.name+"的照片，不连带展开标题",help:"只改照片的展开状态，不再连带展开标题：标题收起时先展开标题，照片按这个状态显示。没有照片的短语不受影响。\n范围由上面「只对当前分类生效」决定。展开状态会记住。",keepOpen:true,fn:function(){
+    if(!photoPhrases.length){showToast(sc.name+"暂无照片",true);return}
+    photoPhrases.forEach(function(p){if(photoAllOpen)delete photoOpen[p.id];else photoOpen[p.id]=true});
+    render();showToast("已"+(photoAllOpen?"收起":"展开")+sc.name+"照片",true);openExpandMenu()}});
+  items.push({group:"备注"});
+  items.push({label:"一级备注",sub:true,desc:"展开或关闭一级备注、启用或关闭复制（"+sc.name+"）",help:"进去点「展开备注」露出"+sc.name+"的一级备注（连标题一起展开），点「关闭备注」收起；「启用复制/关闭复制」是一个切换按键，全部能复制时点它全部关，否则点它全部开。",fn:function(){openRemarkExpandMenu("level1")}});
+  items.push({label:"二级备注",sub:true,desc:"展开或关闭二级备注、启用或关闭复制（"+sc.name+"）",help:"进去点「展开备注」露出"+sc.name+"的二级备注（连标题一起展开），点「关闭备注」收起；「启用复制/关闭复制」是一个切换按键，全部能复制时点它全部关，否则点它全部开。",fn:function(){openRemarkExpandMenu("level2")}});
+  menuSheet("展开与收起",items,{backFn:openExpandMenu,acted:menuActed,
+    menuBackFn:titleMenuReturn?openTitleMenu:null});
+}
+function openRemarkExpandMenu(level){
+  var sc=menuScope(),remarks=[],owners={};
+  sc.groups.forEach(function(g){
+    var list=level==="level1"?normalizeGroupRemarks(g):(g.phrases||[]).filter(function(p){return p.type==="remark"});
+    list.forEach(function(r){remarks.push(r);owners[g.id]=true});
+  });
+  var allOpen=remarks.length>0&&remarks.every(function(r){return remarkClosed[r.id]!==true});
+  var name=level==="level1"?"一级备注":"二级备注";
+  var copyKind=level==="level1"?"black":"cyan",copyTargets=[];
+  sc.groups.forEach(function(g){
+    if(copyKind==="black")normalizeGroupRemarks(g).forEach(function(r){copyTargets.push(r)});
+    else (g.phrases||[]).forEach(function(p){if(p.type==="remark"||p.type==="free"||p.hideTitle)copyTargets.push(p)});
+  });
+  var copyOn=copyTargets.filter(function(t){return copyKind==="cyan"&&t.type!=="remark"?!t.eyeClosed:!t.noCopy}).length;
+  var copyAllOn=copyTargets.length>0&&copyOn===copyTargets.length;
+  var copyWhat=level==="level1"?"一级备注":"二级备注和自定义条目";
+  menuSheet(name,[{label:allOpen?"关闭备注":"展开备注",
+    desc:(allOpen?"当前全部展开，点关闭":"点展开")+sc.name+"的"+name+(allOpen?"":"，连标题一起展开"),
+    help:allOpen?("收起"+sc.name+"的"+name+"，标题保持展开。"):("展开"+sc.name+"的"+name+"，有"+name+"的标题连一起展开露出。没有"+name+"的标题不受影响。\n范围由「展开与收起」里「只对当前分类生效」决定。状态会记住。"),
+    keepOpen:true,fn:function(){
+      if(!remarks.length){showToast(sc.name+"暂无"+name,true);return}
+      if(allOpen)remarks.forEach(function(r){remarkClosed[r.id]=true});
+      else{remarks.forEach(function(r){delete remarkClosed[r.id]});Object.keys(owners).forEach(function(id){expanded[id]=true})}
+      render();showToast("已"+(allOpen?"关闭":"展开")+sc.name+name,true);openRemarkExpandMenu(level)}},
+    {label:copyAllOn?"关闭复制":"启用复制",
+     desc:(copyAllOn?"当前全部能复制，点全部关":"点全部开")+sc.name+copyWhat+"复制"+(copyTargets.length?" · 当前 "+copyOn+"/"+copyTargets.length+" 已启用":" · 当前暂无"+copyWhat),
+     help:"一个切换按键："+sc.name+copyWhat+"全部能复制时显示「关闭复制」，点一下全部关（不能复制，批量复制跳过、悬浮窗不显示）；否则显示「启用复制」，点一下全部开（能复制），混合状态先全部启用。只管能不能复制，不是隐私。\n范围由「展开与收起」里「只对当前分类生效」决定。",
+     keepOpen:true,fn:function(){setEyeBatch(sc.groups,copyKind,!copyAllOn,sc.name);openRemarkExpandMenu(level)}}],
+    {backFn:function(){openRemarkExpandMenu(level)},acted:menuActed,menuBackFn:openExpandMenu});
+}
+/* 隐藏/显示：只隐藏图标防误触，不改睁眼/闭眼与记录位置；设置在对应页菜单。
+   标题页另有模板（联动一级/二级更多按钮）和隐私开关（批量睁眼闭眼）。 */
+function openHideShowMenu(kind){
+  var defs={
+    title:[["hideTitleEye","隐私图标"],["hideTitleLoc","主标题定位图标"]],
+    notes:[["hideNoteEye","隐私图标"]],
+    loc:[["hideLocEye","隐私图标"]]
+  }[kind]||[];
+  var back=kind==="title"?openTitleMenu:kind==="notes"?openNotesMenu:openRecordMenu;
+  var items=defs.map(function(d){
+    var hidden=!!S.settings[d[0]];
+    return {label:(hidden?"显示":"隐藏")+d[1],desc:hidden?"当前已隐藏，点显示回来":"当前显示中，点隐藏防误触",
+      help:"只是"+(hidden?"显示":"隐藏")+"图标，不改变原来的睁眼/闭眼状态和分享导出"+(d[0]==="hideTitleLoc"?"；有记录位置时点「导航」仍可按记录位置导航":"")+"。设置会记住。",
+      keepOpen:true,fn:function(){S.settings[d[0]]=!S.settings[d[0]];save();render();showToast((S.settings[d[0]]?"已隐藏":"已显示")+d[1],true);openHideShowMenu(kind)}};
+  });
+  if(kind==="title"){
+    var sc=menuScope();
+    var shown=sc.groups.length>0&&sc.groups.every(function(g){return !!groupMenuOpenIds[g.id]&&!secondaryDotsHidden[g.id]});
+    items.push({label:(shown?"隐藏":"显示")+"模板",desc:"模板按钮和一级、二级更多按钮一起"+(shown?"隐藏":"显示")+"（"+sc.name+"）",
+      help:"点一下"+(shown?"隐藏":"显示")+sc.name+"每个主标题卡上的「模板」按钮、一级更多按钮和二级更多按钮，再点一下翻转。主标题展开状态不变。\n范围由「展开与收起」里「只对当前分类生效」决定。二级更多按钮状态会记住；左滑某条只显示它一个。",
+      keepOpen:true,fn:function(){
+        if(shown)sc.groups.forEach(function(g){hideGroupDot(g.id);secondaryDotsHidden[g.id]=true});
+        else sc.groups.forEach(function(g){groupMenuOpenIds[g.id]=true;delete secondaryDotsHidden[g.id]});
+        persistExpand();render();showToast("已"+(shown?"隐藏":"显示")+sc.name+"模板和更多按钮",true);openHideShowMenu(kind)}});
+  }
+  var pWhat=kind==="title"?"主标题":kind==="notes"?"便签":"坐标";
+  items.push({label:"隐私开关",sub:true,desc:"批量打开或关闭"+pWhat+"隐私开关（睁眼/闭眼）",
+    help:"批量打开或关闭"+pWhat+"的隐私开关，只管"+pWhat+(kind==="title"?"，范围按「展开与收起」里「只对当前分类生效」决定":"")+"，其他的不变。管分享导出，操作前先确认。这和上面隐藏隐私图标不同：隐藏只是不显示图标，这里是真的睁眼/闭眼。",
+    fn:function(){openPrivacySwitchMenu(kind)}});
+  menuSheet("隐藏/显示",items,{backFn:function(){openHideShowMenu(kind)},acted:menuActed,menuBackFn:back});
+}
+function openPrivacySwitchMenu(kind){
+  kind=kind||"title";
+  var sc=menuScope();
+  var what=kind==="title"?(sc.name+"主标题"):kind==="notes"?"全部便签":"全部坐标";
+  var only=kind==="title"?"只管主标题，便签和坐标不变。":kind==="notes"?"只管便签，主标题和坐标不变。":"只管坐标，主标题和便签不变。";
+  menuSheet("隐私开关",[
+    {label:"打开全部隐私开关",desc:"打开"+what+"隐私开关，先确认",
+     help:"把"+what+"的隐私开关全部打开（红色睁眼）。"+only+"打开后「只导出睁眼」分享会包含这些内容，点后先确认，确认框右边按钮是「隐私开启」。"+(kind==="title"?"\n范围由「展开与收起」里「只对当前分类生效」决定。":""),
+     fn:function(){setPrivacyBatch(kind,true)}},
+    {label:"关闭全部隐私开关",desc:"闭上"+what+"隐私开关，先确认",
+     help:"把"+what+"的隐私开关全部闭上（灰色闭眼）。"+only+"闭眼后仍可正常使用，只是「只导出睁眼」分享时整条不带出去。点后先确认，确认框右边按钮是「隐私关闭」。"+(kind==="title"?"\n范围由「展开与收起」里「只对当前分类生效」决定。":""),
+     fn:function(){setPrivacyBatch(kind,false)}}
+  ],{backFn:function(){openPrivacySwitchMenu(kind)},acted:menuActed,menuBackFn:function(){openHideShowMenu(kind)}});
+}
 var titleMenuReturn=false; /* 子菜单（排序/分割线/展开）是否从标题页菜单进入，决定返回键去向 */
 function openTitleMenu(){
   if(tab!=="groups"||catFilter==="template")return;
@@ -7005,9 +7428,10 @@ function openTitleMenu(){
     {label:"查找替换",desc:"替换一条、一整类，或所有标题里的文字",
      help:"把标题里的文字批量换掉：替换方式可选「只换找到的字」或「整框替换」（编辑框里只要包含查找文字，整框换成替换内容）；可只替换你选定的一条、替换一整类，或所有替换。替换位置拆细为八项：一级标题、二级标题、二级内容（短语复制内容）、二级解释、一级备注名称、二级备注名称、一级备注内容、二级备注内容，只改勾选的位置；分割线文字、历史、便签和模板不改。备注名称留空保存时会自动填成真实的「备注」，查找「备注」能直接找到并换掉。执行前先看预计成功和失败条数，点「完成替换」后弹出结果框，显示共替换、成功、失败多少条和逐条失败原因；能成功的先成功、会失败的跳过。",
      fn:function(){openFindReplace()}},
-    {label:"展开与收起",sub:true,desc:"一次展开或收起主标题、说明、照片、备注、更多按钮和模板按钮",
-     help:"一次展开或收起主标题、说明、照片、备注，或显示、隐藏所有模板（同时显示、隐藏一级和二级更多按钮）；可勾选只对当前分类生效。",
+    {label:"展开与收起",sub:true,desc:"切换式展开或收起主标题、说明、照片、备注和启用/关闭复制",
+     help:"点一下展开、再点收起：主标题、说明、照片各一项，说明和照片展开不连带展开标题；备注分一级备注、二级备注各自展开/关闭，启用/关闭复制是一个切换按键，直接在一级备注、二级备注里。可勾选只对当前分类生效。",
      fn:function(){openExpandMenu()}},
+    {label:"隐藏/显示",sub:true,desc:"隐藏或显示隐私图标、定位图标、模板、主标题隐私开关",help:"隐藏隐私图标和主标题定位图标防误触（只是不显示图标，睁眼/闭眼和记录位置导航不受影响）；模板显示/隐藏联动一级、二级更多按钮；隐私开关只批量打开/关闭主标题，先确认。",fn:function(){openHideShowMenu("title")}},
     {label:"排序（当前："+sortName+"）",sub:true,desc:"按最近使用、名称、添加时间或手动顺序排列",
      help:"选择标题排序方式，菜单里显示当前排序。",
      fn:function(){openSortMenu()}},
@@ -7025,10 +7449,11 @@ function openNotesMenu(){
   var sortName={manual:"手动",updated:"更新",created:"创建",title:"名称"}[S.settings.noteSort||"manual"]||"手动";
   /* 菜单顺序：常用直接操作在前，排序/样式设置在后 */
   var items=[
-    {label:"＋添加便签",desc:"新建一条便签，添加界面在下方悬浮打开",fn:function(){notesMenuReturn=false;topAddAction()}},
+    {label:"＋添加便签",desc:"新建一条便签，一屏放下不滚动",fn:function(){notesMenuReturn=false;topAddAction()}},
     {label:editing?"完成编辑":"编辑",desc:editing?"退出编辑多选，返回普通列表":"进入编辑多选，可批量复制、删除、置顶等",
      help:editing?"退出编辑多选，返回普通列表。":"进入编辑多选：点选便签后，可在底部批量复制、删除、置顶等。",
      fn:function(){notesMenuReturn=false;topEditAction()}},
+    {label:"隐藏/显示",sub:true,desc:"隐藏或显示便签隐私图标、便签隐私开关",help:"隐藏隐私图标只是不显示图标，睁眼/闭眼和分享导出不受影响；隐私开关只批量打开/关闭便签，先确认。",fn:function(){openHideShowMenu("notes")}},
     {label:"排序（当前："+sortName+"）",sub:true,desc:"按手动、更新时间、创建时间或名称排列",
      help:"选择便签排序方式，菜单里显示当前排序；置顶组最前，组内按选的排序方式排。",
      fn:function(){openSortMenu()}},
@@ -7671,13 +8096,13 @@ function openGroupColorPicker(kind,refresh){
 var PAGE_BG_DEFS=[
   {page:"groups",key:"groupsPageBgColor",label:"标题页背景颜色",fallback:"#edf4f4",
    desc:"只对标题页生效（含模板分类），其它页不变",
-   help:"更换标题页的页面背景颜色，只对标题页生效（含模板分类），历史页、便签页、嫑酱页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #E8F1FB），看预览满意后点「保存颜色」，切回标题页立即生效。\n背景选深色时，直接压在背景上的提示文字会自动配浅色；卡片和卡片内文字仍按默认颜色显示。想回到默认就点「恢复默认颜色」。\n只改显示，不改标题和短语内容，复制仍是纯文本；设置随全部备份保存。"},
+   help:"更换标题页的页面背景颜色，只对标题页生效（含模板分类），历史页、便签页、路线页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #E8F1FB），看预览满意后点「保存颜色」，切回标题页立即生效。\n背景选深色时，直接压在背景上的提示文字会自动配浅色；卡片和卡片内文字仍按默认颜色显示。想回到默认就点「恢复默认颜色」。\n只改显示，不改标题和短语内容，复制仍是纯文本；设置随全部备份保存。"},
   {page:"history",key:"historyPageBgColor",label:"历史页背景颜色",fallback:"#edf4f4",
    desc:"只对历史页生效，其它页不变",
-   help:"更换历史页的页面背景颜色，只对历史页生效，标题页、便签页、嫑酱页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #FFF7D6），看预览满意后点「保存颜色」，切回历史页立即生效。\n背景选深色时，直接压在背景上的提示文字会自动配浅色；卡片和卡片内文字仍按默认颜色显示。想回到默认就点「恢复默认颜色」。\n只改显示，不改历史内容，复制仍是纯文本；设置随全部备份保存。"},
+   help:"更换历史页的页面背景颜色，只对历史页生效，标题页、便签页、路线页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #FFF7D6），看预览满意后点「保存颜色」，切回历史页立即生效。\n背景选深色时，直接压在背景上的提示文字会自动配浅色；卡片和卡片内文字仍按默认颜色显示。想回到默认就点「恢复默认颜色」。\n只改显示，不改历史内容，复制仍是纯文本；设置随全部备份保存。"},
   {page:"notes",key:"notesPageBgColor",label:"便签页背景颜色",fallback:"#edf4f4",
    desc:"只对便签页生效，其它页不变",
-   help:"更换便签页的页面背景颜色，只对便签页生效，标题页、历史页、嫑酱页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #E6F4EA），看预览满意后点「保存颜色」，切回便签页立即生效。\n这和便签工具栏里的「背景颜色」不一样：工具栏改的是便签卡片/正文的底色，这里改的是整个便签页面的背景。背景选深色时，直接压在背景上的提示文字会自动配浅色。想回到默认就点「恢复默认颜色」。\n只改显示，不改便签内容，复制仍是纯文本；设置随全部备份保存。"}
+   help:"更换便签页的页面背景颜色，只对便签页生效，标题页、历史页、路线页和「我的」页都不变。\n点常用色、点取色器自己选任意颜色，或直接填色号（如 #E6F4EA），看预览满意后点「保存颜色」，切回便签页立即生效。\n这和便签工具栏里的「背景颜色」不一样：工具栏改的是便签卡片/正文的底色，这里改的是整个便签页面的背景。背景选深色时，直接压在背景上的提示文字会自动配浅色。想回到默认就点「恢复默认颜色」。\n只改显示，不改便签内容，复制仍是纯文本；设置随全部备份保存。"}
 ];
 function pageBgDef(page){var d=null;PAGE_BG_DEFS.forEach(function(x){if(x.page===page)d=x});return d}
 function pageBgColor(page){var d=pageBgDef(page);return d?validHexColor((S.settings||{})[d.key]):""}
@@ -7797,7 +8222,7 @@ function groupSettingItems(refresh){
         }));
       }});
     items.push({label:"地图key",desc:mapKeyFor(mapPick())?"已选"+MAP_PICK_NAMES[mapPick()]+"，已填写，可地图选点记录位置":"已选"+MAP_PICK_NAMES[mapPick()]+"，未填写 Key，只能记录当前位置；点这里填自己的 Key",
-      help:"记录位置选点用哪个地图的 Key：高德、腾讯、百度三选一，分别填对应 Key，在各地图开放平台申请。\n只存手机本地，不进备份和分享文件；没填所选地图 Key 时只能记录当前位置。\n长按主标题第二行📍记录位置，点图标看经纬度；坐标页只放自定义位置。",
+      help:"记录位置选点用哪个地图的 Key：高德、腾讯、百度三选一，分别填对应 Key，在各地图开放平台申请。\n只存手机本地，不进备份和分享文件；没填所选地图 Key 时只能记录当前位置。\n点主标题第二行📍显示地图选点；没记录时长按📍直接记录当前位置，有记录时长按📍取消记录；坐标页只放自定义位置。",
       fn:function(){mapKeySheet(refresh)}});
     items.push({group:"展开置顶"});
     items.push({label:"展开置顶（一级）",desc:"点开的标题置顶显示，不收起一直置顶",
@@ -8119,7 +8544,6 @@ function renderNoteToolBar(){
   var show=!!(S.settings.noteToolBarOn!==false&&noteToolFocus&&sheetOpen&&$("noteBody")&&$("noteTitle")); /* 0.1.1：「工具栏」按钮关掉后获焦也不弹出 */
   document.body.classList.toggle("noteToolOn",show);
   bar.classList.toggle("open",show);
-  $("toTop").style.bottom="";
   if(!show){bar.innerHTML="";noteToolItemsCache=[];noteToolBarDrag=null;bar.classList.remove("draggingBar");return}
   bindNoteToolBarDrag(bar);
   noteToolItemsCache=noteToolItems();
@@ -8134,7 +8558,7 @@ function renderNoteToolBar(){
 }
 function noteSettingItems(refresh){
     var nitems=[{group:"说明"}];
-    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「菜单」→「排序」里选（菜单里显示当前排序）",help:"置顶的便签最前、普通的在后；每一组里面按便签页顶部「菜单」→「排序」选的排序方式排（菜单里显示当前排序短名：手动/更新/创建/名称）。\n便签页搜索框下面一排置顶▾/全部/收藏/分组▾带数量，点收藏只看收藏便签（点卡上星标开关），分组和分类一样用法（添加/管理/删除分组，删分组便签变未分组）。长按便签可拖动换位置，⋮ 里可置顶/收藏/移动到分组/上移/下移/复制全文/悬浮窗/删除，点「悬浮窗」把这条便签订到桌面、点悬浮窗里的全文复制。新建便签点便签页「菜单」→「＋添加便签」，添加界面在下方悬浮打开，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签时点标题或正文内容框获取焦点后，上层显示的工具栏里；便签列表页工具栏隐藏；编辑页「复制全文」左边有「工具栏」按钮，可开启或关闭工具栏，关掉后点内容框也不弹出，状态记住。长按工具栏约半秒可上下拖动移动位置，松手保存，点工具栏「默认」回到最下边。",fn:function(){refresh()}});
+    nitems.push({label:"便签共 "+(S.notes?S.notes.length:0)+" 条",desc:"排序在便签页顶部「菜单」→「排序」里选（菜单里显示当前排序）",help:"置顶的便签最前、普通的在后；每一组里面按便签页顶部「菜单」→「排序」选的排序方式排（菜单里显示当前排序短名：手动/更新/创建/名称）。\n便签页搜索框下面一排置顶▾/全部/收藏/分组▾带数量，点收藏只看收藏便签（点卡上星标开关），分组和分类一样用法（添加/管理/删除分组，删分组便签变未分组）。长按便签可拖动换位置，⋮ 里可置顶/收藏/移动到分组/上移/下移/复制全文/悬浮窗/删除，点「悬浮窗」把这条便签订到桌面、点悬浮窗里的全文复制。新建便签点便签页「菜单」→「＋添加便签」，新建页一屏放下不滚动，标题、分组、语法、正文、图片按钮和保存按钮都在屏内，正文占剩余高度、长了只在正文框里滚动，键盘弹出正文自动缩短、保存按钮仍在屏内，字号、颜色、加粗、斜体、下划线、删除线、对齐等正常文本功能在新建/编辑便签时点标题或正文内容框获取焦点后，上层显示的工具栏里；便签列表页工具栏隐藏；编辑页「复制全文」左边有「工具栏」按钮，可开启或关闭工具栏，关掉后点内容框也不弹出，状态记住。长按工具栏约半秒可上下拖动移动位置，松手保存，点工具栏「默认」回到最下边。",fn:function(){refresh()}});
     nitems.push({group:"页面背景"});
     nitems.push(pageBgSettingItem("notes",refresh));
     return nitems;
@@ -8142,7 +8566,7 @@ function noteSettingItems(refresh){
 function commonSettingItems(refresh){
     var items=[];
     items.push({group:"一键粘贴"});
-    items.push({label:"一键粘贴（多条累积，粘一次全出来）",desc:"连续复制多条，粘贴一次全出来；符号不累积",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条；嫑酱页的符号/表情不累积。\n关闭：每次复制覆盖上一条，并清空已累积内容。顶部累积条可手动清空。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
+    items.push({label:"一键粘贴（多条累积，粘一次全出来）",desc:"连续复制多条，粘贴一次全出来",help:"打开：连续复制的短语/标题/历史逐条累积、换行拼进剪贴板，粘贴一次同时粘出多条。\n关闭：每次复制覆盖上一条，并清空已累积内容。顶部累积条可手动清空。",checked:S.settings.onePaste,keepOpen:true,fn:function(){S.settings.onePaste=!S.settings.onePaste;if(!S.settings.onePaste)clearPasteAccum(true);save();refresh()}});
     if(pasteAccum.length)items.push({label:"清空一键粘贴累积（"+pasteAccum.length+" 条）",desc:"只清累积条数，不删短语和历史",help:"只清空一键粘贴已累积的条数，剪贴板恢复为普通单条复制；不删任何短语、便签和历史。",fn:function(){clearPasteAccum();refresh()}});
     items.push({group:"复制提示"});
     items.push({label:"「已复制」提示",desc:"复制后底部显示「✓ 已复制」约 0.5 秒",help:"打开：点复制后底部显示「✓ 已复制」约 0.5 秒。\n关闭：复制后不弹提示，复制本身不受影响。",checked:S.settings.toast,keepOpen:true,fn:function(){S.settings.toast=!S.settings.toast;save();refresh()}});
@@ -8175,17 +8599,17 @@ function aboutSettingItems(refresh){
 var MANUAL=[
  {key:"groups",title:"标题页说明书",desc:"存常用内容，点一下就复制",paras:[
   ["基本操作","点标题名字复制标题，点空白展开/收起，点右边内容只复制内容。展开时右上角「批量复制」按顺序合并复制全部可复制内容；收起时公司结尾标题显示「导航」，点开地图搜索。左滑标题显示更多按钮，右滑收回；更多按钮隐藏时右滑进单条并展开，点「单条」或返回退出。左右滑在标题卡上滑即可（⋮、输入框、照片条除外），斜着滑、滑得短也能触发，卡片跟手移动。"],
-  ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。"],
+  ["隐私开关","主标题前红色开关管分享导出：开才带进分享文件，关不带。复制开关（黑/青）只管能不能复制，不是隐私。各页菜单「隐藏/显示」可隐藏隐私图标（标题页还可隐藏定位图标）防误触，只是不显示图标，睁眼/闭眼和记录位置导航不受影响，再进对应菜单显示回来。隐私开关按菜单分开管：标题页「隐藏/显示」里还有模板（显示/隐藏联动一级、二级更多按钮）和隐私开关（只批量打开/关闭主标题，按当前分类范围，先确认）；便签菜单「隐藏/显示」里的隐私开关只管便签，坐标菜单「隐藏/显示」里的隐私开关只管坐标。长按主标题隐私开关一键睁眼/闭眼也只管全部主标题。启用/关闭复制是一个切换按键，直接在「展开与收起」备注下的「一级备注」「二级备注」里，没有上级复制菜单。"],
   ["添加与保存","各页点「菜单」里的添加（标题页「＋添加标题」、坐标页「＋手动添加位置」、模板页「＋添加模板」、便签页「＋添加便签」），点添加后添加界面在对应界面下方悬浮打开，背景遮罩盖住、点击滑动不穿透。展开后底部：＋标题短语 / ＋分割线 / 悬浮窗，添加内嵌显示。每组选项两列：左列单选单内容/双内容（解释+内容）/备注，右列保留标题框多选、复制开（能复制）/复制关（不能复制）单选；备注与保留标题框可同时选：保留标题框选中按有标题的备注（左标题右内容、标题必填），没选中按没有标题的备注（内容一整行），复制开/关决定能不能复制。保留标题框选中标题必填，不选中没有标题框；不保留加单内容保存生成说明条目。单内容加保留标题框复制关不能点自动复制开；双内容必须保留标题框（单选选中不能取消），复制开/关管解释能不能复制。编辑条目同样排版，更多菜单里编辑也能自由更换单内容/双内容/备注、保留标题框、复制开/关。「＋加一条」不再分组：填好点加一条直接添加当前条目，提示「添加成功」，清空标题和内容，标题短语框不关继续填下一条；单内容、双内容都内容必填（双内容解释可留空），内容为空或保留标题框没填标题时提示、不添加，内容为空时「保存」置灰点不了。标题短语添加里面没有分割线，分割线点展开底部的「＋分割线」添加。点「保存」保存收起并定位到刚加条目，点「取消」不保存。说明、照片在条目 ⋮ 里加。输入框默认一行，回车换行自动长高。"],
   ["查找替换","菜单→查找替换。选范围（一条/一整类/所有替换）、位置、方式（只换找到的字/整框替换），⇅ 互换两框。结果框显示成功/失败，可撤销一次。"],
   ["备注","一级备注在标题下，点「备注」显隐，没备注时灰色「无」，长按「无」直接添加。备注标题留空自动填「备注」。一级、二级备注都无边框，能复制时是白色编辑框。一级备注紧贴主标题下方。长按备注更多按钮拖动排序。"],
   ["双层内容、说明和照片","双层内容：解释+内容上下两层；添加/编辑/模板选双内容时标题框占上下两行，解释框按解释在上/下放在内容上/下面。点一层复制一层，长按合并一行；⋮ 里换解释上下、开关解释复制。说明独立可多条，无边框、与备注同宽高；说明和备注同时展开时隐藏两者的更多按钮；照片和备注同时展开时隐藏备注更多，照片和说明同时展开时隐藏说明更多。左边小字照片、说明、备注一排，点标记展开/收起，长按说明/备注标记切换能不能复制，能复制时标记变黑色。照片、说明、备注按展开组合排：照片+说明时说明位置不变、单行显示；照片+备注时照片收起备注整行多行、展开备注到说明位置最多两行；说明+备注同排各占一半、说明居中、显示不全左右滚动；三者都展开备注在说明下面同长单行、说明居中，照片与说明加备注总高等高。说明单独展开时上下间隙缩小紧贴合上。照片一排横排左右滑，点看大图。照片存大容量本地存储，不占普通空间；旧照片自动迁移，备份含照片。有标题的二级备注单独一行，不参与说明备注同排；有标题的备注可添加说明，说明小字在备注标题框里，说明单行显示。所有说明都单行显示，太长省略。说明、备注、内容保存时去首尾空格，中间空格保留显示和复制。双层内容不能复制层灰色、能复制层正常色。二级备注不能复制时文字橙色，能复制时黑色。"],
-  ["搜索与定位","全应用搜索框都支持拼音（全拼或首字母），双击清空，提示太长显示不全时自动滚动显示。在某个分类里只搜这个分类，跨分类找先点「全部」再搜。保存后自动定位高亮。"],
-  ["分类、排序、拖动","分类行：模板｜坐标｜全部｜常用｜分类。坐标只看自定义位置；点「常用」只看归入「常用」分类的标题（长按已取消），分类里选「未分类」只看没分类的标题，点分类会清掉搜索词，数量和列表一致。添加分类和分组不能带「常用」两个字。坐标没选中时按钮显示「坐标」，单击「坐标」进入坐标并显示分组功能和分组，默认显示「全部」；选中坐标后该按钮显示当前分组名称，点它再打开分组面板切换。坐标分组面板里显示「常用」分组，点它看常用坐标，选中后坐标按钮显示「常用▾」并高亮。长按内容拖动排序；分割线用 ⋮ 上移/下移。"],
-  ["坐标与导航","主标题第二行📍长按记录位置，点图标有记录显示经纬度、没记录没反应。位置挂在主标题上，坐标页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点📍按所选地图进选点页搜索/拖动/点地图选点确认保存；没填所选地图 Key 可记录当前位置（需定位权限）。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。坐标页「菜单」第一项「地图选点」用地图key所选地图搜索、点地图选点保存坐标（来源显示「自动」，默认未分组；没填所选地图 Key 时可在选点页记录当前位置）；「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、打开腾讯地图、修改、复制坐标、删除；点坐标标题打开地图选点并自动跳到该坐标居中标记，改选确认后更新这条坐标，双击标题可编辑，「打开腾讯地图」只在更多菜单里，长按卡片上的分组可跳到对应坐标分组，时间放在标题后面右对齐，分组左对齐、当前位置挨着分组同排、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标，菜单里「复制位置」会在坐标里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去，标题所在分类按对应关系迁到同名坐标分组（常用分类进常用分组，没有同名分组自动新建，未分类保持未分组，已有坐标不改）；坐标菜单里「排序」可按时间（新的在前）或按名称排序并记住。坐标有专用分组：单击分类行「坐标」显示分组功能和分组，可添加分组、管理分组（改名、删除、上移/下移），默认显示「全部」，选中后坐标按钮显示分组名称；最右边「分类▾」只管分类，不再长按显示分组；坐标分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删坐标、里面的坐标变未分组；坐标分组面板里显示「常用」分组，点它看常用坐标；管理分组里「常用」是固定分组，不可改名删除；分类行「常用」只管常用分类、没有长按。坐标按分组显示：选「全部」才全部显示，选「常用」只显示常用坐标，选「未分组」只显示未分组坐标，选自建分组只显示该分组，数量和列表一致，当前分组真空时才显示空提示；坐标卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新坐标默认未分组，坐标更多里「选择分组」可移到常用分组或自建分组。坐标卡片标题前红色眼睛是隐私开关，和标题红眼一样：点一下切换睁眼/闭眼，睁眼坐标带进分享导出（只带用到的坐标分组），闭眼不带；旧坐标和新坐标默认睁眼，从闭眼标题复制位置生成的坐标默认闭眼；全部导出勾选坐标时带全部坐标和坐标分组（睁眼加闭眼），没勾选坐标则不带。"],
+  ["搜索与定位","各页菜单背景收缩贴合菜单和搜索框高度，内容靠上，顶部不留空白标题栏。全应用搜索框都支持拼音（全拼或首字母），双击清空，提示太长显示不全时自动滚动显示。在某个分类里只搜这个分类，跨分类找先点「全部」再搜。保存后自动定位高亮。"],
+  ["分类、排序、拖动","分类行：模板｜坐标｜全部｜常用｜分类。坐标只看自定义位置；点「常用」只看归入「常用」分类的标题（长按已取消），分类里选「未分类」只看没分类的标题，点分类会清掉搜索词，数量和列表一致。添加分类和分组不能带「常用」两个字。坐标没选中时按钮显示「坐标」，单击「坐标」进入坐标并显示分组功能和分组，默认显示「全部」；选中坐标后该按钮显示当前分组名称，点它再打开分组面板切换。坐标分组面板里显示「常用」分组，点它看常用坐标，选中后坐标按钮显示「常用▾」并高亮。长按内容拖动排序；长按主标题第二行展开/收起箭头也可上下拖动这条主标题排序，短按箭头仍展开/收起；双击「全部」滑到最下边，单击「全部」回顶部。分割线用 ⋮ 上移/下移。"],
+  ["坐标与导航","主标题第二行📍点图标显示「地图选点」（已记录的跳到记录处，没记录的自动定位到当前位置），没记录时长按图标直接记录当前位置到这个标题，有记录时长按图标取消记录（先确认）。位置挂在主标题上，坐标页只放自定义位置、不放带记录位置的标题。「我的」→标题页→导航在「地图key」里选高德/腾讯/百度并填对应 Key（只存手机本地，不进备份/分享）后，点📍按所选地图进选点页搜索/拖动/点地图选点确认保存，选点页里可「复制位置」到坐标或「删除记录」；没填所选地图 Key 可记录当前位置（需定位权限）。自动获取到的定位按所在道路命名，查不到路名才用「自定义位置」；已有坐标标题不被自动改名。点「导航」时公司名和记录位置都有可选按哪个导航，按记录位置自动转换坐标系打开默认地图。分享导出带隐私开关打开的标题时，记录位置也一起带。坐标页「菜单」第一项「地图选点」打开时新选位置会自动定位并跳到当前位置居中标记（高德、腾讯、百度都一样，定位失败会提示，可搜索、点地图选点或点「记录当前位置」重试；点已有坐标标题打开仍先显示这条坐标，不被当前位置覆盖），用地图key所选地图搜索、点地图选点保存坐标（来源显示「自动」，默认未分组；没填所选地图 Key 时选点页也会自动定位显示当前位置，可确认保存或先去填 Key）；「＋手动添加位置」填标题和经度纬度，添加界面在下方悬浮打开保存自定义位置（不挂标题，卡片显示标题），自定义位置更多里能导航、打开腾讯地图、修改、复制坐标、删除；点坐标标题打开地图选点并自动跳到该坐标居中标记，改选确认后更新这条坐标，双击标题可编辑，「打开腾讯地图」只在更多菜单里，长按卡片上的分组可跳到对应坐标分组，时间放在标题后面右对齐，分组左对齐、当前位置挨着分组同排、来源右对齐、坐标在分组下边一行（手动添加位置显示「手动」，从标题📍菜单「复制位置」生成的显示「复制」且修改后不变，选点、GPS 等其它方式显示「自动」）；点有记录位置的标题📍图标打开选点页，点「复制位置」会在坐标里生成一条自定义位置，标题用主标题名，坐标、地点名和地址一起带过去，标题所在分类按对应关系迁到同名坐标分组（常用分类进常用分组，没有同名分组自动新建，未分类保持未分组，已有坐标不改）；坐标菜单里「排序」可按时间（新的在前）或按名称排序并记住。坐标有专用分组：单击分类行「坐标」显示分组功能和分组，可添加分组、管理分组（改名、删除、上移/下移），默认显示「全部」，选中后坐标按钮显示分组名称；最右边「分类▾」只管分类，不再长按显示分组；坐标分组只存放记录的分组信息，不影响标题分类和便签分组，删分组不删坐标、里面的坐标变未分组；坐标分组面板里显示「常用」分组，点它看常用坐标；管理分组里「常用」是固定分组，不可改名删除；分类行「常用」只管常用分类、没有长按。坐标按分组显示：选「全部」才全部显示，选「常用」只显示常用坐标，选「未分组」只显示未分组坐标，选自建分组只显示该分组，数量和列表一致，当前分组真空时才显示空提示；坐标卡片分组下边一行显示坐标，更多里「选择分组」可移到常用分组、已有分组、未分组或新增分组并移入；新坐标默认未分组，坐标更多里「选择分组」可移到常用分组或自建分组。坐标卡片标题前红色眼睛是隐私开关，和标题红眼一样：点一下切换睁眼/闭眼，睁眼坐标带进分享导出（只带用到的坐标分组），闭眼不带；旧坐标和新坐标默认睁眼，从闭眼标题复制位置生成的坐标默认闭眼；全部导出勾选坐标时带全部坐标和坐标分组（睁眼加闭眼），没勾选坐标则不带。坐标菜单「编辑」和标题、便签一样点选多选，底部全选、反选、取消、完成，批量隐私开关、移动分组、复制和删除；批量删除先确认，在路线里的坐标会同时从路线去掉。"],
   ["模板","模板页「菜单」→「＋添加模板」新建，添加界面在下方悬浮打开。模板在分类行最左。标题模板整套填，通用模板选备注/子项。新建/编辑模板每条可选单内容或双内容，内容可留空，双内容解释可留空；每条下面点「＋说明」可加多条说明提示并选复制开/关。填写模板时没有「＋说明」，只显示模板已有的说明；解释和说明文字都是灰色提示、框里真实为空，可留空不生成，填写后才生成；另存或覆盖模板时未填写的提示保留。通用模板套用先填写：备注类的备注内容、子项类的解释和说明都只作提示，留空不生成，填写后才生成。说明、备注内容和解释的灰色提示长按可生成真实内容，再次长按变回灰色提示（框里无真实内容）；自己改过的内容长按不清除。填写标题模板时双击主标题框或内容框清空，本次填写中长按该框可恢复被清空的内容；已重新填写新内容后长按不覆盖。填写中返回会记录已填内容，再进同一模板自动恢复；点「取消」或保存成功清空填写记录，返回不清空。新建、编辑模板时点「＋分割线」在当前行下面加分割线（光标在主标题时加到最前面），可填中间文字并选线型、颜色、粗细，位置和样式一起保存；通用模板分割线只用于子项，备注类不能加。套用填写模板时分割线行不显示，生成时不带分割线，另存或覆盖模板时原分割线保留；解释和说明按填写内容生成、留空不生成。套用模板保存为新标题时每条内容必填，内容框提示「要复制的内容（必填）」；保存到选「模板」时内容可留空。从标题「存为模板」带分割线和说明、内容清空。标题卡「模板」按钮点选通用模板，长按进模板页。"],
   ["编辑多选","菜单→编辑，勾选后批量隐私开关/分类/复制/删除/查看/悬浮。"],
-  ["展开与收起","菜单→展开与收起，按种类批量开关主标题、说明、照片、备注、开关；「更多按钮与模板」只保留显示所有模板、隐藏所有模板，同时显示或隐藏一级、二级更多按钮，可只对当前分类生效；隐私开关展开或关闭时，标题按分类范围，坐标和便签全部一起生效；确认框右边按钮打开时是「隐私开启」、关闭时是「隐私关闭」。"],
+  ["展开与收起","菜单→展开与收起，切换式：主标题、说明、照片各一项，点一下展开、再点收起，说明和照片展开不连带展开标题；备注分一级备注、二级备注，各自进去展开备注/关闭备注，启用/关闭复制是一个切换按键，直接在一级备注、二级备注里，全部能复制时显示关闭复制，否则显示启用复制。可勾选只对当前分类生效，模板、主标题隐私开关、启用/关闭复制也按这个范围；便签、坐标隐私开关在各自菜单「隐藏/显示」里，只管便签、坐标。"],
   ["悬浮窗","展开后点「悬浮窗」订到桌面。悬浮窗不显示分割线。点内容复制，双层按解释上下。说明单行显示，启用复制的点说明复制，未启用的灰色点不动。能复制的内容高亮，不能复制的灰色。标题栏：+ 加标题、◐ 透明度、十 回 App 关窗、— 收起、✕ 关闭。快照不带照片，改了重新悬浮。"]
  ]},
  {key:"history",title:"历史页说明书",desc:"复制过的内容都在这",paras:[
@@ -8195,16 +8619,18 @@ var MANUAL=[
   ["粘贴保存","点「粘贴保存」把剪贴板内容存进历史。"]
  ]},
  {key:"notes",title:"便签页说明书",desc:"存长文本、图片和手绘",paras:[
-  ["基本操作","「菜单」→「＋添加便签」，添加界面在下方悬浮打开，新建时直接编辑保存。保存后点便签先进阅读模式看全文，不直接编辑；阅读页适应整个屏幕，正文占满剩余高度，宽内容显示不开可左右滑屏看；点「编辑」才改，也可复制全文。卡片第二行：隐私开关、置顶、收藏、分组。⋮ 里可阅读、编辑、悬浮窗、移动到分组。"],
+  ["基本操作","「菜单」→「＋添加便签」，新建页一屏放下不滚动、正文占剩余高度内部滚动，新建时直接编辑保存。保存后点便签先进阅读模式看全文，不直接编辑；阅读页适应整个屏幕，正文占满剩余高度，宽内容显示不开可左右滑屏看；点「编辑」才改，也可复制全文。卡片第二行：隐私开关、置顶、收藏、分组。⋮ 里可阅读、编辑、悬浮窗、移动到分组。"],
   ["筛选","置顶｜全部｜收藏｜分组，带数量，搜索只搜当前视图。分组可添加/管理，删分组不删便签。"],
   ["编辑","下方工具栏、复制全文、保存一行显示。支持字号颜色、加粗斜体下划线删除线、对齐、图片、手绘。"]
  ]},
- {key:"symbols",title:"嫑酱页说明书",desc:"符号和表情，点一下复制",paras:[
-  ["复制与搜索","选分类，点符号复制。搜索框找符号。"]
+ {key:"routes",title:"路线页说明书",desc:"打包点位，自动逐个导航",paras:[
+  ["打包路线","点「新建路线」，用分组框选坐标分组、或用分类框选标题分类，点「加入」按顺序放进路线，至少 2 个；分类框只显示有记录位置标题的分类并显示数量，点开分类只显示有记录位置的标题。已选点位可上移、下移、去掉，同一坐标可加入多次。路线名留空自动用起点 → 终点。"],
+  ["自动导航","点「开始导航」逐个去，快到当前点（到达距离可设 500/1000/1500/2000 米）自动切下一个，直到终点，全程不用手动切换。整条路线用同一个地图。开始前需定位和「显示在其他应用上层」权限。通知栏可打开当前导航、跳过此点、停止。"],
+  ["坐标联动","坐标改名、改位置，路线自动跟随；坐标删掉时同时从路线去掉。删路线不删坐标。自动获取到的定位按所在道路命名。"]
  ]},
  {key:"mine",title:"我的页说明书",desc:"全部设置、备份、安全、更新",paras:[
   ["设置","按页分类，点分类只看这一类，单击操作、长按看说明。"],
-  ["备份","导出备份里标题、便签、坐标、模板、历史、回收站可多选勾选，默认全部勾选。只导出睁眼只带勾选的标题/便签/坐标/模板隐私开关打开内容，取消勾选的不带，历史、回收站勾了也不带。全部导出也按多选框：勾选种类睁眼加闭眼都带（含照片），历史、回收站勾选才带，没勾选的不带。至少勾选一项。导入可选合并/覆盖，同名逐条确认，同标题过多时列表默认收起、点展开看。加密备份需密码。"],
+  ["备份","导出备份里标题、便签、坐标和路线、模板、历史、回收站可多选勾选，默认全部勾选。只导出睁眼只带勾选的标题/便签/坐标/模板隐私开关打开内容，路线含闭眼点整条不带，取消勾选的不带，历史、回收站勾了也不带。全部导出也按多选框：勾选种类睁眼加闭眼都带（含照片），历史、回收站勾选才带，没勾选的不带。至少勾选一项。导入可选合并/覆盖，同名逐条确认，同标题过多时列表默认收起、点展开看。加密备份需密码。"],
   ["安全锁屏","数字/指纹解锁，密码忘记无法找回。"],
   ["更新与版本","自动检测更新，也可手动检查/去 GitHub 下载。App 内安装会先关悬浮窗、清最近任务再装。"],
   ["数据存哪","只存本机，不和空间版同步。卸载清数据，卸载前先备份。"]
@@ -8421,11 +8847,11 @@ document.addEventListener("visibilitychange",function(){
 function selCheckHTML(on){return '<span class="selCheck'+(on?" on":"")+'">'+(on?"✓":"")+"</span>"}
 function multiPool(){
   if(!multiEdit)return[];
-  return multiEdit.kind==="groups"?S.groups:(multiEdit.kind==="templates"?(S.templates||[]).concat(S.remarkTemplates||[]):(S.notes||[]));
+  return multiEdit.kind==="groups"?S.groups:multiEdit.kind==="locs"?(S.customLocs||[]):(multiEdit.kind==="templates"?(S.templates||[]).concat(S.remarkTemplates||[]):(S.notes||[]));
 }
 function multiVisibleItems(){
   if(!multiEdit)return[];
-  return multiEdit.kind==="groups"?visibleGroups():(multiEdit.kind==="templates"?visibleTemplates().concat(visibleRemarkTemplates()):sortedNotes());
+  return multiEdit.kind==="groups"?visibleGroups():multiEdit.kind==="locs"?visibleCustomLocs():(multiEdit.kind==="templates"?visibleTemplates().concat(visibleRemarkTemplates()):sortedNotes());
 }
 function multiSelectedItems(){
   if(!multiEdit)return[];
@@ -8439,10 +8865,11 @@ function pruneMultiSelection(){
 }
 function enterMultiEdit(kind,msg){
   if(kind==="templates"&&!templateTotalCount()){showToast("还没有模板，点「菜单」→「＋添加模板」新建",true);return}
+  if(kind==="locs"&&!locCount()){showToast("还没有坐标，先地图选点、手动添加或记录当前位置",true);return}
   multiEdit={kind:kind,selected:{}};
   if(kind==="groups"){expanded={};singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={}}
   render();
-  showToast(msg||(kind==="groups"?"编辑模式：点选标题，可全选后批量操作":kind==="templates"?"编辑模式：点选模板，选一个点底部「编辑」，或点顶部「菜单」→「删除」":"编辑模式：点选便签，可全选后批量操作"),true);
+  showToast(msg||(kind==="groups"?"编辑模式：点选标题，可全选后批量操作":kind==="locs"?"编辑模式：点选坐标，可全选后批量操作":kind==="templates"?"编辑模式：点选模板，选一个点底部「编辑」，或点顶部「菜单」→「删除」":"编辑模式：点选便签，可全选后批量操作"),true);
 }
 function exitMultiEdit(){multiEdit=null;render()}
 function toggleMultiSelect(id){
@@ -8452,10 +8879,17 @@ function toggleMultiSelect(id){
 }
 function multiNeedSel(){
   var items=multiSelectedItems();
-  if(!items.length){showToast(multiEdit&&multiEdit.kind==="notes"?"先点选几条便签":multiEdit&&multiEdit.kind==="templates"?"先点选几个模板":"先点选几个标题",true);return null}
+  if(!items.length){showToast(multiEdit&&multiEdit.kind==="notes"?"先点选几条便签":multiEdit&&multiEdit.kind==="locs"?"先点选几条坐标":multiEdit&&multiEdit.kind==="templates"?"先点选几个模板":"先点选几个标题",true);return null}
   return items;
 }
 function batchCopyText(items){
+  if(multiEdit.kind==="locs"){
+    return items.map(function(c){
+      var lines=[c.name||"自定义位置","经度 "+Number(c.lng).toFixed(6)+" · 纬度 "+Number(c.lat).toFixed(6)];
+      if(c.addr)lines.push(c.addr);
+      return lines.join("\n");
+    }).join("\n\n");
+  }
   if(multiEdit.kind==="notes"){
     return items.map(function(n){
       var b=String(n.body||"");
@@ -8494,7 +8928,7 @@ function batchCopy(){
   var text=batchCopyText(items);
   if(!text.trim()){showToast("选中的内容是空的，没有可复制的",true);return}
   writeClipboard(text);addHistory(text);
-  showToast("✓ 已复制 "+items.length+(multiEdit.kind==="notes"?" 条便签":" 个标题"),true);
+  showToast("✓ 已复制 "+items.length+(multiEdit.kind==="notes"?" 条便签":multiEdit.kind==="locs"?" 条坐标":" 个标题"),true);
 }
 /* 主标题导航（0.1.4）：收起时右上角「导航」，主标题以「公司」结尾可点。
    通用 geo: 链接只有公司名没坐标时腾讯地图打不开会退回本 App，改成先检测已装地图，
@@ -8543,22 +8977,141 @@ function gcjToBd(lat,lng){
   return{lat:z*Math.sin(theta)+0.006,lng:z*Math.cos(theta)+0.0065};
 }
 var locPickGid=null,locPickSel=null,amapLoading=false;
+var locPickAutoSeq=0,locPickAutoPending=false,locPickUserPicked=false,locPickMapKind="";
+function centerLocPickMap(c){
+  try{
+    if(locPickMapKind==="amap"&&window.__locMap&&window.AMap){window.__locMap.setCenter([c.lng,c.lat]);window.__locMap.setZoom(16);if(window.__locMarker)window.__locMarker.setPosition([c.lng,c.lat]);return}
+    if(locPickMapKind==="baidu"&&window.__locBMap&&window.BMap){var b=gcjToBd(c.lat,c.lng),pt=new BMap.Point(b.lng,b.lat);window.__locBMap.centerAndZoom(pt,16);if(window.__locBMarker)window.__locBMarker.setPosition(pt);return}
+    if(locPickMapKind==="tencent"){var f=$("locTencentFrame");if(f&&window.__locTencentKey)f.src="https://apis.map.qq.com/tools/locpicker?search=1&type=1&key="+encodeURIComponent(window.__locTencentKey)+"&referer="+encodeURIComponent("快捷短语")+"&coord="+c.lat+","+c.lng}
+  }catch(e){}
+}
+function reversePickRoadViaMap(){
+  if(!locPickSel||!locPickSel.autoCurrent||locPickUserPicked)return;
+  var lat=locPickSel.lat,lng=locPickSel.lng;
+  function apply(road,addr){
+    if(!locPickSel||!locPickSel.autoCurrent||locPickUserPicked)return;
+    if(Math.abs(locPickSel.lat-lat)>1e-9||Math.abs(locPickSel.lng-lng)>1e-9)return;
+    road=String(road||"").trim()||roadNameFromAddress(addr);
+    if(road)locPickSel.name=road;
+    if(addr)locPickSel.addr=String(addr);
+    var el=$("locPickInfo");
+    if(el)el.textContent=(locPickSel.name||"当前位置")+" "+lat.toFixed(6)+", "+lng.toFixed(6)+(locPickSel.addr?" · "+locPickSel.addr:"");
+  }
+  try{
+    if(locPickMapKind==="amap"&&window.AMap){
+      AMap.plugin("AMap.Geocoder",function(){
+        new AMap.Geocoder().getAddress([lng,lat],function(status,result){
+          var rg=(status==="complete"&&result.regeocode)?result.regeocode:null;
+          var road=rg&&rg.addressComponent?String(rg.addressComponent.street||""):"";
+          if(!road&&rg&&rg.roads&&rg.roads.length)road=String(rg.roads[0].name||"");
+          apply(road,rg?rg.formattedAddress:"");
+        });
+      });
+    }else if(locPickMapKind==="baidu"&&window.BMap){
+      var b=gcjToBd(lat,lng);
+      new BMap.Geocoder().getLocation(new BMap.Point(b.lng,b.lat),function(r){
+        apply(r&&r.addressComponents?r.addressComponents.street:"",r?r.address:"");
+      });
+    }
+  }catch(e){}
+}
+function requestLocPickCurrent(auto){
+  var seq=locPickAutoSeq;locPickAutoPending=true;locPickUserPicked=false;
+  clearTimeout(window.__gpsTimer);
+  window.__gpsTimer=setTimeout(function(){if(seq!==locPickAutoSeq||!locPickAutoPending||locPickUserPicked)return;locPickAutoPending=false;var el=$("locPickInfo");if(el&&!locPickSel)el.textContent="还没选位置";showToast((auto?"自动定位失败":"定位超时")+"，请确认定位权限和 GPS 已打开，可搜索、点地图选点或点「记录当前位置」重试",true)},18000);
+  try{if(window.Android&&Android.requestCurrentLocation){Android.requestCurrentLocation();return}}catch(e){}
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){window.__onCurrentLocation(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy)},function(){window.__onCurrentLocation(null,null,null)},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+  else{clearTimeout(window.__gpsTimer);locPickAutoPending=false;showToast("这台设备不支持定位，可搜索或点地图选点",true)}
+}
+/* 自动获取的定位按路命名（0.1.95）：反查到路名就用路名，查不到才回退「自定义位置/当前位置」。
+   搜到的地点仍用地点名；已有坐标标题不被自动改名，只更新地点名。 */
+function roadNameFromAddress(addr){
+  var t=String(addr||"").replace(/\s+/g,"");
+  if(!t)return "";
+  var stripped=t.replace(/^.*?(?:省|自治区|市|区|县|旗|镇|乡|街道)/,"");
+  if(stripped&&stripped!==t)t=stripped;
+  var m=t.match(/([\u4e00-\u9fa5A-Za-z0-9·\-]{1,24}?(?:大道|大街|快速路|公路|高速|环线|国道|省道|县道|乡道|胡同|隧道|路|街|巷|弄|桥))/);
+  if(!m)return "";
+  var road=m[1].replace(/^.*(?:省|市|区|县|镇|乡)/,"");
+  return road.length>=2?road:"";
+}
+var pendingGpsRoadSave=null,locPickRoadToken="";
+var groupGpsPendingGid=null,pendingGroupRoadSave=null; /* 0.1.100 长按位置图标：没记录记录当前位置，有记录取消记录 */
+function saveCustomGpsLoc(c,road,addr){
+  var name=String(road||"").trim()||roadNameFromAddress(addr)||"自定义位置";
+  if(!Array.isArray(S.customLocs))S.customLocs=[];
+  S.customLocs.unshift({id:uid(),name:name,lat:c.lat,lng:c.lng,placeName:"当前位置",addr:String(addr||""),source:"auto",created:Date.now(),updated:Date.now()});
+  save();catFilter="pinned";locGroupFilter="all";render();
+  showToast("✓ 当前位置已保存到坐标"+(name!=="自定义位置"?"（"+name+"）":""),true);
+}
+window.__onRoadName=function(token,road,addr){
+  road=String(road||"").trim()||roadNameFromAddress(addr);
+  if(pendingGroupRoadSave&&token===pendingGroupRoadSave.token){
+    var pg=pendingGroupRoadSave;pendingGroupRoadSave=null;clearTimeout(pg.timer);
+    saveGroupLoc(pg.gid,{lat:pg.c.lat,lng:pg.c.lng,name:road||"当前位置",addr:String(addr||"")});return;
+  }
+  if(pendingGpsRoadSave&&token===pendingGpsRoadSave.token){
+    var p=pendingGpsRoadSave;pendingGpsRoadSave=null;clearTimeout(p.timer);
+    saveCustomGpsLoc(p.c,road,addr);return;
+  }
+  if(token&&token===locPickRoadToken&&locPickSel&&locPickSel.autoCurrent&&!locPickUserPicked){
+    if(road)locPickSel.name=road;
+    if(addr)locPickSel.addr=String(addr);
+    var el=$("locPickInfo");
+    if(el)el.textContent=(locPickSel.name||"当前位置")+" "+locPickSel.lat.toFixed(6)+", "+locPickSel.lng.toFixed(6)+(locPickSel.addr?" · "+locPickSel.addr:"");
+  }
+};
 window.__onCurrentLocation=function(lat,lng,acc){clearTimeout(window.__gpsTimer);
-  if(lat==null||lng==null||!isFinite(lat)||!isFinite(lng)){customGpsPending=false;showToast("定位失败，请确认定位权限和 GPS 已打开",true);return}
-  if(customGpsPending){customGpsPending=false;var _c=wgsToGcj(Number(lat),Number(lng));if(!Array.isArray(S.customLocs))S.customLocs=[];var _gl={id:uid(),name:"自定义位置",lat:_c.lat,lng:_c.lng,placeName:"当前位置",addr:"",source:"auto",created:Date.now(),updated:Date.now()};S.customLocs.unshift(_gl);save();catFilter="pinned";locGroupFilter="all";render(); /* 新坐标默认未分组，切全部坐标让它看得见 */showToast("✓ 当前位置已保存到坐标",true);return}
-  var c=wgsToGcj(Number(lat),Number(lng));
-  locPickSel={lat:c.lat,lng:c.lng,name:"当前位置",addr:""};
+  if(lat==null||lng==null||!isFinite(lat)||!isFinite(lng)){customGpsPending=false;if(groupGpsPendingGid){groupGpsPendingGid=null;showToast("定位失败，请确认定位权限和 GPS 已打开",true);return}if(locPickUserPicked){locPickAutoPending=false;return}locPickAutoPending=false;var _el=$("locPickInfo");if(_el&&!locPickSel)_el.textContent="还没选位置";showToast("定位失败，请确认定位权限和 GPS 已打开，可搜索、点地图选点或点「记录当前位置」重试",true);return}
+  if(groupGpsPendingGid){var _gid=groupGpsPendingGid;groupGpsPendingGid=null;var _gc=wgsToGcj(Number(lat),Number(lng));
+    if(window.Android&&Android.reverseRoadName){
+      var _gt="group:"+Date.now();
+      pendingGroupRoadSave={token:_gt,gid:_gid,c:_gc,timer:setTimeout(function(){if(pendingGroupRoadSave&&pendingGroupRoadSave.token===_gt){pendingGroupRoadSave=null;saveGroupLoc(_gid,{lat:_gc.lat,lng:_gc.lng,name:"当前位置",addr:""})}},3500)};
+      try{Android.reverseRoadName(Number(lat),Number(lng),_gt)}catch(e){clearTimeout(pendingGroupRoadSave.timer);pendingGroupRoadSave=null;saveGroupLoc(_gid,{lat:_gc.lat,lng:_gc.lng,name:"当前位置",addr:""})}
+    }else saveGroupLoc(_gid,{lat:_gc.lat,lng:_gc.lng,name:"当前位置",addr:""});
+    return}
+  if(customGpsPending){customGpsPending=false;var _c=wgsToGcj(Number(lat),Number(lng));
+    if(window.Android&&Android.reverseRoadName){
+      var _token="gps:"+Date.now();
+      pendingGpsRoadSave={token:_token,c:_c,timer:setTimeout(function(){if(pendingGpsRoadSave&&pendingGpsRoadSave.token===_token){pendingGpsRoadSave=null;saveCustomGpsLoc(_c,"","")}},3500)};
+      showToast("正在按所在道路命名…",true);
+      try{Android.reverseRoadName(Number(lat),Number(lng),_token)}catch(e){clearTimeout(pendingGpsRoadSave.timer);pendingGpsRoadSave=null;saveCustomGpsLoc(_c,"","")}
+    }else saveCustomGpsLoc(_c,"","");
+    return}
+  if(locPickUserPicked){locPickAutoPending=false;return} /* 0.1.94 自动定位回来前已手动选点，不覆盖 */
+  var c=wgsToGcj(Number(lat),Number(lng));locPickAutoPending=false;
+  locPickSel={lat:c.lat,lng:c.lng,name:"当前位置",addr:"",autoCurrent:true};
   var el=$("locPickInfo");if(el)el.textContent="当前位置 "+c.lat.toFixed(6)+", "+c.lng.toFixed(6)+(acc?"（精度约 "+Math.round(acc)+" 米）":"");
-  if(window.__locMap&&window.AMap){try{window.__locMap.setCenter([c.lng,c.lat]);if(window.__locMarker)window.__locMarker.setPosition([c.lng,c.lat])}catch(e){}}
+  centerLocPickMap(c); /* 0.1.94 高德/腾讯/百度都跳到当前位置 */
+  locPickRoadToken="pick:"+locPickAutoSeq+":"+Date.now();
+  try{if(window.Android&&Android.reverseRoadName)Android.reverseRoadName(Number(lat),Number(lng),locPickRoadToken)}catch(e){}
+  if(typeof reversePickRoadViaMap==="function")reversePickRoadViaMap();
 };
 function saveGroupLoc(gid,loc){
   var g=findGroup(gid);if(!g||!loc)return false;
   g.loc={lat:Number(loc.lat),lng:Number(loc.lng),name:String(loc.name||""),addr:String(loc.addr||"")};
   save();render();showToast("✓ 已记录位置「"+(g.name||"")+"」",true);return true;
 }
+function toggleGroupLocRecord(gid){
+  var g=findGroup(gid);if(!g)return;
+  if(groupLoc(g)){ /* 0.1.100 有记录时长按取消记录，小弹窗确认防误触 */
+    confirmSheet("取消「"+(g.name||"")+"」的记录位置？标题和短语保留。",function(){delete g.loc;save();render();showToast("已取消记录位置",true)},"取消记录");
+    return;
+  }
+  recordGroupCurrentNow(gid);
+}
+function recordGroupCurrentNow(gid){
+  var g=findGroup(gid);if(!g)return;
+  groupGpsPendingGid=gid;showToast("正在定位，记录当前位置…",true);
+  clearTimeout(window.__gpsTimer);
+  window.__gpsTimer=setTimeout(function(){if(groupGpsPendingGid===gid){groupGpsPendingGid=null;showToast("定位超时，请确认定位权限和 GPS 已打开",true)}},18000);
+  try{if(window.Android&&Android.requestCurrentLocation){Android.requestCurrentLocation();return}}catch(e){}
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){window.__onCurrentLocation(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy)},function(){window.__onCurrentLocation(null,null,null)},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+  else{clearTimeout(window.__gpsTimer);groupGpsPendingGid=null;showToast("这台设备不支持定位，点图标用地图选点记录",true)}
+}
 function openLocPicker(gid,customMode,customId){
   var g=gid?findGroup(gid):null;var customLoc=customId?(S.customLocs||[]).find(function(c){return c.id===customId}):null;if(!g&&!customMode)return;
-  locPickGid=gid;locPickSel=customLoc?{lat:Number(customLoc.lat),lng:Number(customLoc.lng),name:customLoc.placeName||customLoc.name||"",addr:customLoc.addr||""}:((g&&groupLoc(g))?{lat:g.loc.lat,lng:g.loc.lng,name:g.loc.name||"",addr:g.loc.addr||""}:null);
+  locPickGid=gid;locPickAutoSeq++;locPickUserPicked=false;locPickAutoPending=false;locPickMapKind=mapPick();locPickSel=customLoc?{lat:Number(customLoc.lat),lng:Number(customLoc.lng),name:customLoc.placeName||customLoc.name||"",addr:customLoc.addr||""}:((g&&groupLoc(g))?{lat:g.loc.lat,lng:g.loc.lng,name:g.loc.name||"",addr:g.loc.addr||""}:null);
   var pickMap=mapPick(),key=mapKeyFor(pickMap);
   openSheet("<h2>📍 "+(customLoc?"地图选点 · "+esc(customLoc.name||"自定义位置"):customMode?"地图选点":"记录位置 · "+esc(g.name||""))+"</h2>"
     +(key?(pickMap==="tencent"
@@ -8567,21 +9120,16 @@ function openLocPicker(gid,customMode,customId){
       +'<div id="locResults" style="max-height:22vh;overflow:auto;margin:8px 0"></div>'
       +'<div id="locMap" style="height:42vh;border-radius:12px;overflow:hidden;background:#e8eef2;display:flex;align-items:center;justify-content:center;color:#64748b">地图加载中…</div>')
       :'<p style="color:#64748b">还没填'+MAP_PICK_NAMES[pickMap]+'的 Key，不能地图选点。可记录当前位置，或去「我的」→标题页→导航→地图key 填自己的 Key（只存手机本地）。</p>')
-    +'<p id="locPickInfo" style="margin:10px 0">'+(locPickSel?esc((locPickSel.name||"已记录")+" "+locPickSel.lat.toFixed(6)+", "+locPickSel.lng.toFixed(6)):"还没选位置")+"</p>"
+    +'<p id="locPickInfo" style="margin:10px 0">'+(locPickSel?esc((locPickSel.name||"已记录")+" "+locPickSel.lat.toFixed(6)+", "+locPickSel.lng.toFixed(6)):"正在定位当前位置…")+"</p>"
     +'<div class="btnRow"><button class="btn sec" id="locGps">记录当前位置</button>'
-    +((g&&groupLoc(g))?'<button class="btn sec" id="locDel">删除记录</button>':"")
-    +'<button class="btn sec" id="locCancel">取消</button><button class="btn pri" id="locSave">'+(customMode?"确认保存":"确认记录")+'</button></div>');
+    +'<button class="btn sec" id="locCancel">取消</button><button class="btn pri" id="locSave">'+(customMode?"确认保存":"确认记录")+'</button></div>'
+    +((g&&groupLoc(g))?'<div class="btnRow"><button class="btn sec" id="locCopy">复制位置</button><button class="btn sec" id="locDel">删除记录</button></div>':""));
   sheetDismiss=closeSheet;
   if($("locSearch")){$("locSearch").addEventListener("input",syncSearchHints);syncSearchHints()}
   $("locCancel").onclick=closeSheet;
-  $("locGps").onclick=function(){
-    showToast("正在定位…",true);
-    try{
-      if(window.Android&&Android.requestCurrentLocation){Android.requestCurrentLocation();return}
-    }catch(e){}
-    if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(pos){window.__onCurrentLocation(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy)},function(){window.__onCurrentLocation(null,null,null)},{enableHighAccuracy:true,timeout:15000});
-    else showToast("这台设备不支持定位",true);
-  };
+  $("locGps").onclick=function(){showToast("正在定位…",true);requestLocPickCurrent(false)};
+  if(!locPickSel)requestLocPickCurrent(true); /* 0.1.94 新选位置打开自动定位；已有坐标不覆盖 */
+  var cp=$("locCopy");if(cp)cp.onclick=function(){copyGroupLocToRecord(gid);closeSheet()};
   var del=$("locDel");if(del)del.onclick=function(){confirmSheet("删除「"+(g.name||"")+"」的记录位置？标题和短语保留。",function(){delete g.loc;save();closeSheet();render();showToast("已删除记录位置",true)},"删除记录")};
   $("locSave").onclick=function(){
     if(!locPickSel){showToast("先选一个位置（搜索、点地图或记录当前位置）",true);return}
@@ -8589,7 +9137,8 @@ function openLocPicker(gid,customMode,customId){
       if(customLoc){var _old={lat:customLoc.lat,lng:customLoc.lng,placeName:customLoc.placeName,addr:customLoc.addr,updated:customLoc.updated};customLoc.lat=Number(locPickSel.lat);customLoc.lng=Number(locPickSel.lng);if(locPickSel.name&&locPickSel.name!==customLoc.name)customLoc.placeName=String(locPickSel.name);customLoc.addr=String(locPickSel.addr||customLoc.addr||"");customLoc.updated=Date.now();if(!save()){Object.assign(customLoc,_old);showToast("保存失败，本地空间不足",true);return}closeSheet();render();showToast("✓ 坐标已更新",true);return}
       if(!Array.isArray(S.customLocs))S.customLocs=[];
       var _pn=String(locPickSel.name||"");
-      S.customLocs.unshift({id:uid(),name:(_pn&&_pn!=="当前位置")?_pn:"自定义位置",lat:Number(locPickSel.lat),lng:Number(locPickSel.lng),placeName:_pn==="当前位置"?"当前位置":"",addr:String(locPickSel.addr||""),source:"auto",created:Date.now(),updated:Date.now()});
+      var _road=_pn&&_pn!=="当前位置"?_pn:roadNameFromAddress(locPickSel.addr);
+      S.customLocs.unshift({id:uid(),name:_road||"自定义位置",lat:Number(locPickSel.lat),lng:Number(locPickSel.lng),placeName:locPickSel.autoCurrent?"当前位置":"",addr:String(locPickSel.addr||""),source:"auto",created:Date.now(),updated:Date.now()});
       if(!save()){S.customLocs.shift();showToast("保存失败，本地空间不足",true);return}
       catFilter="pinned";locGroupFilter="all";closeSheet();render();showToast("✓ 地图选点已保存到坐标",true);return;
     }
@@ -8597,15 +9146,16 @@ function openLocPicker(gid,customMode,customId){
   };
   if(!key)return;
   function setPick(lng,lat,name,addr){
+    locPickUserPicked=true;locPickAutoPending=false;clearTimeout(window.__gpsTimer);
     locPickSel={lat:lat,lng:lng,name:name||"",addr:addr||""};
     var el=$("locPickInfo");if(el)el.textContent=(name?name+" ":"")+lat.toFixed(6)+", "+lng.toFixed(6)+(addr?" · "+addr:"");
   }
   if(pickMap==="tencent"){
     var box=$("locMap");if(!box)return;
-    box.innerHTML='<iframe id="locTencentFrame" style="width:100%;height:100%;border:0" src="https://apis.map.qq.com/tools/locpicker?search=1&type=1&key='+encodeURIComponent(key)+'&referer='+encodeURIComponent("快捷短语")+(locPickSel?'&coord='+locPickSel.lat+','+locPickSel.lng:'')+'"></iframe>';
+    window.__locTencentKey=key;box.innerHTML='<iframe id="locTencentFrame" style="width:100%;height:100%;border:0" src="https://apis.map.qq.com/tools/locpicker?search=1&type=1&key='+encodeURIComponent(key)+'&referer='+encodeURIComponent("快捷短语")+(locPickSel?'&coord='+locPickSel.lat+','+locPickSel.lng:'')+'"></iframe>';
     window.__locTencentHandler=function(e){
       var loc=e&&e.data;if(!loc||loc.module!=="locationPicker"||!loc.latlng)return;
-      setPick(Number(loc.latlng.lng),Number(loc.latlng.lat),loc.poiname||"",loc.poiaddress||"");
+      setPick(Number(loc.latlng.lng),Number(loc.latlng.lat),loc.poiname||roadNameFromAddress(loc.poiaddress||""),loc.poiaddress||"");
     };
     window.addEventListener("message",window.__locTencentHandler,false);
     return;
@@ -8618,9 +9168,9 @@ function openLocPicker(gid,customMode,customId){
         var map=new BMap.Map("locMap");window.__locBMap=map;
         map.centerAndZoom(new BMap.Point(center.lng,center.lat),locPickSel?16:11);
         map.enableScrollWheelZoom(true);
-        var marker=new BMap.Marker(new BMap.Point(center.lng,center.lat));marker.enableDragging();map.addOverlay(marker);window.__locBMarker=marker;
+        var marker=new BMap.Marker(new BMap.Point(center.lng,center.lat));marker.enableDragging();map.addOverlay(marker);window.__locBMarker=marker;reversePickRoadViaMap();
         function pickBd(lng,lat,name,addr){var c=bdToGcj(lat,lng);setPick(c.lng,c.lat,name,addr);marker.setPosition(new BMap.Point(lng,lat))}
-        function reverseBd(lng,lat){new BMap.Geocoder().getLocation(new BMap.Point(lng,lat),function(r){pickBd(lng,lat,"",r?r.address:"")})}
+        function reverseBd(lng,lat){new BMap.Geocoder().getLocation(new BMap.Point(lng,lat),function(r){var road=r&&r.addressComponents?String(r.addressComponents.street||""):"";pickBd(lng,lat,road||roadNameFromAddress(r?r.address:""),r?r.address:"")})}
         map.addEventListener("click",function(e){pickBd(e.point.lng,e.point.lat,"","");reverseBd(e.point.lng,e.point.lat)});
         marker.addEventListener("dragend",function(e){pickBd(e.point.lng,e.point.lat,"","");reverseBd(e.point.lng,e.point.lat)});
         function doSearchB(){
@@ -8652,13 +9202,18 @@ function openLocPicker(gid,customMode,customId){
       var map=new AMap.Map("locMap",{zoom:locPickSel?16:11,center:center});
       window.__locMap=map;
       var marker=new AMap.Marker({position:center,draggable:true});
-      map.add(marker);window.__locMarker=marker;
+      map.add(marker);window.__locMarker=marker;reversePickRoadViaMap();
       function pick(lng,lat,name,addr){setPick(lng,lat,name,addr);marker.setPosition([lng,lat])}
       function reverse(lng,lat){
         AMap.plugin("AMap.Geocoder",function(){
           new AMap.Geocoder().getAddress([lng,lat],function(status,result){
-            var addr=(status==="complete"&&result.regeocode)?result.regeocode.formattedAddress:"";
-            pick(lng,lat,locPickSel&&Math.abs(locPickSel.lat-lat)<1e-9?locPickSel.name:"",addr);
+            var rg=(status==="complete"&&result.regeocode)?result.regeocode:null;
+            var addr=rg?rg.formattedAddress:"";
+            var road=rg&&rg.addressComponent?String(rg.addressComponent.street||""):"";
+            if(!road&&rg&&rg.roads&&rg.roads.length)road=String(rg.roads[0].name||"");
+            if(!road)road=roadNameFromAddress(addr);
+            var keepName=(locPickSel&&Math.abs(locPickSel.lat-lat)<1e-9&&locPickSel.name&&locPickSel.name!=="当前位置")?locPickSel.name:"";
+            pick(lng,lat,keepName||road,addr);
           });
         });
       }
@@ -8769,7 +9324,7 @@ function customLocMenu(id){
     {label:"选择分组",desc:(c.groupId&&locGroupName(c.groupId))?"当前分组「"+locGroupName(c.groupId)+"」":"当前未分组",fn:function(){moveCustomLocGroupSheet(id)}},
     {label:"修改",fn:function(){manualLocSheet(id)}},
     {label:"复制坐标",fn:function(){writeClipboard(Number(c.lng).toFixed(6)+", "+Number(c.lat).toFixed(6));showToast("✓ 已复制坐标",true)}},
-    {label:"删除",danger:true,fn:function(){confirmSheet("删除这条自定义位置？",function(){S.customLocs=S.customLocs.filter(function(x){return x.id!==id});save();render();showToast("已删除自定义位置",true)},"删除")}}
+    {label:"删除",danger:true,fn:function(){var used=(S.routes||[]).filter(function(r){return (r.locIds||[]).indexOf(id)>=0});var msg=used.length?("删除这条自定义位置？它还在 "+used.length+" 条路线里，会同时从路线里去掉。"):"删除这条自定义位置？";confirmSheet(msg,function(){S.customLocs=S.customLocs.filter(function(x){return x.id!==id});(S.routes||[]).forEach(function(r){r.locIds=(r.locIds||[]).filter(function(x){return x!==id});r.updated=Date.now()});save();render();showToast("已删除自定义位置",true)},"删除")}}
   ]);
 }
 /* 坐标分组（0.1.52）：添加/管理/选择，只存放记录的分组信息 */
@@ -8849,12 +9404,16 @@ function openRecordMenu(){
     {label:"地图选点",desc:mapKeyFor(mapPick())?"用已选的"+MAP_PICK_NAMES[mapPick()]+"搜索、点地图选点，保存到坐标":"还没填"+MAP_PICK_NAMES[mapPick()]+"的 Key，点开可记录当前位置或去填 Key",fn:function(){openLocPicker(null,true)}},
     {label:"＋手动添加位置",desc:"填标题和经纬度，添加界面在下方悬浮打开",fn:function(){manualLocSheet()}},
     {label:"记录当前位置",desc:"用 GPS 记录当前位置为自定义位置",fn:function(){requestCustomCurrentLoc()}},
+    {label:(multiEdit&&multiEdit.kind==="locs")?"完成编辑":"编辑",desc:(multiEdit&&multiEdit.kind==="locs")?"退出编辑多选，返回普通列表":"进入编辑多选，可批量复制、删除、移动分组等",
+     help:(multiEdit&&multiEdit.kind==="locs")?"退出编辑多选，返回普通列表。":"进入编辑多选：点选坐标后，可在底部批量隐私开关、移动分组、复制、删除，和标题、便签编辑一样。批量删除先确认，在路线里的坐标会同时从路线去掉。",
+     fn:function(){topEditAction()}},
     {label:"排序",sub:true,desc:(S.settings.customLocSort==="name"?"当前按名称":"当前按时间（新的在前）"),fn:function(){
       menuSheet("坐标排序",[
         {label:"按时间",desc:"新的在前",checked:S.settings.customLocSort!=="name",fn:function(){S.settings.customLocSort="time";save();render();showToast("✓ 坐标已按时间排序",true)}},
         {label:"按名称",desc:"按标题名称排",checked:S.settings.customLocSort==="name",fn:function(){S.settings.customLocSort="name";save();render();showToast("✓ 坐标已按名称排序",true)}}
       ]);
     }},
+    {label:"隐藏/显示",sub:true,desc:"隐藏或显示坐标隐私图标、坐标隐私开关",help:"隐藏隐私图标只是不显示图标，睁眼/闭眼和分享导出不受影响；隐私开关只批量打开/关闭坐标，先确认。",fn:function(){openHideShowMenu("loc")}},
     {label:"地图key",desc:mapKeyFor(mapPick())?"已选"+MAP_PICK_NAMES[mapPick()]+"，已填写，可地图选点":"已选"+MAP_PICK_NAMES[mapPick()]+"，未填写，点这里填自己的 Key",fn:function(){mapKeySheet()}}
   ]);
 }
@@ -8961,7 +9520,7 @@ function batchToggleFlag(flag,label){
 }
 function batchEyeSheet(){
   var items=multiNeedSel();if(!items)return;
-  var unit=multiEdit.kind==="notes"?"条便签":"个标题";
+  var unit=multiEdit.kind==="notes"?"条便签":multiEdit.kind==="locs"?"条坐标":"个标题";
   menuSheet("隐私开关 · 已选 "+items.length+" "+unit,[
     {label:"👁 全部睁眼（分享导出时包含）",fn:function(){
       items.forEach(function(x){delete x.eyeClosed});save();render();
@@ -9001,19 +9560,37 @@ function batchNoteGroupSheet(){
   }});
   menuSheet("移动分组 · 已选 "+items.length+" 条便签",menu,{catGrid:true});
 }
+function batchLocGroupSheet(){
+  var items=multiNeedSel();if(!items||multiEdit.kind!=="locs")return;
+  function applyGroup(gid,label){
+    items.forEach(function(c){if(gid)c.groupId=gid;else delete c.groupId});
+    save();render();showToast("已把 "+items.length+" 条坐标移到"+label,true);
+  }
+  var menu=[{label:"未分组（"+locGroupCount("none")+"）",fn:function(){applyGroup("","未分组")}},
+    {label:"常用（"+locCommonCount()+"）",fn:function(){applyGroup(LOC_COMMON_GROUP_ID,"坐标分组「常用」")}}];
+  (S.locGroups||[]).forEach(function(c){
+    menu.push({label:c.name+"（"+locGroupCount(c.id)+"）",fn:function(){applyGroup(c.id,"坐标分组「"+c.name+"」")}});
+  });
+  menu.push({label:"＋ 新增分组并移入",wide:true,fn:function(){
+    locGroupSheet(null,function(nc){applyGroup(nc.id,"坐标分组「"+nc.name+"」")});
+  }});
+  menuSheet("移动分组 · 已选 "+items.length+" 条坐标",menu,{catGrid:true});
+}
 function batchFloating(){
   var items=multiNeedSel();if(!items||multiEdit.kind!=="groups")return;
   showFloatingForGroups(items);
 }
 function batchDelete(){
   var items=multiNeedSel();if(!items)return;
-  var isNotes=multiEdit.kind==="notes",isTpl=multiEdit.kind==="templates";
+  var isNotes=multiEdit.kind==="notes",isTpl=multiEdit.kind==="templates",isLocs=multiEdit.kind==="locs";
   var names=items.slice(0,3).map(function(x){return isNotes?noteTitle(x):isTpl?(findRemarkTemplate(x.id)?remarkTemplateDisplayName(x):templateDisplayName(x)):x.name}).join("、");
-  var msg="删除选中的 "+items.length+(isNotes?" 条便签":isTpl?" 个模板（已生成的信息不受影响）":" 个标题及其全部短语")+"？\n"+names+(items.length>3?" 等":"")+"\n删除后进回收站，可还原。";
+  var routeUsed=isLocs?(S.routes||[]).filter(function(r){return items.some(function(c){return (r.locIds||[]).indexOf(c.id)>=0})}).length:0;
+  var msg="删除选中的 "+items.length+(isNotes?" 条便签":isTpl?" 个模板（已生成的信息不受影响）":isLocs?" 条坐标":" 个标题及其全部短语")+"？\n"+names+(items.length>3?" 等":"")+(isLocs?(routeUsed?"\n其中坐标还在 "+routeUsed+" 条路线里，会同时从路线里去掉。":""):"\n删除后进回收站，可还原。");
   confirmSheet(msg,function(){
     var ids={};items.forEach(function(x){ids[x.id]=1});
     /* 先按原顺序倒序进回收站，回收站里保持原来的先后 */
     items.slice().reverse().forEach(function(x){
+      if(isLocs)return;
       if(isNotes)recycleAdd("note",noteTitle(x),String(x.body||"").slice(0,40),x,{index:S.notes.indexOf(x)});
       else if(isTpl){
         if(findRemarkTemplate(x.id))recycleAdd("template",remarkTemplateDisplayName(x),"通用模板（"+generalTemplateKindLabel(x)+"）",x,{tplKind:"general",index:S.remarkTemplates.indexOf(x)});
@@ -9021,31 +9598,39 @@ function batchDelete(){
       }
       else recycleAdd("group",x.name,(x.catId&&findCategory(x.catId)?"原分类「"+findCategory(x.catId).name+"」":"未分类"),x,{index:S.groups.indexOf(x)});
     });
-    if(isNotes)S.notes=(S.notes||[]).filter(function(n){return !ids[n.id]});
+    if(isLocs){S.customLocs=(S.customLocs||[]).filter(function(c){return !ids[c.id]});(S.routes||[]).forEach(function(r){var before=(r.locIds||[]).length;r.locIds=(r.locIds||[]).filter(function(x){return !ids[x]});if(r.locIds.length!==before)r.updated=Date.now()})} /* 0.1.108 坐标批量删除与单删一致：不进回收站，路线里同时去掉 */
+    else if(isNotes)S.notes=(S.notes||[]).filter(function(n){return !ids[n.id]});
     else if(isTpl){S.templates=(S.templates||[]).filter(function(t){return !ids[t.id]});S.remarkTemplates=(S.remarkTemplates||[]).filter(function(t){return !ids[t.id]})} /* 标题模板+通用模板一起删 */
     else{S.groups=S.groups.filter(function(g){return !ids[g.id]});items.forEach(function(g){delete expanded[g.id]})}
     multiEdit.selected={};
     save();render();
-    showToast("已删除 "+items.length+(isNotes?" 条便签":isTpl?" 个模板":" 个标题")+"，可在回收站还原",true);
+    showToast("已删除 "+items.length+(isNotes?" 条便签":isTpl?" 个模板":isLocs?" 条坐标":" 个标题")+(isLocs?"":"，可在回收站还原"),true);
   });
 }
 function renderMultiBar(){
   var bar=$("selBar"),btn=$("topEditBtn");
   var showBtn=false; /* 标题、模板、便签的编辑都收进顶部「菜单」（0.0.115） */
   btn.style.display=showBtn?"":"none";
-  var active=!!(multiEdit&&((multiEdit.kind===tab)||(multiEdit.kind==="templates"&&tab==="groups"&&catFilter==="template")));
+  var active=!!(multiEdit&&((multiEdit.kind===tab)||(multiEdit.kind==="templates"&&tab==="groups"&&catFilter==="template")||(multiEdit.kind==="locs"&&tab==="groups"&&catFilter==="pinned")));
   btn.textContent=active?"完成":"编辑";
   btn.classList.toggle("on",active);
   document.body.classList.toggle("multi-edit",active);
   if(!active){bar.className="";bar.innerHTML="";return}
   pruneMultiSelection();
   var visible=multiVisibleItems(),sel=multiSelectedItems();
-  var unit=multiEdit.kind==="notes"?"条便签":multiEdit.kind==="templates"?"个模板":"个标题";
+  var unit=multiEdit.kind==="notes"?"条便签":multiEdit.kind==="templates"?"个模板":multiEdit.kind==="locs"?"条坐标":"个标题";
   var dis=sel.length?"":" disabled";
   bar.className="open";
   /* 按钮顺序：标题多选 全选/反选/取消/完成，复制开关/置顶/分类，复制/删除/查看/悬浮（收藏已取消 0.0.126）；便签/模板多选同理，点取消退出编辑返回列表 */
   var selBtnsHtml;
-  if(multiEdit.kind==="groups"){
+  if(multiEdit.kind==="locs"){
+    selBtnsHtml='<button data-sel="all">全选</button><button data-sel="invert">反选</button>'
+      +'<button data-sel="cancel">取消</button><button data-sel="done">完成</button>'
+      +'<button data-sel="eye"'+dis+'>隐私开关</button>'
+      +'<button data-sel="lgroup"'+dis+'>分组</button>'
+      +'<button data-sel="copy" class="pri"'+dis+'>复制</button>'
+      +'<button data-sel="del" class="danger"'+dis+'>删除</button>';
+  }else if(multiEdit.kind==="groups"){
     selBtnsHtml='<button data-sel="all">全选</button><button data-sel="invert">反选</button>'
       +'<button data-sel="cancel">取消</button><button data-sel="done">完成</button>'
       +'<button data-sel="eye"'+dis+'>隐私开关</button>'
@@ -9089,6 +9674,7 @@ function renderMultiBar(){
       else if(a==="cat")batchCategorySheet();
       else if(a==="fav")batchToggleFlag("fav","收藏");
       else if(a==="ngroup")batchNoteGroupSheet();
+      else if(a==="lgroup")batchLocGroupSheet();
       else if(a==="float")batchFloating();
       else if(a==="cancel")exitMultiEdit(); /* 取消：退出编辑多选，返回普通列表，不做任何批量操作 */
       else if(a==="del")batchDelete();
@@ -9097,8 +9683,8 @@ function renderMultiBar(){
   });
 }
 /* ---------- render & events ---------- */
-var TITLES={groups:"标题",history:"历史",symbols:"嫑酱",notes:"便签",mine:"我的"};
-var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜索历史记录（支持拼音，双击清空）",symbols:"搜索符号、表情或分类名（支持拼音，双击清空）",notes:"搜索便签标题或正文（支持拼音，双击清空）",mine:""};
+var TITLES={groups:"标题",history:"历史",routes:"路线",notes:"便签",mine:"我的"};
+var PLACE={groups:"搜索标题（支持拼音，双击清空）",history:"搜索历史记录（支持拼音，双击清空）",routes:"搜索路线或点位（支持拼音，双击清空）",notes:"搜索便签标题或正文（支持拼音，双击清空）",mine:""};
 /* 分类排 sticky 的 top 跟顶栏实测高度走（搜索框/按钮显隐、字号、横竖屏变化时重新量） */
 function syncHeaderH(){
   var h=$("topHeader");if(h)document.documentElement.style.setProperty("--headerH",h.offsetHeight+"px");
@@ -9121,9 +9707,10 @@ function render(){
   var _tplMenuView=(tab==="groups"&&catFilter==="template"); /* 模板页「菜单」小块在搜索框左边同一排（0.0.115） */
   var _menuView=tab==="groups"||tab==="notes"; /* 标题普通视图（0.0.108）、模板页（0.0.115）、便签页（0.0.113）都是「菜单」在左、搜索框在右 */
   $("topMenuBtn").style.display=_menuView?"":"none";
-  $("topRow").style.display=_menuView?"none":"";
-  $("topMenuBtn").textContent=((multiEdit&&(multiEdit.kind==="groups"||multiEdit.kind==="notes"||multiEdit.kind==="templates"))?"☰ 编辑中":"☰ 菜单")+(menuDropOpen?" ∧":" ∨"); /* 0.0.127 箭头：收起 ∨、展开 ∧ */ /* 编辑中也只占小块，不撑宽挤压搜索框 */
-  $("topMenuBtn").setAttribute("aria-label",tab==="notes"?"菜单：添加便签、编辑、排序、分割线样式":_tplMenuView?"菜单：添加模板、编辑、删除、排序":catFilter==="pinned"?"坐标菜单：地图选点、手动添加位置、记录当前位置、排序、地图key":"菜单：添加标题、编辑、查找替换、展开与收起、排序、分割线样式");
+  $("topRow").style.display=tab==="history"?"":"none"; /* 0.1.106 路线/我的无顶部按钮行，不留空白 */
+  $("topHeader").style.display=tab==="mine"?"none":""; /* 0.1.106 我的页无菜单/搜索，不留空白顶栏 */
+  $("topMenuBtn").textContent=((multiEdit&&(multiEdit.kind==="groups"||multiEdit.kind==="notes"||multiEdit.kind==="templates"||multiEdit.kind==="locs"))?"☰ 编辑中":"☰ 菜单")+(menuDropOpen?" ∧":" ∨"); /* 0.0.127 箭头：收起 ∨、展开 ∧ */ /* 编辑中也只占小块，不撑宽挤压搜索框 */
+  $("topMenuBtn").setAttribute("aria-label",tab==="notes"?"菜单：添加便签、编辑、排序、分割线样式":_tplMenuView?"菜单：添加模板、编辑、删除、排序":catFilter==="pinned"?"坐标菜单：地图选点、手动添加位置、记录当前位置、编辑、排序、地图key":"菜单：添加标题、编辑、查找替换、展开与收起、排序、分割线样式");
   $("topSortBtn").style.display="none"; /* 排序都在各页「菜单」里（模板排序 0.0.115 起也在菜单里） */
   $("topSortBtn").textContent=sortShortLabel()+"▾"; /* 按空间版：按钮显示当前排序短名，模板页固定「排序▾」 */
   $("topSortBtn").setAttribute("aria-label",(tab==="notes"?"便签排序方式":(catFilter==="template"?"模板排序方式":"标题排序方式"))+"：当前"+sortShortLabel()+"，点开选择排序方式");
@@ -9132,8 +9719,8 @@ function render(){
   $("topHistClearBtn").disabled=!S.history.length;
   $("topDividerBtn").style.display="none"; /* 标题页、便签页分割线样式都在「菜单」里 */
   $("topExpandBtn").style.display="none"; /* 标题页展开与收起在「菜单」里 */
-  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():tab==="mine"?renderMine():renderSymbols();
-  if(tab==="symbols")bindSymbols();
+  $("main").innerHTML=tab==="groups"?renderGroups():tab==="history"?renderHistory():tab==="notes"?renderNotes():tab==="mine"?renderMine():renderRoutes();
+  if(tab==="routes")bindRoutes();
   if(tab==="mine"){bindMine();if(_mineScrollY)window.scrollTo(0,_mineScrollY)}
   renderNoteToolBar(); /* 便签工具栏平时隐藏，仅新建/编辑内容框获焦时上层显示 */
   /* 模板页添加/编辑/删除/排序收进顶部「菜单」（0.0.115），下面按钮排不再单独占一行；
@@ -9197,7 +9784,7 @@ $("search").addEventListener("click",function(){
   else lastSearchTap=now;
 });
 function topEditAction(){
-  var kind=(tab==="groups"&&catFilter==="template")?"templates":tab;
+  var kind=(tab==="groups"&&catFilter==="template")?"templates":(tab==="groups"&&catFilter==="pinned")?"locs":tab;
   if(multiEdit&&multiEdit.kind===kind)exitMultiEdit();
   else enterMultiEdit(kind);
 }
@@ -9219,12 +9806,11 @@ $("topHistClearBtn").onclick=function(){
   S.history=[];clearClipboardQueue();maybeClearClipboard();save();render();
   showToast("历史已清空，可在回收站还原",true);
 };
-$("toTop").onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
-window.addEventListener("scroll",function(){
-  $("toTop").style.display=window.scrollY>300?"block":"none";
-},{passive:true});
 window.addEventListener("resize",syncHeaderH);
 var suppressClick=false;
+var lastAllTapAt=0; /* 0.1.96 双击「全部」滑到最下边 */
+function allTapGoBottom(){var now=Date.now();var dbl=now-lastAllTapAt<650;lastAllTapAt=dbl?0:now;return dbl}
+function scrollPageBottom(){requestAnimationFrame(function(){window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"})})}
 $("main").addEventListener("click",function(e){
   if(metaLongPressClickGuard){
     var _mg=metaLongPressClickGuard;metaLongPressClickGuard=null;
@@ -9242,16 +9828,16 @@ $("main").addEventListener("click",function(e){
     }
     /* 点分类/搜索等不选标题的操作照常往下走，方便找标题 */
   }
-  if(multiEdit&&((multiEdit.kind===tab)||(multiEdit.kind==="templates"&&tab==="groups"&&catFilter==="template"))){
-    var card=e.target.closest(multiEdit.kind==="templates"?".tplCard":multiEdit.kind==="groups"?".groupCard:not(.tplCard)":".noteCard");
-    if(card){toggleMultiSelect(multiEdit.kind==="templates"?card.dataset.tid:multiEdit.kind==="groups"?card.dataset.gid:card.dataset.id);return}
+  if(multiEdit&&((multiEdit.kind===tab)||(multiEdit.kind==="templates"&&tab==="groups"&&catFilter==="template")||(multiEdit.kind==="locs"&&tab==="groups"&&catFilter==="pinned"))){
+    var card=e.target.closest(multiEdit.kind==="templates"?".tplCard":multiEdit.kind==="locs"?".groupCard[data-clid]":multiEdit.kind==="groups"?".groupCard:not(.tplCard)":".noteCard");
+    if(card){toggleMultiSelect(multiEdit.kind==="templates"?card.dataset.tid:multiEdit.kind==="locs"?card.dataset.clid:multiEdit.kind==="groups"?card.dataset.gid:card.dataset.id);return}
   }
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.dataset.act,gid=el.dataset.gid,pid=el.dataset.pid;
   if(act==="singleExit"){exitSingleGroup(true,true)} /* 点「单条」收起并返回 */
   else if(act==="pickExit"){exitPickGroups(true)} /* 点「选看」收起并返回 */
   else if(act==="pasteClear"){clearPasteAccum();render()}
-  else if(act==="catFilter"){singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};query="";$("search").value="";catFilter=el.dataset.cat;locGroupFilter="all";catDropMode="cat"; /* 0.1.55 点记录/全部/常用/模板清分组选中态，分类行恢复分类▾ */if(multiEdit&&(catFilter==="template")!==(multiEdit.kind==="templates"))multiEdit=null;window.scrollTo(0,0);render()}
+  else if(act==="catFilter"){var _allDbl=el.dataset.cat==="all"&&allTapGoBottom();singleGroupId=null;pickGroupIds=null;groupMenuOpenId=null;groupMenuOpenIds={};query="";$("search").value="";catFilter=el.dataset.cat;locGroupFilter="all";catDropMode="cat";if(multiEdit&&(((catFilter==="template")!==(multiEdit.kind==="templates"))||(multiEdit.kind==="locs"&&catFilter!=="pinned")||(multiEdit.kind==="groups"&&catFilter==="pinned")))multiEdit=null;render();if(_allDbl)scrollPageBottom();else window.scrollTo(0,0)}
   else if(act==="tplUse"){useTemplateSheet(el.dataset.tid,"cat")}
   else if(act==="tplMenu"){e.stopPropagation();templateCardMenu(el.dataset.tid)}
   else if(act==="tplNew"){addTemplateKindSheet("cat")}
@@ -9277,7 +9863,7 @@ $("main").addEventListener("click",function(e){
     }
     if(isBlank)toggleGroupExpand(gid);else doCopy(gn.name);
   }
-  else if(act==="pinInfo"){e.stopPropagation();showGroupLoc(gid)}
+  else if(act==="pinInfo"){e.stopPropagation();openLocPicker(gid)} /* 0.1.99 点位置图标显示地图选点 */
   else if(act==="catInfo"){
     e.stopPropagation();
     var gc2=findGroup(gid),cc=(gc2&&gc2.catId&&findCategory(gc2.catId))?findCategory(gc2.catId):null;
@@ -9320,7 +9906,7 @@ $("main").addEventListener("click",function(e){
     }
   }
   else if(act==="noteEyeToggle"){e.stopPropagation();toggleNoteEye(el.dataset.id)}
-  else if(act==="noteFilter"){noteFilter=el.dataset.cat;window.scrollTo(0,0);render()}
+  else if(act==="noteFilter"){var _noteAllDbl=el.dataset.cat==="all"&&allTapGoBottom();noteFilter=el.dataset.cat;render();if(_noteAllDbl)scrollPageBottom();else window.scrollTo(0,0)}
   else if(act==="noteGroupDropdown"){openNoteGroupDropdown()}
   else if(act==="noteFavToggle"){e.stopPropagation();toggleNoteFav(el.dataset.id)}
   else if(act==="noteGroupPick"){e.stopPropagation();moveNoteGroupSheet(el.dataset.id)}
@@ -9393,7 +9979,7 @@ $("main").addEventListener("click",function(e){
   }
   else if(act==="addDivider"){openInlineAdd(gid,"divider")}
   else if(act==="floatGroup"){var fg2=findGroup(gid);if(fg2)showFloatingForGroups([fg2])}
-  else if(act==="copySymbol"){doCopy(el.dataset.sym,null,{noAccum:true})} else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
+  else if(act==="copyHist"){var it=S.history.filter(function(h){return h.id===el.dataset.id})[0];if(it)doCopy(it.text)}
   else if(act==="hmenu"){e.stopPropagation();historyMenu(el.dataset.id)}
   else if(act==="histSel"){e.stopPropagation();if(histSel[el.dataset.id])delete histSel[el.dataset.id];else histSel[el.dataset.id]=1;render()}
   else if(act==="histSelAll"){histVisibleList().forEach(function(x){histSel[x.id]=1});render()}
@@ -10400,6 +10986,7 @@ setTimeout(function(){maybeCheckUpdate()},2500); /* 每次打开必查（失败�
 /* 0.1.25 输入框单行起步自动长高：回车换行变两行，多行继续长，删行收回 */
 function autoGrowTa(el){
   if(!el||el.tagName!=="TEXTAREA")return;
+  if(el.id==="noteBody"&&el.closest&&el.closest(".noteNewPage")){el.style.height="";el.style.overflowY="auto";return} /* 0.1.108 新建便签正文 flex 自适应内部滚动，不自动长高顶页面 */
   el.rows=1;
   el.style.height="auto";
   var h=Math.max(48,el.scrollHeight+2);
