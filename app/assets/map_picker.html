@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://webapi.amap.com https://api.map.baidu.com https://*.amap.com https://*.baidu.com https://*.bdstatic.com; style-src 'unsafe-inline' https:; img-src https: data: blob:; connect-src https:; font-src https: data:; frame-src https:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>地图选点</title>
+<style>body{margin:0;font-family:sans-serif;background:#e8eef2}button{font-size:15px}
+#bar{display:flex;gap:8px;padding:10px;background:#fff}#kw{flex:1;font-size:16px;padding:9px;border:1px solid #cbd5e1;border-radius:10px;min-width:0}
+#searchBtn,#ok{background:#0a6b7c;color:#fff;border:0;border-radius:10px;padding:0 16px;min-height:44px}
+#results{max-height:26vh;overflow:auto;background:#fff}#results button{display:block;width:100%;text-align:left;padding:11px;border:0;border-top:1px solid #e2e8f0;background:#fff}
+#map{height:56vh}#info{padding:10px;background:#fff;font-size:14px;word-break:break-all}
+#btns{display:flex;gap:8px;padding:10px;background:#fff}#btns button{flex:1;min-height:46px;border-radius:10px;border:1px solid #cbd5e1;background:#fff}#ok{border:0}</style>
+</head><body>
+<div id="bar"><input id="kw" placeholder="搜索公司名或地点"><button id="searchBtn">搜索</button></div>
+<div id="results"></div><div id="map"></div><div id="info">地图加载中…</div>
+<div id="btns"><button id="cancel">取消</button><button id="ok">确认选点</button></div>
+<script>
+/* 独立选点页：只拿到地图种类/Key/中心/搜索词，碰不到主页面数据和原生桥。
+   结果经 qppick:// 跳转回原生拦截返回。 */
+var CFG=(function(){
+  var q=new URLSearchParams(location.search);
+  var has=q.get("has")==="1";
+  return {kind:q.get("kind")||"amap",key:q.get("key")||"",
+    lat:has?Number(q.get("lat")):null,lng:has?Number(q.get("lng")):null,kw:q.get("kw")||""};
+})();
+var sel=null,seq=0,searchSeq=0;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function road(addr){var t=String(addr||"").replace(/\s+/g,"");var m=t.match(/([\u4e00-\u9fa5A-Za-z0-9·\-]{1,24}?(?:大道|大街|快速路|公路|高速|环线|国道|省道|县道|乡道|胡同|隧道|路|街|巷|弄|桥))/);return m?m[1]:""}
+function bdToGcj(lat,lng){var x=lng-0.0065,y=lat-0.006;var z=Math.sqrt(x*x+y*y)-0.00002*Math.sin(y*Math.PI*3000/180);var th=Math.atan2(y,x)-0.000003*Math.cos(x*Math.PI*3000/180);return{lat:z*Math.sin(th),lng:z*Math.cos(th)}}
+function gcjToBd(lat,lng){var x=lng,y=lat,z=Math.sqrt(x*x+y*y)+0.00002*Math.sin(y*Math.PI*3000/180);var th=Math.atan2(y,x)+0.000003*Math.cos(x*Math.PI*3000/180);return{lat:z*Math.sin(th)+0.006,lng:z*Math.cos(th)+0.0065}}
+function setSel(lat,lng,name,addr){seq++;searchSeq++;var _rb=$("results");if(_rb)_rb.innerHTML="";sel={lat:lat,lng:lng,name:name||"",addr:addr||""};$("info").textContent=(name?name+" ":"")+lat.toFixed(6)+", "+lng.toFixed(6)+(addr?" · "+addr:"")}
+function send(r){
+  if(window.parent&&window.parent!==window)window.parent.postMessage({type:"qp-map-pick",result:r},"*");
+  else location.href="qppick://result?d="+encodeURIComponent(JSON.stringify(r));
+}
+$("cancel").onclick=function(){send(null)};
+$("ok").onclick=function(){if(!sel){$("info").textContent="先搜索或点地图选一个位置";return}send(sel)};
+$("kw").value=CFG.kw||"";
+function fail(){$("info").textContent="地图加载失败，检查网络和 Key，或返回用记录当前位置"}
+function initAmap(){
+  try{
+    var center=CFG.lat!=null?[CFG.lng,CFG.lat]:[116.397428,39.90923];
+    var map=new AMap.Map("map",{zoom:CFG.lat!=null?16:11,center:center});
+    var marker=new AMap.Marker({position:center,draggable:true});map.add(marker);
+    if(CFG.lat!=null)setSel(CFG.lat,CFG.lng,"","");else $("info").textContent="点地图或搜索选点";
+    function pick(lng,lat,name,addr){setSel(lat,lng,name,addr);marker.setPosition([lng,lat])}
+    function reverse(lng,lat,s){
+      AMap.plugin("AMap.Geocoder",function(){
+        new AMap.Geocoder().getAddress([lng,lat],function(st,res){
+          if(s!==seq)return;
+          var rg=(st==="complete"&&res.regeocode)?res.regeocode:null;
+          var addr=rg?rg.formattedAddress:"";
+          var rd=rg&&rg.addressComponent?String(rg.addressComponent.street||""):"";
+          if(!rd&&rg&&rg.roads&&rg.roads.length)rd=String(rg.roads[0].name||"");
+          pick(lng,lat,rd||road(addr),addr);
+        });
+      });
+    }
+    map.on("click",function(e){pick(e.lnglat.getLng(),e.lnglat.getLat(),"","");reverse(e.lnglat.getLng(),e.lnglat.getLat(),seq)});
+    marker.on("dragend",function(e){var p=e.target.getPosition();pick(p.getLng(),p.getLat(),"","");reverse(p.getLng(),p.getLat(),seq)});
+    function search(){
+      var kw=$("kw").value.trim();if(!kw)return;var ss=++searchSeq;seq++;
+      AMap.plugin("AMap.PlaceSearch",function(){
+        if(ss!==searchSeq)return;
+        new AMap.PlaceSearch({pageSize:10}).search(kw,function(st,res){
+          if(ss!==searchSeq)return;
+          var pois=(st==="complete"&&res.poiList&&res.poiList.pois)||[];
+          var box=$("results");
+          if(!pois.length){box.innerHTML="<button>没搜到，换个关键词或直接点地图</button>";return}
+          box.innerHTML=pois.map(function(p,i){
+            return '<button data-i="'+i+'">'+esc(p.name)+(p.address?' <span style="color:#64748b">'+esc(p.address)+"</span>":"")+"</button>";
+          }).join("");
+          box.querySelectorAll("[data-i]").forEach(function(b){
+            b.onclick=function(){
+              var p=pois[+b.dataset.i];if(!p||!p.location)return;
+              pick(p.location.getLng(),p.location.getLat(),p.name,p.address||"");
+              map.setCenter([p.location.getLng(),p.location.getLat()]);map.setZoom(16);box.innerHTML="";
+            };
+          });
+        });
+      });
+    }
+    $("searchBtn").onclick=search;
+    $("kw").addEventListener("keydown",function(e){if(e.key==="Enter")search()});
+  }catch(e){fail()}
+}
+function initBaidu(){
+  try{
+    var center=CFG.lat!=null?gcjToBd(CFG.lat,CFG.lng):{lat:39.915,lng:116.404};
+    var map=new BMap.Map("map");
+    map.centerAndZoom(new BMap.Point(center.lng,center.lat),CFG.lat!=null?16:11);
+    map.enableScrollWheelZoom(true);
+    var marker=new BMap.Marker(new BMap.Point(center.lng,center.lat));
+    marker.enableDragging();map.addOverlay(marker);
+    if(CFG.lat!=null)setSel(CFG.lat,CFG.lng,"","");else $("info").textContent="点地图或搜索选点";
+    function pickBd(lng,lat,name,addr){var c=bdToGcj(lat,lng);setSel(c.lat,c.lng,name,addr);marker.setPosition(new BMap.Point(lng,lat))}
+    function reverseBd(lng,lat,s){
+      new BMap.Geocoder().getLocation(new BMap.Point(lng,lat),function(r){
+        if(s!==seq)return;
+        pickBd(lng,lat,(r&&r.addressComponents?r.addressComponents.street:"")||road(r?r.address:""),r?r.address:"");
+      });
+    }
+    map.addEventListener("click",function(e){pickBd(e.point.lng,e.point.lat,"","");reverseBd(e.point.lng,e.point.lat,seq)});
+    marker.addEventListener("dragend",function(e){pickBd(e.point.lng,e.point.lat,"","");reverseBd(e.point.lng,e.point.lat,seq)});
+    function search(){
+      var kw=$("kw").value.trim();if(!kw)return;var ss=++searchSeq;seq++;
+      new BMap.LocalSearch(map,{pageCapacity:10,onSearchComplete:function(rs){
+        if(ss!==searchSeq)return;
+        var pois=[];if(rs)for(var i=0;i<rs.getCurrentNumPois();i++)pois.push(rs.getPoi(i));
+        var box=$("results");
+        if(!pois.length){box.innerHTML="<button>没搜到，换个关键词或直接点地图</button>";return}
+        box.innerHTML=pois.map(function(p,i){
+          return '<button data-i="'+i+'">'+esc(p.title)+(p.address?' <span style="color:#64748b">'+esc(p.address)+"</span>":"")+"</button>";
+        }).join("");
+        box.querySelectorAll("[data-i]").forEach(function(b){
+          b.onclick=function(){
+            var p=pois[+b.dataset.i];if(!p||!p.point)return;
+            pickBd(p.point.lng,p.point.lat,p.title,p.address||"");
+            map.centerAndZoom(p.point,16);box.innerHTML="";
+          };
+        });
+      }}).search(kw);
+    }
+    $("searchBtn").onclick=search;
+    $("kw").addEventListener("keydown",function(e){if(e.key==="Enter")search()});
+  }catch(e){fail()}
+}
+var sc=document.createElement("script");
+sc.onerror=fail;
+if(CFG.kind==="baidu"){
+  window.__qpBaiduReady=initBaidu;
+  sc.src="https://api.map.baidu.com/api?v=3.0&ak="+encodeURIComponent(CFG.key)+"&callback=__qpBaiduReady";
+}else{
+  sc.onload=initAmap;
+  sc.src="https://webapi.amap.com/maps?v=1.4.15&key="+encodeURIComponent(CFG.key);
+}
+document.head.appendChild(sc);
+</script>
+</body></html>

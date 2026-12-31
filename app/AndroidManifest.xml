@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.supercopy.app"
-    android:versionCode="290"
-    android:versionName="0.1.120">
+    android:versionCode="340"
+    android:versionName="0.1.170">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 记录当前位置（0.1.44）：没填高德 Key 时长按📍记录 GPS 位置 -->
@@ -52,7 +52,9 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:allowBackup="true">
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -82,6 +84,13 @@
             android:exported="false"
             android:grantUriPermissions="true">
         </provider>
+        <!-- 高德/百度地图选点独立页：无原生桥、不开 DOM 存储，地图脚本碰不到本地数据 -->
+        <activity
+            android:name=".MapPickerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+        </activity>
         <!-- 连续复制收集：透明页短暂获焦读剪贴板（无障碍发现复制后拉起） -->
         <activity
             android:name=".ClipboardCaptureActivity"

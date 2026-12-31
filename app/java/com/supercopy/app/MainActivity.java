@@ -52,11 +52,19 @@ public class MainActivity extends Activity {
     private static final int INSTALL_PERMISSION_REQUEST = 1005;
     private static final int LOCATION_PERMISSION_REQUEST = 1006;
     private static final int ROUTE_PERMISSION_REQUEST = 1007;
+    private static final int MAP_PICK_REQUEST = 1008;
+    private final java.util.List<String> pendingLocationTokens = new java.util.ArrayList<>();
     private String pendingSaveDataUrl;
     private String pendingSaveFilename;
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingExport;
+    /** 选文件期间进程被杀时页面还没加载完，先存回调结果，onPageFinished 后补发给 JS。 */
+    private Boolean pendingExportResult;
+    private String pendingExportCode;
+    private String pendingImportContent;
+    private boolean hasPendingImport;
+    private String pendingImportError;
     /** 文件选择/导出导入/权限弹窗/指纹弹窗期间为 true，切后台不触发重新锁定。 */
     private boolean suppressRelock;
     /** 悬浮窗点「+」打开主程序：页面加载好后通知 JS 进入再选一条加入悬浮窗的点选模式。 */
@@ -70,7 +78,102 @@ public class MainActivity extends Activity {
     private ClipboardManager clipboardManager;
     private ClipboardManager.OnPrimaryClipChangedListener clipboardListener;
 
-    public class Bridge {
+    private static final java.util.concurrent.atomic.AtomicLong floatingPayloadSeq =
+            new java.util.concurrent.atomic.AtomicLong(0);
+
+    /** 悬浮快照写内部文件传路径，带照片时不超 Intent 大小限制。
+     *  每次写独立文件名：并发的打开/同步/加入各读各的文件，不共用一个文件互相覆盖；
+     *  服务读入后清旧文件，关闭时全清。 */
+    private String writeFloatingPayloadFile(String json) {
+        try {
+            String name = "floating_payload_" + System.currentTimeMillis()
+                    + "_" + floatingPayloadSeq.incrementAndGet() + ".json";
+            File f = new File(getFilesDir(), name);
+            try (FileOutputStream out = new FileOutputStream(f)) {
+                out.write(json.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+            }
+            return f.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * 待导出内容先落内部文件：选保存位置期间进程被杀，重启后 onActivityResult 还能读回来写入。
+     * 落盘的是 KeyStore 密钥 AES-GCM 加密后的密文（IV 前置），不在内部存储留明文备份残留；
+     * 密钥只在 Android KeyStore 里，文件被拷走也解不开。导出结束/取消即删文件。
+     */
+    private File pendingExportFile() {
+        return new File(getFilesDir(), "pending_export.json");
+    }
+
+    private File pendingImportMarker() {
+        return new File(getFilesDir(), "pending_import.marker");
+    }
+
+    private javax.crypto.SecretKey pendingExportKey() throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        String alias = "quick_phrases_pending_export";
+        if (ks.containsAlias(alias)) {
+            return ((java.security.KeyStore.SecretKeyEntry) ks.getEntry(alias, null)).getSecretKey();
+        }
+        javax.crypto.KeyGenerator gen = javax.crypto.KeyGenerator.getInstance(
+                android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        gen.init(new android.security.keystore.KeyGenParameterSpec.Builder(alias,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT
+                        | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return gen.generateKey();
+    }
+
+    private boolean writePendingExportFile(String json) {
+        try {
+            javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, pendingExportKey());
+            byte[] iv = cipher.getIV();
+            byte[] cipherBytes = cipher.doFinal(
+                    (json == null ? "" : json).getBytes(StandardCharsets.UTF_8));
+            try (FileOutputStream out = new FileOutputStream(pendingExportFile())) {
+                out.write(iv.length);
+                out.write(iv);
+                out.write(cipherBytes);
+            }
+            return true;
+        } catch (Exception e) {
+            try { pendingExportFile().delete(); } catch (Exception ignored) {}
+            return false;
+        }
+    }
+
+    private String readPendingExportFile() {
+        try {
+            byte[] all;
+            try (InputStream in = new java.io.FileInputStream(pendingExportFile());
+                 java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                all = bos.toByteArray();
+            }
+            if (all.length < 2) return null;
+            int ivLen = all[0] & 0xFF;
+            if (ivLen <= 0 || all.length <= 1 + ivLen) return null;
+            javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(javax.crypto.Cipher.DECRYPT_MODE, pendingExportKey(),
+                    new javax.crypto.spec.GCMParameterSpec(128, all, 1, ivLen));
+            return new String(cipher.doFinal(all, 1 + ivLen, all.length - 1 - ivLen),
+                    StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return null; // 旧版明文残留/密文损坏一律不读，导出按失败提示重试
+        }
+    }
+
+        public class Bridge {
         @JavascriptInterface
         public boolean copy(String text) {
             try {
@@ -128,6 +231,62 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void clearClipboardQueue() {
             ClipboardRecent.clear(MainActivity.this);
+        }
+
+        /** 删除历史时同步移除剪贴板队列对应文字，粘贴保存不复活。 */
+        @JavascriptInterface
+        public void removeClipboardTexts(String json) {
+            ClipboardRecent.removeTextsJson(MainActivity.this, json);
+        }
+
+        /** 暂停记录历史时队列停止收集。 */
+        @JavascriptInterface
+        public void setClipboardQueuePaused(boolean paused) {
+            ClipboardRecent.setPaused(MainActivity.this, paused);
+        }
+
+        /** 最近复制队列开关（默认关）：关时清空队列，不收集外部复制。 */
+        @JavascriptInterface
+        public void setClipboardQueueEnabled(boolean enabled) {
+            ClipboardRecent.setEnabled(MainActivity.this, enabled);
+        }
+
+        /** 高德/百度地图选点独立页（无桥隔离），结果经 __onMapPickerResult 回调。 */
+        @JavascriptInterface
+        public boolean openMapPicker(String kind, String key, double lat, double lng,
+                                     int hasCenter, String kw) {
+            try {
+                if (!"amap".equals(kind) && !"baidu".equals(kind)) return false;
+                if (key == null || key.isEmpty()) return false;
+                Intent intent = new Intent(MainActivity.this, MapPickerActivity.class);
+                intent.putExtra(MapPickerActivity.EXTRA_KIND, kind);
+                intent.putExtra(MapPickerActivity.EXTRA_KEY, key);
+                intent.putExtra(MapPickerActivity.EXTRA_LAT, lat);
+                intent.putExtra(MapPickerActivity.EXTRA_LNG, lng);
+                intent.putExtra(MapPickerActivity.EXTRA_HAS_CENTER, hasCenter != 0);
+                intent.putExtra(MapPickerActivity.EXTRA_KW, kw == null ? "" : kw);
+                suppressRelock = true;
+                runOnUiThread(() -> {
+                    try {
+                        startActivityForResult(intent, MAP_PICK_REQUEST);
+                    } catch (Exception e) {
+                        notifyMapPickerResult(null);
+                    }
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** 手动粘贴保存读队列（暂停时也读当前剪贴板，已删不复活）。 */
+        @JavascriptInterface
+        public String pasteQueueManual() {
+            try {
+                return ClipboardRecent.queueJsonManual(MainActivity.this);
+            } catch (Exception e) {
+                return "[]";
+            }
         }
 
         @JavascriptInterface
@@ -288,9 +447,11 @@ public class MainActivity extends Activity {
         }
 
         /** 记录当前位置（0.1.44）：原生 GPS/网络定位，结果经
-         *  window.__onCurrentLocation(lat,lng,acc) 回调，坐标 WGS-84，页面转 GCJ-02。 */
+         *  window.__onCurrentLocation(lat,lng,acc,token) 回调，token 原样带回，
+         *  多个定位请求同时等时页面按 token 分发、不串。坐标 WGS-84，页面转 GCJ-02。 */
         @JavascriptInterface
-        public void requestCurrentLocation() {
+        public void requestCurrentLocation(String token) {
+            final String tk = token == null ? "" : token;
             runOnUiThread(() -> {
                 try {
                     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -298,15 +459,18 @@ public class MainActivity extends Activity {
                             && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
                                 != PackageManager.PERMISSION_GRANTED) {
                         suppressRelock = true;
+                        synchronized (pendingLocationTokens) {
+                            if (!pendingLocationTokens.contains(tk)) pendingLocationTokens.add(tk);
+                        }
                         requestPermissions(new String[]{
                                 Manifest.permission.ACCESS_FINE_LOCATION,
                                 Manifest.permission.ACCESS_COARSE_LOCATION},
                                 LOCATION_PERMISSION_REQUEST);
                         return;
                     }
-                    fetchCurrentLocation();
+                    fetchCurrentLocation(tk);
                 } catch (Exception e) {
-                    notifyCurrentLocation(null, null, null);
+                    notifyCurrentLocation(null, null, null, tk);
                 }
             });
         }
@@ -327,13 +491,42 @@ public class MainActivity extends Activity {
             try {
                 if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return false;
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                runOnUiThread(() -> {
-                    try { startActivity(intent); } catch (Exception ignored) {}
-                });
-                return true;
+                if (intent.resolveActivity(getPackageManager()) == null) return false;
+                // 等真正拉起的结果再返回：打开失败不报成功（手动更新据此提示群号）
+                final boolean[] launched = {false};
+                final java.util.concurrent.CountDownLatch latch =
+                        new java.util.concurrent.CountDownLatch(1);
+                Runnable task = () -> {
+                    try {
+                        startActivity(intent);
+                        launched[0] = true;
+                    } catch (Exception ignored) {
+                        launched[0] = false;
+                    }
+                    latch.countDown();
+                };
+                if (Looper.myLooper() == Looper.getMainLooper()) task.run();
+                else {
+                    runOnUiThread(task);
+                    if (!latch.await(3, java.util.concurrent.TimeUnit.SECONDS)) return false;
+                }
+                return launched[0];
             } catch (Exception e) {
                 return false;
             }
+        }
+
+        /** 锁屏盖住时防截图/最近任务预览；解锁后恢复（平时不挡用户截图反馈）。 */
+        @JavascriptInterface
+        public void setSecureScreen(boolean on) {
+            runOnUiThread(() -> {
+                try {
+                    if (on) getWindow().addFlags(
+                            android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                    else getWindow().clearFlags(
+                            android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                } catch (Exception ignored) {}
+            });
         }
 
         /**
@@ -428,13 +621,12 @@ public class MainActivity extends Activity {
                 if (!floatingPermission()) return "need_permission";
                 Intent intent = new Intent(MainActivity.this, FloatingService.class);
                 intent.setAction(FloatingService.ACTION_SHOW);
-                intent.putExtra(FloatingService.EXTRA_JSON, json);
-                runOnUiThread(() -> {
-                    try {
-                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
-                        else startService(intent);
-                    } catch (Exception ignored) {}
-                });
+                String payloadFile = writeFloatingPayloadFile(json);
+                if (payloadFile != null) intent.putExtra(FloatingService.EXTRA_JSON_FILE, payloadFile);
+                else intent.putExtra(FloatingService.EXTRA_JSON, json);
+                // 同步启动，启动抛错就返回 fail，不异步吞异常假报 ok
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                else startService(intent);
                 return "ok";
             } catch (Exception e) {
                 return "fail";
@@ -457,6 +649,60 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean floatingRunning() {
             return FloatingService.isRunning();
+        }
+
+        /** 当前悬浮窗里的标题 id 数组（App 重启后同步编辑/删除/闭眼用）。 */
+        @JavascriptInterface
+        public String floatingTitleIds() {
+            try {
+                if (!FloatingService.isRunning()) return "[]";
+                android.content.SharedPreferences prefs =
+                        getSharedPreferences("floating_window", MODE_PRIVATE);
+                String current = "";
+                String payloadFile = prefs.getString("payload_file", "");
+                if (payloadFile != null && !payloadFile.isEmpty()) {
+                    try {
+                        current = new String(java.nio.file.Files.readAllBytes(
+                                new File(payloadFile).toPath()), StandardCharsets.UTF_8);
+                    } catch (Exception ignored) { current = ""; }
+                }
+                if (current == null || current.isEmpty()) {
+                    current = prefs.getString("payload", "");
+                }
+                JSONArray titles = new JSONObject(current == null ? "" : current)
+                        .optJSONArray("titles");
+                JSONArray ids = new JSONArray();
+                if (titles != null) {
+                    for (int i = 0; i < titles.length(); i++) {
+                        JSONObject t = titles.optJSONObject(i);
+                        if (t != null && !t.optString("id", "").isEmpty()) {
+                            ids.put(t.optString("id", ""));
+                        }
+                    }
+                }
+                return ids.toString();
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        /** 同步悬浮快照（编辑/删除/闭眼后）：内容为空时服务清快照并关闭。 */
+        @JavascriptInterface
+        public boolean updateFloating(String json) {
+            try {
+                if (json == null || json.isEmpty()) return false;
+                if (!FloatingService.isRunning()) return false;
+                Intent intent = new Intent(MainActivity.this, FloatingService.class);
+                intent.setAction(FloatingService.ACTION_UPDATE);
+                String payloadFile = writeFloatingPayloadFile(json);
+                if (payloadFile != null) intent.putExtra(FloatingService.EXTRA_JSON_FILE, payloadFile);
+                else intent.putExtra(FloatingService.EXTRA_JSON, json);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                else startService(intent);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         /** 路线导航权限状态：定位、上层显示（后台自动切地图）、通知。 */
@@ -526,12 +772,8 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(MainActivity.this, RouteNavService.class);
                 intent.setAction(RouteNavService.ACTION_START);
                 intent.putExtra(RouteNavService.EXTRA_JSON, json);
-                runOnUiThread(() -> {
-                    try {
-                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
-                        else startService(intent);
-                    } catch (Exception ignored) {}
-                });
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                else startService(intent);
                 return "ok";
             } catch (Exception e) {
                 return "fail";
@@ -573,7 +815,7 @@ public class MainActivity extends Activity {
 
         /**
          * 再选一条标题加入正在运行的悬浮窗：把这一条的快照追加到现有悬浮内容后面，
-         * 已在悬浮窗里的不重复加。返回 ok:总数 / already:总数 / not_running /
+         * 已在悬浮窗里的刷新快照。返回 ok:总数 / updated:总数 / not_running /
          * need_permission / fail。
          */
         @JavascriptInterface
@@ -582,46 +824,65 @@ public class MainActivity extends Activity {
                 if (json == null || json.isEmpty()) return "fail";
                 if (!floatingPermission()) return "need_permission";
                 if (!FloatingService.isRunning()) return "not_running";
-                JSONArray add = new JSONObject(json).optJSONArray("titles");
+                JSONObject incoming = new JSONObject(json);
+                JSONArray add = incoming.optJSONArray("titles");
                 if (add == null || add.length() == 0) return "fail";
                 JSONObject one = add.optJSONObject(0);
                 if (one == null) return "fail";
                 android.content.SharedPreferences prefs =
                         getSharedPreferences("floating_window", MODE_PRIVATE);
+                // 当前悬浮内容可能在 payload 文件里（showFloating 写文件并清 payload），
+                // 只读 payload 会丢掉原有标题，必须先读文件再读 payload
+                String current = "";
+                String payloadFile = prefs.getString("payload_file", "");
+                if (payloadFile != null && !payloadFile.isEmpty()) {
+                    try {
+                        current = new String(java.nio.file.Files.readAllBytes(
+                                new File(payloadFile).toPath()), StandardCharsets.UTF_8);
+                    } catch (Exception ignored) { current = ""; }
+                }
+                if (current == null || current.isEmpty()) {
+                    current = prefs.getString("payload", "");
+                }
                 JSONArray titles = new JSONArray();
                 try {
-                    JSONArray old = new JSONObject(prefs.getString("payload", ""))
+                    JSONArray old = new JSONObject(current == null ? "" : current)
                             .optJSONArray("titles");
                     if (old != null) titles = old;
                 } catch (Exception ignored) {}
+                if (titles.length() == 0) return "fail"; // 读不到原内容就不覆盖，避免丢原标题
                 String oneId = one.optString("id", "");
+                boolean updated = false;
                 for (int i = 0; i < titles.length(); i++) {
                     JSONObject t = titles.optJSONObject(i);
                     if (t == null) continue;
-                    boolean same = (!oneId.isEmpty() && oneId.equals(t.optString("id", "")))
-                            || (t.optString("name", "").equals(one.optString("name", ""))
+                    boolean same = !oneId.isEmpty()
+                            ? oneId.equals(t.optString("id", ""))
+                            : (t.optString("name", "").equals(one.optString("name", ""))
                                 && String.valueOf(t.optJSONArray("phrases"))
                                         .equals(String.valueOf(one.optJSONArray("phrases"))));
-                    if (same) return "already:" + titles.length();
+                    if (same) {
+                        titles.put(i, one); // 同标题再选刷新快照，不留旧内容
+                        updated = true;
+                        break;
+                    }
                 }
-                titles.put(one);
+                if (!updated) titles.put(one);
                 JSONObject payload = new JSONObject();
                 payload.put("titles", titles);
-                // 一级/二级备注颜色随新快照带入，合并后悬浮窗备注颜色不丢（0.0.101）
-                JSONObject incoming = new JSONObject(json);
                 payload.put("remark1Color", incoming.optString("remark1Color", ""));
                 payload.put("remark2Color", incoming.optString("remark2Color", ""));
+                payload.put("shuomingColor", incoming.optString("shuomingColor", ""));
                 String merged = payload.toString();
                 Intent intent = new Intent(MainActivity.this, FloatingService.class);
                 intent.setAction(FloatingService.ACTION_SHOW);
-                intent.putExtra(FloatingService.EXTRA_JSON, merged);
-                runOnUiThread(() -> {
-                    try {
-                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
-                        else startService(intent);
-                    } catch (Exception ignored) {}
-                });
-                return "ok:" + titles.length();
+                intent.putExtra(FloatingService.EXTRA_PRESERVE_STATE, true); // 加入一条保留已有收起状态
+                String mergedFile = writeFloatingPayloadFile(merged);
+                if (mergedFile != null) intent.putExtra(FloatingService.EXTRA_JSON_FILE, mergedFile);
+                else intent.putExtra(FloatingService.EXTRA_JSON, merged);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+                else startService(intent);
+                return (updated ? "updated:" : "ok:") + titles.length();
             } catch (Exception e) {
                 return "fail";
             }
@@ -651,6 +912,10 @@ public class MainActivity extends Activity {
         public boolean exportBackup(String json, String filename) {
             try {
                 pendingExport = json == null ? "" : json;
+                if (!writePendingExportFile(pendingExport)) {
+                    pendingExport = null;
+                    return false;
+                }
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
@@ -661,7 +926,9 @@ public class MainActivity extends Activity {
                     try {
                         startActivityForResult(intent, EXPORT_REQUEST);
                     } catch (Exception e) {
-                        notifyExport(false);
+                        pendingExport = null;
+                        try { pendingExportFile().delete(); } catch (Exception ignored) {}
+                        notifyExport(false, "error");
                     }
                 });
                 return true;
@@ -674,6 +941,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean importBackup() {
             try {
+                try (FileOutputStream marker = new FileOutputStream(pendingImportMarker())) {
+                    marker.write(1);
+                } catch (Exception ignored) {}
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
@@ -684,7 +954,8 @@ public class MainActivity extends Activity {
                     try {
                         startActivityForResult(intent, IMPORT_REQUEST);
                     } catch (Exception e) {
-                        notifyImport(null);
+                        try { pendingImportMarker().delete(); } catch (Exception ignored) {}
+                        notifyImportError("没能打开文件选择，导入没有完成，原数据没有改动。请重试。");
                     }
                 });
                 return true;
@@ -776,7 +1047,8 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * 备份加密导出：AES-GCM + PBKDF2-HMAC-SHA256（210000 次迭代，随机盐/IV），
+         * 备份加密导出：AES-GCM + PBKDF2-HMAC-SHA256（1200000 次迭代，32 字节随机盐/12 字节 IV；
+         * 密码固定 4 位是既定取舍，靠高迭代拉长离线试错成本，旧备份照常解密），
          * 返回信封 JSON 字符串（与 JS WebCrypto 兜底同格式，可互相解密）；失败返回 null。
          * 密码只在本机参与加解密，不保存、不外传；忘了密码无法恢复。
          */
@@ -785,9 +1057,9 @@ public class MainActivity extends Activity {
             try {
                 if (plain == null || password == null || password.isEmpty()) return null;
                 java.security.SecureRandom rnd = new java.security.SecureRandom();
-                byte[] salt = new byte[16]; rnd.nextBytes(salt);
+                byte[] salt = new byte[32]; rnd.nextBytes(salt);
                 byte[] iv = new byte[12]; rnd.nextBytes(iv);
-                javax.crypto.SecretKey key = deriveBackupKey(password, salt, 210000);
+                javax.crypto.SecretKey key = deriveBackupKey(password, salt, 1200000);
                 javax.crypto.Cipher cipher =
                         javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
                 cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, key,
@@ -800,7 +1072,7 @@ public class MainActivity extends Activity {
                 env.put("algorithm", "AES-GCM");
                 env.put("backupVersion", 1);
                 env.put("kdf", "PBKDF2-SHA256");
-                env.put("iterations", 210000);
+                env.put("iterations", 1200000);
                 env.put("salt", Base64.encodeToString(salt, Base64.NO_WRAP));
                 env.put("iv", Base64.encodeToString(iv, Base64.NO_WRAP));
                 env.put("cipher", Base64.encodeToString(cipherBytes, Base64.NO_WRAP));
@@ -810,31 +1082,104 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** 导入加密备份解密：密码不对或文件损坏返回 null，JS 提示重试。 */
+        /**
+         * 导入加密备份解密：密码不对/文件损坏/弱参数返回 null（JS 提示重试，不兜底重算）；
+         * 原生加解密本身失败（算法不可用等）返回空串，JS 落到 WebCrypto 兜底。
+         * 弱参数不接受：迭代 <100000 或 >5000000、盐 <16 字节、IV 不是 12 字节、
+         * 算法/KDF 对不上都拒绝；旧备份（210000 次、16 字节盐）照常解密。
+         */
         @JavascriptInterface
         public String decryptBackup(String envelopeJson, String password) {
             try {
                 if (envelopeJson == null || password == null || password.isEmpty()) return null;
                 JSONObject env = new JSONObject(envelopeJson);
+                String algorithm = env.optString("algorithm", "AES-GCM");
+                String kdf = env.optString("kdf", "PBKDF2-SHA256");
+                if (!"AES-GCM".equals(algorithm) || !"PBKDF2-SHA256".equals(kdf)) return null;
                 int iterations = env.optInt("iterations", env.optInt("kdfIterations", 210000));
-                if (iterations < 10000 || iterations > 1000000) return null;
+                if (iterations < 100000 || iterations > 5000000) return null;
                 byte[] salt = Base64.decode(env.getString("salt"), Base64.DEFAULT);
                 byte[] iv = Base64.decode(env.has("iv") ? env.getString("iv") : env.getString("nonce"), Base64.DEFAULT);
+                if (salt.length < 16 || iv.length != 12) return null;
                 String cipherText = env.has("cipher") ? env.getString("cipher")
                         : env.has("ciphertext") ? env.getString("ciphertext")
                         : env.getString("encryptedData");
                 byte[] cipherBytes = Base64.decode(cipherText, Base64.DEFAULT);
-                javax.crypto.SecretKey key = deriveBackupKey(password, salt, iterations);
+                if (cipherBytes.length < 17) return null;
                 javax.crypto.Cipher cipher =
                         javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-                cipher.init(javax.crypto.Cipher.DECRYPT_MODE, key,
-                        new javax.crypto.spec.GCMParameterSpec(128, iv));
-                return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
+                try {
+                    cipher.init(javax.crypto.Cipher.DECRYPT_MODE,
+                            deriveBackupKey(password, salt, iterations),
+                            new javax.crypto.spec.GCMParameterSpec(128, iv));
+                    return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
+                } catch (javax.crypto.BadPaddingException e) {
+                    // 非 ASCII 密码的旧备份是 PBEKeySpec 低 8 位编码，再试一次旧编码
+                    boolean nonAscii = false;
+                    for (int i = 0; i < password.length(); i++) {
+                        if (password.charAt(i) > 127) { nonAscii = true; break; }
+                    }
+                    if (!nonAscii) return null; // 密码不对或密文被改
+                    try {
+                        cipher.init(javax.crypto.Cipher.DECRYPT_MODE,
+                                deriveBackupKeyBytes(legacyPasswordBytes(password), salt, iterations),
+                                new javax.crypto.spec.GCMParameterSpec(128, iv));
+                        return new String(cipher.doFinal(cipherBytes), StandardCharsets.UTF_8);
+                    } catch (javax.crypto.BadPaddingException e2) {
+                        return null;
+                    }
+                }
+            } catch (org.json.JSONException | IllegalArgumentException e) {
+                return null; // 信封损坏/Base64 不合法
             } catch (Exception e) {
-                return null;
+                return ""; // 原生实现失败，JS 走 WebCrypto 兜底
             }
         }
 
+
+        /** 备份加解密异步版：PBKDF2 高迭代不在 JS 线程同步跑，页面不卡死；
+         *  结果经 window.__onBackupCrypto(token, resultOrNull) 回调，空串=原生失败走兜底。 */
+        @JavascriptInterface
+        public boolean encryptBackupAsync(String plain, String password, String token) {
+            return backupCryptoAsync(true, plain, password, token);
+        }
+
+        @JavascriptInterface
+        public boolean decryptBackupAsync(String envelopeJson, String password, String token) {
+            return backupCryptoAsync(false, envelopeJson, password, token);
+        }
+
+        private boolean backupCryptoAsync(boolean encrypt, String input,
+                                          String password, String token) {
+            if (input == null || password == null || token == null || token.isEmpty()) {
+                return false;
+            }
+            try {
+                new Thread(() -> {
+                    String result;
+                    try {
+                        result = encrypt ? encryptBackup(input, password)
+                                : decryptBackup(input, password);
+                    } catch (Exception e) {
+                        result = encrypt ? null : "";
+                    }
+                    final String payload = result;
+                    runOnUiThread(() -> {
+                        if (web != null) {
+                            web.evaluateJavascript(
+                                    "window.__onBackupCrypto && window.__onBackupCrypto("
+                                            + JSONObject.quote(token) + ","
+                                            + (payload == null ? "null"
+                                                    : JSONObject.quote(payload)) + ")",
+                                    null);
+                        }
+                    });
+                }).start();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
 
         /** 当前安装包的 versionCode（更新判断以它为准，不比版本号字符串）。 */
         @JavascriptInterface
@@ -849,6 +1194,39 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** 更新资产选择：多个 APK 时按名字评分选正式包，不拿第一个凑数。
+         *  精确名 > 带本版版本号 > 本项目名前缀 > 任意 APK；debug/test/unsigned 等降权，
+         *  同分取体积大的（正式包通常比残包大）。下载后仍校验版本/签名。 */
+        private JSONObject chooseUpdateAsset(JSONArray assets, String tag) {
+            if (assets == null) return null;
+            String ver = tag == null ? "" : tag.trim();
+            if (ver.startsWith("v") || ver.startsWith("V")) ver = ver.substring(1);
+            JSONObject best = null;
+            int bestScore = -1;
+            long bestSize = -1;
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject a = assets.optJSONObject(i);
+                if (a == null) continue;
+                String name = a.optString("name", "");
+                String low = name.toLowerCase();
+                if (!low.endsWith(".apk")) continue;
+                if (a.optString("browser_download_url", "").isEmpty()) continue;
+                int score = 10;
+                if (name.equals("快捷短语.apk")) score = 100;
+                else if (!ver.isEmpty() && name.contains(ver)) score = 80;
+                else if (low.startsWith("quick-phrases") || low.startsWith("super-copy")
+                        || name.startsWith("快捷短语")) score = 60;
+                if (low.contains("debug") || low.contains("test")
+                        || low.contains("unsigned") || low.contains("sources")
+                        || low.contains("javadoc")) score -= 50;
+                long size = a.optLong("size", 0);
+                if (score > bestScore || (score == bestScore && size > bestSize)) {
+                    best = a; bestScore = score; bestSize = size;
+                }
+            }
+            return best;
+        }
+
         /**
          * 自动检测更新：查 GitHub Releases 最新版（公开仓库，免登录）。
          * 结果经 window.__onUpdateCheck(json) 回调 JS：成功含 tag、说明、
@@ -857,7 +1235,9 @@ public class MainActivity extends Activity {
          * 是否比当前新由 JS 按 versionCode 标记/发布顺序判断。
          */
         @JavascriptInterface
-        public void checkUpdate() {
+        public boolean checkUpdate() {
+            if (!updateOperation.compareAndSet(false, true)) return false; // 更新一次只跑一个，JS 据此解除「正在检查」
+            try {
             new Thread(() -> {
                 String result = null;
                 HttpURLConnection conn = null;
@@ -889,23 +1269,14 @@ public class MainActivity extends Activity {
                         }
                         JSONObject rel = new JSONObject(sb.toString());
                         String apkUrl = "", apkName = "";
+                        long apkSize = 0;
                         JSONArray assets = rel.optJSONArray("assets");
-                        if (assets != null) {
-                            // 优先新资产名「快捷短语.apk」（中文命名、不带版本号），
-                            // 兼容旧资产名 super-copy-版本号.apk 等任意 .apk。
-                            for (int pass = 0; pass < 2 && apkUrl.isEmpty(); pass++) {
-                                for (int i = 0; i < assets.length(); i++) {
-                                    JSONObject a = assets.optJSONObject(i);
-                                    if (a == null) continue;
-                                    String name = a.optString("name", "");
-                                    boolean isApk = name.toLowerCase().endsWith(".apk");
-                                    if (isApk && (pass == 1 || name.equals("快捷短语.apk"))) {
-                                        apkName = name;
-                                        apkUrl = a.optString("browser_download_url", "");
-                                        break;
-                                    }
-                                }
-                            }
+                        JSONObject chosen = chooseUpdateAsset(assets,
+                                rel.optString("tag_name", ""));
+                        if (chosen != null) {
+                            apkName = chosen.optString("name", "");
+                            apkUrl = chosen.optString("browser_download_url", "");
+                            apkSize = chosen.optLong("size", 0);
                         }
                         if (!apkUrl.isEmpty()) {
                             JSONObject out = new JSONObject();
@@ -916,6 +1287,7 @@ public class MainActivity extends Activity {
                             out.put("publishedAt", rel.optString("published_at", ""));
                             out.put("apkUrl", apkUrl);
                             out.put("apkName", apkName);
+                            out.put("apkSize", apkSize);
                             result = out.toString();
                         } else {
                             result = new JSONObject().put("error", "no_apk").toString();
@@ -929,6 +1301,7 @@ public class MainActivity extends Activity {
                     }
                 } finally {
                     if (conn != null) conn.disconnect();
+                    updateOperation.set(false);
                 }
                 final String payload = result;
                 runOnUiThread(() -> {
@@ -941,6 +1314,11 @@ public class MainActivity extends Activity {
                     }
                 });
             }).start();
+            return true;
+            } catch (Exception e) {
+                updateOperation.set(false);
+                return false;
+            }
         }
 
         /**
@@ -954,19 +1332,30 @@ public class MainActivity extends Activity {
          */
         @JavascriptInterface
         public boolean downloadUpdate(String apkUrl, String apkName) {
+            return downloadUpdate(apkUrl, apkName, 0, "");
+        }
+
+        @JavascriptInterface
+        public boolean downloadUpdate(String apkUrl, String apkName,
+                                      long expectedSize, String expectedVersion) {
             try {
                 URL url = new URL(apkUrl == null ? "" : apkUrl);
-                String host = url.getHost() == null ? "" : url.getHost();
-                boolean hostOk = host.equals("github.com")
-                        || host.equals("objects.githubusercontent.com")
-                        || host.equals("release-assets.githubusercontent.com");
-                if (!"https".equals(url.getProtocol()) || !hostOk) return false;
+                if (!isAllowedUpdateUrl(url)) return false;
+                if (expectedSize > MAX_UPDATE_BYTES) return false;
                 String name = apkName == null ? "" : apkName.replaceAll("[^A-Za-z0-9._\\u4e00-\\u9fff-]", "_");
                 if (!name.toLowerCase().endsWith(".apk") || name.length() < 5) {
                     name = "quick-phrases-update.apk";
                 }
                 final String fileName = name;
-                new Thread(() -> downloadAndInstall(url, fileName)).start();
+                final long expSize = expectedSize;
+                final String expVer = expectedVersion == null ? "" : expectedVersion.trim();
+                if (!updateOperation.compareAndSet(false, true)) return false;
+                try {
+                    new Thread(() -> downloadAndInstall(url, fileName, expSize, expVer)).start();
+                } catch (Exception e) {
+                    updateOperation.set(false);
+                    return false;
+                }
                 return true;
             } catch (Exception e) {
                 return false;
@@ -984,15 +1373,76 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** 指定更新包是否已下载到 cacheDir/updates/（弹窗重开时据此显示立即安装）。 */
+        /** 指定更新包是否已下载：同名非空不算，必须校验版本/签名/完整性。 */
         @JavascriptInterface
         public boolean hasDownloadedUpdate(String apkName) {
+            return hasDownloadedUpdate(apkName, "", 0);
+        }
+
+        @JavascriptInterface
+        public boolean hasDownloadedUpdate(String apkName, String expectedVersion,
+                                           long expectedSize) {
             try {
                 File file = updateFile(apkName);
-                return file != null && file.isFile() && file.length() > 0;
+                return file != null && validateUpdateFile(file, expectedVersion, expectedSize);
             } catch (Exception e) {
                 return false;
             }
+        }
+
+        /** 校验更新包：长度与发布资产一致、包名一致、版本比当前新且与 tag 一致、
+         *  签名与当前 App 一致、zip 完整含清单与 dex。旧包/残包一律不算已下载。 */
+        private boolean validateUpdateFile(File file, String expectedVersion, long expectedSize) {
+            try {
+                if (file == null || !file.isFile() || file.length() == 0) return false;
+                if (expectedSize > 0 && file.length() != expectedSize) return false;
+                try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(file)) {
+                    if (zip.getEntry("AndroidManifest.xml") == null
+                            || zip.getEntry("classes.dex") == null) return false;
+                }
+                int flags = Build.VERSION.SDK_INT >= 28
+                        ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                        : android.content.pm.PackageManager.GET_SIGNATURES;
+                android.content.pm.PackageInfo info =
+                        getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), flags);
+                if (info == null || !getPackageName().equals(info.packageName)) return false;
+                long code = Build.VERSION.SDK_INT >= 28
+                        ? info.getLongVersionCode() : info.versionCode;
+                if (code <= appVersionCode()) return false;
+                String exp = expectedVersion == null ? "" : expectedVersion.trim();
+                if (exp.startsWith("v") || exp.startsWith("V")) exp = exp.substring(1);
+                if (!exp.isEmpty() && !exp.equals(info.versionName)) return false;
+                java.util.Set<String> mine = signingDigests(
+                        getPackageManager().getPackageInfo(getPackageName(), flags));
+                java.util.Set<String> theirs = signingDigests(info);
+                return !mine.isEmpty() && mine.equals(theirs);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private java.util.Set<String> signingDigests(android.content.pm.PackageInfo info) {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            try {
+                android.content.pm.Signature[] sigs = null;
+                if (Build.VERSION.SDK_INT >= 28 && info.signingInfo != null) {
+                    sigs = info.signingInfo.getApkContentsSigners();
+                } else {
+                    sigs = info.signatures;
+                }
+                if (sigs != null) {
+                    java.security.MessageDigest md =
+                            java.security.MessageDigest.getInstance("SHA-256");
+                    for (android.content.pm.Signature sig : sigs) {
+                        if (sig == null) continue;
+                        byte[] d = md.digest(sig.toByteArray());
+                        StringBuilder sb = new StringBuilder();
+                        for (byte b : d) sb.append(String.format("%02x", b));
+                        out.add(sb.toString());
+                    }
+                }
+            } catch (Exception ignored) {}
+            return out;
         }
 
         /**
@@ -1002,13 +1452,24 @@ public class MainActivity extends Activity {
          */
         @JavascriptInterface
         public boolean installDownloadedUpdate(String apkName) {
+            return installDownloadedUpdate(apkName, "", 0);
+        }
+
+        @JavascriptInterface
+        public boolean installDownloadedUpdate(String apkName, String expectedVersion,
+                                               long expectedSize) {
+            if (!updateOperation.compareAndSet(false, true)) return false;
             try {
                 if (!canInstallPackages()) return false;
                 File file = updateFile(apkName);
-                if (file == null || !file.isFile() || file.length() == 0) return false;
+                if (file == null || !validateUpdateFile(file, expectedVersion, expectedSize)) {
+                    return false;
+                }
                 return launchUpdateInstaller(file);
             } catch (Exception e) {
                 return false;
+            } finally {
+                updateOperation.set(false);
             }
         }
 
@@ -1037,28 +1498,66 @@ public class MainActivity extends Activity {
             }
         }
 
-        private void downloadAndInstall(URL url, String fileName) {
+        private static final long MAX_UPDATE_BYTES = 100L * 1024 * 1024;
+        /** 0.1.169 检查/下载/安装更新共用一把锁，一次只跑一个。 */
+        private final java.util.concurrent.atomic.AtomicBoolean updateOperation =
+                new java.util.concurrent.atomic.AtomicBoolean(false);
+
+        private boolean isAllowedUpdateUrl(URL url) {
+            if (url == null || !"https".equals(url.getProtocol())) return false;
+            String host = url.getHost() == null ? "" : url.getHost();
+            return host.equals("github.com")
+                    || host.equals("objects.githubusercontent.com")
+                    || host.equals("release-assets.githubusercontent.com");
+        }
+
+        private void downloadAndInstall(URL url, String fileName,
+                                        long expectedSize, String expectedVersion) {
             HttpURLConnection conn = null;
             try {
                 File dir = new File(getCacheDir(), "updates");
                 if (!dir.exists() && !dir.mkdirs()) throw new Exception("mkdirs");
                 File file = new File(dir, fileName);
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(30000);
-                conn.setInstanceFollowRedirects(true);
-                conn.setRequestProperty("User-Agent", "quick-phrases-android");
-                if (conn.getResponseCode() != 200) throw new Exception("http");
+                File part = new File(dir, fileName + ".part"); /* 先下到残包文件，校验过才转正 */
+                // 手动跟重定向：每一跳都验 https+域名白名单，不被重定向带去别处下载
+                URL cur = url;
+                int code = 0;
+                for (int hop = 0; hop <= 5; hop++) {
+                    if (!isAllowedUpdateUrl(cur)) throw new Exception("host");
+                    conn = (HttpURLConnection) cur.openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setRequestProperty("User-Agent", "quick-phrases-android");
+                    code = conn.getResponseCode();
+                    if (code == 301 || code == 302 || code == 303
+                            || code == 307 || code == 308) {
+                        String loc = conn.getHeaderField("Location");
+                        conn.disconnect();
+                        conn = null;
+                        if (loc == null || loc.isEmpty() || hop == 5) {
+                            throw new Exception("redirect");
+                        }
+                        cur = new URL(cur, loc);
+                        continue;
+                    }
+                    break;
+                }
+                if (conn == null || code != 200) throw new Exception("http");
                 long total = conn.getContentLengthLong();
+                long cap = expectedSize > 0
+                        ? Math.min(expectedSize, MAX_UPDATE_BYTES) : MAX_UPDATE_BYTES;
+                if (total > cap) throw new Exception("too_large");
                 long done = 0;
                 int lastPct = -1;
                 try (InputStream in = conn.getInputStream();
-                     FileOutputStream out = new FileOutputStream(file)) {
+                     FileOutputStream out = new FileOutputStream(part)) {
                     byte[] buf = new byte[16384];
                     int n;
                     while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
                         done += n;
+                        if (done > cap) throw new Exception("too_large");
+                        out.write(buf, 0, n);
                         if (total > 0) {
                             int pct = (int) Math.min(100, done * 100 / total);
                             if (pct != lastPct) {
@@ -1078,21 +1577,38 @@ public class MainActivity extends Activity {
                     }
                     out.flush();
                 }
-                if (file.length() == 0) throw new Exception("empty");
+                if (part.length() == 0) throw new Exception("empty");
+                if (total > 0 && done != total) throw new Exception("truncated");
+                if (!validateUpdateFile(part, expectedVersion, expectedSize)) {
+                    try { part.delete(); } catch (Exception ignored) {}
+                    throw new Exception("invalid_package");
+                }
+                if (file.exists() && !file.delete()) throw new Exception("replace");
+                if (!part.renameTo(file)) throw new Exception("rename");
                 if (!canInstallPackages()) {
                     // 包已下载好留在 cacheDir/updates/，开启权限返回后 JS 直接安装它
+                    updateOperation.set(false);
                     notifyUpdateDownloaded(false, "need_install_permission");
                     return;
                 }
                 if (launchUpdateInstaller(file)) {
+                    updateOperation.set(false);
                     notifyUpdateDownloaded(true, "");
                 } else {
+                    updateOperation.set(false);
                     notifyUpdateDownloaded(false, "install_failed");
                 }
             } catch (Exception e) {
+                try {
+                    File partFile = new File(new File(getCacheDir(), "updates"),
+                            fileName + ".part");
+                    if (partFile.exists()) partFile.delete();
+                } catch (Exception ignored) {}
+                updateOperation.set(false);
                 notifyUpdateDownloaded(false, "download_failed");
             } finally {
                 if (conn != null) conn.disconnect();
+                updateOperation.set(false);
             }
         }
 
@@ -1113,7 +1629,7 @@ public class MainActivity extends Activity {
             return file;
         }
 
-        /** 弹系统安装确认；成功拉起返回 true。 */
+        /** 弹系统安装确认；真正拉起成功才返回 true，失败保留弹窗可重试。 */
         private boolean launchUpdateInstaller(File file) {
             try {
                 Uri uri = new Uri.Builder()
@@ -1126,25 +1642,26 @@ public class MainActivity extends Activity {
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                         | Intent.FLAG_ACTIVITY_NEW_TASK);
                 suppressRelock = true; // 系统安装弹窗期间不触发重新锁定
-                runOnUiThread(() -> {
-                    // 先关悬浮窗、停服务，再拉起系统安装程序；
-                    // 安装程序一打开就清掉本 App 的最近任务并强退后台，
-                    // 装完不残留旧任务。进程稍晚结束，留时间让安装器
-                    // 打开更新包；之后再读包时系统会按临时授权重新拉起
-                    // UpdateFileProvider，不影响安装。
-                    exiting = true;
+                final boolean[] launched = {false};
+                final java.util.concurrent.CountDownLatch latch =
+                        new java.util.concurrent.CountDownLatch(1);
+                Runnable task = () -> {
                     try {
-                        if (biometricCancel != null) biometricCancel.cancel();
-                    } catch (Exception ignored) {}
-                    try {
-                        stopService(new Intent(MainActivity.this, FloatingService.class));
-                stopService(new Intent(MainActivity.this, RouteNavService.class));
-                        stopService(new Intent(MainActivity.this, RouteNavService.class));
-                    } catch (Exception ignored) {}
-                    try {
-                        startActivity(intent);
-                    } catch (Exception ignored) {
+                        exiting = true;
+                        try {
+                            if (biometricCancel != null) biometricCancel.cancel();
+                        } catch (Exception ignored) {}
+                        startActivity(intent); /* 抛错即拉起失败：悬浮窗/路线都还没停，不用恢复 */
+                        launched[0] = true;
+                        try {
+                            stopService(new Intent(MainActivity.this, FloatingService.class));
+                            stopService(new Intent(MainActivity.this, RouteNavService.class));
+                        } catch (Exception ignored) {}
+                    } catch (Exception e) {
                         exiting = false;
+                        suppressRelock = false;
+                        launched[0] = false;
+                        latch.countDown();
                         return;
                     }
                     try {
@@ -1156,8 +1673,15 @@ public class MainActivity extends Activity {
                         try { Process.killProcess(Process.myPid()); } catch (Exception ignored) {}
                         System.exit(0);
                     }, 1200);
-                });
-                return true;
+                    latch.countDown();
+                };
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    task.run();
+                } else {
+                    runOnUiThread(task);
+                    if (!latch.await(5, java.util.concurrent.TimeUnit.SECONDS)) return false;
+                }
+                return launched[0];
             } catch (Exception e) {
                 return false;
             }
@@ -1174,14 +1698,35 @@ public class MainActivity extends Activity {
             });
         }
 
+        /**
+         * PBKDF2-HMAC-SHA256 手工实现，密码按 UTF-8 编码，与浏览器 WebCrypto
+         * TextEncoder 一致。PBEKeySpec 把每个 char 截成低 8 位，中文等非 ASCII
+         * 密码在 App 加密、浏览器解密（或反过来）会对不上。dkLen=32=hLen 只需一块。
+         */
         private javax.crypto.SecretKey deriveBackupKey(String password, byte[] salt, int iterations)
                 throws Exception {
-            javax.crypto.SecretKeyFactory factory =
-                    javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            java.security.spec.KeySpec spec = new javax.crypto.spec.PBEKeySpec(
-                    password.toCharArray(), salt, iterations, 256);
-            return new javax.crypto.spec.SecretKeySpec(
-                    factory.generateSecret(spec).getEncoded(), "AES");
+            return deriveBackupKeyBytes(password.getBytes(StandardCharsets.UTF_8), salt, iterations);
+        }
+
+        private javax.crypto.SecretKey deriveBackupKeyBytes(byte[] passwordBytes, byte[] salt,
+                                                            int iterations) throws Exception {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(passwordBytes, "HmacSHA256"));
+            mac.update(salt);
+            byte[] u = mac.doFinal(new byte[]{0, 0, 0, 1});
+            byte[] t = u.clone();
+            for (int i = 1; i < iterations; i++) {
+                u = mac.doFinal(u);
+                for (int j = 0; j < t.length; j++) t[j] ^= u[j];
+            }
+            return new javax.crypto.spec.SecretKeySpec(t, "AES");
+        }
+
+        /** 旧版 PBEKeySpec 的密码字节：每 char 取低 8 位。只用于解密旧备份兜底。 */
+        private byte[] legacyPasswordBytes(String password) {
+            byte[] out = new byte[password.length()];
+            for (int i = 0; i < password.length(); i++) out[i] = (byte) password.charAt(i);
+            return out;
         }
     }
 
@@ -1217,37 +1762,72 @@ public class MainActivity extends Activity {
             if (b64.startsWith("data:") && comma >= 0) b64 = b64.substring(comma + 1);
             byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
             if (bytes.length == 0) return false;
+            // MIME/扩展名按图片实际格式（魔数）定，不把 PNG/GIF/WebP 标成 JPEG
+            String mime = "image/jpeg";
+            String ext = ".jpg";
+            if (bytes.length >= 8 && (bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P'
+                    && bytes[2] == 'N' && bytes[3] == 'G') {
+                mime = "image/png"; ext = ".png";
+            } else if (bytes.length >= 6 && bytes[0] == 'G' && bytes[1] == 'I'
+                    && bytes[2] == 'F' && bytes[3] == '8') {
+                mime = "image/gif"; ext = ".gif";
+            } else if (bytes.length >= 12 && bytes[0] == 'R' && bytes[1] == 'I'
+                    && bytes[2] == 'F' && bytes[3] == 'F' && bytes[8] == 'W'
+                    && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
+                mime = "image/webp"; ext = ".webp";
+            }
+            String name = filename == null || filename.isEmpty() ? "快捷短语" + ext : filename;
+            int dot = name.lastIndexOf('.');
+            if (dot > 0) name = name.substring(0, dot) + ext;
+            else name = name + ext;
+            final String mimeType = mime;
+            final String displayName = name;
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues values = new ContentValues();
-                values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
-                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, displayName);
+                values.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
                 values.put(MediaStore.Images.Media.RELATIVE_PATH,
                         Environment.DIRECTORY_PICTURES + "/快捷短语");
                 values.put(MediaStore.Images.Media.IS_PENDING, 1);
                 Uri uri = getContentResolver().insert(
                         MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) return false;
-                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                    if (out == null) return false;
-                    out.write(bytes);
-                    out.flush();
+                try {
+                    OutputStream out = getContentResolver().openOutputStream(uri);
+                    if (out == null) throw new Exception("no stream");
+                    try {
+                        out.write(bytes);
+                        out.flush();
+                    } finally {
+                        out.close();
+                    }
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    if (getContentResolver().update(uri, values, null, null) <= 0) {
+                        throw new Exception("publish failed");
+                    }
+                    return true;
+                } catch (Exception e) {
+                    // 失败删掉 pending 条目，不留相册里看不见的残留
+                    try { getContentResolver().delete(uri, null, null); }
+                    catch (Exception ignored) {}
+                    return false;
                 }
-                values.clear();
-                values.put(MediaStore.Images.Media.IS_PENDING, 0);
-                getContentResolver().update(uri, values, null, null);
-                return true;
             } else {
                 File dir = new File(Environment.getExternalStoragePublicDirectory(
                         Environment.DIRECTORY_PICTURES), "快捷短语");
                 if (!dir.exists() && !dir.mkdirs()) return false;
-                File file = new File(dir, filename);
+                File file = new File(dir, displayName);
                 try (FileOutputStream out = new FileOutputStream(file)) {
                     out.write(bytes);
                     out.flush();
+                } catch (Exception e) {
+                    try { file.delete(); } catch (Exception ignored) {}
+                    return false;
                 }
                 MediaScannerConnection.scanFile(this,
                         new String[]{file.getAbsolutePath()},
-                        new String[]{"image/jpeg"}, null);
+                        new String[]{mimeType}, null);
                 return true;
             }
         } catch (Exception e) {
@@ -1321,68 +1901,97 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void notifyCurrentLocation(Double lat, Double lng, Double acc) {
+    private void notifyCurrentLocation(Double lat, Double lng, Double acc, String token) {
+        notifyCurrentLocation(lat, lng, acc, token, null);
+    }
+
+    private void notifyCurrentLocation(Double lat, Double lng, Double acc, String token, String err) {
         runOnUiThread(() -> {
             if (web != null) {
                 web.evaluateJavascript("window.__onCurrentLocation && window.__onCurrentLocation("
                         + (lat == null ? "null" : lat.toString()) + ","
                         + (lng == null ? "null" : lng.toString()) + ","
-                        + (acc == null ? "null" : acc.toString()) + ")", null);
+                        + (acc == null ? "null" : acc.toString()) + ","
+                        + JSONObject.quote(token == null ? "" : token) + ","
+                        + (err == null ? "null" : JSONObject.quote(err)) + ")", null);
             }
         });
     }
 
-    private void fetchCurrentLocation() {
+    private void fetchCurrentLocation(String token) {
+        final String tk = token == null ? "" : token;
         try {
             android.location.LocationManager lm =
                     (android.location.LocationManager) getSystemService(Context.LOCATION_SERVICE);
-            if (lm == null) { notifyCurrentLocation(null, null, null); return; }
+            if (lm == null) { notifyCurrentLocation(null, null, null, tk); return; }
             java.util.List<String> providers = new java.util.ArrayList<>();
             if (lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER))
                 providers.add(android.location.LocationManager.GPS_PROVIDER);
             if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER))
                 providers.add(android.location.LocationManager.NETWORK_PROVIDER);
-            if (providers.isEmpty()) { notifyCurrentLocation(null, null, null); return; }
-            android.location.Location last = null;
-            for (String pr : providers) {
-                try {
-                    android.location.Location l = lm.getLastKnownLocation(pr);
-                    if (l != null && (last == null || l.getTime() > last.getTime())) last = l;
-                } catch (Exception ignored) {}
-            }
-            // 0.1.65 最近 5 分钟内的位置直接用，点「记录当前位置」马上能存，不干等 GPS
-            if (last != null && System.currentTimeMillis() - last.getTime() < 5 * 60 * 1000L) {
-                notifyCurrentLocation(last.getLatitude(), last.getLongitude(),
-                        last.hasAccuracy() ? (double) last.getAccuracy() : null);
-                return;
-            }
+            if (Build.VERSION.SDK_INT >= 31
+                    && lm.isProviderEnabled(android.location.LocationManager.FUSED_PROVIDER))
+                providers.add(android.location.LocationManager.FUSED_PROVIDER);
+            if (providers.isEmpty()) { notifyCurrentLocation(null, null, null, tk, "timeout"); return; }
+            // 0.1.158 不用旧缓存：不读 getLastKnownLocation，只收本次请求开始后新产生的定位；
+            // 精度 50 米内马上用，100 米内先留作备选等更准的，15 秒仍超 100 米报精度不够，
+            // 一个新定位都没有报超时。两种情况都不回退保存旧位置。
+            final long startElapsed = android.os.SystemClock.elapsedRealtimeNanos();
             final boolean[] done = {false};
+            final android.location.Location[] best = {null};
+            final Handler handler = new Handler(Looper.getMainLooper());
+            final Runnable[] timeoutRef = new Runnable[1];
             android.location.LocationListener listener = new android.location.LocationListener() {
                 @Override public void onLocationChanged(android.location.Location loc) {
-                    if (done[0]) return; done[0] = true;
-                    try { lm.removeUpdates(this); } catch (Exception ignored) {}
-                    notifyCurrentLocation(loc.getLatitude(), loc.getLongitude(),
-                            loc.hasAccuracy() ? (double) loc.getAccuracy() : null);
+                    if (done[0] || loc == null) return;
+                    // 请求开始前产生的缓存定位不要（容 1 秒时钟取整）
+                    if (loc.getElapsedRealtimeNanos() < startElapsed - 1000000000L) return;
+                    float acc = loc.hasAccuracy() ? loc.getAccuracy() : Float.MAX_VALUE;
+                    // 兼顾新旧：备选每旧 1 秒约按多 8 米误差算，不拿十几秒前的
+                    // 高精度旧位置冒充当前位置。
+                    boolean better = best[0] == null;
+                    if (!better) {
+                        float bestAcc = best[0].hasAccuracy()
+                                ? best[0].getAccuracy() : Float.MAX_VALUE;
+                        double ageSec = Math.max(0,
+                                (loc.getElapsedRealtimeNanos()
+                                        - best[0].getElapsedRealtimeNanos()) / 1e9);
+                        better = acc < bestAcc + ageSec * 8;
+                    }
+                    if (better) best[0] = loc;
+                    if (acc <= 50f) {
+                        done[0] = true;
+                        handler.removeCallbacks(timeoutRef[0]);
+                        try { lm.removeUpdates(this); } catch (Exception ignored) {}
+                        notifyCurrentLocation(loc.getLatitude(), loc.getLongitude(),
+                                loc.hasAccuracy() ? (double) loc.getAccuracy() : null, tk);
+                    }
                 }
                 @Override public void onProviderDisabled(String p) {}
                 @Override public void onProviderEnabled(String p) {}
                 @Override public void onStatusChanged(String p, int st, android.os.Bundle ex) {}
             };
+            boolean anyRequested = false;
             for (String pr : providers) {
-                try { lm.requestLocationUpdates(pr, 0, 0, listener, Looper.getMainLooper()); }
+                try { lm.requestLocationUpdates(pr, 0, 0, listener, Looper.getMainLooper()); anyRequested = true; }
                 catch (Exception ignored) {}
             }
-            final android.location.Location lastFinal = last;
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!anyRequested) { notifyCurrentLocation(null, null, null, tk, "timeout"); return; }
+            timeoutRef[0] = () -> {
                 if (done[0]) return; done[0] = true;
                 try { lm.removeUpdates(listener); } catch (Exception ignored) {}
-                if (lastFinal != null && System.currentTimeMillis() - lastFinal.getTime() < 30 * 60 * 1000L)
-                    notifyCurrentLocation(lastFinal.getLatitude(), lastFinal.getLongitude(),
-                            lastFinal.hasAccuracy() ? (double) lastFinal.getAccuracy() : null);
-                else notifyCurrentLocation(null, null, null);
-            }, 12000);
+                android.location.Location b = best[0];
+                if (b != null && b.hasAccuracy() && b.getAccuracy() <= 100f)
+                    notifyCurrentLocation(b.getLatitude(), b.getLongitude(),
+                            (double) b.getAccuracy(), tk);
+                else if (b != null)
+                    notifyCurrentLocation(null, null,
+                            b.hasAccuracy() ? (double) b.getAccuracy() : null, tk, "accuracy");
+                else notifyCurrentLocation(null, null, null, tk, "timeout");
+            };
+            handler.postDelayed(timeoutRef[0], 15000);
         } catch (Exception e) {
-            notifyCurrentLocation(null, null, null);
+            notifyCurrentLocation(null, null, null, tk);
         }
     }
 
@@ -1393,8 +2002,16 @@ public class MainActivity extends Activity {
         if (requestCode == LOCATION_PERMISSION_REQUEST) {
             boolean granted = false;
             for (int r : grantResults) if (r == PackageManager.PERMISSION_GRANTED) granted = true;
-            if (granted) fetchCurrentLocation();
-            else notifyCurrentLocation(null, null, null);
+            java.util.List<String> tokens;
+            synchronized (pendingLocationTokens) {
+                tokens = new java.util.ArrayList<>(pendingLocationTokens);
+                pendingLocationTokens.clear();
+            }
+            // tokens 为空说明是重复的权限结果，不发无 token 回调，避免串到新请求
+            for (String tk : tokens) {
+                if (granted) fetchCurrentLocation(tk);
+                else notifyCurrentLocation(null, null, null, tk);
+            }
             return;
         }
         if (requestCode == ROUTE_PERMISSION_REQUEST) {
@@ -1505,24 +2122,88 @@ public class MainActivity extends Activity {
         handleOpenTabIntent(intent);
     }
 
-    private void notifyExport(boolean ok) {
-        if (web != null) {
+    private void notifyExport(boolean ok, String code) {
+        runOnUiThread(() -> {
+            if (web == null || !pageLoaded) {
+                pendingExportResult = ok;
+                pendingExportCode = code;
+                return;
+            }
             web.evaluateJavascript(
-                    "window.__onExportDone && window.__onExportDone(" + ok + ")", null);
-        }
+                    "window.__onExportDone && window.__onExportDone(" + ok + ","
+                            + JSONObject.quote(code == null ? "" : code) + ")", null);
+        });
+    }
+
+    private void notifyMapPickerResult(String json) {
+        runOnUiThread(() -> {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "window.__onMapPickerResult && window.__onMapPickerResult("
+                                + (json == null ? "null" : JSONObject.quote(json)) + ")",
+                        null);
+            }
+        });
+    }
+
+    private void notifyImportError(String msg) {
+        runOnUiThread(() -> {
+            if (web == null || !pageLoaded) {
+                pendingImportError = msg;
+                return;
+            }
+            web.evaluateJavascript(
+                    "window.__onImportError && window.__onImportError("
+                            + JSONObject.quote(msg == null ? "" : msg) + ")", null);
+        });
     }
 
     private void notifyImport(String json) {
-        if (web != null) {
+        runOnUiThread(() -> {
+            if (web == null || !pageLoaded) {
+                pendingImportContent = json;
+                hasPendingImport = true;
+                return;
+            }
             String arg = json == null ? "null" : JSONObject.quote(json);
             web.evaluateJavascript(
                     "window.__onImportBackup && window.__onImportBackup(" + arg + ")", null);
+        });
+    }
+
+    /** 进程被杀后重启、页面加载完时，把选文件期间存下的导入/导出回调补发给 JS。 */
+    private void deliverPendingFileCallbacks() {
+        if (!pageLoaded || web == null) return;
+        if (pendingExportResult != null) {
+            boolean ok = pendingExportResult;
+            String code = pendingExportCode;
+            pendingExportResult = null;
+            pendingExportCode = null;
+            notifyExport(ok, code);
+        }
+        if (pendingImportError != null) {
+            String msg = pendingImportError;
+            pendingImportError = null;
+            notifyImportError(msg);
+        }
+        if (hasPendingImport) {
+            String json = pendingImportContent;
+            pendingImportContent = null;
+            hasPendingImport = false;
+            notifyImport(json);
         }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null) {
+            // 全新启动：上次选文件没走完留下的待导出文件/标记清掉，不留明文备份在内部存储
+            try { pendingExportFile().delete(); } catch (Exception ignored) {}
+            try { pendingImportMarker().delete(); } catch (Exception ignored) {}
+        } else if (pendingExportFile().exists() || pendingImportMarker().exists()) {
+            suppressRelock = true;
+        }
         // 状态栏/导航栏与顶栏渐变衔接：浅色顶栏渐变起点，深色同步深色渐变起点，白色图标
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
@@ -1577,17 +2258,48 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view,
+                    android.webkit.WebResourceRequest request) {
+                return handleNavigation(request == null || request.getUrl() == null
+                        ? null : request.getUrl().toString());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleNavigation(url);
+            }
+
+            /** 外链走系统浏览器/对应 App，不在带 Bridge 的 WebView 内打开。 */
+            private boolean handleNavigation(String url) {
+                if (url == null || url.startsWith("file:///android_asset/")
+                        || url.startsWith("about:")) return false;
+                try {
+                    String lower = url.toLowerCase(java.util.Locale.ROOT);
+                    if (lower.startsWith("http://") || lower.startsWith("https://")
+                            || lower.startsWith("geo:") || lower.startsWith("qqmap:")
+                            || lower.startsWith("androidamap:") || lower.startsWith("baidumap:")) {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        startActivity(intent);
+                    }
+                    // javascript:/data:/其它 scheme 一律拦截，不在 WebView 内执行
+                } catch (Exception ignored) {}
+                return true;
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 pageLoaded = true;
                 notifyFloatingAddPick();
                 notifyOpenTab();
+                deliverPendingFileCallbacks();
             }
         });
         setContentView(web);
         // 收集最近外部复制：App 存活/前台时监听剪贴板变化进队列（见 ClipboardRecent）。
         try {
             clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            clipboardListener = () -> ClipboardRecent.captureCurrent(MainActivity.this);
+            clipboardListener = () -> ClipboardRecent.captureChanged(MainActivity.this);
             if (clipboardManager != null) {
                 clipboardManager.addPrimaryClipChangedListener(clipboardListener);
             }
@@ -1607,36 +2319,84 @@ public class MainActivity extends Activity {
             notifyUpdatePermissionResume();
             return;
         }
-        if (requestCode == EXPORT_REQUEST) {
-            boolean ok = false;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null
-                    && pendingExport != null) {
-                try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
-                    if (out != null) {
-                        out.write(pendingExport.getBytes(StandardCharsets.UTF_8));
-                        out.flush();
-                        ok = true;
-                    }
-                } catch (Exception ignored) {}
+        if (requestCode == MAP_PICK_REQUEST) {
+            String result = null;
+            if (resultCode == RESULT_OK && data != null) {
+                result = data.getStringExtra(MapPickerActivity.EXTRA_RESULT);
             }
+            notifyMapPickerResult(result);
+            return;
+        }
+        if (requestCode == EXPORT_REQUEST) {
+            // 大文件写入放后台线程，主线程不卡死；结果经 notifyExport 回主线程提示
+            final Uri exportUri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+            final String inMemory = pendingExport;
             pendingExport = null;
-            notifyExport(ok);
+            new Thread(() -> {
+                boolean ok = false;
+                String code = exportUri == null ? "cancel" : "error";
+                if (exportUri != null) {
+                    String content = inMemory != null ? inMemory : readPendingExportFile();
+                    if (content != null) {
+                        OutputStream out = null;
+                        try {
+                            out = getContentResolver().openOutputStream(exportUri, "wt");
+                            if (out != null) {
+                                out.write(content.getBytes(StandardCharsets.UTF_8));
+                                out.flush();
+                                out.close();
+                                out = null;
+                                ok = true; // 关闭成功后才算导出成功，关闭失败不报成功
+                                code = "";
+                            }
+                        } catch (Exception ignored) {
+                            ok = false;
+                        } finally {
+                            if (out != null) {
+                                try { out.close(); } catch (Exception ignored) {}
+                            }
+                        }
+                    }
+                }
+                try { pendingExportFile().delete(); } catch (Exception ignored) {}
+                notifyExport(ok, code);
+            }).start();
             return;
         }
         if (requestCode == IMPORT_REQUEST) {
-            String content = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                try (InputStream in = getContentResolver().openInputStream(data.getData());
+            try { pendingImportMarker().delete(); } catch (Exception ignored) {}
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+                notifyImport(null); // 用户取消选文件
+                return;
+            }
+            // 大文件读取放后台线程，主线程不卡死；结果经 notifyImport 回主线程
+            final Uri importUri = data.getData();
+            new Thread(() -> {
+                String content = null;
+                String error = null;
+                try (InputStream in = getContentResolver().openInputStream(importUri);
                      BufferedReader reader = new BufferedReader(
                              new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                    if (in == null) throw new Exception("no stream");
                     StringBuilder sb = new StringBuilder();
                     char[] buf = new char[8192];
                     int n;
-                    while ((n = reader.read(buf)) > 0) sb.append(buf, 0, n);
-                    content = sb.toString();
-                } catch (Exception ignored) {}
-            }
-            notifyImport(content);
+                    while ((n = reader.read(buf)) > 0) {
+                        sb.append(buf, 0, n);
+                        if (sb.length() > 128 * 1024 * 1024) {
+                            error = "备份文件太大了（超过 128MB），没有导入，原数据没有改动。";
+                            break;
+                        }
+                    }
+                    if (error == null) content = sb.toString();
+                } catch (Exception e) {
+                    error = "备份文件读取失败，导入没有完成，原数据没有改动。请重新选择文件重试。";
+                }
+                if (error != null) notifyImportError(error);
+                else if (content == null || content.isEmpty()) {
+                    notifyImportError("选的文件是空的，导入没有完成，原数据没有改动。请选择快捷短语导出的备份文件。");
+                } else notifyImport(content);
+            }).start();
             return;
         }
         if (requestCode != FILE_CHOOSER_REQUEST || filePathCallback == null) return;

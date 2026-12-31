@@ -19,6 +19,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.widget.Toast;
@@ -42,6 +43,8 @@ public class RouteNavService extends Service implements LocationListener {
     private static final String CHANNEL_ID = "route_navigation";
     private static final int NOTIF_ID = 4702;
     private static final int DONE_NOTIF_ID = 4703;
+    private static final int ARRIVAL_NOTIF_ID = 4704;
+    private static final String ARRIVAL_CHANNEL_ID = "route_arrival";
 
     private static volatile boolean running = false;
 
@@ -61,11 +64,13 @@ public class RouteNavService extends Service implements LocationListener {
             o.put("currentName", p.getString("currentName", ""));
             o.put("nextName", p.getString("nextName", ""));
             o.put("appKey", p.getString("appKey", ""));
-            o.put("threshold", p.getInt("threshold", 200));
+            o.put("threshold", p.getInt("threshold", 500));
             if (p.contains("distance")) o.put("distance", p.getFloat("distance", -1f));
             if (p.contains("accuracy")) o.put("accuracy", p.getFloat("accuracy", -1f));
             try {
-                String payloadJson = p.getString("payload", "");
+                // 已结束路线的点位快照不对外暴露（旧版本残留的 payload 也一样）
+                String payloadJson = (running && p.getBoolean("running", false))
+                        ? p.getString("payload", "") : "";
                 if (payloadJson != null && !payloadJson.isEmpty()) {
                     JSONArray pts = new JSONObject(payloadJson).optJSONArray("points");
                     o.put("points", pts == null ? new JSONArray() : pts);
@@ -87,14 +92,20 @@ public class RouteNavService extends Service implements LocationListener {
     private JSONObject payload;
     private JSONArray points = new JSONArray();
     private int index = 0;
-    private int threshold = 200;
+    private int threshold = 500;
     private String appKey = "";
     private LocationManager locationManager;
     private int insideFixes = 0;
     private double minDistance = Double.MAX_VALUE;
     private long targetStartedAt = 0;
+    private long targetStartedElapsedNanos = 0;
+    private long lastAcceptedElapsedNanos = 0;
     private long lastAdvanceAt = 0;
     private boolean advancing = false;
+    /** 已过点误判防护：接近与远离都要多次定位确认，单次 GPS 跳点不跳站。 */
+    private int nearFixes = 0;
+    private int passedFixes = 0;
+    private long passedSinceElapsedNanos = 0;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -110,6 +121,7 @@ public class RouteNavService extends Service implements LocationListener {
         }
         if (ACTION_SKIP.equals(action)) {
             if (!restoreIfNeeded()) {
+                cancelRouteNotification();
                 stopSelf();
                 return START_NOT_STICKY;
             }
@@ -121,6 +133,7 @@ public class RouteNavService extends Service implements LocationListener {
         }
         if (ACTION_OPEN_CURRENT.equals(action)) {
             if (!restoreIfNeeded()) {
+                cancelRouteNotification();
                 stopSelf();
                 return START_NOT_STICKY;
             }
@@ -139,7 +152,7 @@ public class RouteNavService extends Service implements LocationListener {
                 if (points == null) points = new JSONArray();
                 index = Math.max(0, Math.min(payload.optInt("index", 0),
                         Math.max(0, points.length() - 1)));
-                threshold = clampThreshold(payload.optInt("threshold", 200));
+                threshold = clampThreshold(payload.optInt("threshold", 500));
                 appKey = payload.optString("appKey", "");
             } catch (Exception e) {
                 payload = null;
@@ -158,6 +171,13 @@ public class RouteNavService extends Service implements LocationListener {
                 finishRoute("error", "没有定位权限，路线导航没有开始", false);
                 return START_NOT_STICKY;
             }
+            if (!anyProviderEnabled()) {
+                // 系统定位开关关着不是没权限：路线保持运行等打开定位，不终止、不误报
+                saveStatus("running", "系统定位已关闭，打开定位后继续自动切换", -1, -1);
+                updateNotification("系统定位已关闭，打开定位后继续自动切换");
+                Toast.makeText(this, "系统定位已关闭，打开定位后路线继续自动切换",
+                        Toast.LENGTH_LONG).show();
+            }
             if (!launchCurrentNavigation()) {
                 saveStatus("error", "打开地图导航失败，请确认所选地图能正常打开", -1, -1);
                 updateNotification("打开地图失败，点通知重试当前点位");
@@ -175,6 +195,10 @@ public class RouteNavService extends Service implements LocationListener {
                 finishRoute("error", "定位权限已关闭，路线导航已停止", false);
                 return START_NOT_STICKY;
             }
+            if (!anyProviderEnabled()) {
+                saveStatus("running", "系统定位已关闭，打开定位后继续自动切换", -1, -1);
+                updateNotification("系统定位已关闭，打开定位后继续自动切换");
+            }
             return START_STICKY;
         }
         stopSelf();
@@ -189,17 +213,18 @@ public class RouteNavService extends Service implements LocationListener {
     }
 
     private boolean restoreIfNeeded() {
-        if (payload != null && points.length() > 0) return true;
         try {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+            // 已结束/已停止的路线不靠内存里残留的 payload 复活：旧通知的跳过/打开动作晚到也无效
             if (!p.getBoolean("running", false)) return false;
+            if (payload != null && points.length() > 0) return true;
             String json = p.getString("payload", "");
             if (json == null || json.isEmpty()) return false;
             payload = new JSONObject(json);
             points = payload.optJSONArray("points");
             if (points == null) points = new JSONArray();
             index = p.getInt("index", payload.optInt("index", 0));
-            threshold = clampThreshold(payload.optInt("threshold", 200));
+            threshold = clampThreshold(payload.optInt("threshold", 500));
             appKey = payload.optString("appKey", "");
             if (points.length() == 0 || index < 0 || index >= points.length()) return false;
             resetTargetWatch();
@@ -210,9 +235,11 @@ public class RouteNavService extends Service implements LocationListener {
     }
 
     private int clampThreshold(int v) {
+        // 到达距离选项 200/500/1000/2000；旧 1500 迁移到 1000
+        if (v <= 200) return 200;
         if (v <= 500) return 500;
         if (v <= 1000) return 1000;
-        if (v <= 1500) return 1500;
+        if (v == 1500) return 1000;
         return 2000;
     }
 
@@ -220,7 +247,26 @@ public class RouteNavService extends Service implements LocationListener {
         insideFixes = 0;
         minDistance = Double.MAX_VALUE;
         targetStartedAt = System.currentTimeMillis();
+        targetStartedElapsedNanos = SystemClock.elapsedRealtimeNanos();
+        lastAcceptedElapsedNanos = 0;
         advancing = false;
+        nearFixes = 0;
+        passedFixes = 0;
+        passedSinceElapsedNanos = 0;
+        // 新路线/恢复路线不继承上一条的 8 秒防重复计时；
+        // advance() 切站时在本方法之后重新写入 lastAdvanceAt，防重复仍生效。
+        lastAdvanceAt = 0;
+    }
+
+    // 0.1.161 路线只用新定位判断到点：定位必须在本目标开始后产生、年龄不超过 15 秒，
+    // 且比上一条已采用定位更新。缓存旧定位、迟到回调和重复定位都不算，不提前切换。
+    private boolean isFreshLocation(Location loc) {
+        if (loc == null) return false;
+        long elapsed = loc.getElapsedRealtimeNanos();
+        if (elapsed <= 0 || elapsed <= targetStartedElapsedNanos) return false;
+        if (elapsed <= lastAcceptedElapsedNanos) return false;
+        long ageNanos = SystemClock.elapsedRealtimeNanos() - elapsed;
+        return ageNanos >= 0 && ageNanos <= 15_000_000_000L;
     }
 
     private boolean hasLocationPermission() {
@@ -243,14 +289,26 @@ public class RouteNavService extends Service implements LocationListener {
             };
             for (String provider : providers) {
                 try {
-                    if (locationManager.isProviderEnabled(provider)) {
-                        locationManager.requestLocationUpdates(
-                                provider, 2000L, 5f, this, Looper.getMainLooper());
-                        any = true;
-                    }
+                    // 系统定位关着也先注册：打开定位后 onProviderEnabled/新定位会自己来，
+                    // 不把「定位开关关」误判成「没权限」终止路线。
+                    locationManager.requestLocationUpdates(
+                            provider, 2000L, 5f, this, Looper.getMainLooper());
+                    any = true;
                 } catch (Exception ignored) {}
             }
             return any;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean anyProviderEnabled() {
+        try {
+            LocationManager lm = locationManager != null ? locationManager
+                    : (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            return lm != null
+                    && (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                    || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER));
         } catch (Exception e) {
             return false;
         }
@@ -265,20 +323,24 @@ public class RouteNavService extends Service implements LocationListener {
     @Override
     public void onLocationChanged(Location loc) {
         if (!running || advancing || loc == null || index >= points.length()) return;
+        if (!isFreshLocation(loc)) return;
+        lastAcceptedElapsedNanos = loc.getElapsedRealtimeNanos();
         JSONObject point = points.optJSONObject(index);
         if (point == null) return;
         double[] gcj = wgsToGcj(loc.getLatitude(), loc.getLongitude());
         double distance = haversineMeters(gcj[0], gcj[1],
                 point.optDouble("lat"), point.optDouble("lng"));
-        float accuracy = loc.hasAccuracy() ? loc.getAccuracy() : 999f;
-        minDistance = Math.min(minDistance, distance);
+        float accuracy = loc.hasAccuracy() ? loc.getAccuracy() : 9999f;
+        // 精度须明显小于到达距离（不超过 1/3）才算数：2000 米档不接受 2000 米精度，
+        // 低精度定位不更新最近距离、不触发到点和已过该点。
+        boolean usableAccuracy = accuracy <= threshold / 3f;
+        if (usableAccuracy) minDistance = Math.min(minDistance, distance);
         saveStatus("running", currentStatusText(), (float) distance, accuracy);
         updateNotification(currentStatusText() + " · 距离约 " + Math.round(distance) + " 米");
 
         long now = System.currentTimeMillis();
         if (now - lastAdvanceAt < 8000L) return;
 
-        boolean usableAccuracy = accuracy <= Math.max(120f, threshold);
         if (distance <= threshold && usableAccuracy) {
             insideFixes++;
             boolean strongFix = accuracy <= 60f && distance <= threshold * 0.75;
@@ -291,19 +353,39 @@ public class RouteNavService extends Service implements LocationListener {
         }
 
         // GPS 跳点导致没采到圈内位置时：已经很接近、随后明显远离，视为已过该点。
-        if (now - targetStartedAt > 30000L
-                && minDistance <= threshold * 1.5
+        // 接近上限只比到达距离多 300 米封顶：2000 米档不再接近到约 3 公里就判已过点。
+        // 误判防护：接近至少 2 次定位确认，远离至少 2 次且跨度 4 秒以上，
+        // 单次跳近再跳远、或临时绕行一下，都不跳站。
+        if (usableAccuracy && distance <= threshold + 300) nearFixes++;
+        boolean passedCandidate = usableAccuracy
+                && now - targetStartedAt > 30000L
+                && nearFixes >= 2
+                && minDistance <= threshold + 300
                 && distance >= minDistance + 180
-                && distance > threshold) {
-            advance(false);
+                && distance > threshold + 100;
+        if (passedCandidate) {
+            long elapsed = loc.getElapsedRealtimeNanos();
+            if (passedFixes == 0) passedSinceElapsedNanos = elapsed;
+            passedFixes++;
+            if (passedFixes >= 2
+                    && elapsed - passedSinceElapsedNanos >= 4_000_000_000L) {
+                advance(false);
+            }
+        } else if (distance <= threshold + 300) {
+            passedFixes = 0;
+            passedSinceElapsedNanos = 0;
         }
     }
 
     @Override public void onProviderDisabled(String provider) {
-        updateNotification("定位服务已关闭，打开 GPS 后继续自动切换");
+        if (!anyProviderEnabled()) {
+            saveStatus("running", "系统定位已关闭，打开定位后继续自动切换", -1, -1);
+            updateNotification("系统定位已关闭，打开定位后继续自动切换");
+        }
     }
 
     @Override public void onProviderEnabled(String provider) {
+        saveStatus("running", currentStatusText(), -1, -1);
         updateNotification(currentStatusText());
     }
 
@@ -330,6 +412,7 @@ public class RouteNavService extends Service implements LocationListener {
                 + "」，自动切换到第 " + (index + 1) + " 个点位「" + currentPointName() + "」";
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
         updateNotification(currentStatusText());
+        showArrivalNotification(msg); // 0.1.169 到点先通知，再切下一站；系统拦住时点通知继续
         if (!launchCurrentNavigation()) {
             saveStatus("error", "自动切换时打开地图失败，点通知重试当前点位", -1, -1);
             updateNotification("打开地图失败，点通知重试第 " + (index + 1) + " 个点位");
@@ -339,17 +422,37 @@ public class RouteNavService extends Service implements LocationListener {
 
     private void finishRoute(String status, String message, boolean notifyDone) {
         running = false;
+        advancing = false;
         stopLocationUpdates();
+        // 先清内存再写终态：点位快照（payload/当前/下一点名称坐标）不留在 prefs 里，
+        // 只保留状态、提示和结束时间给页面复查。
+        payload = null;
+        points = new JSONArray();
+        index = 0;
         saveStatus(status, message, -1, -1);
         try {
             SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-            p.edit().putBoolean("running", false).apply();
+            p.edit().putBoolean("running", false)
+                    .remove("payload").remove("routeId").remove("name")
+                    .remove("currentName").remove("nextName")
+                    .remove("distance").remove("accuracy")
+                    .putInt("index", 0).putInt("total", 0)
+                    .apply();
         } catch (Exception ignored) {}
         if (notifyDone) showDoneNotification(message);
         try {
             stopForeground(STOP_FOREGROUND_REMOVE);
         } catch (Exception ignored) {}
+        cancelRouteNotification();
         stopSelf();
+    }
+
+    private void cancelRouteNotification() {
+        try {
+            NotificationManager nm = (NotificationManager)
+                    getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(NOTIF_ID);
+        } catch (Exception ignored) {}
     }
 
     private JSONObject currentPoint() {
@@ -399,8 +502,11 @@ public class RouteNavService extends Service implements LocationListener {
             e.putString("nextName", nextPointName());
             e.putString("appKey", appKey == null ? "" : appKey);
             e.putInt("threshold", threshold);
+            // 切换点位/新开始/结束时没有当前距离：清掉上一个点的旧距离，不让页面显示旧值
             if (distance >= 0) e.putFloat("distance", distance);
+            else e.remove("distance");
             if (accuracy >= 0) e.putFloat("accuracy", accuracy);
+            else e.remove("accuracy");
             e.putString("status", status == null ? "" : status);
             e.putString("message", message == null ? "" : message);
             e.putLong("updatedAt", System.currentTimeMillis());
@@ -478,6 +584,43 @@ public class RouteNavService extends Service implements LocationListener {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .build();
+    }
+
+    /** 到点通知：高优先级单独通道，点通知或「打开当前导航」继续下一站。 */
+    private void showArrivalNotification(String message) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationManager nm = (NotificationManager)
+                        getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    NotificationChannel ch = new NotificationChannel(
+                            ARRIVAL_CHANNEL_ID, "快捷短语路线到点",
+                            NotificationManager.IMPORTANCE_HIGH);
+                    ch.setDescription("路线快到当前点位时提醒并切换下一站");
+                    nm.createNotificationChannel(ch);
+                }
+            }
+            Intent openCurrent = new Intent(this, RouteNavService.class)
+                    .setAction(ACTION_OPEN_CURRENT);
+            PendingIntent currentPi = PendingIntent.getService(this, 16, openCurrent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, ARRIVAL_CHANNEL_ID)
+                    : new Notification.Builder(this);
+            Notification notif = b.setSmallIcon(android.R.drawable.ic_dialog_map)
+                    .setContentTitle("路线到点，切换下一站")
+                    .setContentText(message)
+                    .setStyle(new Notification.BigTextStyle().bigText(message
+                            + "。如果地图没自动打开，点这条通知继续。"))
+                    .setContentIntent(currentPi)
+                    .addAction(android.R.drawable.ic_menu_directions,
+                            "打开当前导航", currentPi)
+                    .setAutoCancel(true)
+                    .build();
+            NotificationManager nm = (NotificationManager)
+                    getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(ARRIVAL_NOTIF_ID, notif);
+        } catch (Exception ignored) {}
     }
 
     private void showDoneNotification(String message) {

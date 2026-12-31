@@ -49,7 +49,7 @@ public class ClipboardCaptureActivity extends Activity {
         if (done) return;
         done = true;
         handler.removeCallbacksAndMessages(null);
-        ClipboardRecent.captureCurrent(this);
+        ClipboardRecent.captureChangedFromAccessibility(this);
         try { finish(); } catch (Exception ignored) {}
         overridePendingTransition(0, 0);
     }
