@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 快捷短语 0.1.170 构建脚本：全面修复确认问题。无 Gradle，直接用 Android build-tools 打包。
+# 快捷短语 0.1.188 构建脚本：展开一级备注不展开主标题，一级备注区滑屏不被拖动抢走。无 Gradle，直接用 Android build-tools 打包。
 # 需要：JDK 17（JAVA_HOME 或 PATH 中有 java/keytool）、Android SDK（ANDROID_HOME，
-# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 340 大于 0.1.169 的 339，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.170.apk。
+# 含 platforms/android-34 与 build-tools）。正式版从 0.0.1 开始，沿用同一把固定 keystore 签名（versionCode 358 大于 0.1.187 的 357，可覆盖安装保数据）。APK 文件名中文命名带版本号：快捷短语_0.1.188.apk。
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
-OUT="${1:-快捷短语_0.1.170.apk}"
+OUT="${1:-快捷短语_0.1.188.apk}"
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)"
 PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar"

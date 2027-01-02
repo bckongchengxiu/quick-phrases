@@ -20,6 +20,7 @@ import android.webkit.WebViewClient;
 public class MapPickerActivity extends Activity {
     public static final String EXTRA_KIND = "kind";
     public static final String EXTRA_KEY = "key";
+    public static final String EXTRA_SEC = "sec";
     public static final String EXTRA_LAT = "lat";
     public static final String EXTRA_LNG = "lng";
     public static final String EXTRA_HAS_CENTER = "has_center";
@@ -35,6 +36,7 @@ public class MapPickerActivity extends Activity {
         String kind = in == null ? "amap" : in.getStringExtra(EXTRA_KIND);
         if (!"baidu".equals(kind)) kind = "amap";
         String key = in == null ? "" : in.getStringExtra(EXTRA_KEY);
+        String sec = in == null ? "" : in.getStringExtra(EXTRA_SEC);
         boolean has = in != null && in.getBooleanExtra(EXTRA_HAS_CENTER, false);
         double lat = in == null ? 0 : in.getDoubleExtra(EXTRA_LAT, 0);
         double lng = in == null ? 0 : in.getDoubleExtra(EXTRA_LNG, 0);
@@ -103,6 +105,7 @@ public class MapPickerActivity extends Activity {
         setContentView(web);
         String url = "file:///android_asset/map_picker.html?kind=" + Uri.encode(kind)
                 + "&key=" + Uri.encode(key == null ? "" : key)
+                + "&sec=" + Uri.encode(sec == null ? "" : sec)
                 + "&has=" + (has ? "1" : "0")
                 + "&lat=" + lat + "&lng=" + lng
                 + "&kw=" + Uri.encode(kw == null ? "" : kw);

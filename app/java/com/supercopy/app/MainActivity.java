@@ -253,7 +253,7 @@ public class MainActivity extends Activity {
 
         /** 高德/百度地图选点独立页（无桥隔离），结果经 __onMapPickerResult 回调。 */
         @JavascriptInterface
-        public boolean openMapPicker(String kind, String key, double lat, double lng,
+        public boolean openMapPicker(String kind, String key, String sec, double lat, double lng,
                                      int hasCenter, String kw) {
             try {
                 if (!"amap".equals(kind) && !"baidu".equals(kind)) return false;
@@ -261,6 +261,7 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(MainActivity.this, MapPickerActivity.class);
                 intent.putExtra(MapPickerActivity.EXTRA_KIND, kind);
                 intent.putExtra(MapPickerActivity.EXTRA_KEY, key);
+                intent.putExtra(MapPickerActivity.EXTRA_SEC, sec == null ? "" : sec);
                 intent.putExtra(MapPickerActivity.EXTRA_LAT, lat);
                 intent.putExtra(MapPickerActivity.EXTRA_LNG, lng);
                 intent.putExtra(MapPickerActivity.EXTRA_HAS_CENTER, hasCenter != 0);
@@ -2212,6 +2213,17 @@ public class MainActivity extends Activity {
         win.setNavigationBarColor(Color.parseColor(night ? "#0D181B" : "#EDF4F4"));
         win.getDecorView().setSystemUiVisibility(0);
         web = new WebView(this);
+        // 0.1.184 恢复硬件加速保帧率；0.1.185 防穿模靠滚动中暂停走动动画、
+        // 去列表阴影/滤镜层，滚动停稳后强制重绘一次清残影（不拖慢滚动本身）。
+        web.setLayerType(View.LAYER_TYPE_NONE, null);
+        final Handler scrollStopHandler = new Handler(Looper.getMainLooper());
+        final Runnable scrollStopRepaint = () -> { if (web != null) web.invalidate(); };
+        web.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+            scrollStopHandler.removeCallbacks(scrollStopRepaint);
+            scrollStopHandler.postDelayed(scrollStopRepaint, 160);
+        });
+        web.setBackgroundColor(Color.parseColor(night ? "#0F172A" : "#EEF1F8"));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -2219,6 +2231,18 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
         s.setTextZoom(100);
+        // 0.1.183 恢复正常大小：宽视口必须开着，页面 width=device-width
+        // 才按手机宽度排版；182 关掉后个别机型按桌面宽度排版、整页缩得很小。
+        // 整页总览关掉，不把页面再缩放一遍。
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            s.setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
+        // 不设初始缩放：交给页面 initial-scale=1 按手机宽度正常显示。
         // Let <input type="file" accept="image/*"> open the system photo picker.
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -2427,9 +2451,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    // 0.1.182 横竖屏/字体/显示大小变化后只通知页面重排并整页重绘；
+    // 不再给整页加 translateZ 图层，那会在部分机型留下旧画面重影。
+    private void forceWebRelayout() {
+        if (web == null) return;
+        web.requestLayout();
+        web.invalidate();
+        web.evaluateJavascript("window.dispatchEvent(new Event('resize'));", null);
+        web.postInvalidateDelayed(80);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        forceWebRelayout();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        forceWebRelayout();
         // 从外部 App 回来时先把当前剪贴板（最后复制的一条）收进队列。
         ClipboardRecent.captureCurrent(this);
         notifyUpdatePermissionResume();

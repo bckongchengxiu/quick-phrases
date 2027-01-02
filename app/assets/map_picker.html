@@ -1,24 +1,24 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://webapi.amap.com https://api.map.baidu.com https://*.amap.com https://*.baidu.com https://*.bdstatic.com; style-src 'unsafe-inline' https:; img-src https: data: blob:; connect-src https:; font-src https: data:; frame-src https:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>地图选点</title>
 <style>body{margin:0;font-family:sans-serif;background:#e8eef2}button{font-size:15px}
 #bar{display:flex;gap:8px;padding:10px;background:#fff}#kw{flex:1;font-size:16px;padding:9px;border:1px solid #cbd5e1;border-radius:10px;min-width:0}
 #searchBtn,#ok{background:#0a6b7c;color:#fff;border:0;border-radius:10px;padding:0 16px;min-height:44px}
 #results{max-height:26vh;overflow:auto;background:#fff}#results button{display:block;width:100%;text-align:left;padding:11px;border:0;border-top:1px solid #e2e8f0;background:#fff}
-#map{height:56vh}#info{padding:10px;background:#fff;font-size:14px;word-break:break-all}
-#btns{display:flex;gap:8px;padding:10px;background:#fff}#btns button{flex:1;min-height:46px;border-radius:10px;border:1px solid #cbd5e1;background:#fff}#ok{border:0}</style>
+#map{height:56vh;background:#dbe7ee}#info{padding:10px;background:#fff;font-size:14px;word-break:break-all}
+#btns{display:flex;gap:8px;padding:10px;background:#fff}#btns button{flex:1;min-height:46px;border-radius:10px;border:1px solid #cbd5e1;background:#fff}#btns #ok{background:#0a6b7c;color:#fff;border:0}</style>
 </head><body>
 <div id="bar"><input id="kw" placeholder="搜索公司名或地点"><button id="searchBtn">搜索</button></div>
 <div id="results"></div><div id="map"></div><div id="info">地图加载中…</div>
 <div id="btns"><button id="cancel">取消</button><button id="ok">确认选点</button></div>
 <script>
+try{var _mk=function(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}};Object.defineProperty(window,"localStorage",{value:_mk()});Object.defineProperty(window,"sessionStorage",{value:_mk()})}catch(e){}
 /* 独立选点页：只拿到地图种类/Key/中心/搜索词，碰不到主页面数据和原生桥。
    结果经 qppick:// 跳转回原生拦截返回。 */
 var CFG=(function(){
   var q=new URLSearchParams(location.search);
   var has=q.get("has")==="1";
-  return {kind:q.get("kind")||"amap",key:q.get("key")||"",
+  return {kind:q.get("kind")||"amap",key:q.get("key")||"",sec:q.get("sec")||"",
     lat:has?Number(q.get("lat")):null,lng:has?Number(q.get("lng")):null,kw:q.get("kw")||""};
 })();
 var sel=null,seq=0,searchSeq=0;
@@ -35,11 +35,11 @@ function send(r){
 $("cancel").onclick=function(){send(null)};
 $("ok").onclick=function(){if(!sel){$("info").textContent="先搜索或点地图选一个位置";return}send(sel)};
 $("kw").value=CFG.kw||"";
-function fail(){$("info").textContent="地图加载失败，检查网络和 Key，或返回用记录当前位置"}
+var mapReady=false;function fail(){$("info").textContent="地图没加载出来：检查网络和 Key，或返回用记录当前位置"}
 function initAmap(){
   try{
     var center=CFG.lat!=null?[CFG.lng,CFG.lat]:[116.397428,39.90923];
-    var map=new AMap.Map("map",{zoom:CFG.lat!=null?16:11,center:center});
+    var map=new AMap.Map("map",{zoom:CFG.lat!=null?16:11,center:center});map.on("complete",function(){mapReady=true});
     var marker=new AMap.Marker({position:center,draggable:true});map.add(marker);
     if(CFG.lat!=null)setSel(CFG.lat,CFG.lng,"","");else $("info").textContent="点地图或搜索选点";
     function pick(lng,lat,name,addr){setSel(lat,lng,name,addr);marker.setPosition([lng,lat])}
@@ -87,7 +87,7 @@ function initBaidu(){
   try{
     var center=CFG.lat!=null?gcjToBd(CFG.lat,CFG.lng):{lat:39.915,lng:116.404};
     var map=new BMap.Map("map");
-    map.centerAndZoom(new BMap.Point(center.lng,center.lat),CFG.lat!=null?16:11);
+    map.centerAndZoom(new BMap.Point(center.lng,center.lat),CFG.lat!=null?16:11);mapReady=true;
     map.enableScrollWheelZoom(true);
     var marker=new BMap.Marker(new BMap.Point(center.lng,center.lat));
     marker.enableDragging();map.addOverlay(marker);
@@ -126,6 +126,7 @@ function initBaidu(){
 }
 var sc=document.createElement("script");
 sc.onerror=fail;
+setTimeout(function(){if(!mapReady)fail()},12000);
 if(CFG.kind==="baidu"){
   window.__qpBaiduReady=initBaidu;
   sc.src="https://api.map.baidu.com/api?v=3.0&ak="+encodeURIComponent(CFG.key)+"&callback=__qpBaiduReady";

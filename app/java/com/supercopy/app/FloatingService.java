@@ -949,6 +949,7 @@ public class FloatingService extends Service {
             rmp.topMargin = dp(2); // 贴紧上面内容
             if (remCopy) rem.setOnClickListener(v -> copyViaActivity(remText));
             parent.addView(rem, rmp);
+            addShuomingRows(parent, item, true); // 0.1.174 吸附备注的说明紧跟这条备注，多条时顺序不乱
         }
     }
 
@@ -1036,8 +1037,9 @@ public class FloatingService extends Service {
                 JSONObject pp = phrases.optJSONObject(j);
                 if (pp == null) continue;
                 String tt = pp.optString("type", "");
-                if (!"divider".equals(tt) && !"remark".equals(tt) && !"shuoming".equals(tt) && !"photo".equals(tt)
-                        && !pp.optBoolean("remark", false)) realCount++; // 无标题备注以 type=free+remark 进来，不算短语条数
+                if ((!"divider".equals(tt) && !"remark".equals(tt) && !"shuoming".equals(tt) && !"photo".equals(tt)
+                        && !pp.optBoolean("remark", false))
+                        || ("shuoming".equals(tt) && pp.optBoolean("standalone", false))) realCount++; // 0.1.174 整行说明计入条数，吸附说明不计；无标题备注不算
             }
             boolean open = expandedIdx.contains(idx);
 
@@ -1098,11 +1100,14 @@ public class FloatingService extends Service {
                     addShuomingRows(freeLayers, p, true); // 0.1.142 说明在内容上面吸附
                     if (p.optBoolean("remark", false)) {
                         // 0.1.143 无卡可嵌的备注（整行/一级/内容隐藏时）也和说明一样小字，不再 15 号大字
+                        int freeRemColor = "group".equals(p.optString("scope", "")) ? remark1Color : remark2Color; // 0.1.174 一级无标题备注用一级颜色
                         TextView remSmall = text(freeText.isEmpty() ? "待填写" : freeText, 12.5f,
-                                (eyeClosed || freeText.isEmpty()) ? NO_COPY_GRAY : remark2Color, !eyeClosed && !freeText.isEmpty()); // 0.1.150 不能复制的备注灰色
+                                (eyeClosed || freeText.isEmpty()) ? NO_COPY_GRAY : freeRemColor, !eyeClosed && !freeText.isEmpty()); // 0.1.150 不能复制的备注灰色
                         if (!eyeClosed && !freeText.isEmpty()) { remSmall.setBackground(rounded(Color.parseColor("#CCFBF1"), 8)); remSmall.setPadding(dp(6), dp(2), dp(6), dp(2)); }
-                        remSmall.setSingleLine(true);
-                        remSmall.setEllipsize(TextUtils.TruncateAt.END);
+                        if ("group".equals(p.optString("scope", "")) || adsorbRemark) { // 一级/吸附备注单行；整行备注保留换行多行显示
+                            remSmall.setSingleLine(true);
+                            remSmall.setEllipsize(TextUtils.TruncateAt.END);
+                        }
                         remSmall.setOnClickListener(v -> { if (!eyeClosed && !freeText.trim().isEmpty()) copyViaActivity(freeText); });
                         freeLayers.addView(remSmall);
                     } else {
@@ -1148,7 +1153,7 @@ public class FloatingService extends Service {
                         rem.setEllipsize(TextUtils.TruncateAt.END);
                         remTitle.setSingleLine(true);
                         remTitle.setEllipsize(TextUtils.TruncateAt.END);
-                    }
+                    } // 0.1.174 有标题二级备注保留换行多行显示，复制原文
                     rem.setBackground(hideTitle
                             ? rounded(Color.parseColor(noCopy ? "#EEF4FB" : "#CCFBF1"), 9)
                             : roundedCorners(Color.parseColor(noCopy ? "#EEF4FB" : "#CCFBF1"), 0, 9, 9, 0));
